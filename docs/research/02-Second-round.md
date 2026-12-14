@@ -1,6 +1,6 @@
-# Second round: where the cost is, and eight proposals
+# Second round: where the cost is, and the proposals that followed
 
-This document joins the second round of research (annexes [D](annexes/D-NERD-and-token-measurements.md) to [H](annexes/H-Static-cost-targets-and-bootstrapping.md)) to the decisions it produced ([ADR-0009](../../spec/adr/0009-provenance-of-tool-data.md) to [ADR-0016](../../spec/adr/0016-other-languages-and-a-public-corpus.md)). Every ADR is *proposed*. Claims are tagged as in the annexes: **VERIFIED**, **MEASURED** or **INFERRED**.
+This document joins the second round of research (annexes [D](annexes/D-NERD-and-token-measurements.md) to [H](annexes/H-Static-cost-targets-and-bootstrapping.md)) to the decisions it produced ([ADR-0009](../../spec/adr/0009-provenance-of-tool-data.md) to [ADR-0017](../../spec/adr/0017-the-catalogue.md)). Every ADR is *proposed*. Claims are tagged as in the annexes: **VERIFIED**, **MEASURED** or **INFERRED**.
 
 ## 1. What this round asked
 
@@ -29,15 +29,15 @@ Three changes followed at once and are already in the specification: results as 
 
 INFERRED from annex A §3.3, annex D and annexes F to H. In rising order of what they are worth:
 
-1. **The notation.** Counted the same way on both sides, a notation without punctuation or types is worth 7% to 22% against Python (annex D §3). TRAMA's short form is level with Python while carrying types, and below it once inside a tool call.
+1. **The notation.** Counted the same way on both sides, a notation without punctuation or types is worth 7% to 22% against Python (annex D §3). TRAMA's short form is within a few tokens of Python on six small samples while carrying types. These are small terms: the format of an answer moves a few dozen tokens, and a turn costs thousands.
 2. **What tools return.** Text for JSON and a table for records are worth 18% to 41% against compact JSON (annex D §6). Data that never reaches the model costs nothing: kept bindings ([ADR-0013](../../spec/adr/0013-runs-as-values.md)).
-3. **What the author does not have to write.** An expected value (15 tokens against 37 on the sample), a rule in place of every caller resent (29 tokens against about 69 per caller), concurrency that needs no syntax (15 tokens against 19 and 24) (MEASURED: `data/tokens/RESULTS.md`, proposals).
-4. **Turns.** Each failed attempt is paid in full, input included. In a language a model has not seen, 83.9% of failures are syntax borrowed from languages it has, and a reference of about 2,100 tokens repairs much of it (VERIFIED: Cheng et al., 2026). This is where [ADR-0015](../../spec/adr/0015-a-reader-fitted-to-its-authors.md) aims.
+3. **What the author does not have to write.** An expected value (15 tokens against 37 on the sample), a rule in place of every caller resent (29 tokens against about 69 per caller), concurrency that needs no syntax (14 tokens against 19 and 24) (MEASURED: `data/tokens/RESULTS.md`, proposals).
+4. **Turns, which nobody has measured for TRAMA.** Each failed attempt is paid in full, input included. In a language a model has not seen, 83.9% of failures are syntax borrowed from languages it has, and a reference of about 2,100 tokens repairs much of it (VERIFIED: Cheng et al., 2026). This is where [ADR-0015](../../spec/adr/0015-a-reader-fitted-to-its-authors.md) aims.
 5. **Work that is repeated.** Tool calls made again by a corrected script, tests rerun, callers found by hand. Replay, hashes and rewrites remove them (ADR-0013, [ADR-0012](../../spec/adr/0012-rewrites-and-behaviour-reports.md)).
 
 Quality follows a different list: what is checked without being asked. A behaviour comparison on every save (ADR-0012), a warning for the law that nothing breaks ([ADR-0010](../../spec/adr/0010-examples-and-law-strength.md)), flows checked before a script starts ([ADR-0009](../../spec/adr/0009-provenance-of-tool-data.md)), a rise in cost class reported on save ([ADR-0014](../../spec/adr/0014-cost-termination-and-counted-approvals.md)).
 
-## 4. The eight proposals
+## 4. The proposals
 
 | ADR | In one sentence | Evidence | Needs |
 |---|---|---|---|
@@ -49,6 +49,7 @@ Quality follows a different list: what is checked without being asked. A behavio
 | [0014](../../spec/adr/0014-cost-termination-and-counted-approvals.md) | A cost class composed from a table and reported when it rises; `diverge` as an inferred effect; an approval grants a number of calls | Established parts; the count in an approval is new here (annex H) | Type checker; prelude table |
 | [0015](../../spec/adr/0015-a-reader-fitted-to-its-authors.md) | The evaluation keeps a census of errors; spellings that models bring from other languages are accepted when they mean exactly the same, and erased by the formatter; lexemes are one token in every tokenizer measured | Strong for the problem; no measurement of a tolerant reader (annexes F, H) | Evaluation across vendors |
 | [0016](../../spec/adr/0016-other-languages-and-a-public-corpus.md) | A public conformance corpus first; other languages reached through one component and a derived interface; code imported by translation checked against its original | Established (annex H) | Corpus now; the rest with a native back end |
+| [0017](../../spec/adr/0017-the-catalogue.md) | The catalogue of external tools fails closed: an uncurated tool is the most dangerous kind, the pin covers only what changes a call, output types can be observed and are checked | Follows from the threat model ([TRAMA-04](../../spec/TRAMA-04-Threat-model.md)); nobody has kept such a catalogue current | Stage 1b |
 
 ### 4.1 What changed in the proposals after the research
 
@@ -67,7 +68,7 @@ The first versions of these ideas were written before the annexes. The research 
 
 ### 4.2 How the proposals meet
 
-- Kept bindings (ADR-0013) are also the first defence against injected text: what the model does not read cannot instruct it (ADR-0009 decision 7).
+- Kept bindings (ADR-0013) are also the first defence against injected text: what the model does not read cannot instruct it (ADR-0009 decision 9).
 - The journal that replay needs (ADR-0013) is the journal that pausing needs (ADR-0008), and it gives code with effects its first laws.
 - The behaviour comparison (ADR-0012) and a filled example (ADR-0010) report the same fact, what the previous version did. One needs no law.
 - A rewrite tested as a law (ADR-0012) uses the word plans use, `tested` (ADR-0004).
@@ -92,6 +93,10 @@ The first versions of these ideas were written before the annexes. The research 
 | A live interpreter session between calls | Rejected | The notebook failure (annex G §4.2) |
 | A built-in scheduler for several agents | Deferred to the host | Mixed evidence (annex F §5.4) |
 | `replace` inside a definition | Proposed, to be measured | Its failures are anchors; definitions are short (annex G §1.6) |
+| Plans and `trama_bench` in the surface of stages 1 and 2 | Postponed to stage 3 | Nothing can test a directive before a back end applies it, and they cost definition tokens in every session |
+| A register machine as the reference | Replaced by an evaluator with an explicit stack | The reference has to be right and readable before it is fast (ADR-0008) |
+| Reading as a security class | Rejected | A search query or a URL carries data out (TRAMA-04) |
+| Leaving the syntax untested until stage 1 exists | Rejected | The parser exists; a census needs nothing else (docs/eval) |
 | Rejecting definitions not shown to terminate | Rejected | The author pays; a label costs nothing (annex H §2) |
 
 ## 6. What "universal" would take
@@ -99,9 +104,9 @@ The first versions of these ideas were written before the annexes. The research 
 INFERRED from annex H §5 and §6.6.
 
 - The notations that became common were defined in practice by executable examples, required two independent implementations before a feature counted, and sat under a body that no vendor controls. TRAMA has one author and no implementation. That is an order of work.
-- A model's training cannot be commanded. The case to plan for is permanent use in context: a reference of about 2,300 tokens, five tools, and answers that carry the next step.
+- A model's training cannot be commanded. The case to plan for is permanent use in context: a reference of about 2,200 tokens, four tools, and answers that carry the next step.
 - Tolerance has to be specified to be safe. RFC 9413 describes the hazards of applying the robustness principle too broadly and proposes active maintenance of the specification in its place (VERIFIED: RFC 9413, abstract and introduction). ADR-0015 follows it: the accepted spellings are in the grammar, and the formatter erases them (INFERRED).
-- The claim the project can test is narrow: with the served reference and the five tools, models from at least three vendors solve the evaluation suite within a stated multiple of their cost in Python (ADR-0016 decision 9). An open specification, the corpus and a second implementation are what could widen it later.
+- The claim the project can test is narrow: with the served reference and the same tools, models from at least two of three vendors solve the evaluation suite at no higher cost, and with the same success, as over a subset of a language they already know (ADR-0016 decision 9; the rule is in [docs/eval](../eval/README.md)). An open specification, the corpus and a second implementation are what could widen it later.
 - No lexeme should be chosen for one tokenizer. The three measured disagree on `|>`, on a digit after a space and on an underscore (annex D §8).
 
 ## 7. What appears to be new here
@@ -125,7 +130,7 @@ Each item is something we did not find in the work we read. That is a statement 
 
 ## 8. Candidates without an ADR
 
-- **A model call with a typed result.** A catalogued tool whose result type is the schema the answer must meet; Jac's meaning-typed calls are the precedent (annex A §2). Its output keeps the labels of its input (ADR-0009 decision 8).
+- **A model call with a typed result.** A catalogued tool whose result type is the schema the answer must meet; Jac's meaning-typed calls are the precedent (annex A §2). Its output keeps the labels of its input (ADR-0009 decision 11).
 - **Batching.** A catalogue entry can declare a batch form of a read, and the executor can use it for a `map`; Haxl does this for data sources.
 - **A conditional value without braces**, grouped parameter types, one-word prelude names: measured in annex D §8 and listed in TRAMA-01 §12; ADR-0015 gives the procedure to decide them.
 - **TOON's header and quoting rule for tables** (TRAMA-03 §7).
@@ -133,14 +138,16 @@ Each item is something we did not find in the work we read. That is a statement 
 
 ## 9. Order of work
 
-INFERRED. Nothing here starts before the creator accepts the ADRs it depends on.
+INFERRED. Nothing here starts before the creator accepts the ADRs it depends on. The stages are those of TRAMA-00.
 
-1. **Now, with no implementation**: the conformance corpus over the existing examples (ADR-0016 decisions 1 and 2); the lexeme check (ADR-0015 decision 6); the byte-stability test (ADR-0007).
-2. **With the type checker**: labels and the `flows` block on a dry run (ADR-0009); sketches (ADR-0011); `diverge` and the cost table (ADR-0014).
-3. **With the reference executor**: filled examples and T5004 (ADR-0010); the behaviour line and rewrites (ADR-0012); kept bindings and probes (ADR-0013 decisions 1, 2 and 5).
-4. **With the evaluation across vendors**: the census and the first accepted spellings (ADR-0015); every "to be measured" above.
-5. **With the journal** (ADR-0008): replay, concurrent reads, laws from a run (ADR-0013); counted approvals at run time (ADR-0014).
-6. **With a native back end**: the component and its interface; imports by checked translation (ADR-0016).
+1. **Stage 0.5, with nothing built**: the census with the existing parser (ADR-0015); the conformance corpus over the existing examples (ADR-0016 decisions 1 and 2); diagnostics for the foreign forms already known.
+2. **Stage 1a, scripts**: `trama_run` with kept bindings (ADR-0013 decisions 1 and 2), checks before a run, and the comparison against the control arm that decides whether the language continues.
+3. **Stage 1b, definitions**: the store, the other three tools, `rewrite` (ADR-0012), the catalogue (ADR-0017), labels with the `flows` block and approvals (ADR-0009), sketches (ADR-0011).
+4. **Stage 2, laws**: filled examples and the warning for the law that nothing breaks (ADR-0010); the behaviour line (ADR-0012); the cost table and `diverge` (ADR-0014).
+5. **With the journal** (ADR-0008): replay (ADR-0013 decisions 3 and 4).
+6. **Stage 3, a native back end**: plans, `trama_bench`, the component and its interface, imports by checked translation (ADR-0004, ADR-0016).
+
+Postponed with no stage: concurrent reads and laws made from a run (ADR-0013 decisions 6 to 8), a model call inside a script (ADR-0009 decision 11).
 
 ## 10. What the evaluation has to answer
 

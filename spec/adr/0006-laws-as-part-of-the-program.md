@@ -12,8 +12,8 @@ Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex 
 
 1. **`law` is a kind of definition**: a boolean function whose parameters are generated from their types. With no parameters it is an example.
 2. **A law is a node of the graph.** It runs again when something it depends on changes, and its result is cached by hash.
-3. **Runs are reproducible.** Seeds derive from the hash of the law, and the determinism of the language does the rest (TRAMA-02 §4.4).
-4. **A failing law reports the smallest input that breaks it and the value obtained.** The counterexample is stored on the node and tried first on every later run.
+3. **Runs are reproducible, on every implementation.** Inputs are decoded from a sequence of choices; the seed derives from the law's own text and name, so editing the function under test does not reshuffle its inputs; a small domain is enumerated in full. The generator, the size schedule and the order of shrinking are part of the specification (TRAMA-02 §6).
+4. **A failing law reports the smallest input that breaks it and the value obtained.** Shrinking works on the sequence of choices, and the counterexample is stored as that sequence and tried first on every later run.
 5. **Generator health is reported with every result**: the share of inputs discarded by `implies`, and a law that discards nearly everything is an error.
 6. **A broken law does not block saving**, unless `strict` is set. A type error always blocks.
 7. **`all laws pass` is the terminal signal** of a change.

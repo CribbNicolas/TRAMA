@@ -22,7 +22,8 @@ TRAMA has what makes the mechanisms cheap: a deterministic executor, no build pe
 4. **A filled law that stops holding shows both values and a fix handle that accepts the new one.** That handle is never applied automatically.
 5. **`trama_view` shows one example under the signature**: the shortest law without parameters that calls the definition with non-empty literals, under a token limit, or nothing. `trama_find` shows none. The evaluation runs with the line on and off.
 6. **A law that no mutant breaks gets a warning (T5004).** The tool applies a small fixed set of mutations to the definitions a law calls directly, at most one per line, drops mutants whose elaborated hash equals the original, and runs the law. If every mutant passes, the law would hold whatever the definition did, within that set.
-7. **Surviving mutants are listed on request only**, in `trama_view` with detail `laws`: at most three, no score, and kills by filled examples counted apart. Nothing about strength follows `all laws pass`.
+7. **Surviving mutants are listed on request only**, in `trama_view` with detail `laws`: at most three, no score, and kills by filled examples counted apart. The warning of decision 6 is a note printed before the closing line, which counts it (ADR-0007).
+8. **All of this is stage 2.** Stage 1 has no laws.
 
 Measured cost of the forms: an example law with its value written out takes 37 tokens on the sample and 15 with the hole (annex D, proposals table).
 

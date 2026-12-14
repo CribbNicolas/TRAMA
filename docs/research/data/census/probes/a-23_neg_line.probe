@@ -1,0 +1,4 @@
+fn f(xs: [Int]) {
+  total = sum(xs)
+  -total
+}

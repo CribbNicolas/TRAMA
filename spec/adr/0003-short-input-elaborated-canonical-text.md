@@ -18,9 +18,10 @@ No surveyed project resolves this; each picks a side (annex A §6.1). Ronacher s
 1. The derived parts in v0.1 are the **return type** of a function, its **effect row**, and the **`try` marks** ([ADR-0005](0005-inferred-effects-and-pinned-tools.md)).
 2. **Parameter types are always written by the author.** They are what makes inference local.
 3. **Both forms are valid input.** An agent can edit canonical text it has read and send it back.
-4. **A derived part that is written must agree with what the compiler derives.** A wrong return type is T3010 and an effect outside a written row is T4001, each with a fix, because the disagreement means the author misunderstood something. An unnecessary `try` is only a warning (T4004). A missing effect row never constrains.
-5. **The canonical text is what Git holds and what `trama_view` returns.** It is explicit and reads with no tool.
-6. **The answer to `trama_put` echoes every elaborated signature**, so the author sees what was derived without another call.
+4. **What the formatter wrote is derived again; what an author wrote is checked.** Canonical text sent back with a return type, a row or a `try` that the previous version of the definition already had is not a claim: the body may have changed, and the derived parts follow it. A return type or a row that differs from the previous derived one is an assertion: a wrong return type is T3010 and an effect outside the row is T4001, each with a fix. `! {}` written by an author is kept by the formatter as a lasting bound. An unnecessary `try` is only a warning (T4004). A missing effect row never constrains.
+5. **Stale derived text is repaired, never an error.** After a merge or a hand edit, `trama check --fix` derives everything again ([ADR-0001](0001-canonical-text-and-derived-graph.md)).
+6. **The canonical text is what Git holds and what `trama_view` returns.** It is explicit and reads with no tool.
+7. **The answer to `trama_put` echoes every elaborated signature**, so the author sees what was derived without another call.
 
 ## Alternatives rejected
 

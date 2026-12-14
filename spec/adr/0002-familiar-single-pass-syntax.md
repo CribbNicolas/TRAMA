@@ -29,7 +29,7 @@ The first idea for TRAMA was a notation that did not have to be readable by peop
 - **A compact notation with glyphs or prefix operators.** See the context.
 - **S-expressions.** Uniform to parse, and the closing-parenthesis problem at its worst.
 - **Significant indentation.** Fewer tokens on paper; a documented failure class for models, and fragile under partial edits.
-- **A strict subset of TypeScript or Rust.** It would keep the priors of models intact. It was set aside because the semantics TRAMA needs (no aliasing, inferred effects, plans) are not what that syntax means to a model, and code that looks like a known language but behaves slightly differently is where silent errors come from: in a language first released in 2024, most failures were syntax that mirrors another language (annex H §4.3). The evaluation can reopen it.
+- **A strict subset of TypeScript or Rust.** It would keep the priors of models intact. It was set aside because the semantics TRAMA needs (no aliasing, inferred effects, plans) are not what that syntax means to a model, and code that looks like a known language but behaves slightly differently is where silent errors come from: in a language first released in 2024, most failures were syntax that mirrors another language (annex H §4.3). That argument is not a measurement, and the failures in that study were loud: invalid syntax, which a subset of a known language would remove. The evaluation therefore runs it as its control arm, with the same tools and answers over a checked subset of an existing language, and TRAMA's own syntax continues only if it beats that arm ([docs/eval](../../docs/eval/README.md)).
 
 ## Consequences and risks
 

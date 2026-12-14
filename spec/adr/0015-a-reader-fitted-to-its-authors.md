@@ -16,12 +16,14 @@ TRAMA's reference is 2,329 tokens (TRAMA-03 §2), the size of the one that worke
 
 ## Decision
 
-1. **The evaluation keeps an error census**: every diagnostic of every attempt, by model, by code and by the construct that caused it. It is published with each version of the language.
+1. **The evaluation keeps an error census**: every diagnostic of every attempt, by model, by code and by the construct that caused it. It is published with each version of the language. Its first run needs nothing but the parser that exists today (stage 0.5, [docs/eval](../../docs/eval/README.md)).
 2. **A construct that appears in the census above a stated share of first attempts gets one of three answers**, chosen in the ADR that handles it: a line in the reference, a diagnostic that names the TRAMA form and carries a fix that can be applied without review, or an accepted spelling.
-3. **An accepted spelling is in the grammar.** TRAMA-01 lists each one with the language it comes from. The reader accepts it, the formatter writes the canonical form, and the answer says once what was rewritten. Stored text has one spelling.
+3. **An accepted spelling is in the grammar.** TRAMA-01 lists each one with the language it comes from. The reader accepts it, the formatter writes the canonical form, and the answer names the rewrite. Stored text has one spelling.
+   - **Diagnostics for foreign forms do not wait for the census.** The forms already known to be rejected, or to parse with another meaning, are in `docs/research/data/census`; each gets a code that names the TRAMA form and carries a fix, and a form that parses with another meaning becomes an error.
+   - A diagnostic for a known foreign form carries the paragraph of the reference for that construct.
 4. **A spelling is admitted only if it has exactly the canonical meaning**, leaves the grammar single-pass, and changes the parse of no valid program. A form that means something else in the language it comes from is never accepted; it gets a diagnostic.
 5. **Accepted spellings are counted.** One that a model uses more often than the canonical form is a candidate to become the canonical form.
-6. **A new keyword, operator or prelude name is one token in every tokenizer of the measurement set**, or the ADR that adds it says why not. `tools/measure_tokens.mjs` is the measure.
+6. **The prelude is named by its authors.** Its names and the order of its arguments are taken from what models write unprompted in the census, and its signatures are in the reference. Between two names that models write equally often, the one that is a single token in every tokenizer of the measurement set wins; a token is never bought with a round trip.
 7. **The reference has a token budget and is decided by the census**: what it says first is what models get wrong most.
 8. **The grammar is published in the formats constrained decoding accepts only as a by-product**: generated from the tables behind the reference, checked against every example, never written by hand, and tried as one arm of the evaluation.
 9. **The JSON envelope of the tools stays within what strict schemas accept.** `trama_put.base` becomes a list of name and hash pairs.
@@ -46,8 +48,8 @@ TRAMA's reference is 2,329 tokens (TRAMA-03 §2), the size of the one that worke
 - **No source measures a tolerant reader for models** (annex F §8.7). The decision rests on adjacent evidence and has to be measured here.
 - **Every accepted spelling is grammar to maintain**, and the list can only grow unless decision 5 is applied.
 - **A model that is never corrected keeps the habit.** The answer names the rewrite for that reason, at a few tokens each time.
-- **The census needs runs across vendors** before it means anything, which needs an executor.
-- **The lexeme rule narrows naming.** One-word names collide sooner than names with underscores.
+- **The census needs runs across vendors** before it means anything. Its first form needs only a parser; errors of type need the checker.
+- **A parse is not a type check.** The first census counts syntax only.
 
 ## Prior work, and what is added here
 

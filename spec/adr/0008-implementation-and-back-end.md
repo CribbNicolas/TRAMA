@@ -17,9 +17,11 @@ What the research says:
 
 Recommended (annex C §8.5):
 
-1. **A reference executor**, a register machine with a deterministic step budget. No compile latency; it is the oracle for everything after it and the source of the counters `trama_bench` reports.
-2. **Emitting C** for release and measurement builds. It is the cheapest way to code of LLVM or GCC quality and to their remarks about missed optimisations. Value semantics lets the emitter mark buffers as non-aliasing.
-3. **WebAssembly as a sandbox artifact**, through the same C path. Its 128-bit vectors cap what `simd` can do there.
+1. **A reference evaluator that is the definition of the language**: an evaluator with an explicit stack over the typed core, small enough to read (a few thousand lines), with steps counted on language constructs (TRAMA-02 §4.5), a depth limit, and frames that can be saved. Speed is not its job. A register machine was the earlier proposal; it is a choice shaped by speed for a component whose job is to be right, and it comes back only if laws cost more than about a second per change in stage 2.
+2. **Core WebAssembly** as the first compiled form. It is deterministic, it is the form in which ADR-0016 delivers code to other languages, and it avoids the undefined behaviour that emitted C has to be guarded against.
+3. **Emitted C** only where WebAssembly cannot go: threads for `par` and vectors wider than 128 bits for `simd`, and for the compiler remarks about missed optimisations that annex C §6 found useful.
+
+Random programs are the build harness from the first day: determinism gives every generated program one meaning, so formatting twice, hashing twice and evaluator against compiled form can all be compared mechanically (annex C §5.1).
 
 Not recommended on the evidence found: Cranelift (12–14% behind LLVM in the two data points of annex C §7, for a modest gain in compile time) and a native back end of our own. The figures in annex C §7 were read by an automated reader and have to be checked at their sources before this ADR is accepted.
 
@@ -42,7 +44,13 @@ Nothing is built yet and no code is carried over from another project, so the op
 
 Apart from the references given, the table is reasoning from general knowledge of the four ecosystems and has to be checked before a choice is made; official MCP libraries exist for all four, and which of them implements revision 2026-07-28 was not checked.
 
-No recommendation is made here. Two shapes look viable and they differ in what they optimise: one implementation in Rust for every stage, or a reference implementation in TypeScript for stages 1 and 2 followed by a second implementation for the native stages, with the conformance corpus holding the two together (ADR-0016). The second gives the two independent implementations that a common notation ends up needing (annex H §5) and pays for them with a rewrite.
+**Recommendation, for the creator to accept or reject: option A, as a core library with no input or output of its own.**
+
+- The core takes text and data and returns data. It is built twice from one source: as a native command line and as a WebAssembly module, so the same code runs next to a coding agent and inside a hub.
+- Its only interface is the JSON contract of the conformance runner (ADR-0016 decision 1). The MCP server is a thin adapter over that contract and can be written in whatever language has the best library for the protocol revision in use.
+- The reason is fit, not habit. TRAMA's own thesis is that a strict checker pays when an agent writes and one person reviews; it applies to TRAMA's implementation. Agents pay a premium in every language less familiar than Python; the one study found compares Python, Java, Rust and OCaml and reports about 1.3 times the output tokens for the least familiar (annex A §3.3). Its figures per language have to be read at the source before this is accepted: the claim to check is that Rust's premium is no higher than Java's and that OCaml, which would suit a type checker best, has the highest.
+- **The strongest alternative is option B as a reference implementation**, readable by more people and fastest to iterate on. The claim that it would later give two independent implementations is weak: two implementations written by the same agents from the same prose share its misreadings.
+- **What would reverse this**: a two-day comparison in which one agent builds the lexer, the parser and the formatter in both languages against `tools/check_examples.py` as the oracle, and Rust costs more than 1.5 times as much per passing case; or a host that matters and cannot load WebAssembly.
 
 ## Question 3: how a script pauses
 

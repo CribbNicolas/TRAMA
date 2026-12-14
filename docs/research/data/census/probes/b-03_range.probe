@@ -1,0 +1,5 @@
+fn squares(n: Nat) {
+  var out = []
+  for i in 0..n { out = push(out, i * i) }
+  out
+}

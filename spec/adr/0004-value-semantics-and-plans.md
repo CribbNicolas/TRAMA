@@ -14,11 +14,11 @@ Halide, Exo and Futhark separate what is computed from how. Each gets a result-p
 ## Decision
 
 1. **The surface has value semantics.** No pointers, no references, no identity, no `null`, no lifetime annotations and no collector. Underneath: counted references with drop-guided reuse. The surface has no mutable cells, so cycles cannot exist.
-2. **A `plan` is a separate definition that says how a function runs.** It cannot change what the function returns.
-3. **The guarantee is stated by class** (TRAMA-02 §7.1): representation holds by construction; reordering is legal only on pure stages with an associative combiner, by construction for library combinators and *tested* when associativity rests on a law; substituting an algorithm is not something a plan can express.
+2. **A `plan` is a separate definition that says how a function runs.** It cannot change what the function returns. **Plans are stage 3**: the word is reserved, and the parser, the store and the reference of stages 1 and 2 carry nothing of them, because nothing can test a directive before a back end applies it.
+3. **The guarantee is stated by class** (TRAMA-02 §7.1), and exactly: if the unplanned run returns a value, the planned one returns it; if it panics, the planned one panics. Representation holds by construction. Reordering is legal only where the combining operation is associative as the language defines it, panics included: that covers order-free reductions and integer sums checked once at the end, and does not cover a loop that checks an overflow at every step. Everything else is *tested*. Substituting an algorithm is not something a plan can express.
 4. **The language defines every observable the guarantee needs**: insertion-ordered maps, no access to addresses or capacities, ordered float reductions, order-free integer reductions, and "the lowest index wins" for failures, panics and matches (TRAMA-02 §4.4).
 5. **Legality is checked first.** A directive that cannot be applied is an error and is never ignored in silence. Comparing against the unplanned version is a second line of defence against toolchain bugs.
-6. **`approx(tol)` is the only relaxation**, it is explicit, and it is bounded.
+6. **`approx(tol)` is the only relaxation.** It is explicit, its tolerance is relative to the sum of the absolute values of the terms, and a plan that uses it is *tested*, never accepted by construction.
 7. **`inplace` asserts that an update never copies.** Reuse that fails is a silent copy with a correct result; the assertion and copy counters in `trama_bench` make it visible.
 8. **Directives stay coarse.** Fine choices belong to a bounded, cached search in `trama_bench`.
 9. **A plan is never needed.** An implementation may ignore every plan and still be correct.

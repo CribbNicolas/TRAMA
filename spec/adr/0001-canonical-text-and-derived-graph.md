@@ -17,10 +17,11 @@ Darklang dropped its structured editor, which was about half its code (annex A �
 
 1. **Canonical text in Git is the source of truth.** One file per namespace, definitions in canonical order, one format produced by a formatter with no options.
 2. **The typed graph is derived from that text.** It is an index addressed by hash, kept out of Git and rebuilt from the text at any time. It is never edited on its own, so it cannot drift and needs no drift check.
-3. **Agents read and write only through the tools**, and the tools rewrite the text. People read, review and merge text with the tools they already have. Text changed by hand or by a merge is checked by the same core before it counts.
-4. **Identity is a structural hash per definition**, as in Unison: dependencies enter by their hash and names are left out. It keys the caches of checking, law results and measurements.
-5. **The unit of change is the whole definition.** Zero drifted from node-level operations to whole-function replacement within a week (annex A §1.1).
-6. **Every write carries the hash it was based on.** A stale or ill-typed write changes nothing.
+3. **Agents normally read and write through the tools**, and the tools rewrite the text. People read, review and merge text with the tools they already have, and a coding agent that edits the files with its own tools is a supported path, not a violation: agents carry file tools and will use them. `trama check --fix` brings any text back to canonical form by deriving its derived parts again; it is the merge driver for `.trama` files and a step of continuous integration.
+4. **A definition has two hashes, and its name is in both.** The self hash covers the name, the elaborated body and the signatures of what it uses; `base` compares it, so editing a helper does not make its callers stale. The deep hash also covers what it uses, transitively, and keys the caches of checking, law results and measurements. Definitions that refer to each other are hashed as a group (TRAMA-02 §1).
+5. **The meaning of a file does not depend on the rest of the graph.** Canonical text writes names of the same namespace and of the prelude short, and every other name qualified (TRAMA-02 §2).
+6. **The unit of change is the whole definition.** Zero drifted from node-level operations to whole-function replacement within a week (annex A §1.1).
+7. **Every write carries the hash it was based on.** A stale or ill-typed write changes nothing.
 
 ## Alternatives rejected
 

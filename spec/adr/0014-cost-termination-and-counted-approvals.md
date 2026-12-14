@@ -18,7 +18,7 @@ v0.1 learns what code costs by running it: a step budget stops a run (T7001) and
 4. **`diverge` is an inferred effect.** A function has no `diverge` when it has no `while`, iterates only finite values, and has no recursion or only recursion that is structural on a declared recursive type. Nothing is rejected and nothing is annotated. `for x in xs` iterates the value `xs` had on entry.
 5. **Pure means no effects, `diverge` included.** Reordering and dropping in class B plans apply to stages that are pure in this sense. The host's policy treats `diverge` like any scope.
 6. **A dry run reports a bound on the calls to each writing tool** when decision 2 can derive one from the script (`slack.post at most len(issues)`), and `no bound` otherwise.
-7. **An approval carries a count.** The form asks for the highest number of calls to each writing tool, with the host's default filled in. The count is sealed with the approval, and the executor stops the run before the call that would exceed it (T7004). A policy can allow a scope up to a count and ask above it.
+7. **A run has a cap on the calls to each tool**, set by the host's policy; the form shows it and lets the person lower it. The cap is sealed with the approval, and the executor stops the run before the call that would exceed it (T7004). The derived bound of decision 6 is shown next to it and never replaces it: a bound such as `len(issues)` is as large as whoever controls the data makes it.
 
 ```text
 saved reports.overdue : ([Invoice], [Payment]) -> [Invoice]  pure  @7be2  (was @19f0)

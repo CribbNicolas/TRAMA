@@ -27,11 +27,3 @@ law shop.top_of_empty() = top([], 3) == []
 
 law shop.top_ignores_unpaid(orders: [Order], n: Nat) =
   top(orders, n) == top(filter(orders, .status == Paid), n)
-
-// A plan changes how `top` is computed, never what it returns.
-plan shop.top {
-  orders: columns
-  filter, sum_by: simd
-  group_by: presized
-  self: par
-}

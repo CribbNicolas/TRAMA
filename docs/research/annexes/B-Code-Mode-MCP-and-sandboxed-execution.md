@@ -87,6 +87,17 @@ VERIFIED — https://code.claude.com/docs/en/code-mode.md
 - Permissions stay per tool call (rules and `PreToolUse` hooks under the usual tool names). In auto mode the classifier, in the page's words, "reviews the code, not each tool call", and it cannot see values computed at run time. An `ask` rule on `REPL` makes the user approve each piece of code, but the prompt does not show the code.
 - The JavaScript and its MCP calls run outside the OS sandbox; only shell commands are sandboxed. Foreground code stops after ten minutes.
 
+### 2.4 Pydantic Monty
+
+VERIFIED — https://pydantic.dev/articles/pydantic-monty (Samuel Colvin, 2026-02-27)
+
+- A Python interpreter written from scratch in Rust for code that agents write; it is neither CPython with restrictions nor Python compiled to WebAssembly.
+- No access by default to files, network or environment. The host registers the functions the code may call, and the interpreter calls back into the host (Python, Rust or JavaScript) at each one.
+- Optional type checking against supplied stubs before a run; the post gives 4.8 ms with it.
+- Execution state can be serialised in the middle of a run and resumed elsewhere.
+- Missing when the post was written: classes, `match`, context managers, most of the standard library, and third-party packages for good.
+- INFERRED: it is the nearest existing thing to TRAMA's stage 1a with a familiar language in place of a new one, which makes it the natural control arm of the evaluation. It has no effect manifest before a run and no provenance of values.
+
 INFERRED: three vendors converge on "code as the plan". In all three, which tools a script will touch is discovered while it runs, and a reviewer (person or classifier) is shown code, not a manifest. That is the gap ADR-0005 targets.
 
 ---

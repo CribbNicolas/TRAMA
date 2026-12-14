@@ -6,7 +6,7 @@ Every block tagged `trama` in this repository is parsed by `tools/check_examples
 
 ## 1. General shape
 
-A program is a set of named definitions: `fn`, `type`, `law`, `plan` and `tool`. There is no file header, no `import` and no order among definitions. The text an agent sends to `trama_put` holds one or more definitions; a script for `trama_run` holds statements and, when needed, local definitions ([TRAMA-03](TRAMA-03-MCP-Surface.md)).
+A program is a set of named definitions: `fn`, `type`, `law` and `tool`, and `plan` from stage 3 (TRAMA-02 §7; until then the word is reserved and a plan is refused). There is no file header, no `import` and no order among definitions. The text an agent sends to `trama_put` holds one or more definitions; a script for `trama_run` holds statements and, when needed, local definitions ([TRAMA-03](TRAMA-03-MCP-Surface.md)).
 
 Every construct starts with a keyword or with `name =`, and the parser decides in one pass with two tokens of lookahead (§11).
 
@@ -361,5 +361,12 @@ For the creator to decide before the grammar is accepted:
 8. **A conditional value without braces.** `if c { a } else { b }` takes 9 tokens and `if c then a else b` takes 6 (annex D §8). The braced form would stay for statements.
 9. **One-word names in the prelude.** A name with an underscore (`group_by`, `sum_by`, `to_str`) takes two tokens, or three in one of the tokenizers measured; a single common word takes one (annex D §8). The prelude is not fixed yet, and every name in it should be measured.
 10. **Parameters that share a type.** `fn add(a, b: Float)` takes 12 tokens against 14 for `fn add(a: Float, b: Float)`. It is a second way to write the same thing.
+11. **`let` for an immutable binding.** Today `name = expr` binds and `var name = expr` declares a variable. A bare `name = expr` looks like an assignment in Python and means the opposite; `let` costs one token and has the meaning Rust and Swift give it. `let` is also the first thing the probes show models writing.
+12. **The precedence of `fail`.** Today it binds like a unary operator, so `fail a + b` is `(fail a) + b`. It should bind like `return`.
+13. **Forms the semantics needs and the grammar lacks** (TRAMA-02 §3): the type of a binding (`name: T = expr`) and of a lambda parameter, the `where` clause as input, a form that turns a failure into a value, strings that hold braces and quotes, named arguments on calls to tools ([ADR-0017](adr/0017-the-catalogue.md)).
+14. **Forms that parse and mean something else.** `"${name}"` keeps the `$`; a line that starts with `-` after a split expression is a new statement; `x.f(a)` is a field access followed by a call. Each becomes an error with a fix, or an accepted spelling ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)); the second is caught by T2007 once a checker exists.
+15. **The grammar and `tools/check_examples.py` disagree in places**: the checker restores its position in one rule, accepts a pipeline after `catch` and an index after a stage, and the EBNF defines `target` twice and never defines the conditional expression. They are reconciled before stage 1a, with the checker's behaviour on the canonical examples as the starting point.
+
+Items 3, 4, 8, 9, 10 and 11 are decided by the census of stage 0.5 ([docs/eval](../docs/eval/README.md)).
 
 Measured and dropped: a projection without indentation. Formatting is about a quarter of the input tokens in brace languages (annex A §3.2), but on TRAMA's own examples removing all indentation saves about 4% (annex D §7): the tokenizers measured charge at most one token for the indentation of a line, whatever its depth.

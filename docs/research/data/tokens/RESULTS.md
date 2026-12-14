@@ -139,9 +139,9 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 
 | Variant | Characters | o200k_base | cl100k_base | claude-legacy |
 |---|---:|---:|---:|---:|
-| spec/examples, comments removed | 2724 | 859 | 851 | 992 |
-| the same, leading indentation removed | 2592 | 822 | 811 | 992 |
-| the same, blank lines removed too | 2569 | 821 | 810 | 969 |
+| spec/examples, comments removed | 2482 | 775 | 771 | 901 |
+| the same, leading indentation removed | 2368 | 747 | 740 | 901 |
+| the same, blank lines removed too | 2348 | 746 | 739 | 881 |
 
 ### lexemes: a symbol and the word NERD uses for it, each after one space
 
@@ -234,7 +234,7 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 |---|---|---|
 | an example law, value written by the author | `law shop.top_example() = top(shop.sample(), 2) == [(CustomerId("ana"), 120.0), (CustomerId("luz"), 80.5)]` | 37/36/38 |
 | an example law, value left to the tool | `law shop.top_example() = top(shop.sample(), 2) == ?` | 15/16/18 |
-| one read per element, TRAMA | `let cs = issues \|> map(i => github.comments(repo, i.number))` | 15/15/20 |
+| one read per element, TRAMA | `cs = issues \|> map(i => github.comments(repo, i.number))` | 14/14/19 |
 | one read per element, TypeScript | `const cs = await Promise.all(issues.map((i) => github.comments({ repo, number: i.number })));` | 24/24/28 |
 | one read per element, Python | `cs = await asyncio.gather(*(github.comments(repo, i.number) for i in issues))` | 19/19/22 |
 | a rewrite of every call | `{"op":"rewrite","from":"shop.top(?o, ?n)","to":"shop.top(?o, ?n, Desc)"}` | 29/28/31 |

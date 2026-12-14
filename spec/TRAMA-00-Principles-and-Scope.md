@@ -1,18 +1,24 @@
 # TRAMA-00 — Principles and scope
 
-Revised: 2026-12-13 · Status: **proposed**. Authority: decisions of the creator. This document fixes what TRAMA is, what it is not, in which order its qualities are prioritised and what is still undecided. Nothing here is accepted until the creator accepts the ADRs it points to.
+Revised: 2026-12-14 · Status: **proposed**. Authority: decisions of the creator. This document fixes what TRAMA is, what it is not, in which order its qualities are prioritised and what is still undecided. Nothing here is accepted until the creator accepts the ADRs it points to.
 
 ## What it is
 
 TRAMA is a general-purpose typed language, and its toolchain, for programs that **AI agents write and people review**.
 
-- The source of truth is canonical text in Git. Agents never edit files: they read and change the program through five MCP tools, over a typed graph derived from that text ([ADR-0001](adr/0001-canonical-text-and-derived-graph.md), [ADR-0007](adr/0007-fixed-stateless-mcp-surface.md)).
+- The source of truth is canonical text in Git. Agents read and change the program through a small fixed set of MCP tools, over a typed graph derived from that text; a file edited by hand or by another tool is brought back to canonical form by one command ([ADR-0001](adr/0001-canonical-text-and-derived-graph.md), [ADR-0007](adr/0007-fixed-stateless-mcp-surface.md)).
 - An agent writes a short form in a familiar syntax; the formatter saves the elaborated text, with everything the compiler derived written out ([ADR-0002](adr/0002-familiar-single-pass-syntax.md), [ADR-0003](adr/0003-short-input-elaborated-canonical-text.md)).
-- What a function computes is separate from how it runs. The logic has value semantics, with no pointers and no collector; a `plan` chooses layout, vectorisation and parallelism and cannot change a result ([ADR-0004](adr/0004-value-semantics-and-plans.md)).
+- What a function computes is separate from how it runs. The logic has value semantics, with no pointers and no collector. From stage 3 on, a `plan` chooses layout, vectorisation and parallelism and cannot change a result ([ADR-0004](adr/0004-value-semantics-and-plans.md)).
 - Effects are inferred and visible in every type. External MCP tools are typed functions pinned by a hash of their interface, so a script's type says what it can touch before it runs ([ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md)).
 - Properties (`law`) are part of the program, run on every change and cached by content hash ([ADR-0006](adr/0006-laws-as-part-of-the-program.md)).
 
-The same language serves two uses: short scripts that call tools (the role TypeScript plays in today's Code Modes) and programs that have to be fast.
+The language is meant for two uses: short scripts that call tools (the role TypeScript plays in today's Code Modes) and programs that have to be fast. They are built in that order, and the second is not started until the first has been measured: a script does not need speed and a fast kernel does not need approvals, so nothing in stages 1 and 2 may depend on stage 3.
+
+## The thesis, and how it can fail
+
+TRAMA rests on one claim that can be tested: **an agent solves tasks at a lower total cost, with the same success, when it writes TRAMA through TRAMA's tools than when it writes a language it already knows through the same tools.** The second half matters. Most of what has been measured so far is a property of the tools and of their answers, not of the notation (annex D §11), and a new language starts with a measured handicap: frontier models spend about 1.3 times the output tokens of Python in a less familiar language at equal accuracy (annex A §3.3).
+
+So the first things built are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of what models write on a first attempt, which needs only the parser that exists today, and a comparison against a control arm that gives the same tools and the same answers over a checked subset of an existing language. If TRAMA does not beat that arm, the tools and the checks are kept and the language is not built.
 
 ## What it is not
 
@@ -27,10 +33,11 @@ The same language serves two uses: short scripts that call tools (the role TypeS
 1. **Cost per solved task.** Tokens in and out, turns and wall-clock time, measured on whole trajectories ([docs/eval](../docs/eval/README.md)).
 2. **Performance of the resulting program.** Measured, with the unplanned version as the reference.
 3. **Determinism and verifiability.** The same inputs give the same result on any machine and under any plan; every claim the toolchain makes can be re-run.
-4. **Safety by construction.** No ambient effects, pinned tools, bounded execution, approvals the model cannot give itself.
-5. **A small core.** One way to do each thing, and a reference that fits in a context window.
+4. **A small core.** One way to do each thing, and a reference that fits in a context window.
 
 When two priorities clash the lower number wins, and the decision is recorded in an ADR.
+
+**Safety is not in the ranking: it is a floor.** No saving in tokens or time is traded against the invariants of [TRAMA-04](TRAMA-04-Threat-model.md): no ambient effects, tools resolved only through the catalogue, bounded execution, approvals the model cannot give itself or word, and nothing that came from a tool shown to the model unless a script returned it.
 
 ## Core and host
 
@@ -43,25 +50,27 @@ When two priorities clash the lower number wins, and the decision is recorded in
 | Plans: legality checks, differential oracle | Budgets: steps, time, output |
 | Reference executor, later native back ends | Providers of each effect: clock, randomness, tool calls |
 | Diagnostics with stable codes and fixes | Transport, authentication, hosting |
-| The five MCP tools and the command line | The cost of each tool observed in real use |
+| The MCP tools and the command line | The cost of each tool observed in real use |
 
 ## Stages
 
-| Stage | What exists at the end | Decided by |
+| Stage | What exists at the end | What it has to show before the next one starts |
 |---|---|---|
-| 0. Specification | This repository: a grammar that parses its own examples, semantics, the MCP surface, the ADRs and the research behind them | The creator accepting or rejecting the ADRs |
-| 1. Core for scripts | Parser, formatter, types and effects, a reference executor with a step budget, `find`, `view`, `put`, `run`, policy and approval. Usable as a Code Mode | [ADR-0008](adr/0008-implementation-and-back-end.md) |
-| 2. Laws | Generators, shrinking, cache by hash, stored counterexamples | Stage 1 measured |
-| 3. First native back end and `bench` | Representation directives, deterministic counters, reasons for missed optimisations | Stage 2 measured |
-| 4. Reordering and tuning | `simd`, `par`, `approx`, a bounded search of plans | Stage 3 measured |
+| 0. Specification | This repository: a grammar that parses its own examples, semantics, the MCP surface, the ADRs and the research behind them | — |
+| 0.5 Census | Nothing new is built. Models from three vendors write TRAMA for a fixed set of prompts, with and without the reference, and `tools/check_examples.py` parses what they write | First-attempt validity, and the errors by construct. It settles the open syntax questions (TRAMA-01 §12) and the first accepted spellings ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)) |
+| 1a. Scripts | A parser, a type and effect checker for scripts, a reference evaluator with a step budget, `trama_run` with kept bindings, typed stubs over a recorded tool world, policy as a static table, and the control arm of the evaluation | The decision rule of [docs/eval](../docs/eval/README.md): TRAMA against the same tools over a subset of an existing language |
+| 1b. Definitions | The store and the formatter, `trama_find`, `trama_view`, `trama_put` with `rewrite`, the catalogue ([ADR-0017](adr/0017-the-catalogue.md)), approval | Definition tasks against the baselines |
+| 2. Laws | Generators, shrinking, cache by hash, stored counterexamples | Whether laws find more bugs than they cost |
+| 3. First native back end, plans and `trama_bench` | Representation directives, deterministic counters, reasons for missed optimisations | Performance tasks |
+| 4. Reordering and tuning | `simd`, `par`, `approx`, a bounded search of plans | — |
 
-Each stage is measured with the evaluation suite before the next one starts. A stage that does not lower the cost per solved task against the baseline is a reason to stop and revisit the ADRs, not to continue.
+Each stage is measured before the next one starts. A stage that does not pass is a reason to stop and revisit the ADRs, not to continue. Stage 0.5 needs no decision about the implementation; stage 1a needs [ADR-0008](adr/0008-implementation-and-back-end.md).
 
 ## What the design rests on
 
 - A non-text source of truth has been tried and abandoned. Zero moved from canonical text to a binary graph and re-admitted text edits four days later; Unison made a store work at the price of building its own version control, hosting and review (annex A §1.1, §4).
 - A less familiar language costs frontier models about 1.3 times the output tokens of Python at equal accuracy (measured on OCaml), and the extra is spent on repeated compile failures, identical re-emissions and polishing after success (annex A §3.3). A language absent from training should expect more. The surface is designed against those three behaviours.
-- Effects and capabilities are the idea most agent-oriented languages share. Tools pinned by a hash of their interface were found in none of the projects surveyed, and nothing in MCP pins a tool definition (annex A §6.1, annex B §4.3).
+- Effects and capabilities are the idea most agent-oriented languages share. Tools pinned by a hash of their interface were found in none of the languages surveyed, and nothing in MCP pins a tool definition; wrappers and scanners that block a changed tool exist outside the protocol (annex A §6.1, annex B §4.2 and §4.3).
 - Every system that promises a result-preserving schedule gets there by restricting what a program can observe (annex C §2.4). TRAMA states the promise by class and says which level applied.
 - In the studies found, a condensed profile helped a model more than a bare timing, and the compiler's reason for a missed vectorisation turned failed attempts into successful ones (annex C §6).
 
@@ -76,3 +85,5 @@ No surveyed project combines a derived graph interface, short input with elabora
 5. Whether stage 1 is built as the execution layer of a tool hub from the start. It decides how much of the right column above is specified here.
 6. Each proposal of the second round, [ADR-0009](adr/0009-provenance-of-tool-data.md) to [ADR-0016](adr/0016-other-languages-and-a-public-corpus.md). They extend the first eight and none of them is in the v0.1 texts yet; each lists the changes it would make. [The second round](../docs/research/02-Second-round.md) §9 proposes an order.
 7. The terms under which the conformance corpus is published (ADR-0016 decision 3). The repository is under the Apache License 2.0.
+8. The numbers of the decision rule in [docs/eval](../docs/eval/README.md): the cost ratio and the success margin at which the language continues, and the ones at which it stops.
+9. Whether a `let` keyword replaces the bare `name = expr` for an immutable binding (TRAMA-01 §12). The census of stage 0.5 measures it; the choice is the creator's.

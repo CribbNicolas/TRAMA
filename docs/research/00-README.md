@@ -14,6 +14,7 @@
 | [Annex G — Editing, reading and running code as an agent](annexes/G-Edits-context-and-code-actions.md) | Edit formats and their failures; codemods and migrations done with models; code as the action; state between calls; repository maps; prompt caching; incremental computation and replay; what a reviewer is given | Current |
 | [Annex H — Cost before running, other ecosystems, bootstrapping](annexes/H-Static-cost-targets-and-bootstrapping.md) | Static resource analysis; termination and totality; compilers with several targets and the component model; how a language unseen in training gets used; what made a notation universal | Current |
 | [References for annexes A to C](references-A-C.md) | Authors, year, title, venue and URL of every work those annexes cite, as each source states them | Current |
+| [Habit probes](data/census/README.md) | Fifty-four forms that other languages make habitual, and what the parser does with each: a seed for the census | Regenerated when the grammar changes |
 | [Token measurements](data/tokens/RESULTS.md) | The output of `tools/measure_tokens.mjs`, with the samples next to it | Regenerated when a sample changes |
 
 ## Conventions

@@ -1,0 +1,3 @@
+fn total(xs: [Order]) = xs |> map(.total) |> sum
+fn avg(xs: [Order]) = (xs |> map(.total) |> sum) / len(xs)
+fn avg2(xs: [Order]) = xs |> map(.total) |> sum / len(xs)

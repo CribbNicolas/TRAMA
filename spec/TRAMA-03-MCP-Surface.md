@@ -2,14 +2,14 @@
 
 Revised: 2026-12-14 · Status: **v0.1 proposed**, pending acceptance by the creator. Based on annexes [A](../docs/research/annexes/A-Languages-for-agents.md), [B](../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) and [D](../docs/research/annexes/D-NERD-and-token-measurements.md).
 
-This is the only interface through which an agent reads, writes, runs and measures a TRAMA program.
+This is the interface through which an agent reads, writes and runs a TRAMA program. The command line offers the same operations over the same core, and a file changed outside both is brought back by `trama check --fix` (TRAMA-02 §1).
 
 ## 1. Principles
 
-1. **Five tools, always the same.** `trama_find`, `trama_view`, `trama_put`, `trama_run`, `trama_bench`. The surface does not grow with the program or with the catalogue of external tools: what grows is discovered through `trama_find`.
+1. **Four tools, always the same.** `trama_find`, `trama_view`, `trama_put`, `trama_run`; a fifth, `trama_bench`, joins them at stage 3 (§3.5). Stage 1a serves `trama_run` alone (TRAMA-00). The surface does not grow with the program or with the catalogue of external tools: what grows is discovered through `trama_find`.
 2. **Stateless.** On MCP `2026-07-28` there are no sessions. Every call is a function of the graph and its arguments. What survives between calls is the graph and explicit handles with a stated lifetime (§4.3).
 3. **The result is compact text.** The tools declare no `outputSchema` and return no `structuredContent`: the reader is a model, and every token of an answer is paid again on every turn. On three answers of `trama_put` the text takes 30% to 41% fewer tokens than the same content as compact JSON, and 54% to 62% fewer than indented JSON (annex D §6). The JSON shape of each result exists, lives in `results.schema.json`, and is what the command line emits with `--json` for programs and continuous integration ([ADR-0007](adr/0007-fixed-stateless-mcp-surface.md)).
-4. **Every answer is enough for the next step.** The answer to `trama_put` carries the saved signatures, the diagnostics with their fixes and the result of the laws, so no lookup is needed between two edits. In Zero's own measurements, lookup tools made a model's edits to machine code slower in 11 of 12 model and effort pairs, each lookup being one more round trip (annex A §1.5; one day of exploratory runs, harness unpublished).
+4. **Every answer is enough for the next step.** The answer to `trama_put` carries the saved signatures, the diagnostics with their fixes and the result of the laws, so no lookup is needed between two edits. Each lookup is one more round trip. The one measurement found, Zero's, has lookup tools slowing edits in 11 of 12 model and effort pairs, but it is one day of exploratory runs on edits to machine code with an unpublished harness (annex A §1.5); the rule here is an inference to be tested by counting lookups per edit (docs/eval).
 5. **A diagnostic is data, not an error.** A program that does not type-check returns a normal result with its diagnostics. `isError: true` is kept for misuse of a tool: invalid arguments or an expired handle.
 6. **The model does not grant itself effects.** What a script may touch is decided by the host's policy and, when needed, by the person; never by an argument the model fills in (§5).
 7. **Deterministic order and bounded output.** Every list comes out in the same order every time and paginated; every output has a cap.
@@ -19,9 +19,9 @@ This is the only interface through which an agent reads, writes, runs and measur
 
 | Piece | When it loads | Measured size |
 |---|---|---|
-| Definitions of the five tools | At start, or on demand if the client defers tools | 1,431 tokens |
-| Server instructions | At start | 842 tokens, 3,417 characters |
-| Syntax reference (`trama://reference`, the `trama-syntax` skill) | On demand | 2,329 tokens |
+| Definitions of the four tools | At start, or on demand if the client defers tools | 1,265 tokens |
+| Server instructions | At start | 839 tokens, 3,342 characters |
+| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,195 tokens, before the prelude signatures are added |
 
 Measured on 2026-12-14 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
 
@@ -36,7 +36,7 @@ The reference is to be generated from the compiler's own tables, so that it alwa
 | Argument | Type | Description |
 |---|---|---|
 | `query` | text, required | A name or prefix (`shop.`), a type shape (contains `->`) or words |
-| `kind` | `any` `fn` `type` `law` `plan` `tool` | Filter. Default `any` |
+| `kind` | `any` `fn` `type` `law` `tool` | Filter. Default `any` |
 | `limit`, `cursor` | integer, text | Pagination. Default 20 results |
 
 It returns one signature line per result, best first, with the first line of its documentation:
@@ -56,23 +56,24 @@ For an external tool, `trama_find` and `trama_view` show the curated signature, 
 
 | Argument | Type | Description |
 |---|---|---|
-| `ref` | text, required | A qualified name, a unique short name or `@hash` |
+| `ref` | text, required | Qualified or unique short names separated by spaces, or `@hash`; `reference` for the syntax reference with the prelude; a diagnostic code for its explanation |
 | `detail` | `sig` `body` `full` `deps` `uses` `laws` | Which projection to return (TRAMA-02 §9). Default `sig` |
 
-`sig` costs one line. `body` is asked for only to change the definition.
+`sig` costs one line. `body` is asked for only to change the definition. The reference and the explanations of diagnostics are served here because not every client exposes resources to the model (§6).
 
 ### 3.3 `trama_put`: write
 
 | Argument | Type | Description |
 |---|---|---|
-| `code` | text | One or more `fn`, `type`, `law` or `plan` definitions |
+| `code` | text | One or more `fn`, `type` or `law` definitions |
 | `fix` | text | A fix handle from an earlier diagnostic (§4.3) |
+| `draft` | text | The draft handle of a `not saved` answer. With `code`, the definitions sent replace those of the draft and the whole is checked again |
 | `ops` | list | `{op: "rename", name, to}` or `{op: "delete", name}` |
 | `base` | map of name to hash | The hash each definition had when it was read |
 | `check_only` | boolean | Checks and reports without saving |
 | `strict` | boolean | Also refuses to save when a law fails |
 
-Exactly one of `code`, `fix` or `ops` is given. The unit of change is the whole definition; there are no edits to parts of one.
+One of `code`, `fix` or `ops` is given, and `draft` may go with `code`. The unit of change is the whole definition; there are no edits to parts of one.
 
 A call is a **transaction**:
 
@@ -82,7 +83,7 @@ A call is a **transaction**:
 4. The definitions are saved in canonical form and the text in Git is rewritten.
 5. The laws whose dependencies changed are run; the rest come from the cache.
 
-A change of signature that breaks its users does not go in alone: the answer lists each broken definition with its diagnostic, and the agent sends them together in one call.
+A change of signature that breaks its users does not go in alone: the answer lists each broken definition with its diagnostic and the source line it points at, and the agent sends the corrected callers with the draft handle, so that nothing already sent is sent again.
 
 Saved:
 
@@ -117,9 +118,11 @@ Not saved because it breaks dependents:
 ```text
 error T8002 shop.top changing its signature breaks 2 definitions
   reports.monthly 3:14 T3001 expected Nat, found Int
+    | best = shop.top(orders, limit)
   billing.remind 8:9 T3001 expected Nat, found Int
-  send them in the same call, or keep the signature
-not saved
+    | for (c, total) in shop.top(due, count) {
+  send them with draft d7f2, or keep the signature
+not saved  draft d7f2
 ```
 
 Sent again with the content it already had:
@@ -161,7 +164,7 @@ used 1840 steps, 912 ms, github.issues x1, slack.post x20
 | `invalid` | It does not type-check; the diagnostics follow |
 | `denied` | The policy or the person refused an effect; nothing ran |
 | `needs_approval` | Some effects need approval and the client cannot ask (§5) |
-| `failed` | It ended with an unhandled failure; the failure value follows |
+| `failed` | It ended with an unhandled failure; the failure value follows, as its type and size only when it derives from a tool (TRAMA-02 §5) |
 | `panicked` | A panic (T7002), with the place and the values in view |
 | `budget_exceeded` | The budget of steps, time or output ran out (T7001) |
 
@@ -174,9 +177,13 @@ used 1840 steps, 912 ms, github.issues x1, slack.post x20
 6 more rows
 ```
 
+**Every status says what happened outside.** `failed`, `panicked` and `budget_exceeded` carry the same `used` line as `complete`, with each tool call that completed and the position of the one that did not, so the model knows which writes exist before it sends a corrected script.
+
 Intermediate data stays in the executor. The model receives only the final value, cut at the cap, and a summary of what was called. Results of external tools are untrusted data: they are never interpreted as instructions and never copied into the answer unless the script returns them.
 
-### 3.5 `trama_bench`: measure and tune
+### 3.5 `trama_bench`: measure and tune (stage 3)
+
+Not part of the surface of stages 1 and 2: its definition is kept in `spec/mcp/stage3-tools.json`, and it is served when a back end that optimises exists.
 
 | Argument | Type | Description |
 |---|---|---|
@@ -206,7 +213,7 @@ hint   `sort_desc |> take(n)` sorts everything: use `top_k(n)`     fix fx81d1
 
 A hint that changes the code, like the last one, is a substitution of an algorithm: it is applied as an ordinary change and checked by the laws, never through a plan.
 
-`trama_bench` is part of the surface from v0.1, but it only makes full sense with an executor that optimises. Until then it measures the unplanned version and reports every directive as not applied ([ADR-0008](adr/0008-implementation-and-back-end.md)). A long measurement is returned as a task (annex B §3.4), not as a blocked call.
+A long measurement is returned as a task (annex B §3.4), not as a blocked call.
 
 ## 4. Diagnostics
 
@@ -239,11 +246,14 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | T2002 | Unknown name; lists the closest names with their signatures |
 | T2004 | An immutable name is bound again |
 | T2006 | A binding that is never read |
+| T2007 | The value of an expression statement is dropped; the fix binds it |
+| T2008 | A lambda assigns to a variable of the function around it |
 | T2010 | The pin of an external tool no longer matches its interface |
 | T3001 | Incompatible types |
 | T3005 | Non-exhaustive `match`; lists the missing cases |
 | T3009 | A leading-dot lambda where a value was expected |
 | T3010 | The written return type differs from the derived one |
+| T3011 | An empty list or map whose element type nothing determines |
 | T3020 | Typed hole: expected type and candidates. Level `hole` |
 | T4001 | An effect outside the written row |
 | T4002 | An effect denied by the policy |
@@ -251,6 +261,8 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | T5001 | A law with effects |
 | T5002 | A law that fails, with the smallest counterexample |
 | T5003 | A vacuous law: `implies` discards nearly every input |
+| T5005 | A law parameter of a type that is not generated in v0.1 |
+| T6000 | A `plan` definition before stage 3 |
 | T6001 | The plan names a target that does not exist |
 | T6002 | A directive that cannot be applied to that target |
 | T6003 | The directive would change the result without `approx` |
@@ -260,7 +272,9 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | T8001 | Stale `base` |
 | T8002 | The change breaks dependent definitions; lists them |
 
-Every code has its long explanation at `trama://diagnostics/{code}` and at least one case in the corpus that triggers it.
+Every code has its long explanation, served by `trama_view` with the code as `ref`, and at least one case in the corpus that triggers it.
+
+**Forms from other languages get their own codes.** A construct that is valid elsewhere and not here (`let`, a ternary, `and`, `${name}`, a method call on a value) is reported under a T1xxx code of its own that names the TRAMA form and carries a fix. The first list comes from the probes in `docs/research/data/census` and the rest from the census ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)).
 
 ### 4.3 Fix handles
 
@@ -299,7 +313,8 @@ When an effect is set to "ask" and the client declared `elicitation`, `trama_run
 
 The client shows the form to the person and repeats the same call with `inputResponses` and the same `requestState`. With `accept` the script runs; with `decline` or `cancel` the result is `denied` and nothing ran.
 
-- **`requestState` is sealed** with authenticated encryption and carries the principal, an expiry of minutes, the digest of `code`, the approved effect row and the pins of the tools the script calls. If anything does not match it is rejected: the approval is valid for that exact script and that exact manifest, not for another.
+- **`requestState` is sealed** with authenticated encryption and carries the principal, an expiry of minutes, the digest of every argument of the call, the digest of the dialog as it was rendered, the approved effect row, the pins of the tools the script calls, the versions of the policy and of the catalogue, and a nonce that the host consumes. If anything does not match it is rejected: the approval is valid once, for that exact call and that exact manifest.
+- **The dialog has a fixed grammar.** Its text is built by the checker from the manifest. Nothing the model wrote appears in it except literals that reach a tool, which are shown as literals, escaped and cut at a fixed length ([TRAMA-04](TRAMA-04-Threat-model.md) I4).
 - **If the client did not declare `elicitation`**, or nobody is there to answer, the server does not ask: it answers `needs_approval` with the list of effects. Only the policy configured on the server side can allow them.
 - **There is no `grant` argument.** If the model could pass the list of allowed effects, it would be approving itself.
 
@@ -309,8 +324,10 @@ Approving one particular call with its actual arguments, or a script that outliv
 
 | URI | Content |
 |---|---|
-| `trama://reference` | The syntax reference by examples: the same text as the `trama-syntax` skill |
-| `trama://diagnostics/{code}` | Cause, fix and example of a code |
+| `trama://reference` | The syntax reference by examples, with the signatures of the prelude: the same text as the `trama-syntax` skill and as `trama_view` with ref `reference` |
+| `trama://diagnostics/{code}` | Cause, fix and example of a code: the same text as `trama_view` with the code as ref |
+
+Resources are a second way in, for clients that expose them. Nothing a model needs is reachable only as a resource.
 
 ## 7. Open
 

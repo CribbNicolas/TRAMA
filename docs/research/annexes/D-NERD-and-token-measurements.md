@@ -121,7 +121,7 @@ The text takes 30% to 41% fewer tokens than compact JSON and 54% to 62% fewer th
 
 ## 7. What formatting costs in TRAMA
 
-The four canonical examples in `spec/examples`, with comments removed: 859 tokens. With all leading indentation removed: 822, which is 4% fewer. With blank lines removed as well: 821 (MEASURED; with the legacy Claude tokenizer indentation costs nothing and blank lines 2%).
+The four canonical examples in `spec/examples`, with comments removed: 775 tokens. With all leading indentation removed: 747, which is 4% fewer. With blank lines removed as well: 746 (MEASURED; with the legacy Claude tokenizer indentation costs nothing and blank lines 2%).
 
 The reason is in the tokenizers: in both OpenAI encodings a run of leading spaces is one token whatever its length, so indentation costs one token per indented line and nothing more for depth; the legacy Claude tokenizer charges nothing for it (MEASURED: `a⏎b` is 3 tokens and `a⏎    b` is 4 in both OpenAI encodings, 3 and 3 in the legacy Claude tokenizer).
 

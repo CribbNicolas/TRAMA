@@ -1,0 +1,1 @@
+let cs = issues |> map(i => github.comments(repo, i.number))
