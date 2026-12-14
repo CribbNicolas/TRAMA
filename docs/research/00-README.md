@@ -20,17 +20,9 @@
 
 - The annexes mark every claim **VERIFIED** (the primary source was fetched in that session and its URL is given) or **INFERRED** (reasoning, secondary sources or prior knowledge). Annex D adds **MEASURED** for counts produced by `tools/measure_tokens.mjs`. Each annex ends with what could not be verified.
 - Annexes A to C give sources inline; annexes E to H number them in a list at the end.
-- "KEDO annex F" and "KEDO annex G" are annexes of KEDO, linked below. They are not annexes F and G of this repository.
 - Figures were read from the fetched pages by an automated reader. **Check a number at its source before it enters an ADR.**
 - Annexes A to C were written before the v0.1 drafts of the specification. Where they name syntax or directives (`par: chunks`, `hash(presized)`, `layout: columns`), the specification is the authority.
 - The annexes feed the ADRs; each ADR names the sections it rests on.
-
-## Inherited from KEDO
-
-TRAMA follows the working method of [KEDO](https://github.com/Kaux-Studios/KEDO) and reuses two of its research annexes without repeating them:
-
-- [KEDO annex G — AI tooling](https://github.com/Kaux-Studios/KEDO/blob/main/docs/research/anexos/G-Herramientas-para-IA.md): MCP `2026-07-28`, client limits, skills, evidence on models and unfamiliar languages (§3.3), syntax choices for models (§4.1), machine-readable diagnostics (§4.2), the recommended tool list (§7).
-- [KEDO annex F — Performance and toolchain architecture](https://github.com/Kaux-Studios/KEDO/blob/main/docs/research/anexos/F-Rendimiento-y-arquitectura-del-toolchain.md), and the decisions that came out of it in [KEDO ADR-0007](https://github.com/Kaux-Studios/KEDO/blob/main/spec/adr/0007-arquitectura-del-toolchain.md): lexer, parser, tree, incremental checking, register machine, measurement.
 
 ## Not researched yet
 

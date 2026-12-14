@@ -69,7 +69,7 @@ No surveyed project combines a derived graph interface, short input with elabora
 
 ## Decisions the creator has to make
 
-1. The order of priorities 1 and 2. KEDO puts performance first.
+1. The order of priorities 1 and 2.
 2. Each ADR from 0001 to 0007: accept, reject or change.
 3. [ADR-0008](adr/0008-implementation-and-back-end.md), which is open: implementation language, first executor, and how a script pauses.
 4. The three syntax questions that most affect what models write: derived parts of a signature, `try` as a derived mark, and shadowing (TRAMA-01 §12).

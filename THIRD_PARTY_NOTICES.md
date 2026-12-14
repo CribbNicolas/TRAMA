@@ -17,7 +17,3 @@ Nothing else in this repository is copied from another project. The research ann
 `tools/count_tokens.mjs` and `tools/measure_tokens.mjs` load `js-tiktoken` and, optionally, `@anthropic-ai/tokenizer`. Both are installed on demand with `npm install --no-save` and are not part of this repository; each carries its own licence.
 
 `tools/check_repo.py` uses the Python package `jsonschema`, installed with `pip`.
-
-## Referenced
-
-[KEDO](https://github.com/Kaux-Studios/KEDO) is cited throughout and is not included. Its repository states its own terms.

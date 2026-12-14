@@ -1,14 +1,14 @@
 # ADR-0007 — A fixed, stateless MCP surface of five tools
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1, §3 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5, §3.3, §4.1 and §6.1; KEDO annex G §1 and §7.
+Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1, §3 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5, §3.3, §4.1 and §6.1; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §5 and §6.
 
 ## Context
 
-- **Every tool definition costs context on every turn**, and hosts without deferred loading pay for all of them (KEDO annex G §1.5). Cloudflare's server for its whole API keeps a constant footprint with two tools, `search` and `execute` (annex B §1.2).
+- **Every tool definition costs context on every turn**, and hosts without deferred loading pay for all of them: in one published example 58 tools from five servers cost about 55,000 tokens before any work (annex B §2.2). Cloudflare's server for its whole API keeps a constant footprint with two tools, `search` and `execute` (annex B §1.2).
 - **MCP `2026-07-28` has no sessions.** State between calls has to be an explicit handle (annex B §3.1).
 - **The length of the answer dominates.** In Zero's re-run, halving the reply mattered more than the level of the language, and lookup tools made edits to machine code slower in 11 of 12 model and effort pairs (annex A §1.5; exploratory, and measured on that one kind of edit).
 - **Models loop.** They re-emit identical code and keep polishing after success (annex A §3.3).
-- Other language servers for agents: Unison ships 16 tools, AILANG about five, KEDO nine; Zero had a command line only (annex A §6.1).
+- Other language servers for agents: Unison ships 16 tools and AILANG about five; Zero had a command line only (annex A §6.1).
 
 ## Decision
 
@@ -31,8 +31,8 @@ One deliberate departure from the specification: it says a tool that returns str
 - **One tool per operation**, as in Unison's sixteen. Clear, and every definition is paid for on every turn.
 - **Only `search` and `execute`**, with reading and writing as functions inside a script. The smallest footprint. Set aside for v0.1 because typed arguments and the hash guard are easier to get right as tools; left open in TRAMA-03 §7.
 - **Operations on nodes of the tree** (Zero 0.3). Zero moved back to whole functions within a week.
-- **Structured output with a schema**, as KEDO does. If a client forwards both the text and the structure the model pays twice, and no page read says which clients do (annex B §3.6).
-- **A language server first.** Agents converge on a few questions, not on an editor protocol (KEDO annex G §1.4).
+- **Structured output with a schema.** If a client forwards both the text and the structure the model pays twice, and no page read says which clients do (annex B §3.6).
+- **A language server first.** Agents do better with a few simple, compact actions than with a wide protocol (annex G §5.2).
 
 ## Consequences and risks
 

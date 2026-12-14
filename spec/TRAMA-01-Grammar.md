@@ -1,6 +1,6 @@
 # TRAMA-01 — Grammar v0.1
 
-Revised: 2026-12-14 · Status: **v0.1 proposed**, pending acceptance by the creator. Based on annexes [A](../docs/research/annexes/A-Languages-for-agents.md), [C](../docs/research/annexes/C-Performance-without-low-level-authoring.md) and [D](../docs/research/annexes/D-NERD-and-token-measurements.md), and on KEDO annex G (§3.3 and §4.1); principles in [TRAMA-00](TRAMA-00-Principles-and-Scope.md); decisions in [ADR-0002](adr/0002-familiar-single-pass-syntax.md) and [ADR-0003](adr/0003-short-input-elaborated-canonical-text.md). Semantics are in [TRAMA-02](TRAMA-02-Semantics.md). Complete examples are in [examples/](examples/).
+Revised: 2026-12-14 · Status: **v0.1 proposed**, pending acceptance by the creator. Based on annexes [A](../docs/research/annexes/A-Languages-for-agents.md), [C](../docs/research/annexes/C-Performance-without-low-level-authoring.md) and [D](../docs/research/annexes/D-NERD-and-token-measurements.md).
 
 Every block tagged `trama` in this repository is parsed by `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. The checker parses and does not type-check.
 
@@ -62,7 +62,7 @@ plan shop.top {
 | Qualified name | `name ('.' name)*`, as in `shop.top`. In an expression the dot is field access or qualification; resolution decides (TRAMA-02 §2) |
 | Integer | `[0-9][0-9_]*` |
 | Float | `[0-9][0-9_]* '.' [0-9][0-9_]*` with an optional exponent (`1.0e-5`). Not recognised after a `.`: `pair.0.1` is two tuple indexes |
-| Duration | An integer followed without a space by `ms`, `s`, `min`, `h` or `d` (`250ms`, `30min`, `30d`). One token; the same units as KEDO |
+| Duration | An integer followed without a space by `ms`, `s`, `min`, `h` or `d` (`250ms`, `30min`, `30d`). One token |
 | String | `"..."` with escapes `\" \\ \n \t \{ \} \u{XXXX}`. `{expr}` interpolates; in v0.1 the interpolated expression cannot contain quotes. No multi-line strings |
 | Boolean | `true`, `false` |
 | Typed hole | `?` or `?name` (§10) |
@@ -337,7 +337,7 @@ fn dedupe(users: [User]) -> [User] = users |> ?
 
 ## 11. A single-pass parser
 
-The grammar is meant for a recursive-descent parser with Pratt parsing for expressions and no backtracking, like KEDO's (KEDO ADR-0007, D1 and D2):
+The grammar is meant for a recursive-descent parser with Pratt parsing for expressions and no backtracking:
 
 - Every token carries a `newline_before` flag. The rule of §3 is one check in the operator loop: a token with the flag continues the expression only if it is in the continuation list and the parser is not inside `( )` or `[ ]`.
 - Two cover grammars. `( … )` followed by `=>` reinterprets the list just read as parameters; an expression followed by `=` or by a compound operator is reinterpreted as an assignment target. In both cases the shape is validated after it is read.
@@ -351,7 +351,7 @@ The grammar is meant for a recursive-descent parser with Pratt parsing for expre
 
 For the creator to decide before the grammar is accepted:
 
-1. **Derived parts of a signature.** Today the agent omits them and the formatter writes them (ADR-0003). The alternative is to require them on input, as "one way to do each thing" asks in KEDO.
+1. **Derived parts of a signature.** Today the agent omits them and the formatter writes them (ADR-0003). The alternative is to require them on input, as the fifth principle of TRAMA-00, one way to do each thing, would ask.
 2. **`try`.** Today a derived mark. The alternatives are no mark at all, or a mark the author must write (as in Zig and Swift).
 3. **Shadowing.** Today forbidden inside a function. The alternative is to allow `x = f(x)` as Rust does; it is a frequent habit of models, and T2004 comes with an automatic fix.
 4. **Leading `.field`.** The only abbreviation with a scope rule to remember. If the evaluation shows it causes errors, it goes and only the explicit lambda remains.

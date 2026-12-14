@@ -34,7 +34,7 @@ Darklang dropped its structured editor, which was about half its code (annex A ย
 - A rename is not free as in a pure store: it rewrites the text of every definition that mentions the name. Hashes do not change.
 - Merge conflicts happen in text, as usual. Canonical order and whole-definition changes keep them small.
 - Where a definition is stored is decided by its namespace, never by the agent.
-- The index has to be rebuilt fast. KEDO already does this per file, by hash and with early cut-off (KEDO ADR-0007, D4).
+- The index has to be rebuilt fast. Rebuilding by hash with early cut-off is established practice in build systems and in incremental compilers (annex G ยง7.1).
 
 ## Open
 

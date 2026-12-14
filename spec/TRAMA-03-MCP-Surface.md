@@ -1,6 +1,6 @@
 # TRAMA-03 — MCP surface v0.1
 
-Revised: 2026-12-14 · Status: **v0.1 proposed**, pending acceptance by the creator. Based on annexes [A](../docs/research/annexes/A-Languages-for-agents.md), [B](../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) and [D](../docs/research/annexes/D-NERD-and-token-measurements.md), and on KEDO annex G (§1, §4.2 and §7); decisions in [ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md) and [ADR-0007](adr/0007-fixed-stateless-mcp-surface.md). The exact definitions are in [mcp/tools.json](mcp/tools.json), the result shapes in [mcp/results.schema.json](mcp/results.schema.json) and the server instructions in [mcp/server-instructions.txt](mcp/server-instructions.txt). `tools/check_repo.py` checks all three.
+Revised: 2026-12-14 · Status: **v0.1 proposed**, pending acceptance by the creator. Based on annexes [A](../docs/research/annexes/A-Languages-for-agents.md), [B](../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) and [D](../docs/research/annexes/D-NERD-and-token-measurements.md).
 
 This is the only interface through which an agent reads, writes, runs and measures a TRAMA program.
 
@@ -13,7 +13,7 @@ This is the only interface through which an agent reads, writes, runs and measur
 5. **A diagnostic is data, not an error.** A program that does not type-check returns a normal result with its diagnostics. `isError: true` is kept for misuse of a tool: invalid arguments or an expired handle.
 6. **The model does not grant itself effects.** What a script may touch is decided by the host's policy and, when needed, by the person; never by an argument the model fills in (§5).
 7. **Deterministic order and bounded output.** Every list comes out in the same order every time and paginated; every output has a cap.
-8. **One core.** The command line and the MCP server are adapters over the same core, as in KEDO: nothing is implemented twice.
+8. **One core.** The command line and the MCP server are adapters over the same core: nothing is implemented twice.
 
 ## 2. What the model loads
 
@@ -222,7 +222,7 @@ A hint that changes the code, like the last one, is a substitution of an algorit
 - **Code**: stable, `T` and four digits, never reused. The first digit is the stage.
 - **Position** in the text sent in that call, which is the text the agent has just written.
 - **Message** in lowercase with no final period, identifiers in backticks. It always names what was found and what was expected.
-- **Notes**: what is valid at that place, bounded to ten items. It is the most useful fact for a correction (KEDO annex G §4.2).
+- **Notes**: what is valid at that place, bounded to ten items. In the one study that separated it, the expected type and the names valid at a hole were what a model's completion depended on most (annex F §5.2).
 - **Fixes** with applicability `safe`, `maybe_incorrect` or `has_placeholders`.
 
 Diagnostics come out ordered by definition and position, and are cut at 20 with a count of the rest.
@@ -318,5 +318,5 @@ Approving one particular call with its actual arguments, or a script that outliv
 2. **Discovery from inside a script.** Exposing `find` as a function inside `trama_run`, to search and call in one round trip, as Cloudflare's durable runtime does (annex B §7.12).
 3. **A label for each external tool.** Besides type and effects, keeping the cost observed in real use (calls, latency, tokens returned) and showing it in `trama_find`, to choose between alternatives.
 4. **Single-use approval.** `requestState` bounds replay with its expiry but does not guarantee one use; whether a server-side record of used approvals is needed has to be decided.
-5. **Fix safety.** The three applicability levels come from rustc, as in KEDO. Zero used a ladder by impact (format only, behaviour preserving, local edit, API changing, needs human review; annex A §1.3), which may suit unattended agents better.
+5. **Fix safety.** The three applicability levels come from rustc. Zero used a ladder by impact (format only, behaviour preserving, local edit, API changing, needs human review; annex A §1.3), which may suit unattended agents better.
 6. **The table of records.** TOON (annex D §6) writes the same table with a header `name[N]{fields}:` and leaves strings unquoted unless a quote is needed; on the measured sample it takes 202 tokens against 224 for the form of §3.4. Adopting its header and quoting rule would reuse a published format that models may already have seen; the cells would still be TRAMA literals, since TOON encodes the JSON data model and has no variants.

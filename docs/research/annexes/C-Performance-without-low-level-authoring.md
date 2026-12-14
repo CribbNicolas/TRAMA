@@ -3,7 +3,7 @@
 Date: 2026-12-13. Target: TRAMA, a general-purpose, performance-oriented language whose primary author is an AI agent.
 Claims are tagged **VERIFIED** (primary source fetched this session, URL given) or **INFERRED** (reasoning / secondary sources / prior knowledge).
 
-"Abstract-level" means only the abstract page was fetched. Figures were read by an automated reader: re-check a number at its source before it enters an ADR. This annex feeds ADR-0004 (value semantics, plans), ADR-0006 (laws, differential oracle) and ADR-0008 (back end), all "proposed". Lexer, parser and VM architecture: KEDO annex F.
+"Abstract-level" means only the abstract page was fetched. Figures were read by an automated reader: re-check a number at its source before it enters an ADR. This annex feeds ADR-0004 (value semantics, plans), ADR-0006 (laws, differential oracle) and ADR-0008 (back end), all "proposed".
 
 ---
 
@@ -197,7 +197,7 @@ The Rust crate's own microbenchmark shows about 4× on a large struct and nothin
 ### 6.3 What follows for `bench` (INFERRED)
 
 1. Return the condensed profile unasked: top stages by self share, named by definition. The ablation shows a summary beats a timing number, and an instruction to go profile does not help.
-2. Measure with something that does not flip. Deterministic VM counters (instructions, allocations, bytes copied because a value was shared) as the primary signal, cacheable by hash; wall-clock from a native build as a secondary signal with repetitions and a rank test, as KEDO ADR-0007 D10 already does.
+2. Measure with something that does not flip. Deterministic VM counters (instructions, allocations, bytes copied because a value was shared) as the primary signal, cacheable by hash; wall-clock from a native build as a secondary signal with repetitions and a rank test.
 3. Give reasons in the compiler's words: not vectorized because…, not reused because the value is still referenced at…, directive ignored because…. Missed-optimization reasons are the one fetched mechanism that turned a failed optimization into a successful model edit (VecTrans).
 4. Counter the documented failure modes: name the dominant hotspot first; report remaining headroom; run several generated sizes and shapes, not one workload; time pure functions, where caching between runs is impossible.
 
@@ -220,13 +220,12 @@ VERIFIED — https://home.cit.tum.de/~engelke/pubs/2403-cgo.pdf (CGO 2024; six b
 - VERIFIED — https://arxiv.org/pdf/2301.03982 : one WebAssembly runtime, three code generators, HPCG: single-pass 52 ms compile and 0.38 GFLOP/s; Cranelift 150 ms and 1.32; LLVM 2811 ms and 1.54. WebAssembly SIMD is 128-bit where native used AVX-512. VERIFIED (abstract-level) — https://www.usenix.org/conference/atc19/presentation/jangda : SPEC CPU in browsers ran 45–55% slower than native on average (2019).
 - VERIFIED — https://ziglang.org/devlog/2025/ (2025-06-08): Zig's own x86-64 back end became the debug default; hello world 918 ms → 275 ms, the compiler itself about 75 s → 20 s; code quality still has "low hanging fruit".
 - VERIFIED — https://c9x.me/compile : QBE aims at "70% of the performance of industrial optimizing compilers in 10% of the code"; three targets, full C ABI.
-- VERIFIED (local clone of https://github.com/Kaux-Studios/KEDO, `spec/adr/0007-arquitectura-del-toolchain.md`): the user's register VM measured about 2.4 ns per integer instruction with zero allocation per instruction.
 
 Options compared (INFERRED synthesis):
 
 | Option | Effort | Compile latency | Peak performance | Explains itself |
 |---|---|---|---|---|
-| Register VM first | low; proven in KEDO | none | several times below native (one data point: 3.7×) | deterministic counters |
+| Register VM first | low | none | several times below native (one data point: 3.7×) | deterministic counters |
 | Emit C, call clang or gcc | low to medium | seconds, once per content hash | LLVM/GCC level with auto-vectorization | remarks, if line mapping is kept |
 | Emit LLVM IR | medium to high | medium | as C, finer control | remarks |
 | Cranelift | medium; Rust host | low | 12–14% behind LLVM in the two data points above | little |
@@ -297,7 +296,7 @@ Cranelift does not serve the goal on this evidence, and an own native back end i
 - Rewriting and layout: https://arxiv.org/abs/2004.03082v3 ; https://arxiv.org/abs/2304.04332v3 ; https://www.cfallin.org/blog/2026/04/09/aegraph ; https://fpbench.cs.washington.edu/pldi15-paper.pdf ; https://ratfactor.com/zig/stdlib-browseable2/multi_array_list.zig.html ; https://odin-lang.org/docs/overview ; https://docs.rs/crate/soa_derive/0.14.0/source/README.md
 - Verification: https://www-old.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf ; https://www-old.cs.utah.edu/~regehr/alive2-pldi21.pdf ; https://arxiv.org/abs/2406.04693v1 ; https://arxiv.org/html/2503.19449v3 ; https://www.cs.tufts.edu/comp/150FP/archive/john-hughes/quick.pdf ; https://docs.rs/crate/proptest/ ; https://hypothesis.readthedocs.io/en/latest/tutorial/replaying-failures.html ; https://arxiv.org/abs/2510.09907v1 ; https://dafny.org/blog/2023/12/01/avoiding-verification-brittleness/ ; https://www.microsoft.com/en-us/research/publication/verus-verifying-rust-programs-using-linear-ghost-types/ ; https://go.dev/blog/maps ; https://doc.rust-lang.org/src/std/hash/random.rs.html ; https://www.llvm.org/docs/Vectorizers.html
 - Feedback: https://llvm.org/docs/Remarks.html ; https://gcc.gnu.org/onlinedocs/gcc/Developer-Options.html ; https://arxiv.org/abs/2302.07867v3 ; https://arxiv.org/pdf/2507.12415 ; https://arxiv.org/pdf/2511.06090 ; https://arxiv.org/html/2607.19653v1 ; https://www.alphaxiv.org/abs/2607.01211
-- Back ends: https://home.cit.tum.de/~engelke/pubs/2403-cgo.pdf ; https://goals.rust-lang.org/2026/improve-cg_clif-performance.html ; https://arxiv.org/pdf/2301.03982 ; https://www.usenix.org/conference/atc19/presentation/jangda ; https://ziglang.org/devlog/2025/ ; https://c9x.me/compile ; local clone of https://github.com/Kaux-Studios/KEDO
+- Back ends: https://home.cit.tum.de/~engelke/pubs/2403-cgo.pdf ; https://goals.rust-lang.org/2026/improve-cg_clif-performance.html ; https://arxiv.org/pdf/2301.03982 ; https://www.usenix.org/conference/atc19/presentation/jangda ; https://ziglang.org/devlog/2025/ ; https://c9x.me/compile
 
 ## Not verified in this session
 

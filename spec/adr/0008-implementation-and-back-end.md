@@ -1,6 +1,6 @@
 # ADR-0008 — Implementation language and back end
 
-Date: 2026-12-13 · Status: **open**: it needs the creator's decision · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §3, §7 and §8.5; annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §5 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5 and §6.1; KEDO ADR-0007.
+Date: 2026-12-13 · Status: **open**: it needs the creator's decision · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §3, §7 and §8.5; annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §5 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5 and §6.1; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §7; annex [H](../../docs/research/annexes/H-Static-cost-targets-and-bootstrapping.md) §3.
 
 ## Context
 
@@ -25,26 +25,37 @@ Not recommended on the evidence found: Cranelift (12–14% behind LLVM in the tw
 
 ## Question 2: implementation language
 
+Nothing is built yet and no code is carried over from another project, so the options are compared on what TRAMA needs. The criteria, in the order that seems to matter:
+
+1. **Exact control of the semantics the specification promises**: checked 64-bit integers, ordered maps, float reductions in a fixed order, a deterministic step count (TRAMA-02 §4.4).
+2. **Where the executor has to run**: as a local process next to a coding agent, and inside a host that runs scripts for many users, which today means a WebAssembly module or a JavaScript runtime (annex B §5.1). [ADR-0016](0016-other-languages-and-a-public-corpus.md) delivers native code as a WebAssembly component.
+3. **Who writes it**: coding agents directed by one person. Fast builds and a compiler that rejects mistakes early both lower the cost of an iteration.
+4. **Libraries** for the MCP server, for WebAssembly and for emitting C.
+5. **One artifact that is easy to install** where agents run.
+
 | Option | For | Against |
 |---|---|---|
-| **A. C# on .NET 8 with NativeAOT**, reusing the architecture of KEDO's toolchain | The byte-level lexer, the Pratt parser with error recovery, the arena tree, incremental checking by hash, rustc-style diagnostics, the register machine with serialisable frames and the MCP server on the official SDK already exist and are measured (KEDO ADR-0007) | KEDO's machine is integer-only and built for game content: the architecture carries over, the machine does not. Fewer compiler libraries than Rust |
-| **B. Rust** | The largest set of compiler libraries; one static binary | Everything KEDO already has is rebuilt |
-| **C. TypeScript on Workers** | Closest to the runtime of today's Code Modes | The weakest base for a native back end and for deterministic budgets |
+| **A. Rust** | Exact numerics and layout; one static binary and a WebAssembly build from the same source; the component model's runtime and binding tools are furthest along for it (annex H §3.4); a large set of compiler libraries | The slowest builds of the four; the strictest compiler, which costs turns as well as saving them |
+| **B. TypeScript** | The runtime of today's Code Modes (annex B §1); the fastest iteration; installs with one command wherever an agent runs | 64-bit integers need a big-integer type or hand-written arithmetic; the weakest base for a deterministic budget and for a native back end |
+| **C. C# with ahead-of-time compilation** | Good numerics; a managed runtime; one native binary | A smaller set of compiler and WebAssembly libraries; a WebAssembly build is not its main path |
+| **D. Go** | Fast builds, simple code, static binaries | No sum types or pattern matching for a compiler's own data; a heavy WebAssembly build |
 
-Recommendation: **A** for stages 1 and 2, and decide again at stage 3 with measurements in hand.
+Apart from the references given, the table is reasoning from general knowledge of the four ecosystems and has to be checked before a choice is made; official MCP libraries exist for all four, and which of them implements revision 2026-07-28 was not checked.
+
+No recommendation is made here. Two shapes look viable and they differ in what they optimise: one implementation in Rust for every stage, or a reference implementation in TypeScript for stages 1 and 2 followed by a second implementation for the native stages, with the conformance corpus holding the two together (ADR-0016). The second gives the two independent implementations that a common notation ends up needing (annex H §5) and pays for them with a rewrite.
 
 ## Question 3: how a script pauses
 
 v0.1 does not need to pause: approval happens before the first instruction ([ADR-0005](0005-inferred-effects-and-pinned-tools.md)). Two later needs do: approving one call with its real arguments, and scripts that outlive a request. Two families work (annex B §5.3 and §7.5):
 
 - **Journal and replay**, as Cloudflare, Temporal and Restate do. Cloudflare and Temporal make the programmer keep the clock and randomness out of replayed code. In TRAMA those are effects the host can record, so replay is sound by construction.
-- **Serialisable frames**, which KEDO's machine has. Nothing is recomputed.
+- **Serialisable frames**: the executor saves its registers and its position at a call and resumes from there. Nothing is recomputed, and saved frames need a migration story when code changes.
 
-Either way the pause surfaces through the Tasks extension and not as a blocked call. Recommendation: defer, and prefer frames if option A is chosen.
+Either way the pause surfaces through the Tasks extension and not as a blocked call. Recommendation: defer. The journal is needed in any case if [ADR-0013](0013-runs-as-values.md) is accepted, which favours replay.
 
 ## Question 4: hashes
 
-A fast structural hash for the caches (KEDO uses XxHash128) and a cryptographic one, SHA-256, for the pins of external tools, which are a security control.
+A cryptographic hash for everything that identifies a definition or pins a tool: the structural hash is what `base` compares and what a reviewer trusts, and a pin is a security control. A faster hash is acceptable only for caches in memory. Which cryptographic hash, and how many of its digits are shown to a model (annex D §8 measures what a digit costs), is part of this question.
 
 ## Consequences of leaving this open
 

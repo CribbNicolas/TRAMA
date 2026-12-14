@@ -1,6 +1,6 @@
 # Evaluating TRAMA
 
-Status: **proposed plan**. Nothing here is implemented. It follows the shape of KEDO's suite (`kedo eval`, KEDO `docs/eval`) and the measurement advice of annexes [A](../research/annexes/A-Languages-for-agents.md) §3.3 and [C](../research/annexes/C-Performance-without-low-level-authoring.md) §6.
+Status: **proposed plan**. Nothing here is implemented. It follows the measurement advice of annexes [A](../research/annexes/A-Languages-for-agents.md) §3.3 and [C](../research/annexes/C-Performance-without-low-level-authoring.md) §6.
 
 ## The question
 
@@ -28,7 +28,7 @@ The reference point from the literature is not favourable: frontier models spend
 - The same tasks in **Python** and in **TypeScript**, with the agent's usual tools.
 - Models from **at least three vendors**, because the claim to test is about frontier models in general ([ADR-0016](../../spec/adr/0016-other-languages-and-a-public-corpus.md) decision 9), and tokenizers and habits differ between them (annex D §8).
 - For script tasks, a **TypeScript Code Mode** over the same tools.
-- TRAMA in four configurations, as in KEDO annex G §7.1: with and without the syntax skill, with and without the MCP server (command line only).
+- TRAMA in four configurations: with and without the syntax skill, with and without the MCP server (command line only).
 
 ## Task families
 
@@ -38,11 +38,11 @@ The reference point from the literature is not favourable: frontier models spend
 | **Definitions** | 1 and 2 | Write a function that satisfies hidden laws; repair one from a diagnostic; change a signature that has dependents; find and use something that already exists in the graph | The saved graph: types, laws, and the behaviour on held-out inputs |
 | **Performance** | 3 | Bring a function under a cost target without changing its results | Deterministic counters on the reference executor, and equality with the unplanned version |
 
-Thirty tasks per family is the starting size, as in KEDO's suite.
+Thirty tasks per family is the starting size.
 
 ## Task format
 
-The format is KEDO's, so its runner can be adapted and not rewritten:
+A task is one JSON object. The runner applies `setup`, gives the agent the prompt, and runs `checks` on what was saved:
 
 ```json
 {

@@ -3,7 +3,7 @@
 Date: 2026-12-13. Target: TRAMA, a general-purpose, performance-oriented language whose primary author is an AI agent.
 Claims are tagged **VERIFIED** (primary source fetched this session, URL given) or **INFERRED** (reasoning / secondary sources / prior knowledge).
 
-Scope: what TRAMA's `run` tool (its Code Mode), its tool catalogue (ADR-0005), its MCP surface (ADR-0007) and its execution back end (ADR-0008) have to be designed against. KEDO annex G (2026-10-15) already verified the basics of MCP 2026-07-28; §3 re-verifies only what this design depends on and adds the exact Multi Round-Trip shapes. Several pages were served as stored copies; the copy date is given where it matters.
+Scope: what TRAMA's `run` tool (its Code Mode), its tool catalogue (ADR-0005), its MCP surface (ADR-0007) and its execution back end (ADR-0008) have to be designed against. §3 verifies what this design depends on in MCP 2026-07-28 and adds the exact Multi Round-Trip shapes. Several pages were served as stored copies; the copy date is given where it matters.
 
 ---
 
@@ -97,7 +97,7 @@ INFERRED: three vendors converge on "code as the plan". In all three, which tool
 
 VERIFIED — https://modelcontextprotocol.io/specification/versioning , https://modelcontextprotocol.io/specification/2026-07-28/changelog
 
-- `2026-07-28` is still the **current** revision on 2026-12-13. Nothing in KEDO annex G §1.1 has changed: per-request `_meta` (`io.modelcontextprotocol/protocolVersion`, `…/clientCapabilities`, `…/clientInfo`), mandatory `server/discover`, no handshake, no sessions, list endpoints that must not vary per connection, cross-call state as explicit server-minted handles, a required `resultType` on every result, tasks moved to an extension, Roots, Sampling and Logging deprecated.
+- `2026-07-28` is still the **current** revision on 2026-12-13. Its stateless core: per-request `_meta` (`io.modelcontextprotocol/protocolVersion`, `…/clientCapabilities`, `…/clientInfo`), mandatory `server/discover`, no handshake, no sessions, list endpoints that must not vary per connection, cross-call state as explicit server-minted handles, a required `resultType` on every result, tasks moved to an extension, Roots, Sampling and Logging deprecated.
 
 ### 3.2 Multi Round-Trip Requests (MRTR)
 
@@ -254,7 +254,7 @@ So a pin on the tool interface has to live in TRAMA's own catalogue; nothing ups
 | V8 isolate (Dynamic Workers) | only the bindings passed in; network off with `globalOutbound: null` | wall-clock timeout (60 s default in the SDK) | VERIFIED §1 |
 | WebAssembly on Wasmtime | no ambient authority; WASI 0.2 components declare each import (files, network, clocks, randomness) in WIT, **statically inspectable in the binary**; the host grants at instantiation; the page calls it "no capability handle by default" | fuel or epochs (§5.2) | VERIFIED — https://wasi.dev/security |
 | QuickJS compiled to WebAssembly (quickjs-emscripten) | nothing exposed by default; host attaches functions | `setMemoryLimit`, `setMaxStackSize`, `setInterruptHandler`; the README says the project "has not been audited" | VERIFIED — https://github.com/justjake/quickjs-emscripten (stored copy of 2026-09-22) |
-| Own interpreter or VM (KEDO style) | only the host functions registered | instruction budget, memory cap, host timeout | INFERRED (KEDO annex G §5.4, annex E) |
+| Own interpreter or VM | only the host functions registered | instruction budget, memory cap, host timeout | INFERRED |
 
 ### 5.2 Step budgets and determinism
 
@@ -273,7 +273,7 @@ VERIFIED — https://docs.wasmtime.dev/examples-interrupting-wasm.html , https:/
 | Restate | journal of steps and results; completed steps are skipped on retry; a handler can be suspended while waiting for an external event such as an approval | steps must go through the context API (details not on the page read) | VERIFIED — https://docs.restate.dev/concepts/durable_execution |
 | Golem | WebAssembly agents with an operation log; state rebuilt by replay; snapshot-based recovery to bound log size; atomic regions and idempotence modes | mostly transparent; non-idempotent calls need care | VERIFIED — https://learn.golem.cloud/how-to-guides/rust/golem-atomic-block-rust |
 | MCP Tasks | protocol-level durable handle with `input_required`; says nothing about how the server resumes | — | VERIFIED §3.4 |
-| Interpreter with serialisable frames | save program counter and registers at an await point; resume without re-running anything | needs stable ids and a migration story when code changes | INFERRED (KEDO annex E §2 compared both families on 2026-10-15) |
+| Interpreter with serialisable frames | save program counter and registers at an await point; resume without re-running anything | needs stable ids and a migration story when code changes | INFERRED |
 
 INFERRED: every replay system above asks the programmer to keep non-determinism out of the replayed code. In TRAMA that discipline is the language: a script is pure except for effects, and every effect result (tool call, `clock`, `rand`) passes through the host, which can journal it. Replay is then sound without wrappers, and a deterministic schedule for concurrent effects removes the ordering caveat.
 
@@ -330,4 +330,3 @@ INFERRED: none of the systems surveyed combines an **inferred** manifest (Koka),
 - Sandboxes: https://docs.wasmtime.dev/examples-interrupting-wasm.html , https://docs.wasmtime.dev/examples-deterministic-wasm-execution.html , https://wasi.dev/security , https://github.com/justjake/quickjs-emscripten
 - Durable execution: https://docs.temporal.io/workflow-definition.md , https://docs.restate.dev/concepts/durable_execution , https://learn.golem.cloud/how-to-guides/rust/golem-atomic-block-rust
 - Effects and capabilities: https://www.microsoft.com/en-us/research/publication/koka-programming-with-row-polymorphic-effect-types/ , https://austral-lang.org/tutorial/capability-based-security , https://docs.deno.com/runtime/fundamentals/security.md , https://www.roc-lang.org/platforms , https://github.com/vercel-labs/zerolang , https://cdn.jsdelivr.net/gh/vercel-labs/zerolang@main/README.md
-- Internal cross-references (not re-verified here): KEDO `docs/research/anexos/G-Herramientas-para-IA.md` and `E-Comportamientos-y-scripting.md`.

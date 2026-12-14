@@ -152,7 +152,7 @@ VERIFIED — https://arxiv.org/pdf/2607.22807 (Wu, Anderson, Guha, "The Best Pro
 
 ### 3.4 Languages unseen in training
 
-KEDO annex G §3.3 covers the in-context-learning literature (MTOB, Grammar Prompting, esoteric languages, SynCode, self-repair) and is not repeated. Additions for a new general-purpose language:
+[Annex H](H-Static-cost-targets-and-bootstrapping.md) §4 covers how models do in languages they have not seen, and [annex F](F-Tests-holes-and-constraints.md) §6 covers constrained decoding. Additions for a new general-purpose language:
 
 - §3.3 is the best current estimate of the price of unfamiliarity for frontier models: about 1.3x output tokens at equal accuracy for a low-resource but real language (VERIFIED). A language absent from training should expect more before tooling helps (INFERRED).
 - Zero's hex runs are the extreme case: correctness held, time tripled (VERIFIED, §1.5).
@@ -200,7 +200,7 @@ Against:
 - Zero re-admitted text edits four days after going graph-only (VERIFIED, §1.1).
 - Unison needed its own version control, hosting, review tool, LSP and MCP server, and years to reach 1.0 (VERIFIED, §4.1).
 - Darklang's editing surface was half its codebase (VERIFIED, §4.3).
-- Most benefits come from content hashing and a semantic index, not from where the bytes live. A derived index over canonical text gets the caches, guards and queries (MoonBit `moon ide`, Zero 0.2, Serena in KEDO annex G §1.4) and keeps Git (INFERRED).
+- Most benefits come from content hashing and a semantic index, not from where the bytes live. A derived index over canonical text gets the caches, guards and queries (MoonBit `moon ide`, Zero 0.2, Serena) and keeps Git (INFERRED).
 - A derived graph cannot drift from its source; Zero needed `verify-projection` because it had two editable representations (INFERRED).
 
 ---
@@ -226,7 +226,7 @@ Against:
 - State that the graph is never edited independently, so no drift check is needed.
 
 **ADR-0002 (familiar syntax, braces, pipelines).**
-- Supported by Ronacher and KEDO annex G. Pipelines also avoid runs of closing parentheses.
+- Supported by Ronacher. Pipelines also avoid runs of closing parentheses.
 - ASCII operators only: glyphs cost several tokens each (APL 110 against J 70).
 - Do not chase terseness beyond familiar syntax: the measured cost of an unfamiliar language is process, not file size, and the terse-syntax projects have no end-to-end data.
 - Formatting is about a quarter of input tokens in brace languages: `view` can serve an unformatted projection and `put` should accept unformatted text.
@@ -252,13 +252,13 @@ Against:
 - Two behaviours from §3.3 belong in the ADR: distrust of provided tests (laws generate the inputs) and polishing after success (`put` must return an explicit terminal "all laws pass").
 
 **ADR-0007 (five stateless MCP tools).**
-- Unison ships 16 tools, AILANG about five, KEDO nine, Zero none. Five is defensible.
+- Unison ships 16 tools, AILANG about five, Zero none. Five is defensible.
 - Add a dry-run to `put` (Unison's `typecheck-code` checks without storing).
 - Keep the definition as the edit unit: Zero drifted from node-level operations to whole-function replacement within a week.
 - Avoid lookups between edits (slower in 11 of 12 cases for Zero): each `put` reply should carry elaborated signatures, diagnostics with fixes and law results.
 - Detect resubmission of identical rejected content by hash and answer differently; it is a documented stuck loop.
 - Generate `trama://reference` from the compiler's own tables, version-matched, and use that exact text in the evals.
-- Consider Zero's impact-based fix-safety ladder next to the rustc applicability levels KEDO uses.
+- Consider Zero's impact-based fix-safety ladder next to rustc's applicability levels.
 - Holes: expected type, bindings in scope and at most six ranked fits, from the same index as `find` by type.
 
 **ADR-0008 (implementation, back end).**

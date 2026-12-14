@@ -1,13 +1,13 @@
 # ADR-0003 — Short input, elaborated canonical text
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §3.1 and §6.1; KEDO annex G §4.1.
+Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §3.1 and §6.1.
 
 ## Context
 
 Two things pull in opposite directions.
 
 - **Writing.** Output tokens are the expensive ones, and an annotation the author gets wrong costs a whole round trip. Whatever the compiler can work out is cheaper left unwritten.
-- **Reading.** Ronacher and MoonBit both argue for explicit signatures: with heavy inference a type is only knowable through a language server or a compile error, and agents and reviewers often read snippets with no tool running (annex A §2 and §3.1). KEDO asks for one way to write each thing.
+- **Reading.** Ronacher and MoonBit both argue for explicit signatures: with heavy inference a type is only knowable through a language server or a compile error, and agents and reviewers often read snippets with no tool running (annex A §2 and §3.1). The fifth principle of TRAMA-00 asks for one way to write each thing.
 
 No surveyed project resolves this; each picks a side (annex A §6.1). Ronacher sketches the mechanism that does: a formatter that propagates effect markers into the text.
 

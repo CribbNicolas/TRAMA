@@ -3,7 +3,7 @@
 Date: 2026-12-14. Target: TRAMA, a general-purpose, performance-oriented language whose primary author is an AI agent.
 Claims are tagged **VERIFIED** (primary source fetched this session, URL given) or **INFERRED** (reasoning / secondary sources / prior knowledge).
 
-A number in brackets is an entry of *Sources*, which carries the URL. "Abstract-level" means only the abstract page was fetched. Figures were read by an automated reader: re-check a number at its source before it enters an ADR. Not repeated here: counted memory, result-preserving schedules, layout, feedback for optimisation and back ends (annex C); the token cost of an unfamiliar language (annex A §3.3); in-context learning of unseen languages (KEDO annex G §3.3). This annex weighs five ideas that have no ADR: (a) an inferred cost class echoed with every signature, (b) a `diverge` effect, (c) emitting host languages, (d) import by checked translation, (e) a public conformance corpus.
+A number in brackets is an entry of *Sources*, which carries the URL. "Abstract-level" means only the abstract page was fetched. Figures were read by an automated reader: re-check a number at its source before it enters an ADR. Not repeated here: counted memory, result-preserving schedules, layout, feedback for optimisation and back ends (annex C); the token cost of an unfamiliar language (annex A §3.3). This annex weighs five ideas that have no ADR: (a) an inferred cost class echoed with every signature, (b) a `diverge` effect, (c) emitting host languages, (d) import by checked translation, (e) a public conformance corpus.
 
 ---
 

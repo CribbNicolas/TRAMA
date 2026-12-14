@@ -198,7 +198,7 @@ VERIFIED (abstract-level) [59]: a grammar mask alone removed 96.07% of Python an
 
 ### 6.4 Has anything changed since October 2026
 
-VERIFIED (local clone, KEDO annex G §3.3): the sibling annex concluded, from [56] and [59], that the agent should write text freely and be validated, not constrained.
+INFERRED: read alone, [56] and [59] suggest that the agent should write text freely and be validated, not constrained. What has been published since:
 
 - Vendors: no dated change found. OpenAI's grammars date from August 2025 [51]; Anthropic and Google stay JSON-Schema-only in the pages read.
 - Research: [61] (27 October 2026) weakens the claim that masking harms reasoning; [60] keeps it for small models; [50] shows that syntax is the small share of compile errors in a familiar language.
