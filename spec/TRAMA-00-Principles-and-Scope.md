@@ -22,6 +22,20 @@ So the first things built are the ones that can refute the claim cheaply ([docs/
 
 **Why the notation might win** is stated before anything is measured: shorter text where code travels as an argument; fewer programs that run and are wrong, because overflow, failure and mutation each mean one thing; signatures whose derived parts the formatter writes; a native place for laws and, later, plans. No document claims that the notation makes scripts cheaper by itself: on scripts the test is that it is not worse, and the gain is expected on definitions with laws. If TRAMA does not beat that arm, nothing more is built on the language as it is: its foundations are reviewed with the measurements in hand, and the tools and the checks, which do not depend on the notation, continue. The project advances as each step shows that what it does works, and adds no complexity ahead of a good result.
 
+## What changes with the models, and what does not
+
+The language is designed for models that keep changing, so it separates what is improving fast from what is not (annex [I](../docs/research/annexes/I-What-models-improve-at-and-what-they-do-not.md)).
+
+- **Improving fast**: the length of task an agent finishes, most of all where the result can be verified; the price of a fixed ability; well-formed code in a known language.
+- **Flat or slow**: judgment where nothing checks the answer; reliability per step, which multiplies over a long task; reporting success that did not happen; invented names; tests that cannot fail; insecure handling of text that will be interpreted.
+
+Four rules follow, and each is about the language itself:
+
+1. **Turn judgment into verification.** Every property the checker establishes moves work from the slow curve to the fast one. This, more than the size of the text, is what the language is for.
+2. **Do not spend design on what gets cheap by itself.** A few tokens per line lose value every year; a wrong program that runs, an extra turn and a reviewer's attention do not.
+3. **Permanent problems get semantics; passing problems get diagnostics.** A weakness that is flat is answered by what programs mean (a closed world of names, values without aliasing, failures in types). A weakness that is shrinking is answered in the reader and the reference, where the answer can be removed.
+4. **New meaning, known spelling.** The budget for novelty goes to semantics. A construct is spelled the way models already write it, unless that spelling would silently mean something else.
+
 ## What it is not
 
 - **Not a language to write at a low level.** The agent writes the plain version; representation and execution strategy are a separate, checked layer. Zero tried the opposite extreme, programs written as machine code, and its own measurements have the same models taking 1.5 times longer per accepted edit in assembly than in C, and 3.2 times longer in hex (annex A §1.5; one day of exploratory runs, harness unpublished).
