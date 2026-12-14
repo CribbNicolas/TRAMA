@@ -18,7 +18,7 @@ The language is meant for two uses: short scripts that call tools (the role Type
 
 TRAMA rests on one claim that can be tested: **an agent solves tasks at a lower total cost, with the same success, when it writes TRAMA through TRAMA's tools than when it writes a language it already knows through the same tools.** The second half matters. Most of what has been measured so far is a property of the tools and of their answers, not of the notation (annex D §11), and a new language starts with a measured handicap: frontier models spend about 1.3 times the output tokens of Python in a less familiar language at equal accuracy (annex A §3.3).
 
-So the first things built are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of what models write on a first attempt, which needs only the parser that exists today, and a comparison against a control arm that gives the same tools and the same answers over a checked subset of an existing language. If TRAMA does not beat that arm, the tools and the checks are kept and the language is not built.
+So the first things built are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of what models write on a first attempt, which needs only the parser that exists today, and a comparison against a control arm that gives the same tools and the same answers over a checked subset of an existing language. If TRAMA does not beat that arm, nothing more is built on the language as it is: its foundations are reviewed with the measurements in hand, and the tools and the checks, which do not depend on the notation, continue. The project advances as each step shows that what it does works, and adds no complexity ahead of a good result.
 
 ## What it is not
 
@@ -85,5 +85,4 @@ No surveyed project combines a derived graph interface, short input with elabora
 5. Whether stage 1 is built as the execution layer of a tool hub from the start. It decides how much of the right column above is specified here.
 6. Each proposal of the second round, [ADR-0009](adr/0009-provenance-of-tool-data.md) to [ADR-0016](adr/0016-other-languages-and-a-public-corpus.md). They extend the first eight and none of them is in the v0.1 texts yet; each lists the changes it would make. [The second round](../docs/research/02-Second-round.md) §9 proposes an order.
 7. The terms under which the conformance corpus is published (ADR-0016 decision 3). The repository is under the Apache License 2.0.
-8. The numbers of the decision rule in [docs/eval](../docs/eval/README.md): the cost ratio and the success margin at which the language continues, and the ones at which it stops.
-9. Whether a `let` keyword replaces the bare `name = expr` for an immutable binding (TRAMA-01 §12). The census of stage 0.5 measures it; the choice is the creator's.
+8. Whether a `let` keyword replaces the bare `name = expr` for an immutable binding (TRAMA-01 §12). The census of stage 0.5 measures it; the choice is the creator's.

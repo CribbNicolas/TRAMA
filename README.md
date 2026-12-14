@@ -49,7 +49,7 @@ plan shop.top {
 
 Safety is not in the ranking. It is a floor: inferred effects, tools resolved only through a catalogue that fails closed, approvals the model cannot give itself or word ([threat model](spec/TRAMA-04-Threat-model.md)).
 
-**The thesis can fail, and the plan says how.** The first thing to run is a census of what models write on a first attempt, which needs only the parser in this repository. The first thing to build is compared against the same tools over a subset of a language models already know; if TRAMA does not beat that, the tools stay and the language stops ([evaluation](docs/eval/README.md)).
+**The thesis can fail, and the plan says how.** The first thing to run is a census of what models write on a first attempt, which needs only the parser in this repository. The first thing to build is compared against the same tools over a subset of a language models already know; if TRAMA does not beat that, building stops and the foundations are reviewed, while the tools continue ([evaluation](docs/eval/README.md)). Complexity is added only after a result that earns it.
 
 Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-Scope.md).
 

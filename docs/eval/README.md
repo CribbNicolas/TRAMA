@@ -49,12 +49,14 @@ TRAMA is also run with and without the syntax reference, and through the command
 
 ## The decision rule
 
-Written before any run and not changed afterwards. The numbers are a proposal; setting them is the creator's decision (TRAMA-00, pending decision 8).
+Written before any run and not changed afterwards. The numbers were set by the creator.
 
 - **The comparison that decides** is TRAMA against the control arm, on script tasks, paired by task.
 - **Continue with the language** when, for at least two of three vendors, the upper bound of the 95% interval of the cost ratio (TRAMA over control) is at most 1.0 and the lower bound of the difference in success is at least −5 points.
-- **Stop the language and keep the tools** when the cost ratio is at least 1.3, or success is 10 points lower, for two of three vendors. The checks before a run, the manifest, the approvals, the kept bindings and the text answers do not depend on the notation and move to the control arm's language.
+- **Stop and go back to the foundations** when the cost ratio is at least 1.3, or success is 10 points lower, for two of three vendors. Stopping is not giving up: nothing further is built on the language as it is, and the decisions it rests on (ADR-0002 first) are reviewed with the census and the trajectories in hand. What does not depend on the notation keeps going in the meantime over the control arm's language: the checks before a run, the manifest, the approvals, the kept bindings and the text answers.
 - **Between the two**, the census says which constructs cost the turns, the grammar or the reference changes, and the run is repeated once on a held-out half of the tasks.
+
+**Complexity follows results.** Each stage adds what the stage before showed to be worth adding, and nothing is specified or built further ahead than the next measurement.
 
 ## Task families
 
@@ -108,7 +110,7 @@ Definition tasks come from a public set by checked translation, as the benchmark
 | Result | Consequence |
 |---|---|
 | First-attempt validity in the census is far below Python's | The grammar and the reference change before anything is built |
-| TRAMA loses to the control arm by the stop rule | The language stops; the tools continue over the control arm's language |
+| TRAMA loses to the control arm by the stop rule | Nothing more is built on the language as it is; its foundations are reviewed, and the tools continue over the control arm's language |
 | One construct accounts for most syntax errors | Remove or change it (TRAMA-01 §12) |
 | Lookups per edit stay high | The answers of `trama_put` are not enough; fix them before adding tools |
 | Laws report more wrong properties than bugs | Revisit how laws are written and shown (ADR-0006) |
