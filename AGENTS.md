@@ -23,6 +23,7 @@ TRAMA is a language and toolchain at the specification stage. Before changing an
 - **Everything is in English**: documents, code, identifiers, diagnostics and file names.
 - **Diagnostics** have a stable code (`T` and four digits, never reused), an exact position, a message that names what was found and what was expected, and a fix when one exists.
 - **History lives in Git.** Do not add dated logs to documents.
+- **No idea from review is lost.** Every proposal a review round makes is listed in `docs/review/IDEAS.md` with where it came from and what became of it. Add to it; change a status; never delete a line.
 - **Verify before you claim.** Run both checks, and say what you ran.
 
 ## Workflow

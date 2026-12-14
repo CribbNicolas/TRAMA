@@ -1,0 +1,195 @@
+# Ideas raised in review
+
+Every idea that a review round produced, whether or not it was taken, so that none is lost. The reviewers are blind: this folder is left out of the copy they receive.
+
+- **Where from**: round and reviewer, as `R3-J2` (round 3, judge 2) or `R2-DA` (devil's advocate). `C` is the creator.
+- **Status**: *applied* (it is in the texts, with the place), *open* (listed as an undecided question, with the place), *candidate* (written down as a proposal nobody has decided), *parked* (belongs to a host, outside this repository), *not taken* (with the reason), *new* (from a round that is still being triaged).
+- Prior work named by a reviewer is repeated here as the reviewer gave it. It has not been read at its source unless an annex cites it.
+
+## 1. Direction set by the creator
+
+| Idea | From | Status |
+|---|---|---|
+| Three pillars: less model time (thinking and writing; translation does not count), significantly fewer tokens in and out, resulting code of a high standard | C | applied: TRAMA-00 |
+| Lean on what models improve at, compensate what they do not; stay a language | C | applied: TRAMA-00, annex I |
+| Choose by fit, never by habit or convenience | C | applied: review brief; ADR-0008 |
+| Stopping means reviewing the foundations; no complexity ahead of results | C | applied: docs/eval, TRAMA-00 |
+| TRAMA must stand without the creator's earlier language | C | applied |
+
+## 2. Syntax
+
+| Idea | From | Status |
+|---|---|---|
+| `let x = …` for immutable bindings; bare `name = expr` looks like Python and means the opposite | R1-J1 | open: TRAMA-00 pending decision 8; the census measures it |
+| Accept `x.f(a)` as `f(x, a)`; keep `\|>` only if the census shows equal validity | R4-J2 | new |
+| Refutable bindings: `if`/`while Pattern = expr`, and `expr else fallback` on `Option` (22 tokens become 10 in the reviewer's count) | R4-J2 | new |
+| Several patterns in one arm (`A \| B =>`); `return`, `break`, `continue` as the body of an arm | R2-J1, R4-J2 | open: TRAMA-01 §12 item 16 |
+| A quoted string inside an interpolation; keep bare `{expr}` unless over a tenth of census strings hold literal braces | R2-J1 | open: TRAMA-01 §12 item 16 |
+| Borrow each construct together with its nearest satellites, or reject those by name: every first-attempt failure completed the language a construct came from | R2-J1 | candidate: a rule for ADR-0002 |
+| `//` is also Python's floor division: change the comment lexeme or make it an error | R3-DA | open: TRAMA-01 §12 item 17; probe `c-01` |
+| Type ascription, typed lambda parameters, `where` as input, raw and multi-line strings, `fail` precedence, named arguments on tool calls | R1-J1 | open: TRAMA-01 §12 items 11 to 15 |
+| Drop the whole-argument form of the leading `.`; or drop the leading-dot lambda altogether | R1-J1, R4-J3 | open |
+| Structural records for results, `(title: i.title, n: n)`, printed as a table | R2-J1 | candidate |
+| A field hole, `issue.?`, that lists fields and types | R2-J1 | candidate |
+| A checked subset of Python, TypeScript or Swift as the input form | R1-DA, R1-J2, R2-DA, R3-J1 | not taken: on a shared meaning a subset is a dialect that runs and differs (ADR-0018, alternatives). Swift's meanings are the closest and it is a candidate target (ADR-0008) |
+| Stop tuning lexemes by token count (TRAMA-01 §12 items 8 to 10; ADR-0015 decision 6) | R3-J4, R4-J3 | open; TRAMA-00 rule 2 already says it is the smallest term |
+| A grammar mask for constrained decoding (ADR-0015 decision 8) should go | R1-J2, R4-J3 | open |
+
+## 3. Types, effects and failures
+
+| Idea | From | Status |
+|---|---|---|
+| A row may name a function-typed parameter (`! {f}`) | R1-J1, R1-J4 | applied: TRAMA-02 §4.1 |
+| Bidirectional inference with variables scoped to one body; literal defaults; no generalisation of local lambdas | R2-J2 | applied: TRAMA-02 §3 |
+| An author's bound has its own spelling (`! only {…}`), so that a text never depends on its previous version | R2-J2 | applied in TRAMA-02; the word is not in the grammar yet |
+| A `..` rest in the row of a parameter; function types carry rows; row inclusion | R2-J2 | applied: TRAMA-02 §4.1 |
+| `catch` over several failure types; a closed list of places for `try` | R2-J2 | applied: TRAMA-02 §4.2 |
+| Effect of a function handed on to a function that was itself passed | R3-J1 | applied: TRAMA-02 §4.1 |
+| Function parameters that cannot be stored or returned, as Effekt does, which removes that case | R3-J1 | open: TRAMA-01 §12 item 19 |
+| Failures as inferred open sums: the row holds constructors and a partial `catch` shrinks it (Zig's error sets, Roc's tags, OCaml's polymorphic variants) | R1-J1, R2-J2 | candidate |
+| A form that turns a failure into a value | R1-J1 | open: TRAMA-01 §12 |
+| Require `->` on named definitions: a derived return type frozen as the author's claim only echoes the body | R4-J3 | new |
+| Predicates on parameters and fields (`n: Nat where n <= len(xs)`), checked by generated inputs and at run time, written so a solver could discharge them later | R4-J3 | new |
+| Numbers: IEEE comparison for operators and a total order only inside `sort`, `min`, `max` and keys, with `is_nan`; `%` on `Nat` only, `rem` and `mod` named for `Int`; specify `round`, conversions and text indexes | R4-J3 | new |
+| State the unstated rules a first attempt hits: `len` on text and maps, the type of `range`, rebinding after a block, empty collections, generic constructors, units of text indexes | R4-J2 | new |
+| A local that shadows a namespace it calls is an error for every namespace, not only tools | R4-J2 | new |
+| Reject polymorphic recursion and non-regular types; "iterable" is not a constraint | R2-J2 | applied |
+| Cut `implies` outside laws; cut fixed-size numbers until native code | R1-J1, R2-J2 | open. R4-J2 argues the opposite for stage 1: `U8`, `Bytes` and `Char` are needed to judge speed |
+| Text that will be interpreted has its own type and escapes on interpolation; needs a constructor private to its namespace | annex I §4.1, R4-J3 | candidate |
+| Effects indexed by their constant target (`github.read("acme/web")`) | R1-J3 | parked with ADR-0009 |
+| `reveal` as an effect | R2-J4 | parked with ADR-0009 |
+
+## 4. Values and performance
+
+| Idea | From | Status |
+|---|---|---|
+| Mutable value semantics: `var` parameters that are exclusive and never stored; `path.f(args)` on a `var` updates in place; `m[k] = v` on maps. Fewer tokens and no copy by construction (Hylo, Swift) | R4-J2; set aside by R1-J1 | new; the reviewer calls it a blocker for the first pillar test |
+| Accept mutation where a uniqueness rule shows it cannot be observed | R2-DA | candidate; superseded if the line above is taken |
+| Report the copies a definition makes when it is saved (`copy 5:3 xs, read again at 7:9`), from a conservative uniqueness analysis (Koka's `fip`, Hylo, Lean) | R1-J1, R4-J2 | candidate |
+| Purity reflection instead of directives: a library combinator takes the parallel path when its argument is pure and total (Flix) | R1-J1 | candidate, for stage 4 |
+| Complexity as a contract: the reference states that `sort_by \|> take(k)` is O(n log k) and that an insertion moves in place | R4-J2 | new |
+| Lower relational pipelines to an existing columnar engine's plan format (Substrait, Ibis, LINQ) | R2-DA | candidate, for stage 4 |
+| Steps must bound work: count each element read or written | R2-J2 | applied: TRAMA-02 §4.5 |
+| Plans leave v0.1; a plan cannot be enforced by an executor that applies nothing | R1-J1, R1-J4, R1-DA | applied: stage 4 |
+| The 1.25 limit on translated code is unfalsifiable if a miss is blamed on the translator: allow two translator iterations, then judge the semantics | R4-J2 | new |
+
+## 5. Laws and tests
+
+| Idea | From | Status |
+|---|---|---|
+| Inputs from a sequence of choices; seed from the law's own term; small domains enumerated | R1-J1, R1-J4 | applied: TRAMA-02 §6 |
+| Generation deterministic per implementation, not identical across them; the corpus stores inputs | R2-J2 | applied |
+| A counterexample is committed next to its law; a law known to fail is marked; an unmarked failing law fails the check | R3-J3 | applied in TRAMA-02 §6; spellings open (TRAMA-01 §12 item 18) |
+| When one call changes a law and the code it covers: say so as a fact, run the old law on the new body, report a replacement that kills fewer mutants as weakened | R3-J3, R4-J3 | new; evidence in ImpossibleBench as the reviewer reports it |
+| A law that cannot fail is an error, limited to what is static: no reference to a user definition, both sides the same term, a constant body | annex I §4.2, R4-J3 | candidate |
+| Answers of tools as generated inputs, so scripts get laws without doubles | R2-J2 | candidate, with scripts |
+| Laws in a baseline arm as plain annotated functions, to separate the notation from the tooling | R3-DA | candidate for docs/eval |
+| Keep laws total and pure so that proof stays possible later; verification is the checkable skill that improves fastest | R4-J3 | new |
+
+## 6. Prelude and library
+
+| Idea | From | Status |
+|---|---|---|
+| A provisional prelude with signatures in the reference | R2-J1 | applied: TRAMA-02 §3, the skill |
+| About eighty names, not a small prelude; add `search`, `insert_at`, `remove_at`, `pop`, map `remove`/`keys`/`values`, `counts`, `split_once`, character classes, variadic `min`/`max`, `range(n)`, `to_nat`/`to_int` | R4-J2 | new |
+| Mine the prelude from what the baseline arms call on the census tasks | R4-J2 | new |
+| Prelude aliases chosen by vote: the census winner is canonical and runners-up are accepted and erased by the formatter | R2-J1 | candidate, within ADR-0015 |
+| Rank an unknown name by the type of the call, not by spelling | R2-J1 | candidate |
+| Editions: a manifest with language, prelude, formatter and step versions, since every prelude addition is a breaking change | R3-J3 | candidate |
+
+## 7. Tools and answers
+
+| Idea | From | Status |
+|---|---|---|
+| The reference and diagnostic texts served through the tool; a draft handle on a failed save | R1-J2 | applied: TRAMA-03 |
+| Safe fixes applied in the same call, and the answer names each rewrite | R2-J1, R3-J4, annex I §4.3 | candidate |
+| Every diagnostic at once, with a cap and without cascades | annex I §4.3, R4-J3 | candidate |
+| A diagnostic for a foreign form carries the forty tokens of reference for that construct | R1-J2 | candidate, within ADR-0015 |
+| Include the one follow-up an answer predicts (the trace of a failed law, the broken caller's line), under a fixed size | R1-J2 | candidate |
+| Stage 1 serves one tool, with the reference in its description: a round trip costs more than keeping it loaded | R3-J4 | applied: TRAMA-03 §1 |
+| Files and a command line first for coding agents; MCP for sandboxed scripts | R1-DA, R1-J2 | applied in part: stage 1 has both a command line and one tool |
+| A cost ledger per diagnostic code: the turns it caused times their price | R3-J4 | applied: docs/eval measures |
+| Retire an accepted spelling or a reference line when two generations of models no longer need it | R4-J3 | new |
+| Spend the room of the reference on semantic traps, not on fewer rules | R4-J3 | new |
+
+## 8. Repository, text and hashes
+
+| Idea | From | Status |
+|---|---|---|
+| Two hashes, then three: self, deep, signature; names in types and out of functions | R1-J1, R1-J4, R2-J2 | applied: TRAMA-02 §1 |
+| Hash the elaborated term; three layers (text, named tree, hashed term) | R2-J2, R3-J1 | applied |
+| The normal form: which spellings are one term (nine rules found while building a slice); published hash vectors | R3-J1 | open: stated as unwritten in TRAMA-02 §1; the rules are in the reviewer's report |
+| Asserted, derived and observed parts of stored text, one rule each | R3-J3 | applied: TRAMA-02 §1 |
+| A merge per definition, with derived parts erased and regenerated; the check as the gate | R1-J1, R3-J3 | applied: TRAMA-02 §1 |
+| The graph is a function of one working tree; a definition that does not check is left out with its dependents | R3-J3 | applied |
+| `try` out of stored text, shown on request | R3-J3, R4-J3, R4-J2 | open: TRAMA-01 §12 item 2 |
+| Review routing by consequence: a generated interface file per namespace, so that only a change of signature, a new effect or a weakened law needs a person | R3-J3 | candidate |
+| A typed golden corpus now: program, expected signature or code, expected canonical text | R2-J2 | candidate |
+
+## 9. Implementation
+
+| Idea | From | Status |
+|---|---|---|
+| Translate to an existing fast language; no executor of TRAMA's own first | C, R2-J3, R3-DA | applied: ADR-0018 (proposed) |
+| A core library with no input or output, as a command line and as WebAssembly, behind a JSON contract | R1-J4 | recorded as the recommendation in ADR-0008 |
+| An evaluator with an explicit stack as the definition of the language, if one is ever needed | R1-J4 | recorded: ADR-0008 question 1b |
+| The evaluator as the normative text, with prose derived from it (as WebAssembly does with SpecTec) | R1-J4 | candidate |
+| A clean-room second implementation by a fresh agent, scored on a hidden half of the corpus, as the test of the specification | R1-J4 | candidate |
+| Random programs as the build harness from the first day | R1-J4 | recorded: ADR-0008 |
+| A two-day comparison of implementation languages with the existing parser as oracle | R1-J4 | recorded: ADR-0008 question 2 |
+| Reuse an existing interpreter or parser instead of writing one | R2-DA, R3-DA | not taken as the product; translation reuses a compiler instead |
+
+## 10. Evaluation
+
+| Idea | From | Status |
+|---|---|---|
+| A census of first attempts before anything is built, with a pass over names, one repair round and a model never used in tuning | R1-J4, R2-J3, R2-J1 | applied: docs/eval |
+| A semantic census: ask what a program returns where TRAMA differs from habit (division, `%`, NaN, map order, text indexes, capture by value) | R4-J3 | new |
+| The previous generation of each vendor in the census, to measure trends | R4-J3 | new |
+| A census over eight variants of the six open syntax questions (a fractional design) | R2-J3 | candidate |
+| A placebo arm: a known language with its keywords renamed, to separate unfamiliarity from design | R2-J3 | candidate |
+| An advocate for the baseline: an agent whose only goal is to make the baseline win on the development set | R2-J3 | candidate; baselines are now untouched, so it would tune prompts only |
+| Total per solved task with a bootstrap over tasks; provider counts, not offline tokenizers; several price lists | R3-J4 | applied: docs/eval |
+| The rule as non-inferiority in money per solved task | R3-J4 | not taken: the pillars ask for fewer tokens, so the gate is strict on purpose; money is reported next to it |
+| One interim look in a sequential design; or a Bayesian expected-loss rule if the creator is the only audience | R2-J3 | candidate |
+| Tasks from public sets (LiveCodeBench for definitions, AgentDojo for scripts) | R3-DA | applied as a rule; the sets are not chosen or read yet |
+| A fourth arm: Python under a static compiler, the real rival for Python's cost at native speed | R4-J2 | new |
+| Re-measure the size comparison on thirty tasks or more: on sixteen, TRAMA is 1.26 times typed Python and 0.80 times Rust | R4-J2 | new; it contradicts "level with Python" in annex D |
+| A third arm that writes a known language and reads TRAMA | R3-J4 | not taken: no second surface |
+| Mine real Code Mode trajectories as tasks | R1-DA | candidate, with scripts |
+
+## 11. Strategy
+
+| Idea | From | Status |
+|---|---|---|
+| State the thesis so that it can fail, and build first what can refute it | R1-DA, R1-J4 | applied: TRAMA-00 |
+| Decide first where a gain is predicted: definitions, not scripts | R3-DA, R3-J4 | applied: the stages |
+| A build of about four weeks before any larger plan | R3-DA | applied as the aim of stage 1 |
+| One core with two surfaces | R2-DA, R2-J3 | not taken after round 3: see ADR-0018 |
+| The pre-run manifest as a protocol any executor can emit; pinning proposed upstream in MCP | R1-DA | parked |
+| The project as a guarded way to run scripts over a Python subset | R1-DA, R3-DA | not taken: it is not a language (creator's direction) |
+| Specify less before measuring: relabel the later records as ideas | R1-J4, R3-DA | applied in part: host records parked, grammar frozen |
+
+## 12. Host: parked with ADR-0009, ADR-0013, ADR-0017 and TRAMA-04
+
+| Idea | From |
+|---|---|
+| Hold writes and approve the concrete calls; run-time labels are then enough | R1-J3, R2-J4 |
+| A typed placeholder as the result of a held write, with dependent writes shown as templates and one approval; a branch on a placeholder ends the run | R3-J2, R3-DA |
+| Stage a write as a draft in the service it goes to (a draft email, a draft pull request), so that approval happens where the content is rendered | R3-J2 |
+| Undo instead of ask for writes that have a catalogued inverse | R3-J2 |
+| Endorsed script shapes: an approval stands for a hash, a target pattern, sources and a cap | R3-J2 |
+| Retries by the host with an idempotency key; identity of a write by call site and iteration | R1-J2, R3-J2 |
+| Re-read and compare at approval time | R3-J2 |
+| An envelope before data: the first call declares the scopes a task may ever need, and it only narrows | R2-DA |
+| Credentials for one run, derived from the approved manifest | R1-J3 |
+| Signed, shared curation records | R1-J3 |
+| A check on literals that leave, against hashes of private values returned | R2-J4 |
+| The threat model as attack tests in a corpus | R2-J4 |
+| Six controls as the smallest set for a first run on real accounts | R2-J4 |
+| Endorsement through the approval that already gates a branch, not a signed hash | R3-J3 |
+| An approval inbox on the host, with MCP only pointing to it | R3-J2 |
+
+## 13. Where the full texts are
+
+The reports, the briefs given to each reviewer, the triage ledger and the reviewers' working files (a slice of a core with two front ends, a cost model, simulations of a repository, sixteen tasks in three languages) are kept outside this repository while the rounds are running, so that later reviewers stay blind. They are archived with the summary of the rounds when the review closes.
