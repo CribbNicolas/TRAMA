@@ -1,0 +1,10 @@
+[
+  Issue(number: 101, title: "Crash on empty config file", state: Open, author: "ana", updated: "2026-11-02", comments: 4),
+  Issue(number: 104, title: "Port is ignored when set by environment", state: Open, author: "luz", updated: "2026-11-05", comments: 1),
+  Issue(number: 107, title: "Document the retry policy", state: Closed, author: "ana", updated: "2026-11-09", comments: 0),
+  Issue(number: 112, title: "Timeout while listing large folders", state: Open, author: "marco", updated: "2026-11-12", comments: 7),
+  Issue(number: 118, title: "Wrong total after refund", state: Open, author: "luz", updated: "2026-11-20", comments: 3),
+  Issue(number: 121, title: "Add a dry-run flag to sync", state: Closed, author: "ines", updated: "2026-11-23", comments: 2),
+  Issue(number: 125, title: "Parser rejects keys with dots", state: Open, author: "marco", updated: "2026-11-28", comments: 5),
+  Issue(number: 130, title: "Slow start on first request", state: Open, author: "ines", updated: "2026-12-01", comments: 9),
+]

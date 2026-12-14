@@ -1,0 +1,30 @@
+// The namespace `kernel`. Numeric kernels: what a plan may and may not change.
+
+/// Squared norm of a vector.
+fn kernel.norm2(xs: [F32]) -> F32 = xs |> map(x => x * x) |> sum
+
+law kernel.norm2_is_non_negative(xs: [F32]) = norm2(xs) >= 0.0
+
+// `map: simd` is exact. Vectorising a sum of floats reorders it and can change the last
+// bits, so it needs `approx`; without that word the plan is rejected (T6003).
+plan kernel.norm2 {
+  map: simd
+  sum: simd approx(1.0e-5)
+  self: par(65_536)
+}
+
+/// Byte histogram.
+fn kernel.histogram(data: [U8]) -> [Nat] {
+  var counts = repeat(0, 256)
+  for byte in data { counts[to_nat(byte)] += 1 }
+  counts
+}
+
+law kernel.histogram_counts_everything(data: [U8]) = sum(histogram(data)) == len(data)
+
+// One accumulator per chunk, added element by element at the end. `inplace` asserts
+// that updating `counts` never copies it; a plan that cannot guarantee that is rejected.
+plan kernel.histogram {
+  loop: par
+  counts: per_chunk inplace
+}

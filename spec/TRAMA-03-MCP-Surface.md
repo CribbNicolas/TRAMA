@@ -1,0 +1,322 @@
+# TRAMA-03 — MCP surface v0.1
+
+Revised: 2026-12-14 · Status: **v0.1 proposed**, pending acceptance by the creator. Based on annexes [A](../docs/research/annexes/A-Languages-for-agents.md), [B](../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) and [D](../docs/research/annexes/D-NERD-and-token-measurements.md), and on KEDO annex G (§1, §4.2 and §7); decisions in [ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md) and [ADR-0007](adr/0007-fixed-stateless-mcp-surface.md). The exact definitions are in [mcp/tools.json](mcp/tools.json), the result shapes in [mcp/results.schema.json](mcp/results.schema.json) and the server instructions in [mcp/server-instructions.txt](mcp/server-instructions.txt). `tools/check_repo.py` checks all three.
+
+This is the only interface through which an agent reads, writes, runs and measures a TRAMA program.
+
+## 1. Principles
+
+1. **Five tools, always the same.** `trama_find`, `trama_view`, `trama_put`, `trama_run`, `trama_bench`. The surface does not grow with the program or with the catalogue of external tools: what grows is discovered through `trama_find`.
+2. **Stateless.** On MCP `2026-07-28` there are no sessions. Every call is a function of the graph and its arguments. What survives between calls is the graph and explicit handles with a stated lifetime (§4.3).
+3. **The result is compact text.** The tools declare no `outputSchema` and return no `structuredContent`: the reader is a model, and every token of an answer is paid again on every turn. On three answers of `trama_put` the text takes 30% to 41% fewer tokens than the same content as compact JSON, and 54% to 62% fewer than indented JSON (annex D §6). The JSON shape of each result exists, lives in `results.schema.json`, and is what the command line emits with `--json` for programs and continuous integration ([ADR-0007](adr/0007-fixed-stateless-mcp-surface.md)).
+4. **Every answer is enough for the next step.** The answer to `trama_put` carries the saved signatures, the diagnostics with their fixes and the result of the laws, so no lookup is needed between two edits. In Zero's own measurements, lookup tools made a model's edits to machine code slower in 11 of 12 model and effort pairs, each lookup being one more round trip (annex A §1.5; one day of exploratory runs, harness unpublished).
+5. **A diagnostic is data, not an error.** A program that does not type-check returns a normal result with its diagnostics. `isError: true` is kept for misuse of a tool: invalid arguments or an expired handle.
+6. **The model does not grant itself effects.** What a script may touch is decided by the host's policy and, when needed, by the person; never by an argument the model fills in (§5).
+7. **Deterministic order and bounded output.** Every list comes out in the same order every time and paginated; every output has a cap.
+8. **One core.** The command line and the MCP server are adapters over the same core, as in KEDO: nothing is implemented twice.
+
+## 2. What the model loads
+
+| Piece | When it loads | Measured size |
+|---|---|---|
+| Definitions of the five tools | At start, or on demand if the client defers tools | 1,431 tokens |
+| Server instructions | At start | 842 tokens, 3,417 characters |
+| Syntax reference (`trama://reference`, the `trama-syntax` skill) | On demand | 2,329 tokens |
+
+Measured on 2026-12-14 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
+
+Client limits the surface respects (annex B §3.6, Claude Code): instructions and descriptions loaded at start are cut at 4,096 characters; the full name `mcp__trama__<tool>` stays under 128; no `anyOf`, `oneOf` or `allOf` at the root of an input schema; a result warns at 10,000 tokens and is cut at 25,000; a call moves to the background after two minutes.
+
+The reference is to be generated from the compiler's own tables, so that it always matches the version that serves it, and the same text is the one used in the evaluation ([docs/eval](../docs/eval/README.md)).
+
+## 3. Tools
+
+### 3.1 `trama_find`: search
+
+| Argument | Type | Description |
+|---|---|---|
+| `query` | text, required | A name or prefix (`shop.`), a type shape (contains `->`) or words |
+| `kind` | `any` `fn` `type` `law` `plan` `tool` | Filter. Default `any` |
+| `limit`, `cursor` | integer, text | Pagination. Default 20 results |
+
+It returns one signature line per result, best first, with the first line of its documentation:
+
+```text
+shop.top : ([Order], Nat) -> [(CustomerId, Money)]  pure  laws 4/4  @a3f9
+  The `n` customers who paid the most, highest first.
+group_by : ([a], (a) -> k) -> Map[k, [a]] where k: Hash  pure  @0c41
+2 of 2
+```
+
+A search by type shape answers "I have this, I need that" without knowing any name: `([Order]) -> Map[CustomerId, [Order]]` finds what groups orders by customer, and because type variables unify, `group_by` appears too.
+
+For an external tool, `trama_find` and `trama_view` show the curated signature, never the description published by the server it comes from (TRAMA-02 §5).
+
+### 3.2 `trama_view`: read
+
+| Argument | Type | Description |
+|---|---|---|
+| `ref` | text, required | A qualified name, a unique short name or `@hash` |
+| `detail` | `sig` `body` `full` `deps` `uses` `laws` | Which projection to return (TRAMA-02 §9). Default `sig` |
+
+`sig` costs one line. `body` is asked for only to change the definition.
+
+### 3.3 `trama_put`: write
+
+| Argument | Type | Description |
+|---|---|---|
+| `code` | text | One or more `fn`, `type`, `law` or `plan` definitions |
+| `fix` | text | A fix handle from an earlier diagnostic (§4.3) |
+| `ops` | list | `{op: "rename", name, to}` or `{op: "delete", name}` |
+| `base` | map of name to hash | The hash each definition had when it was read |
+| `check_only` | boolean | Checks and reports without saving |
+| `strict` | boolean | Also refuses to save when a law fails |
+
+Exactly one of `code`, `fix` or `ops` is given. The unit of change is the whole definition; there are no edits to parts of one.
+
+A call is a **transaction**:
+
+1. The text is parsed and its names are resolved against the graph.
+2. What was sent is type-checked **together with everything that depends on it**. If anything fails to check, nothing is saved.
+3. If `base` carries a hash that is no longer current, nothing is saved (T8001): someone changed that definition after it was read.
+4. The definitions are saved in canonical form and the text in Git is rewritten.
+5. The laws whose dependencies changed are run; the rest come from the cache.
+
+A change of signature that breaks its users does not go in alone: the answer lists each broken definition with its diagnostic, and the agent sends them together in one call.
+
+Saved:
+
+```text
+saved shop.top : ([Order], Nat) -> [(CustomerId, Money)]  pure  @b770  (was @a3f9)
+laws 2 ran, 2 cached
+all laws pass
+```
+
+Not saved because of a type error, with a fix that can be applied:
+
+```text
+error T3001 shop.top 5:23 expected a number, found Order
+  `sum(os)` needs [a] where a: Num; `os` is [Order]
+  numeric fields of Order: id, total
+  fix fx3a9c (maybe_incorrect): sum_by(os, .total)
+not saved
+```
+
+Saved, with a broken law and its smallest counterexample:
+
+```text
+saved shop.top : ([Order], Nat) -> [(CustomerId, Money)]  pure  @c05e  (was @b770)
+laws 4 ran, 0 cached
+law shop.top_is_bounded failed
+  orders = [Order(id: 0, customer: CustomerId(""), total: 0, status: Paid)], n = 0
+  got false
+```
+
+Not saved because it breaks dependents:
+
+```text
+error T8002 shop.top changing its signature breaks 2 definitions
+  reports.monthly 3:14 T3001 expected Nat, found Int
+  billing.remind 8:9 T3001 expected Nat, found Int
+  send them in the same call, or keep the signature
+not saved
+```
+
+Sent again with the content it already had:
+
+```text
+unchanged shop.top  @c05e
+laws 0 ran, 4 cached
+law shop.top_is_bounded failed (same counterexample)
+```
+
+Two behaviours of the answer are there because of how models spend tokens in an unfamiliar language (annex A §3.3):
+
+- **A terminal line.** `all laws pass` with no diagnostics means the change is finished. Without an explicit end, models keep revising solutions that already pass.
+- **Detection of identical resubmission.** Sending the same content again is answered with `unchanged`, not with the full report, because re-emitting identical code is a documented loop.
+
+With a hole (TRAMA-01 §10) nothing is saved, and the answer gives the type expected there and up to six definitions that fit, ranked, from the same index that answers `trama_find` by type.
+
+### 3.4 `trama_run`: run a script
+
+| Argument | Type | Description |
+|---|---|---|
+| `code` | text, required | Statements that end in the value to return |
+| `dry` | boolean | Only type-checks and reports type and effects |
+| `max_steps` | integer | Step budget; the host sets the ceiling |
+| `max_output_chars` | integer | Cap on the returned value. Default 4,000 |
+
+The order is always the same: **type-check, compare the effect row with the policy, and only then run.** The first line of the answer is the type of the script with its effects.
+
+```text
+Nat ! {github.read, slack.write, clock, fail ToolError}
+ok 37
+used 1840 steps, 912 ms, github.issues x1, slack.post x20
+```
+
+| Status | Meaning |
+|---|---|
+| `complete` | It finished; the value follows |
+| `checked` | `dry`: it type-checked and did not run |
+| `invalid` | It does not type-check; the diagnostics follow |
+| `denied` | The policy or the person refused an effect; nothing ran |
+| `needs_approval` | Some effects need approval and the client cannot ask (§5) |
+| `failed` | It ended with an unhandled failure; the failure value follows |
+| `panicked` | A panic (T7002), with the place and the values in view |
+| `budget_exceeded` | The budget of steps, time or output ran out (T7001) |
+
+**How the value is written.** A list of records comes back as a table: the type and the field names once, then one row per element. Any other value is written as a TRAMA literal. On a sample of eight records the table takes 224 tokens, against 328 with one constructor per row, 272 as compact JSON and 448 as indented JSON (annex D §6). When the cap cuts a table, the answer says how many rows are missing.
+
+```text
+[Issue] 8 rows (number, title, state, author, updated, comments)
+101, "Crash on empty config file", Open, "ana", "2026-11-02", 4
+104, "Port is ignored when set by environment", Open, "luz", "2026-11-05", 1
+6 more rows
+```
+
+Intermediate data stays in the executor. The model receives only the final value, cut at the cap, and a summary of what was called. Results of external tools are untrusted data: they are never interpreted as instructions and never copied into the answer unless the script returns them.
+
+### 3.5 `trama_bench`: measure and tune
+
+| Argument | Type | Description |
+|---|---|---|
+| `target` | text, required | The function to measure |
+| `input` | text, required | An expression that builds the arguments, as a tuple |
+| `plans` | list of text | Candidate plans to compare |
+| `tune` | boolean | The tool searches plan variants by measuring, within a budget |
+
+Every variant is first compared with the unplanned version and then measured. The answer follows what the evidence says helps a model optimise (annex C §6):
+
+- **A summary of where the cost goes, without being asked.** In the one ablation found, a condensed profile beat a bare timing, and telling the agent to go and profile did not help.
+- **Deterministic counters first.** Steps, allocations and copies on the reference executor do not change between runs or machines and can be cached by hash. Wall-clock time from a native build is secondary.
+- **Reasons, in the back end's words.** Which directives were applied and why the others were not. `simd` counts as applied only when the back end confirms it.
+- **How preservation is known**: `by construction` or `tested` (TRAMA-02 §7.1).
+
+The numbers in this example are invented; the shape is what matters:
+
+```text
+shop.top  input: 1,000,000 orders  backend: native
+base   steps 412.0M  copies 3   41.0 ms
+plan   steps  61.3M  copies 0    6.2 ms   same result (by construction)
+simd   applied to filter; not applied to sum_by: groups are short (median 3 elements)
+hot    group_by 58% (hash probes)
+hint   `CustomerId` is a Str: intern it to U32                    fix fx81d0
+hint   `sort_desc |> take(n)` sorts everything: use `top_k(n)`     fix fx81d1
+```
+
+A hint that changes the code, like the last one, is a substitution of an algorithm: it is applied as an ordinary change and checked by the laws, never through a plan.
+
+`trama_bench` is part of the surface from v0.1, but it only makes full sense with an executor that optimises. Until then it measures the unplanned version and reports every directive as not applied ([ADR-0008](adr/0008-implementation-and-back-end.md)). A long measurement is returned as a task (annex B §3.4), not as a blocked call.
+
+## 4. Diagnostics
+
+### 4.1 Shape
+
+```text
+<level> <code> <definition> <line>:<column> <message>
+  <note>
+  fix <handle> (<applicability>): <title>
+```
+
+- **Level**: `error`, `warning` or `hole`.
+- **Code**: stable, `T` and four digits, never reused. The first digit is the stage.
+- **Position** in the text sent in that call, which is the text the agent has just written.
+- **Message** in lowercase with no final period, identifiers in backticks. It always names what was found and what was expected.
+- **Notes**: what is valid at that place, bounded to ten items. It is the most useful fact for a correction (KEDO annex G §4.2).
+- **Fixes** with applicability `safe`, `maybe_incorrect` or `has_placeholders`.
+
+Diagnostics come out ordered by definition and position, and are cut at 20 with a count of the rest.
+
+### 4.2 Initial codes
+
+| Code | What it is |
+|---|---|
+| T1001 | Unexpected token |
+| T1011 | Chained comparisons |
+| T1012 | Arithmetic after a pipeline stage without parentheses |
+| T1020 | A leading `.` outside an argument |
+| T2001 | Ambiguous name; lists the qualified candidates |
+| T2002 | Unknown name; lists the closest names with their signatures |
+| T2004 | An immutable name is bound again |
+| T2006 | A binding that is never read |
+| T2010 | The pin of an external tool no longer matches its interface |
+| T3001 | Incompatible types |
+| T3005 | Non-exhaustive `match`; lists the missing cases |
+| T3009 | A leading-dot lambda where a value was expected |
+| T3010 | The written return type differs from the derived one |
+| T3020 | Typed hole: expected type and candidates. Level `hole` |
+| T4001 | An effect outside the written row |
+| T4002 | An effect denied by the policy |
+| T4004 | `try` on an expression that cannot fail. Level `warning` |
+| T5001 | A law with effects |
+| T5002 | A law that fails, with the smallest counterexample |
+| T5003 | A vacuous law: `implies` discards nearly every input |
+| T6001 | The plan names a target that does not exist |
+| T6002 | A directive that cannot be applied to that target |
+| T6003 | The directive would change the result without `approx` |
+| T6004 | The plan changes the result; carries the counterexample |
+| T7001 | Budget exhausted |
+| T7002 | Panic |
+| T8001 | Stale `base` |
+| T8002 | The change breaks dependent definitions; lists them |
+
+Every code has its long explanation at `trama://diagnostics/{code}` and at least one case in the corpus that triggers it.
+
+### 4.3 Fix handles
+
+A fix is applied with `trama_put {"fix": "fx3a9c"}`, without resending code. The handle is opaque, minted by the server, and names the text that was sent plus the proposed edit. It expires after 15 minutes or when the definition it points at changes; an expired handle is a usage error (`isError: true`) whose message says to resend the definition. Applying a handle is a transaction like any other.
+
+## 5. Approval of effects
+
+The host's policy gives each effect scope one of three values: **allowed**, **ask** or **denied**. It is configured out of band, on the server side.
+
+Because the effect row is known before running, the question is asked once and **before the first instruction**. A script does not have to be paused and resumed to ask for permission, which is what makes the existing Code Modes abort and replay (annex B §1.4 and §7.4).
+
+When an effect is set to "ask" and the client declared `elicitation`, `trama_run` answers with an interim result of MCP `2026-07-28`:
+
+```json
+{
+  "resultType": "input_required",
+  "inputRequests": {
+    "approve_effects": {
+      "method": "elicitation/create",
+      "params": {
+        "mode": "form",
+        "message": "This script needs slack.write (it calls slack.post, pinned at @e09a). github.read and clock are already allowed.",
+        "requestedSchema": {
+          "type": "object",
+          "properties": {
+            "allow_slack_write": { "type": "boolean", "title": "Allow slack.write for this run", "default": false }
+          },
+          "required": ["allow_slack_write"]
+        }
+      }
+    }
+  },
+  "requestState": "<sealed by the server>"
+}
+```
+
+The client shows the form to the person and repeats the same call with `inputResponses` and the same `requestState`. With `accept` the script runs; with `decline` or `cancel` the result is `denied` and nothing ran.
+
+- **`requestState` is sealed** with authenticated encryption and carries the principal, an expiry of minutes, the digest of `code`, the approved effect row and the pins of the tools the script calls. If anything does not match it is rejected: the approval is valid for that exact script and that exact manifest, not for another.
+- **If the client did not declare `elicitation`**, or nobody is there to answer, the server does not ask: it answers `needs_approval` with the list of effects. Only the policy configured on the server side can allow them.
+- **There is no `grant` argument.** If the model could pass the list of allowed effects, it would be approving itself.
+
+Approving one particular call with its actual arguments, or a script that outlives a request, needs a pause in the middle of the run. That is outside v0.1; the two ways of doing it are in [ADR-0008](adr/0008-implementation-and-back-end.md).
+
+## 6. Resources
+
+| URI | Content |
+|---|---|
+| `trama://reference` | The syntax reference by examples: the same text as the `trama-syntax` skill |
+| `trama://diagnostics/{code}` | Cause, fix and example of a code |
+
+## 7. Open
+
+1. **Text only.** What each client passes to the model has to be checked. If one needs structured output, the alternative is a `format` argument per tool (ADR-0007).
+2. **Discovery from inside a script.** Exposing `find` as a function inside `trama_run`, to search and call in one round trip, as Cloudflare's durable runtime does (annex B §7.12).
+3. **A label for each external tool.** Besides type and effects, keeping the cost observed in real use (calls, latency, tokens returned) and showing it in `trama_find`, to choose between alternatives.
+4. **Single-use approval.** `requestState` bounds replay with its expiry but does not guarantee one use; whether a server-side record of used approvals is needed has to be decided.
+5. **Fix safety.** The three applicability levels come from rustc, as in KEDO. Zero used a ladder by impact (format only, behaviour preserving, local edit, API changing, needs human review; annex A §1.3), which may suit unattended agents better.
+6. **The table of records.** TOON (annex D §6) writes the same table with a header `name[N]{fields}:` and leaves strings unquoted unless a quote is needed; on the measured sample it takes 202 tokens against 224 for the form of §3.4. Adopting its header and quoting rule would reuse a published format that models may already have seen; the cells would still be TRAMA literals, since TOON encodes the JSON data model and has no variants.

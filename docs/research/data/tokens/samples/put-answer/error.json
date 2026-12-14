@@ -1,0 +1,26 @@
+{
+  "ok": false,
+  "diagnostics": [
+    {
+      "code": "T3001",
+      "level": "error",
+      "node": "shop.top",
+      "message": "expected a number, found Order",
+      "line": 5,
+      "col": 23,
+      "end_line": 5,
+      "end_col": 30,
+      "notes": [
+        "`sum(os)` needs [a] where a: Num; `os` is [Order]",
+        "numeric fields of Order: id, total"
+      ],
+      "fixes": [
+        {
+          "id": "fx3a9c",
+          "title": "sum_by(os, .total)",
+          "applicability": "maybe_incorrect"
+        }
+      ]
+    }
+  ]
+}

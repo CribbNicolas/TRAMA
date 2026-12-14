@@ -1,0 +1,1 @@
+{"ok":true,"saved":[{"name":"shop.top","kind":"fn","signature":"([Order], Nat) -> [(CustomerId, Money)]","hash":"b770","laws":{"passed":4,"total":4}}],"diagnostics":[],"laws":{"ran":2,"cached":2,"failed":[]}}

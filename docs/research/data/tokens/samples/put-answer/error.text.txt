@@ -1,0 +1,5 @@
+error T3001 shop.top 5:23 expected a number, found Order
+  `sum(os)` needs [a] where a: Num; `os` is [Order]
+  numeric fields of Order: id, total
+  fix fx3a9c (maybe_incorrect): sum_by(os, .total)
+not saved

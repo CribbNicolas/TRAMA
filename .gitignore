@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+# Derived graph index and caches (ADR-0001). The canonical text is what is versioned.
+/.trama/
+
+# Scratch work and secrets.
+/tmp/
+.env
+.env.*
+!.env.example
+node_modules/

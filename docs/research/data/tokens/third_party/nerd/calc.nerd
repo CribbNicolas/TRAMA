@@ -1,0 +1,9 @@
+type input num num int
+type result ok num or err str
+
+fn calc input result
+if third eq zero ret ok first plus second
+if third eq one ret ok first minus second
+if third eq two ret ok first times second
+if third eq three ret ok first over second
+ret err unknown

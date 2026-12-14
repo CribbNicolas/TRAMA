@@ -1,0 +1,18 @@
+// A script for `trama_run`. A script is not saved, so it is written in the short form.
+// External tools come from the catalogue as `tool` definitions:
+//
+//   tool github.issues(repo: Str, state: IssueState) -> [Issue] ! {github.read, fail ToolError}
+//   tool slack.post(channel: Str, text: Str) -> () ! {slack.write, fail ToolError}
+//
+// Before anything runs, the inferred type of the script already says what it can touch:
+//   Nat ! {github.read, slack.write, clock, fail ToolError}
+
+stale = github.issues("acme/web", Open)
+  |> filter(.updated < now() - 30d)
+  |> sort_by(.updated)
+
+for issue in take(stale, 20) {
+  slack.post("#triage", "{issue.title} ({issue.url})")
+}
+
+len(stale)

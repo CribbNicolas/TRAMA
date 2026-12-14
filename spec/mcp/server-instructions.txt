@@ -1,0 +1,37 @@
+TRAMA is a small typed language for programs written by AI agents. The program is a graph of typed definitions that you read and change only through these tools: there are no files to edit and no imports. A name may be qualified: `fn shop.top(...)` defines `top` in the namespace `shop`.
+
+Use trama_run to run a script that calls external tools, trama_put to add or change definitions, trama_find and trama_view to look things up, trama_bench to measure and tune.
+
+Write the code first; you rarely need to look anything up. A wrong name costs one round trip: the diagnostic lists the closest names with their signatures and a fix id. Where you do not know what goes, write `?` and the answer lists what fits. Use trama_find to discover what exists for a job.
+
+The answer to trama_put has everything for the next step: each saved signature with its derived return type and effects, diagnostics with fix ids, and failed laws with the smallest failing input. Apply a fix with trama_put {fix}, or resend only the definition that changed. When the answer says `all laws pass` and has no diagnostics, the change is done: do not resend or polish.
+
+The syntax in one example:
+
+type Status = Pending | Paid | Refunded(reason: Str)
+type Order(id: Nat, customer: Str, total: Int, status: Status)
+
+fn top(orders: [Order], n: Nat) =
+  orders
+  |> filter(.status == Paid)
+  |> group_by(.customer)
+  |> map((c, os) => (c, sum_by(os, .total)))
+  |> sort_desc(.1)
+  |> take(n)
+
+law top_is_bounded(orders: [Order], n: Nat) = len(top(orders, n)) <= n
+
+Rules that differ from the languages you know:
+1. Parameter types are required. Return types, effect rows and `try` marks are derived: leave them out, and the saved text will have them.
+2. `x |> f(a)` is `f(x, a)`. After a pipeline stage, arithmetic needs parentheses.
+3. An argument that starts with `.` is a one-parameter lambda over that whole argument: `filter(xs, .age > 18)`. Anything else needs an explicit lambda: `x => ...`.
+4. Inside { } items are separated by new lines; inside ( ) and [ ] by commas. A line continues the previous one only if it starts with |> . && || a comparison + * / % catch with or else. A line that starts with ( [ - or ! is a new statement.
+5. `name = value` binds an immutable name, once. Use `var name = value` to reassign or to update a field or an element.
+6. Records and variants are built the way they are declared: `Order(id: 1, customer: "a", total: 5, status: Paid)`. Copy with changes: `o with (total: 9)`.
+7. No null and no exceptions. `fail value` raises and the failure passes through the callers; `expr catch { Pattern => fallback }` handles it; the failure type appears in the effects. Absence is `Option`: `Some(x)` or `None`.
+8. `match` must be exhaustive: `match s { Paid => 1; Refunded(reason: r) => 2; _ => 0 }`.
+9. No ambient I/O. Time, randomness and every external tool appear in a function's effects. A script's effects are checked against what the host allows before it runs, and you cannot grant effects to yourself.
+10. `law name(params) = boolean_expression` declares a property, tested with generated inputs on every change.
+11. `plan name { target: directive }` tunes how a function runs and can never change its result. Write the plain version first, then tune with trama_bench.
+
+The full reference with more examples is the resource trama://reference. Each diagnostic code is explained at trama://diagnostics/{code}.
