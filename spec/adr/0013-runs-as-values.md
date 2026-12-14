@@ -2,6 +2,8 @@
 
 Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1.4, §2.1, §2.2 and §5.3; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §3, §4, §7 and §9 (d); [second round](../../docs/research/02-Second-round.md) §4.
 
+**Scope: parked.** TRAMA is a language. This record designs part of a host for scripts that call external tools: who curates the tools, what a person approves, where state is kept. That is a separate project, and nothing here is built or decided in this repository. It is kept as the record of what the language would need from such a host, and of what review found. It returns with scripts over tools (TRAMA-00, stage 3).
+
 ## Context
 
 A model debugs a script by running it again. In v0.1 each `trama_run` starts from nothing, and four costs follow.
@@ -42,7 +44,7 @@ kept issues : [Issue] (20), stale : [Issue] (3)
 - TRAMA-02 §4.4: the journal, the rule for concurrent reads, the rule for repeated reads. §5: the catalogue marks each scope as reading or writing. §6: laws over a journal.
 - ADR-0007 decision 2: run identifiers join fix handles as server-minted state, kept in the same store as the graph.
 - ADR-0005: its risk "effectful code is hard to test" is answered by decision 8.
-- Order: decisions 1 and 2 are part of stage 1a, because the evaluation compares TRAMA with Code Modes that keep state, and decision 5 needs only the reference evaluator. Decisions 3 and 4 share the journal that pausing needs ([ADR-0008](0008-implementation-and-back-end.md)). **Decisions 6, 7 and 8 are postponed**: concurrent reads make a catalogue mark safety-critical for a saving that has not been measured, and a law made from a journal cannot be reviewed while the journal stays out of Git.
+- Order: decisions 1 and 2 come with scripts over tools (stage 3), because the evaluation compares TRAMA with Code Modes that keep state, and decision 5 needs only the reference evaluator. Decisions 3 and 4 share the journal that pausing needs ([ADR-0008](0008-implementation-and-back-end.md)). **Decisions 6, 7 and 8 are postponed**: concurrent reads make a catalogue mark safety-critical for a saving that has not been measured, and a law made from a journal cannot be reviewed while the journal stays out of Git.
 
 ## Alternatives rejected
 

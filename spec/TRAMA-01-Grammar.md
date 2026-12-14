@@ -55,7 +55,7 @@ plan shop.top {
 |---|---|
 | Encoding | UTF-8 without BOM. Line breaks are `\n` (the formatter normalises `\r\n`) |
 | Whitespace | Insignificant, except the line break, which ends statements (§3). Indentation never means anything |
-| Comments | `// line` and `/// documentation`, attached to the next definition. No block comments |
+| Comments | `// line` and `/// documentation`. A comment alone on its line belongs to what follows it; a comment after code belongs to that line. No block comments |
 | Name | `[a-z_][a-z0-9_]*`: functions, parameters, variables, fields and namespaces |
 | Type name | `[A-Z][A-Za-z0-9]*`: types and constructors. The capital distinguishes a constructor from a variable in a pattern |
 | Type variable | A lowercase name in type position: `a`, `k` |
@@ -351,8 +351,8 @@ The grammar is meant for a recursive-descent parser with Pratt parsing for expre
 
 For the creator to decide before the grammar is accepted:
 
-1. **Derived parts of a signature.** Today the agent omits them and the formatter writes them (ADR-0003). The alternative is to require them on input, as the fifth principle of TRAMA-00, one way to do each thing, would ask.
-2. **`try`.** Today a derived mark. The alternatives are no mark at all, or a mark the author must write (as in Zig and Swift).
+1. **Derived parts of a signature.** Today the agent omits them and the formatter writes them (ADR-0003). The alternative is to require them on input, as the fourth priority of TRAMA-00, a small core with one way to do each thing, would ask.
+2. **`try`.** Today a derived mark. The alternatives are no mark at all, or a mark the author must write (as in Zig and Swift). A third is to keep it out of stored text and show it only on request: in a change worked through by hand in review, removing one `catch` altered seven lines in three files and six of them were derived marks and rows, and a mark placed per statement does not say which call in the statement can fail. The row in a signature earns its place, since it shows how far a change reaches; whether `try` does is to be measured with seeded defects.
 3. **Shadowing.** Today forbidden inside a function. The alternative is to allow `x = f(x)` as Rust does; it is a frequent habit of models, and T2004 comes with an automatic fix.
 4. **Leading `.field`.** The only abbreviation with a scope rule to remember. If the evaluation shows it causes errors, it goes and only the explicit lambda remains.
 5. **User-defined interfaces.** v0.1 has a closed set of constraints (`Eq`, `Ord`, `Hash`, `Num`); TRAMA-02 §3.
@@ -367,8 +367,11 @@ For the creator to decide before the grammar is accepted:
 14. **Forms that parse and mean something else.** `"${name}"` keeps the `$`; a line that starts with `-` after a split expression is a new statement; `x.f(a)` is a field access followed by a call. Each becomes an error with a fix, or an accepted spelling ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)); the second is caught by T2007 once a checker exists.
 15. **The grammar and `tools/check_examples.py` disagree in places**: the checker restores its position in one rule, accepts a pipeline after `catch` and an index after a stage, and the EBNF defines `target` twice and never defines the conditional expression. They are reconciled before stage 1a, with the checker's behaviour on the canonical examples as the starting point.
 16. **Forms a first author reached for and did not find**: several patterns in one arm (`A | B =>`), `return`, `break` and `continue` as the body of an arm, a quoted string inside an interpolation, and a local named like a tool namespace (T2009). Whether a name bound inside a block may be bound again after it (T2004 against block scope) is stated nowhere.
+17. **`//` is a comment and, in Python, a division.** `h = total // 2` parses and means `h = total` (probe `c-01`). This is the kind of form TRAMA-00 rules out: a known spelling that silently means something else. Either comments take another lexeme (`#` has no second meaning in the languages models write most), or `//` between two operands on one line is an error with a fix. It is decided with the census and closed before stage 1 whatever the census says.
+18. **Marks on laws.** A committed counterexample and a law known to fail each need a spelling (TRAMA-02 §6).
+19. **Function parameters that cannot be stored or returned.** It would make the effect rule for functions handed on to functions unnecessary (TRAMA-02 §4.1), at the price of forbidding a table of handlers.
 
-**The grammar is frozen until the census has run.** Items 12 to 16 are known gaps; fixing them one at a time before measuring what models write would tune the notation to its reviewers. If [ADR-0018](adr/0018-one-core-two-surfaces.md) is accepted, this document specifies the second of two surfaces.
+**The grammar is frozen until the census has run.** Items 12 to 19 are known gaps; fixing them one at a time before measuring what models write would tune the notation to its reviewers.
 
 Items 3, 4, 8, 9, 10 and 11 are decided by the census of stage 0.5 ([docs/eval](../docs/eval/README.md)).
 

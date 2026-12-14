@@ -5,6 +5,7 @@ TRAMA is a language and toolchain at the specification stage. Before changing an
 ## Rules
 
 - **Nothing is accepted yet.** Every ADR is `proposed` or `open` until the creator decides. Do not present a proposed decision as settled, and do not start implementing against an open one ([ADR-0008](spec/adr/0008-implementation-and-back-end.md)).
+- **TRAMA is a language.** A host for scripts that call external tools (catalogue, policy, approvals) is a separate project; the records that started to design one are parked and are not to be extended here.
 - **Safety is a floor.** The invariants of [spec/TRAMA-04-Threat-model.md](spec/TRAMA-04-Threat-model.md) are not traded for cost.
 - **ADR-0009 to ADR-0018 are not in the v0.1 texts**, beyond what TRAMA-00 to TRAMA-04 already say. Each lists the changes it would make to `spec/`. Do not write them into TRAMA-01 to TRAMA-03, the tool definitions or the skill until the creator accepts the ADR.
 - **The three pillars** (TRAMA-00): less model time to a solution (thinking and writing; translation and compilation do not count), significantly fewer tokens in and out, and resulting code of a high standard. A proposal that serves none of them does not belong here.

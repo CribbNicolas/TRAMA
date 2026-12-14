@@ -6,7 +6,7 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 
 ## 1. Principles
 
-1. **Four tools, always the same.** `trama_find`, `trama_view`, `trama_put`, `trama_run`; a fifth, `trama_bench`, joins them at stage 3 (§3.5). Stage 1a serves `trama_run` alone (TRAMA-00). The surface does not grow with the program or with the catalogue of external tools: what grows is discovered through `trama_find`.
+1. **Four tools, always the same.** `trama_find`, `trama_view`, `trama_put`, `trama_run`; a fifth, `trama_bench`, joins them at stage 4 (§3.5). Stage 1 serves one tool that checks and runs a text (TRAMA-00), and its description carries the syntax reference and the prelude: a first attempt needs them, and fetching them is a turn, which sends the whole conversation again and costs more than keeping about 2,500 tokens loaded. The surface does not grow with the program or with the catalogue of external tools: what grows is discovered through `trama_find`.
 2. **Stateless.** On MCP `2026-07-28` there are no sessions. Every call is a function of the graph and its arguments. What survives between calls is the graph and explicit handles with a stated lifetime (§4.3).
 3. **The result is compact text.** The tools declare no `outputSchema` and return no `structuredContent`: the reader is a model, and every token of an answer is paid again on every turn. On three answers of `trama_put` the text takes 30% to 41% fewer tokens than the same content as compact JSON, and 54% to 62% fewer than indented JSON (annex D §6). The JSON shape of each result exists, lives in `results.schema.json`, and is what the command line emits with `--json` for programs and continuous integration ([ADR-0007](adr/0007-fixed-stateless-mcp-surface.md)).
 4. **Every answer is enough for the next step.** The answer to `trama_put` carries the saved signatures, the diagnostics with their fixes and the result of the laws, so no lookup is needed between two edits. Each lookup is one more round trip. The one measurement found, Zero's, has lookup tools slowing edits in 11 of 12 model and effort pairs, but it is one day of exploratory runs on edits to machine code with an unpublished harness (annex A §1.5); the rule here is an inference to be tested by counting lookups per edit (docs/eval).
@@ -21,7 +21,7 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 |---|---|---|
 | Definitions of the four tools | At start, or on demand if the client defers tools | 1,265 tokens |
 | Server instructions | At start | 839 tokens, 3,342 characters |
-| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,534 tokens, with the provisional prelude (339 of them) |
+| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,586 tokens, with the provisional prelude (about 390 of them) |
 
 Measured on 2026-12-14 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
 

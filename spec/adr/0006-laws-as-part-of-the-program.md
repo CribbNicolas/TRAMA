@@ -12,10 +12,10 @@ Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex 
 
 1. **`law` is a kind of definition**: a boolean function whose parameters are generated from their types. With no parameters it is an example.
 2. **A law is a node of the graph.** It runs again when something it depends on changes, and its result is cached by hash.
-3. **Runs are reproducible, on every implementation.** Inputs are decoded from a sequence of choices; the seed derives from the law's own text and name, so editing the function under test does not reshuffle its inputs; a small domain is enumerated in full. The generator, the size schedule and the order of shrinking are part of the specification (TRAMA-02 §6).
-4. **A failing law reports the smallest input that breaks it and the value obtained.** Shrinking works on the sequence of choices, and the counterexample is stored as that sequence and tried first on every later run.
+3. **Runs are reproducible within an implementation.** Inputs are decoded from a sequence of choices; the seed derives from the law's elaborated term, so neither a rename nor editing the function under test reshuffles its inputs; a small domain is enumerated in full. Two implementations need not try the same inputs: the conformance corpus stores the inputs it wants tried (TRAMA-02 §6).
+4. **A failing law reports a small input that breaks it and the value obtained.** Shrinking works on the sequence of choices. The input can be committed next to the law as a law without parameters, so that a reviewer and a fresh clone try it too; the index outside Git is only a cache.
 5. **Generator health is reported with every result**: the share of inputs discarded by `implies`, and a law that discards nearly everything is an error.
-6. **A broken law does not block saving**, unless `strict` is set. A type error always blocks.
+6. **A broken law does not block saving**, unless `strict` is set, and a type error always blocks. In the repository a failing law fails `trama check` unless the text marks it as known to fail, so the state of the laws is visible in a diff and enforced in continuous integration.
 7. **`all laws pass` is the terminal signal** of a change.
 8. **Laws feed the comparison of plans.** Their inputs, plus generated ones, are what a planned version is run on against the unplanned one ([ADR-0004](0004-value-semantics-and-plans.md)).
 9. **No solver in v0.1.** Later, and only for small algebraic facts about a reducer (associativity, commutativity, identity), where a proof raises a reordering directive from *tested* to *checked*.

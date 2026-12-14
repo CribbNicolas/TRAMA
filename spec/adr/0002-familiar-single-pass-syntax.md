@@ -24,7 +24,7 @@ The first idea for TRAMA was a notation that did not have to be readable by peop
 
 `tools/check_examples.py` is that parser, and every example in the repository goes through it.
 
-**Scope.** Under [ADR-0018](0018-one-core-two-surfaces.md) this is a decision about the second of two surfaces, and what would make it worth having is stated there before it is measured. The grammar is frozen until the census of stage 0.5 has run.
+**Scope.** The grammar is frozen until the census of stage 0.5 has run. The rule that guides every later change is in TRAMA-00: new meaning, known spelling. A construct is spelled the way models already write it, unless that spelling would silently mean something else.
 
 ## Alternatives rejected
 

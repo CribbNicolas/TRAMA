@@ -12,8 +12,8 @@ Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex 
 
 ## Decision
 
-1. **Four tools**: `trama_find`, `trama_view`, `trama_put`, `trama_run`. The set does not grow with the program or with the catalogue. Stage 1a serves `trama_run` alone, and `trama_bench` joins at stage 3 (TRAMA-00).
-2. **Stateless.** Each call is a function of the graph and its arguments. Fix handles are the only server-minted state, opaque and with a stated lifetime.
+1. **Four tools**: `trama_find`, `trama_view`, `trama_put`, `trama_run`. The set does not grow with the program or with the catalogue. Stage 1 serves one tool that checks and runs a text; the other three come with stage 2, and `trama_bench` with stage 4 (TRAMA-00).
+2. **No sessions.** Each call is a function of the working tree and its arguments. Fix handles and draft handles are the only server-minted state, opaque and with a stated lifetime.
 3. **Results are compact text.** No `outputSchema` and no `structuredContent`. The JSON shapes exist for programs and are emitted by the command line with `--json`. Measured on three answers of `trama_put`, the text takes 30% to 41% fewer tokens than compact JSON; a list of records is written as a table, which on eight records takes 18% fewer tokens than compact JSON (annex D §6).
 4. **`trama_put` is a transaction over whole definitions**, guarded by the hash each one had when it was read, with a mode that checks without saving.
 5. **Every answer is enough for the next step**: elaborated signatures, diagnostics with fixes, law results. No lookup is needed between two edits.

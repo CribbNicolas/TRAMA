@@ -96,7 +96,7 @@ VERIFIED — https://pydantic.dev/articles/pydantic-monty (Samuel Colvin, 2026-0
 - Optional type checking against supplied stubs before a run; the post gives 4.8 ms with it.
 - Execution state can be serialised in the middle of a run and resumed elsewhere.
 - Missing when the post was written: classes, `match`, context managers, most of the standard library, and third-party packages for good.
-- INFERRED: it is the nearest existing thing to TRAMA's stage 1a with a familiar language in place of a new one, which makes it the natural control arm of the evaluation. It has no effect manifest before a run and no provenance of values.
+- INFERRED: it is the nearest existing thing to running TRAMA scripts over tools with a familiar language in place of a new one, which makes it the natural comparison when that stage comes. A reviewer reports that its documentation now lists classes, `match`, a type checker and snapshots, and that two model vendors ship programmatic tool calling; neither was re-read at source for this annex.
 
 INFERRED: three vendors converge on "code as the plan". In all three, which tools a script will touch is discovered while it runs, and a reviewer (person or classifier) is shown code, not a manifest. That is the gap ADR-0005 targets.
 

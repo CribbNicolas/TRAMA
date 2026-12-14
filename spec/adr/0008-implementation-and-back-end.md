@@ -1,10 +1,10 @@
-# ADR-0008 — Implementation language and back end
+# ADR-0008 — The target of translation and the implementation language
 
 Date: 2026-12-13 · Status: **open**: it needs the creator's decision · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §3, §7 and §8.5; annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §5 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5 and §6.1; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §7; annex [H](../../docs/research/annexes/H-Static-cost-targets-and-bootstrapping.md) §3.
 
 ## Context
 
-Stage 1 needs a parser, a formatter, type and effect inference, an executor and an MCP server. Nothing in stage 0 depends on how they are built, so this ADR records the options and a recommendation and decides nothing.
+Stage 1 needs a parser, name resolution, type and effect inference, and a translator to an existing language ([ADR-0018](0018-one-notation-translated.md)). Nothing in stage 0 depends on how they are built, so this ADR records the options and decides nothing.
 
 What the research says:
 
@@ -13,9 +13,29 @@ What the research says:
 - **Wall-clock time is a poor signal for a model.** Reference patches stayed valid across machines in only 11 of 140 tasks of one benchmark; deterministic counters do not flip (annex C §6.2 and §6.3).
 - **Equality saturation does not pay in the compile path.** The author of Cranelift's mid-end reports about 2% better code for 7–8% more compile time (annex C §3).
 
-**If [ADR-0018](0018-one-core-two-surfaces.md) is accepted**, the thing implemented first is the core (checker, evaluator, hashes) with a front end over a subset of Python, and the questions below are asked of the core. The recommendation does not change; the reason for a core library with no I/O gets stronger, because two front ends share it.
+## Question 1: what TRAMA is translated to
 
-## Question 1: which executors, in which order
+The model never reads the translation, so how well models write the target does not matter here. What matters, in this order:
+
+1. **Fit of meaning.** How much of TRAMA's semantics the target has already: integer overflow that stops the program, collections and records that behave as values, sum types with exhaustive matching, failures carried in types. Every meaning the target lacks is run-time code the translator must emit and get right.
+2. **Speed of the result** (the third pillar), and how much of it survives value semantics: whether the target lets the translator say "this copy is not needed" and have it honoured.
+3. **Identical results** on every machine: defined integer behaviour, no undefined behaviour reachable from translated code, control over floating point.
+4. **Reach**: the platforms and the WebAssembly the target's toolchain produces ([ADR-0016](0016-other-languages-and-a-public-corpus.md)).
+5. **Time to compile.** Not counted by the first pillar; a person still waits for it.
+
+| Candidate | For | Against |
+|---|---|---|
+| **Rust** | Sum types, exhaustive matching and `Result` map directly; checked arithmetic is available on every operation; no undefined behaviour in safe code; strong WebAssembly support; ownership lets a translator express that a value is not shared | Value semantics have to be mapped onto ownership, which is the hard part moved into the translator; slow compilation |
+| **Swift** | The closest meanings: arithmetic that stops on overflow, arrays and structs that are values with copy on write, enums with payloads, typed `throws` | Performance of copy on write is less predictable; weaker reach outside its home platforms and in WebAssembly; slow compilation |
+| **C** | Reaches everywhere, compiles fast, compilers report missed optimisations (annex C §6) | Nothing of TRAMA's meaning is there: every check, every sum type and every container is emitted code, and undefined behaviour has to be fenced off by construction |
+| **Zig** | Overflow checks and tagged unions in the language; fast compilation; compiles C alongside | The language is not stable yet; smaller ecosystem |
+| **Go** | Very fast compilation, simple output | Integers wrap silently, slices alias, no sum types; a collector decides memory behaviour |
+
+The table is reasoning from general knowledge and has to be checked at each language's documentation before a choice. **No recommendation is made here**: the choice is the creator's, and the evidence should be a spike. Translate the four canonical examples of `spec/examples` by hand to each of two or three candidates, and record for each: the lines of run-time support that had to be written, the speed of the `kernel` example against a version written directly in the target, and the time to compile.
+
+## Question 1b: an executor of TRAMA's own, later
+
+Not needed for stage 1. If laws or budgets later need an evaluator that is the definition of the language, the recommendation recorded before translation was proposed still stands (annex C §8.5):
 
 Recommended (annex C §8.5):
 
@@ -32,7 +52,7 @@ Not recommended on the evidence found: Cranelift (12–14% behind LLVM in the tw
 Nothing is built yet and no code is carried over from another project, so the options are compared on what TRAMA needs. The criteria, in the order that seems to matter:
 
 1. **Exact control of the semantics the specification promises**: checked 64-bit integers, ordered maps, float reductions in a fixed order, a deterministic step count (TRAMA-02 §4.4).
-2. **Where the executor has to run**: as a local process next to a coding agent, and inside a host that runs scripts for many users, which today means a WebAssembly module or a JavaScript runtime (annex B §5.1). [ADR-0016](0016-other-languages-and-a-public-corpus.md) delivers native code as a WebAssembly component.
+2. **Where the checker and the translator have to run**: as a local process next to a coding agent first; later inside a host that runs scripts for many users, which today means a WebAssembly module or a JavaScript runtime (annex B §5.1). [ADR-0016](0016-other-languages-and-a-public-corpus.md) delivers native code as a WebAssembly component.
 3. **Who writes it**: coding agents directed by one person. Fast builds and a compiler that rejects mistakes early both lower the cost of an iteration.
 4. **Libraries** for the MCP server, for WebAssembly and for emitting C.
 5. **One artifact that is easy to install** where agents run.
@@ -56,7 +76,7 @@ Apart from the references given, the table is reasoning from general knowledge o
 
 ## Question 3: how a script pauses
 
-v0.1 does not need to pause: approval happens before the first instruction ([ADR-0005](0005-inferred-effects-and-pinned-tools.md)). Two later needs do: approving one call with its real arguments, and scripts that outlive a request. Two families work (annex B §5.3 and §7.5):
+This belongs to scripts over tools (stage 3) and to the host that runs them. It is kept for when that stage comes. v0.1 does not need to pause: approval happens before the first instruction ([ADR-0005](0005-inferred-effects-and-pinned-tools.md)). Two later needs do: approving one call with its real arguments, and scripts that outlive a request. Two families work (annex B §5.3 and §7.5):
 
 - **Journal and replay**, as Cloudflare, Temporal and Restate do. Cloudflare and Temporal make the programmer keep the clock and randomness out of replayed code. In TRAMA those are effects the host can record, so replay is sound by construction.
 - **Serialisable frames**: the executor saves its registers and its position at a call and resumes from there. Nothing is recomputed, and saved frames need a migration story when code changes.
@@ -69,4 +89,4 @@ A cryptographic hash for everything that identifies a definition or pins a tool:
 
 ## Consequences of leaving this open
 
-None for stage 0. Stage 1 cannot start until questions 1 and 2 are answered.
+None for stage 0 or for the census. Stage 1 cannot start until questions 1 and 2 are answered.

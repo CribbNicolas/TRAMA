@@ -2,6 +2,8 @@
 
 Revised: 2026-12-14 · Status: **proposed**, pending acceptance by the creator. Based on annexes [B](../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §4 to §6 and [E](../docs/research/annexes/E-Untrusted-data-and-information-flow.md).
 
+**Scope: parked.** TRAMA is a language. This document designs part of a host for scripts that call external tools: who curates the tools, what a person approves, where state is kept. That is a separate project, and nothing here is built or decided in this repository. It is kept as the record of what the language would need from such a host, and of what review found. What stays in force for the language is short: no ambient effects (I1), every effect of a program visible in its type before it runs, bounded execution where a budget is asked for (I3), and the same result from the same inputs (I4).
+
 Safety is a floor in TRAMA-00, not a priority to be traded. This document says what is protected, from whom, what is trusted, and what each control does and does not do. A control that is only proposed is marked with its ADR.
 
 ## 1. What is protected
@@ -70,9 +72,9 @@ These hold in every stage and are not traded for cost.
 - **Labels stop at the catalogue.** Data written to a store and read back carries the store's scope.
 - **Handles and hash prefixes are not secrets.** Run, fix and draft handles are bound to the principal that received them; a hash prefix is for display and is never accepted where a hash decides something.
 
-## 7. The smallest set for stage 1a against real accounts
+## 7. The smallest set for a first run against real accounts
 
-Stage 1a runs over a recorded tool world and needs none of this. Before it touches a real account it needs six controls, and no more:
+A run over a recorded tool world needs none of this. Before it touches a real account it needs six controls, and no more:
 
 1. A catalogue of about ten tools, written and signed by hand.
 2. A check that refuses a policy which leaves one principal with a private source, a source of untrusted text and a sink another party observes, all without asking.

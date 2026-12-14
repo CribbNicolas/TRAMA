@@ -2,6 +2,8 @@
 
 A typed language, and its toolchain, for programs that AI agents write and people review.
 
+It is judged against three pillars: a model reaches a solution in less of its own time writing TRAMA than writing an existing language (thinking and writing; translating and compiling do not count), with significantly fewer tokens in and out, and the code that results is fast and of a high standard. Nothing measured so far shows that it does; the first thing built is the test that can.
+
 **Status: stage 0, specification.** Nothing is implemented. Every decision is recorded as an ADR in state *proposed* or *open*, waiting for the creator to accept, reject or change it. What exists today is a grammar that parses its own examples, the semantics, the MCP surface, the research behind them, and token measurements that anyone can run again.
 
 ## The idea in one example
@@ -29,7 +31,7 @@ laws 1 ran, 0 cached
 all laws pass
 ```
 
-The text saved in Git is the elaborated one, with the derived return type written out. From stage 3, making it fast is a separate definition that cannot change what the function returns:
+The text saved in Git is the elaborated one, with the derived return type written out. TRAMA is translated to an existing fast language, and the copies, the layout and the plumbing of failures are decided there, not by the author. From stage 4, tuning it further is a separate definition that cannot change what the function returns:
 
 ```trama
 plan shop.top {
@@ -66,7 +68,7 @@ Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-S
 | [0007](spec/adr/0007-fixed-stateless-mcp-surface.md) | A fixed, stateless MCP surface of four tools | proposed |
 | [0008](spec/adr/0008-implementation-and-back-end.md) | Implementation language and back end | **open** |
 
-A second round of research produced ten more proposals. They extend the first eight and change none of them; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
+Later research and review produced ten more proposals. They extend the first eight, and ADR-0018 changes what is built first; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
 
 | ADR | Proposal | Status |
 |---|---|---|
@@ -79,7 +81,7 @@ A second round of research produced ten more proposals. They extend the first ei
 | [0015](spec/adr/0015-a-reader-fitted-to-its-authors.md) | An error census, accepted spellings and tokenizer-neutral lexemes | proposed |
 | [0016](spec/adr/0016-other-languages-and-a-public-corpus.md) | A public corpus, one artifact for other languages, imports by checked translation | proposed |
 | [0017](spec/adr/0017-the-catalogue.md) | The catalogue of external tools: defaults that fail closed, a narrower pin, observed output types | proposed |
-| [0018](spec/adr/0018-one-core-two-surfaces.md) | One core, two surfaces: a checked subset of Python first, TRAMA's notation second, compared over the same core | proposed |
+| [0018](spec/adr/0018-one-notation-translated.md) | One notation, translated to an existing fast language, and measured against a model writing real languages | proposed |
 
 ## Structure
 

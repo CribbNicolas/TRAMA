@@ -161,13 +161,15 @@ These names need no lookup (provisional; arguments in this order). Anything else
 ```text
 lists    len(xs) is_empty(xs) contains(xs, x) push(xs, x) concat(a, b) flatten(xss)
          take(xs, n) drop(xs, n) drop_last(xs, n) range(from, to) enumerate(xs) uniq(xs)
-         filter(xs, f) map(xs, f) group_by(xs, f) sum_by(xs, f)
+         repeat(x, n) sum(xs) filter(xs, f) map(xs, f) group_by(xs, f) sum_by(xs, f)
          sort(xs) sort_by(xs, f) sort_desc(xs, f)
          first(xs) last(xs) minimum(xs) maximum(xs)      -> Option[a]
 numbers  min(a, b) max(a, b) to_float(n) round(x) -> Int
 text     to_str(x) lower(s) upper(s) trim(s) lines(s) words(s) chars(s) split(s, sep) join(xs, sep)
          slice(s, from, to) starts_with(s, p) ends_with(s, p) pad_left(s, width, fill)
          find(s, sub) -> Option[Nat]
+maps     get(m, k) -> Option[v]   has(m, k)   put(m, k, v)
+text     parse_nat(s) parse_int(s) parse_float(s)        each can fail
 time     now() today()
 Json     field(j, name) at(j, i) as_str(j) as_int(j) as_float(j) as_bool(j) as_list(j) as_map(j)
          is_null(j)                                      each as_ and field/at can fail

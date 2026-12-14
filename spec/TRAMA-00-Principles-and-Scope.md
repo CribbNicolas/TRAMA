@@ -22,15 +22,20 @@ TRAMA is a general-purpose typed language, and its toolchain, for programs that 
 - Effects are inferred and visible in every type. External MCP tools are typed functions pinned by a hash of their interface, so a script's type says what it can touch before it runs ([ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md)).
 - Properties (`law`) are part of the program, run on every change and cached by content hash ([ADR-0006](adr/0006-laws-as-part-of-the-program.md)).
 
-The language is meant for two uses: short scripts that call tools (the role TypeScript plays in today's Code Modes) and programs that have to be fast. They are built in that order, and the second is not started until the first has been measured: a script does not need speed and a fast kernel does not need approvals, so nothing in stages 1 and 2 may depend on stage 3.
+The language is meant for two uses: programs that have to be right and fast, and short scripts that call tools (the role TypeScript plays in today's Code Modes). The first is where the pillars can be tested without anything but the language, so it is built first. The second needs a host for the tools, and waits for it.
 
 ## The thesis, and how it can fail
 
-TRAMA rests on one claim that can be tested: **an agent solves tasks at a lower total cost, with the same success, when it writes TRAMA through TRAMA's tools than when it writes a language it already knows through the same tools.** The second half matters. Most of what has been measured so far is a property of the tools and of their answers, not of the notation (annex D §11), and a new language starts with a measured handicap: frontier models spend about 1.3 times the output tokens of Python in a less familiar language at equal accuracy (annex A §3.3).
+TRAMA rests on one claim that can be tested: **a model that writes TRAMA reaches a correct, fast program in less of its own time and with significantly fewer tokens than a model that writes an existing language.** Nothing measured so far shows it. The notation is level with untyped Python in size and well below typed TypeScript and Rust (annex D §5), and a new language starts with a handicap: frontier models spend about 1.3 times the output tokens of Python in a less familiar language at equal accuracy (annex A §3.3).
 
-So the first things built are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of what models write on a first attempt, which needs little more than the parser that exists today, and a comparison against a control arm that gives the same tools and the same answers over a checked subset of an existing language. That control is not a second stack: the guarantees are defined on a core, and the subset and TRAMA's notation are two surfaces over it ([ADR-0018](adr/0018-one-core-two-surfaces.md)).
+**Where the gain could come from** is stated before anything is measured ([ADR-0018](adr/0018-one-notation-translated.md)):
 
-**Why the notation might win** is stated before anything is measured: shorter text where code travels as an argument; fewer programs that run and are wrong, because overflow, failure and mutation each mean one thing; signatures whose derived parts the formatter writes; a native place for laws and, later, plans. No document claims that the notation makes scripts cheaper by itself: on scripts the test is that it is not worse, and the gain is expected on definitions with laws. If TRAMA does not beat that arm, nothing more is built on the language as it is: its foundations are reviewed with the measurements in hand, and the tools and the checks, which do not depend on the notation, continue. The project advances as each step shows that what it does works, and adds no complexity ahead of a good result.
+- the model writes the plain version of a program and translation decides what it would otherwise have to think about and get right: copies, layout, the plumbing of failures;
+- a line says more, so there are fewer lines to write, to reason about and to get wrong;
+- a wrong program is refused before it runs more often, so fewer turns are spent finding out;
+- a signature says what a body does, so less is read.
+
+So the first things built are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of what models write on a first attempt, which needs little more than the parser that exists today, and then the smallest translator that lets the three pillars be measured against a model writing real languages. If TRAMA does not win there, nothing more is built on the language as it is and its foundations are reviewed with the measurements in hand. The project advances as each step shows that what it does works, and adds no complexity ahead of a good result.
 
 ## What changes with the models, and what does not
 
@@ -84,13 +89,12 @@ When two priorities clash the lower number wins, and the decision is recorded in
 |---|---|---|
 | 0. Specification | This repository: a grammar that parses its own examples, semantics, the MCP surface, the ADRs and the research behind them | — |
 | 0.5 Census | Almost nothing is built: a pass over names is added to `tools/check_examples.py`. Models from three vendors write TRAMA for a fixed set of prompts, with and without the reference | First-attempt validity, the errors by construct, and the names models reach for. It settles the open syntax questions (TRAMA-01 §12), the prelude, and the first accepted spellings ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)). The grammar is frozen until it has run |
-| 1a. Scripts | The core: a type and effect checker and a reference evaluator with a step budget. The host: `trama_run` with kept bindings, typed stubs over a recorded tool world, policy as a static table. Two surfaces over the core ([ADR-0018](adr/0018-one-core-two-surfaces.md)): a checked subset of Python first, then TRAMA's notation | First that the subset surface is no worse than a Code Mode as shipped; then the decision rule of [docs/eval](../docs/eval/README.md): TRAMA's notation against the subset surface, over the same core |
-| 1b. Definitions | The store and the formatter, `trama_find`, `trama_view`, `trama_put` with `rewrite`, the catalogue ([ADR-0017](adr/0017-the-catalogue.md)), approval | Definition tasks against the baselines |
-| 2. Laws | Generators, shrinking, cache by hash, stored counterexamples | Whether laws find more bugs than they cost |
-| 3. First native back end, plans and `trama_bench` | Representation directives, deterministic counters, reasons for missed optimisations | Performance tasks |
-| 4. Reordering and tuning | `simd`, `par`, `approx`, a bounded search of plans | — |
+| 1. The pillar test | A parser, name resolution, a type and effect checker for the constructs the tasks need, and a translator to one existing language ([ADR-0018](adr/0018-one-notation-translated.md), [ADR-0008](adr/0008-implementation-and-back-end.md)). A command line and one tool that checks and runs a text. No store, no graph, no hashes, no formatter beyond what the answers need | The three pillars, against a model writing Python and writing the target language: public definition tasks with hidden tests, and tasks with a performance target ([docs/eval](../docs/eval/README.md)) |
+| 2. Programs that last | The store and the formatter, `trama_find`, `trama_view`, `trama_put`; laws with generators, shrinking and a cache by hash | Changes, repairs and reuse inside a repository; whether laws find more bugs than they cost |
+| 3. Scripts over tools | `tool` definitions, the manifest of a script, `trama_run`. It needs a host, which is a separate project (see "Core and host") | Script tasks against a Code Mode as shipped |
+| 4. The performance layer | Plans and directives, deterministic counters, reasons for missed optimisations | Performance tasks beyond what translation gives by itself |
 
-Each stage is measured before the next one starts. A stage that does not pass is a reason to stop and revisit the ADRs, not to continue. Stage 0.5 needs no decision about the implementation; stage 1a needs [ADR-0008](adr/0008-implementation-and-back-end.md).
+Each stage is measured before the next one starts. A stage that does not pass is a reason to stop and revisit the ADRs, not to continue. Stage 0.5 needs no decision about the implementation; stage 1 needs [ADR-0008](adr/0008-implementation-and-back-end.md). Stage 1 is meant to be small: one person directing agents, weeks and not months. Whatever is not needed to measure the pillars waits.
 
 ## What the design rests on
 
@@ -106,9 +110,10 @@ No surveyed project combines a derived graph interface, short input with elabora
 
 1. The order of priorities 1 and 2.
 2. Each ADR from 0001 to 0007: accept, reject or change.
-3. [ADR-0008](adr/0008-implementation-and-back-end.md), which is open: implementation language, first executor, and how a script pauses.
+3. [ADR-0008](adr/0008-implementation-and-back-end.md), which is open: the language TRAMA is translated to, and the language the translator is written in.
 4. The three syntax questions that most affect what models write: derived parts of a signature, `try` as a derived mark, and shadowing (TRAMA-01 §12).
-5. Whether stage 1 is built as the execution layer of a tool hub from the start. It decides how much of the right column above is specified here.
-6. Each later proposal, [ADR-0009](adr/0009-provenance-of-tool-data.md) to [ADR-0018](adr/0018-one-core-two-surfaces.md), and first of all ADR-0018, which changes what stage 1a builds. They extend the first eight and none of them is in the v0.1 texts yet; each lists the changes it would make. [The second round](../docs/research/02-Second-round.md) §9 proposes an order.
+5. Whether the order of the two uses stands: programs first, scripts over tools when a host exists. The design of a host (catalogue, policy, approvals) is outside this repository; the records that had started to design one are parked.
+6. Each later proposal, [ADR-0009](adr/0009-provenance-of-tool-data.md) to [ADR-0018](adr/0018-one-notation-translated.md), and first of all ADR-0018, which decides what stage 1 builds. None of them is in the v0.1 texts yet; each lists the changes it would make.
 7. The terms under which the conformance corpus is published (ADR-0016 decision 3). The repository is under the Apache License 2.0.
 8. Whether a `let` keyword replaces the bare `name = expr` for an immutable binding (TRAMA-01 §12). The census of stage 0.5 measures it; the choice is the creator's.
+9. What "significantly fewer tokens" means as a number, and how far the speed of translated code may be from what a model writes directly in the target language (docs/eval proposes a fifth fewer tokens and a factor of 1.25).

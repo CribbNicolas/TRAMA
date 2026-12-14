@@ -1,0 +1,4 @@
+fn half(total: Int) {
+  h = total // 2
+  h
+}

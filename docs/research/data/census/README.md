@@ -1,11 +1,11 @@
 # Habit probes: a seed for the census
 
-Fifty-four small programs, each using one form that another language makes habitual (`let`, a ternary, a method chain, `${name}`, a line that starts with `-`). They were written to look for failures, in two independent sets (`a-` and `b-`), so the share that fails says nothing about how often a model writes them. The census of stage 0.5 ([docs/eval](../../../eval/README.md)) measures that.
+Fifty-five small programs, each using one form that another language makes habitual (`let`, a ternary, a method chain, `${name}`, a line that starts with `-`). They were written to look for failures, in two independent sets (`a-` and `b-`) and one found later in review (`c-`), so the share that fails says nothing about how often a model writes them. The census of stage 0.5 ([docs/eval](../../../eval/README.md)) measures that.
 
 What they show today, with `python3 tools/run_probes.py`:
 
-- 26 of 54 are rejected, and most messages do not name the TRAMA form.
-- Some of the 28 that parse do not mean what their author meant. `"hello ${name}"` keeps the `$`. In `a-11`, `a-23` and `b-15` a line that starts with `-` is a separate statement whose value is discarded. `x.f(a)` in the method-chain probes parses as a field access followed by a call.
+- 26 of 55 are rejected, and most messages do not name the TRAMA form.
+- Some of the 29 that parse do not mean what their author meant. `"hello ${name}"` keeps the `$`. In `c-01`, `total // 2` is `total` followed by a comment, so a floor division written the way Python writes it halves nothing and says nothing. In `a-11`, `a-23` and `b-15` a line that starts with `-` is a separate statement whose value is discarded. `x.f(a)` in the method-chain probes parses as a field access followed by a call.
 
 These are the first inputs to the table of accepted spellings and to the diagnostics for foreign forms ([ADR-0015](../../../../spec/adr/0015-a-reader-fitted-to-its-authors.md)).
 
@@ -67,5 +67,6 @@ These are the first inputs to the table of accepted spellings and to the diagnos
 | `b-28_eqeqeq.probe` | rejected | expected an expression, found `=` |
 | `b-29_null_coalesce.probe` | rejected | expected a new line or `;`, found `?` |
 | `b-30_semicolons.probe` | parses | |
+| `c-01_floor_division.probe` | parses | |
 
-54 probes, 26 rejected, 28 parse
+55 probes, 26 rejected, 29 parse

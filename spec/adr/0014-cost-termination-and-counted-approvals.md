@@ -2,6 +2,8 @@
 
 Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: annex [H](../../docs/research/annexes/H-Static-cost-targets-and-bootstrapping.md) §1, §2, §6.1 and §6.2; annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §1.6 and §6; annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §5.2.
 
+**Scope.** Cost classes and `diverge` (decisions about the language) stand as proposed. The decisions about caps on calls and counted approvals belong to a host and are parked with [ADR-0009](0009-provenance-of-tool-data.md).
+
 ## Context
 
 v0.1 learns what code costs by running it: a step budget stops a run (T7001) and `trama_bench` measures. Three things are not known before running.
