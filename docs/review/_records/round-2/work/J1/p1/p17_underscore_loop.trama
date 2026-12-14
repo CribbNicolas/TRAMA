@@ -1,0 +1,4 @@
+fn a(xs: [Int]) {
+  for _ in xs { }
+  true
+}

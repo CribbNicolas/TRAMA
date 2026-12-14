@@ -1,0 +1,15 @@
+fn merge(xs: [a], ys: [a]) {
+  var out = []
+  var i = 0
+  var j = 0
+  while i < len(xs) && j < len(ys) {
+    if xs[i] <= ys[j] {
+      out = push(out, xs[i])
+      i += 1
+    } else {
+      out = push(out, ys[j])
+      j += 1
+    }
+  }
+  out ++ drop(xs, i) ++ drop(ys, j)
+}

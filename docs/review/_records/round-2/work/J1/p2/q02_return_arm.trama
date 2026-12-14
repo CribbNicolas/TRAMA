@@ -1,0 +1,6 @@
+fn a(o: Option[Int]) {
+  match o {
+    Some(x) => return x
+    None => fail "no"
+  }
+}

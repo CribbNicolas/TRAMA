@@ -1,0 +1,10 @@
+repo = "acme/web"
+quiet = github.issues(repo, Open)
+  |> filter(issue => len(github.comments(repo, issue.number)) == 0)
+
+if len(quiet) > 0 {
+  titles = quiet |> map(.title) |> join("\n")
+  slack.post("#triage", "Issues with no comments:\n{titles}")
+}
+
+len(quiet)

@@ -1,0 +1,4 @@
+fn n1(c: Bool) = if c { fail 1 } else { 2 }
+fn n2() { x = fail 1; x + 1 }
+fn n3() = fail 1 + 2
+fn n4(c: Bool) -> Never = fail 1

@@ -1,0 +1,134 @@
+
+=== vendors: frontier (Sonnet/GPT-like) ===
+
+-- n=20 tasks, R=3 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   68   32    0 |      0    | 1.76 / 1.44
+B project's own prior                 0    8   68   24 |      0    | 1.87 / 1.46
+C as cheap as Python, Rust=1.3x       2   90    9    0 |      0    | 1.81 / 1.44
+D target threshold exactly 0.80       0   90   10    0 |      0    | 1.82 / 1.43
+E strong win 0.65                    17   82    1    0 |     40    | 1.81 / 1.42
+F very strong win 0.50               52   48    0    0 |     74    | 1.85 / 1.44
+G strong win, success -5 pts          2   68   28    2 |     12    | 1.89 / 1.45
+H strong win, speed 1.25x             6   92    2    0 |     15    | 1.83 / 1.43
+I bad 1.3x target, -10 pts            0    0    6   94 |      0    | 2.01 / 1.48
+J worse than both by 15%              0    2   47   50 |      0    | 1.87 / 1.46
+
+-- n=100 tasks, R=1 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   67   33    0 |      0    | 1.61 / 1.26
+B project's own prior                 0    6   80   14 |      0    | 1.65 / 1.26
+C as cheap as Python, Rust=1.3x       1   98    0    0 |      2    | 1.59 / 1.26
+D target threshold exactly 0.80       0   95    5    0 |      0    | 1.61 / 1.25
+E strong win 0.65                    24   76    0    0 |     94    | 1.60 / 1.25
+F very strong win 0.50               92    8    0    0 |     99    | 1.62 / 1.26
+G strong win, success -5 pts          2   63   34    0 |     46    | 1.66 / 1.27
+H strong win, speed 1.25x             7   93    0    0 |     36    | 1.60 / 1.25
+I bad 1.3x target, -10 pts            0    0    1   99 |      0    | 1.73 / 1.28
+J worse than both by 15%              0    0   48   52 |      0    | 1.67 / 1.27
+
+-- n=100 tasks, R=3 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   74   26    0 |      0    | 1.37 / 1.17
+B project's own prior                 0    2   90    7 |      0    | 1.39 / 1.18
+C as cheap as Python, Rust=1.3x       0  100    0    0 |      6    | 1.37 / 1.17
+D target threshold exactly 0.80       0   99    0    0 |      0    | 1.37 / 1.17
+E strong win 0.65                    48   52    0    0 |    100    | 1.38 / 1.17
+F very strong win 0.50               99    1    0    0 |    100    | 1.41 / 1.17
+G strong win, success -5 pts          2   67   31    0 |     47    | 1.40 / 1.18
+H strong win, speed 1.25x            18   82    0    0 |     50    | 1.38 / 1.17
+I bad 1.3x target, -10 pts            0    0    0  100 |      0    | 1.45 / 1.19
+J worse than both by 15%              0    0   57   43 |      0    | 1.40 / 1.18
+
+-- n=300 tasks, R=1 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   62   38    0 |      0    | 1.34 / 1.14
+B project's own prior                 0    0   98    2 |      0    | 1.35 / 1.14
+C as cheap as Python, Rust=1.3x       0  100    0    0 |     11    | 1.33 / 1.14
+D target threshold exactly 0.80       0  100    0    0 |      0    | 1.33 / 1.14
+E strong win 0.65                    64   36    0    0 |    100    | 1.33 / 1.14
+F very strong win 0.50              100    0    0    0 |    100    | 1.34 / 1.14
+G strong win, success -5 pts          4   68   28    0 |     59    | 1.35 / 1.14
+H strong win, speed 1.25x            20   80    0    0 |     47    | 1.33 / 1.14
+I bad 1.3x target, -10 pts            0    0    0  100 |      0    | 1.40 / 1.15
+J worse than both by 15%              0    0   54   46 |      0    | 1.37 / 1.15
+
+-- n=600 tasks, R=1 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   68   32    0 |      0    | 1.23 / 1.10
+B project's own prior                 0    0  100    0 |      0    | 1.24 / 1.10
+C as cheap as Python, Rust=1.3x       0  100    0    0 |     22    | 1.23 / 1.10
+D target threshold exactly 0.80       0  100    0    0 |      0    | 1.23 / 1.10
+E strong win 0.65                    94    6    0    0 |    100    | 1.23 / 1.10
+F very strong win 0.50              100    0    0    0 |    100    | 1.23 / 1.10
+G strong win, success -5 pts          4   63   34    0 |     52    | 1.24 / 1.10
+H strong win, speed 1.25x            40   60    0    0 |     52    | 1.23 / 1.09
+I bad 1.3x target, -10 pts            0    0    0  100 |      0    | 1.27 / 1.10
+J worse than both by 15%              0    0   60   40 |      0    | 1.25 / 1.10
+
+=== vendors: noisy (GLM-like) ===
+
+-- n=20 tasks, R=3 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   62   38    0 |      0    | 2.35 / 1.88
+B project's own prior                 0   12   60   28 |      0    | 2.41 / 1.85
+C as cheap as Python, Rust=1.3x       2   83   14    2 |      2    | 2.33 / 1.87
+D target threshold exactly 0.80       0   82   18    0 |      0    | 2.26 / 1.86
+E strong win 0.65                     6   90    4    0 |      8    | 2.32 / 1.88
+F very strong win 0.50               31   68    2    0 |     56    | 2.31 / 1.90
+G strong win, success -5 pts          2   55   42    2 |      4    | 2.37 / 1.87
+H strong win, speed 1.25x             1   94    4    0 |      2    | 2.25 / 1.88
+I bad 1.3x target, -10 pts            0    0    7   93 |      0    | 2.48 / 1.91
+J worse than both by 15%              0    6   50   43 |      0    | 2.38 / 1.91
+
+-- n=100 tasks, R=1 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   60   40    0 |      0    | 1.96 / 1.50
+B project's own prior                 0    6   76   18 |      0    | 1.98 / 1.51
+C as cheap as Python, Rust=1.3x       0   96    4    0 |      0    | 1.91 / 1.50
+D target threshold exactly 0.80       0   93    6    0 |      0    | 1.92 / 1.50
+E strong win 0.65                     8   92    0    0 |     60    | 1.92 / 1.51
+F very strong win 0.50               72   28    0    0 |     96    | 1.87 / 1.49
+G strong win, success -5 pts          2   70   28    0 |     12    | 1.93 / 1.50
+H strong win, speed 1.25x             4   96    0    0 |     16    | 1.90 / 1.50
+I bad 1.3x target, -10 pts            0    0    4   96 |      0    | 2.03 / 1.52
+J worse than both by 15%              0    1   48   52 |      0    | 2.00 / 1.51
+
+-- n=100 tasks, R=3 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   68   32    0 |      0    | 1.58 / 1.35
+B project's own prior                 0    4   83   13 |      0    | 1.62 / 1.35
+C as cheap as Python, Rust=1.3x       0  100    0    0 |      2    | 1.58 / 1.35
+D target threshold exactly 0.80       0   98    2    0 |      0    | 1.59 / 1.35
+E strong win 0.65                    32   68    0    0 |     86    | 1.57 / 1.35
+F very strong win 0.50               94    6    0    0 |     98    | 1.58 / 1.35
+G strong win, success -5 pts          2   72   27    0 |     24    | 1.58 / 1.35
+H strong win, speed 1.25x             9   91    0    0 |     38    | 1.57 / 1.35
+I bad 1.3x target, -10 pts            0    0    0  100 |      0    | 1.65 / 1.36
+J worse than both by 15%              0    0   50   50 |      0    | 1.61 / 1.36
+
+-- n=300 tasks, R=1 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   70   30    0 |      0    | 1.50 / 1.27
+B project's own prior                 0    2   90    8 |      0    | 1.52 / 1.27
+C as cheap as Python, Rust=1.3x       2   98    0    0 |      3    | 1.49 / 1.27
+D target threshold exactly 0.80       0  100    0    0 |      0    | 1.50 / 1.27
+E strong win 0.65                    34   66    0    0 |     98    | 1.48 / 1.27
+F very strong win 0.50              100    0    0    0 |    100    | 1.47 / 1.27
+G strong win, success -5 pts          2   62   36    0 |     40    | 1.50 / 1.27
+H strong win, speed 1.25x            12   88    0    0 |     40    | 1.48 / 1.27
+I bad 1.3x target, -10 pts            0    0    0  100 |      0    | 1.55 / 1.28
+J worse than both by 15%              0    0   46   54 |      0    | 1.52 / 1.27
+
+-- n=600 tasks, R=1 runs per cell --
+scenario                           pill gate betw stop | pill(geo) | CI ratio sum/geo
+A equal to both (A/A)                 0   74   26    0 |      0    | 1.34 / 1.19
+B project's own prior                 0    0   98    2 |      0    | 1.35 / 1.19
+C as cheap as Python, Rust=1.3x       2   98    0    0 |      6    | 1.33 / 1.19
+D target threshold exactly 0.80       0  100    0    0 |      0    | 1.33 / 1.19
+E strong win 0.65                    79   21    0    0 |    100    | 1.33 / 1.19
+F very strong win 0.50              100    0    0    0 |    100    | 1.32 / 1.19
+G strong win, success -5 pts          4   58   38    0 |     49    | 1.33 / 1.19
+H strong win, speed 1.25x            31   69    0    0 |     50    | 1.33 / 1.19
+I bad 1.3x target, -10 pts            0    0    0  100 |      0    | 1.37 / 1.19
+J worse than both by 15%              0    0   52   48 |      0    | 1.36 / 1.19

@@ -1,0 +1,1 @@
+fn a(x: Int) = not (x > 1)

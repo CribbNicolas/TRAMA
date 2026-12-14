@@ -1,0 +1,7 @@
+fn double(x: a) = x * 2
+fn zero() = 0
+fn half(x: F32) = x / 2.0
+fn mx(xs: c, f: (a) -> b) -> [b] where c: Iter[a] = xs |> map(f)
+fn idl() { id = x => x; (id(1), id("a")) }
+fn asc() { x: Nat = 0; x }
+fn lam() = (x: Nat) => x + 1

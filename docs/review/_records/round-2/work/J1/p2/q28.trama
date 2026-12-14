@@ -1,0 +1,5 @@
+fn a(m: Map[Str, Int]) {
+  var t = 0
+  for (k, v) in m { t += v + len(k) }
+  t
+}

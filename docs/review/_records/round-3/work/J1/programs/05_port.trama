@@ -1,0 +1,10 @@
+fn settings.port(config: Map[Str, Str]) -> Nat =
+  match get(config, "port") {
+    Some(text) => parse_nat(text) catch { _ => 8080 }
+    None => 8080
+  }
+
+fn settings.port_of(text: Str) -> Nat ! {fail ConfigError} {
+  config = try parse(text)
+  port(config)
+}

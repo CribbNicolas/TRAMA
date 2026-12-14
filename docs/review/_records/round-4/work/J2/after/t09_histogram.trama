@@ -1,0 +1,5 @@
+fn histogram(data: Bytes) {
+  var counts = repeat(0, 256)
+  for b in data { counts[b] += 1 }
+  counts
+}

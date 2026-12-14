@@ -1,0 +1,3 @@
+fn ops.triage_channel() = "#gen" + "eral"
+
+fn ops.notify(text: Str) = slack.post(triage_channel(), text)

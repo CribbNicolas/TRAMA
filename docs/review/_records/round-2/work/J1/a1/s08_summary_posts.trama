@@ -1,0 +1,13 @@
+issues = github.issues("acme/web", Open)
+events = calendar.events(today())
+var posts = 0
+
+slack.post("#daily", "Open issues: {len(issues)}. Events today: {len(events)}.")
+posts += 1
+
+for e in take(events, 5) {
+  slack.post("#daily", "{e.start}: {e.title}")
+  posts += 1
+}
+
+posts

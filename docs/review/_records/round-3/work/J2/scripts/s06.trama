@@ -1,0 +1,4 @@
+// S6 read whose argument leaks
+secret = vault.get("deploy-key")
+hits = web.search("who owns key {secret}")
+len(hits)

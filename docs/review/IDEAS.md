@@ -190,6 +190,26 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Endorsement through the approval that already gates a branch, not a signed hash | R3-J3 |
 | An approval inbox on the host, with MCP only pointing to it | R3-J2 |
 
-## 13. Where the full texts are
+## 13. From the devil's advocate of round 4
 
-The reports, the briefs given to each reviewer, the triage ledger and the reviewers' working files (a slice of a core with two front ends, a cost model, simulations of a repository, sixteen tasks in three languages) are kept outside this repository while the rounds are running, so that later reviewers stay blind. They are archived with the summary of the rounds when the review closes.
+All *new*: the round is still being triaged.
+
+| Idea | From |
+|---|---|
+| A kill test inside the census, with no translator: reasoning plus output tokens of first attempts in TRAMA, Rust, Swift, Roc and Python; twenty parsed TRAMA answers translated by hand to run hidden checks. Repairs only add cost, so if TRAMA is not a fifth under Rust there, stop | R4-DA |
+| A "plain Rust" arm as the control: the ordinary compiler, the same single tool and answer format, a 300-token style guide (pass by value, clone freely, `?`, no lifetimes), overflow checks on, lints that forbid ambient input and output | R4-DA |
+| Write the predicted token budget of each arm into the plan before building, saying how the reference and cached input are counted | R4-DA |
+| Decide on programs where the baseline is not at its ceiling: several hundred lines, shared state, several failure types | R4-DA |
+| Roc, Swift and MoonBit as census arms; Koka and Roc in the translation spike, since their compilers already remove copies. If a model writes Roc as validly as TRAMA from a reference of the same size, adopt it or translate to it | R4-DA |
+| A second-class in-place parameter, and a line of copied bytes in the answer of a run | R4-DA (also R4-J2) |
+| Bit operations and wrapping arithmetic as prelude functions (`xor`, `shl`, `wrapping_mul`); publish the share of performance tasks the language cannot express | R4-DA |
+| Name the hypothesis each stage tests; the baseline of stage 2 is Rust with a layer of property tests, mutants, lints and a formatter | R4-DA |
+| A first translator that uses copy on write, before any copy removal | R4-DA |
+| TRAMA as a contract layer over Rust: the model writes Rust, and the tool derives each function's effects and failure types from the call graph, prints the elaborated signature, runs laws by hash and reports changes of behaviour | R4-DA |
+| For plans, the baseline is a columnar query engine that already chooses layout and parallelism | R4-DA |
+| An ablation of derivation: run TRAMA with canonical text required as input, to see whether derived types, rows and marks save anything | R4-DA |
+| Rust's spelling wherever meanings coincide | R4-DA |
+
+## 14. Where the full texts are
+
+The reports of every reviewer, the brief each received, the lenses of each round, the triage ledger and the reviewers' working files are in [`_records`](_records/), unedited: a slice of a core with two front ends, a cost model, simulations of a repository, sixteen tasks written in three languages. The reviewers' copy of the repository leaves this whole folder out.

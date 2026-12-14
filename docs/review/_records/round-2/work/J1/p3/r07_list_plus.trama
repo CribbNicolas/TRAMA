@@ -1,0 +1,5 @@
+fn a(xs: [Int]) {
+  var out = []
+  for x in xs { out = out + [x] }
+  out
+}

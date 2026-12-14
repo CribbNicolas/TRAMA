@@ -1,0 +1,7 @@
+out = []
+for i in github.issues("acme/web", Open) {
+  if i.comments > 3 {
+    out.append(i.title)
+  }
+}
+len(out)

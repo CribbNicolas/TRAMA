@@ -1,0 +1,3 @@
+calendar.events(today())
+  |> sort_by(.start)
+  |> map(e => (e.start, e.end, e.title))

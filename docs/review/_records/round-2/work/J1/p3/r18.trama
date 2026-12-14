@@ -1,0 +1,3 @@
+fn a(xs: [[Int]]) = xs |> map(.0)
+fn b(xs: [Str]) = xs |> map(.len)
+fn c(xs: [Str]) = xs |> map(len)

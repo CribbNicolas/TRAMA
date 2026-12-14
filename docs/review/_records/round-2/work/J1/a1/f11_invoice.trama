@@ -1,0 +1,9 @@
+type InvoiceLine(description: Str, quantity: Int, unit_price: Int)
+type Invoice(id: Nat, customer: Str, lines: [InvoiceLine], tax_rate: Float)
+
+fn subtotal(invoice: Invoice) = sum_by(invoice.lines, .quantity * .unit_price)
+
+fn total_with_tax(invoice: Invoice) {
+  net = subtotal(invoice)
+  net + round(to_float(net) * invoice.tax_rate)
+}

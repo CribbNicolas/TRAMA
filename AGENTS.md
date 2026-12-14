@@ -23,8 +23,8 @@ TRAMA is a language and toolchain at the specification stage. Before changing an
 - **Everything is in English**: documents, code, identifiers, diagnostics and file names.
 - **Diagnostics** have a stable code (`T` and four digits, never reused), an exact position, a message that names what was found and what was expected, and a fix when one exists.
 - **History lives in Git.** Do not add dated logs to documents.
-- **No idea from review is lost.** Every proposal a review round makes is listed in `docs/review/IDEAS.md` with where it came from and what became of it. Add to it; change a status; never delete a line.
-- **Verify before you claim.** Run both checks, and say what you ran.
+- **No idea from review is lost.** Every proposal a review round makes is listed in [docs/review/IDEAS.md](docs/review/IDEAS.md) with where it came from and what became of it. Add to it; change a status; never delete a line. The reports themselves, the briefs and the reviewers' working files are in `docs/review/_records`, unedited.
+- **Verify before you claim.** Run the checks below, and say what you ran.
 
 ## Workflow
 
@@ -35,5 +35,6 @@ Issue → research when something is unclear (how others solved it, and whether 
 ```sh
 python3 tools/check_examples.py
 python3 tools/check_repo.py          # needs: pip install jsonschema
+python3 tools/check_sections.py      # every "§n" reference names a section that exists
 python3 tools/run_probes.py          # forms from other languages against the parser
 ```

@@ -1,0 +1,4 @@
+fn a(x: Int) -> Int {
+  y = x
+  return y
+}

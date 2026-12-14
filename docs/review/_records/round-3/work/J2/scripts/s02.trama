@@ -1,0 +1,4 @@
+// S2 write whose arguments depend on a read made after an earlier write (no data dependency on the write)
+github.add_label("acme/web", 12, "triaged")
+labels = github.labels("acme/web", 12)
+slack.post("#triage", "labels now: {join(labels, sep)}")

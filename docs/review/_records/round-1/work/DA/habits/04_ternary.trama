@@ -1,0 +1,1 @@
+fn sign(x: Int) = x > 0 ? 1 : 0

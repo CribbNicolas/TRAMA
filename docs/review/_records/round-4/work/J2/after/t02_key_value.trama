@@ -1,0 +1,12 @@
+type ConfigError = | BadLine(number: Nat, text: Str)
+
+fn parse_pairs(text: Str) {
+  var out = [:]
+  for (i, line) in enumerate(lines(text)) {
+    if trim(line) == "" { continue }
+    (key, value) = split_once(line, "=") else fail BadLine(number: i + 1, text: line)
+    if trim(key) == "" { fail BadLine(number: i + 1, text: line) }
+    out[trim(key)] = trim(value)
+  }
+  out
+}

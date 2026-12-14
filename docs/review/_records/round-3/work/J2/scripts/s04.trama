@@ -1,0 +1,6 @@
+// S4 failure half-way, caught
+var failed = 0
+for issue in take(stale, 50) {
+  github.comment("acme/web", issue.number, "Closing as stale") catch { RateLimited => { failed += 1 }; _ => { mail.send(admin, "comment failed") } }
+}
+failed

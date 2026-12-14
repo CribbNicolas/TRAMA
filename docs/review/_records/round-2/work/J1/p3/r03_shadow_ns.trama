@@ -1,0 +1,4 @@
+for mail in mail.search("overdue") {
+  mail.send(mail.from, "s", "b")
+}
+0

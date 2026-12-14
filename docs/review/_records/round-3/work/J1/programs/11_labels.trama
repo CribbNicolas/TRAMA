@@ -1,0 +1,3 @@
+(q, r) = divmod(17, 5)
+labels = map([("a", q), ("b", r)], (name, v) => "{name}={v}")
+join(labels, ", ")

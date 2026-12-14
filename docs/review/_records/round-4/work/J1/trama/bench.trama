@@ -1,0 +1,46 @@
+// Two compute-heavy programs written for the spike.
+
+// 1. A list updated in a loop, partly through a helper that takes and returns it.
+fn bench.bump(xs: [Int], i: Nat, d: Int) -> [Int] {
+  var ys = xs
+  ys[i] += d
+  ys
+}
+
+fn bench.scatter(n: Nat, rounds: Nat) -> Int {
+  var acc = repeat(0, n)
+  var seed = 12345
+  for r in range(0, rounds) {
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    acc = bump(acc, to_nat(seed) % n, 1)
+    acc[r % n] += 2
+  }
+  sum(acc)
+}
+
+// 2. Builds and transforms a large list of records.
+type bench.Status = Pending | Paid | Refunded(reason: Str)
+type bench.Order(id: Nat, customer: Str, total: Int, status: Status)
+
+fn bench.make(n: Nat, customers: Nat) -> [Order] =
+  range(0, n)
+  |> map(i => Order(id: i, customer: "c{i * 7919 % customers}", total: to_int(i % 1000) + 1, status: if i % 3 == 0 { Pending } else { Paid }))
+
+fn bench.report(orders: [Order], k: Nat) -> [(Str, Int)] =
+  orders
+  |> map(o => o with (total: o.total * 9 / 10))
+  |> filter(.status == Paid)
+  |> group_by(.customer)
+  |> map((c, os) => (c, sum_by(os, .total)))
+  |> sort_desc(.1)
+  |> take(k)
+
+fn bench.run(n: Nat, customers: Nat, k: Nat) -> [(Str, Int)] = report(make(n, customers), k)
+
+// 3. Recursion: every call is checked against the depth limit (TRAMA-02 §4.5).
+fn bench.fib(n: Nat) -> Nat = if n < 2 { n } else { fib(n - 1) + fib(n - 2) }
+
+// 4. Two stages that can both stop: which one is reported depends on evaluation order.
+type bench.Big(value: Int)
+fn bench.order_demo(xs: [Int]) -> [Int] ! {fail Big} =
+  xs |> map(x => 10 / x) |> map(y => if y > 5 { fail Big(value: y) } else { y })

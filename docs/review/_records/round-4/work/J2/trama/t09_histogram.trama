@@ -1,0 +1,5 @@
+fn histogram(bytes: [U8]) {
+  var counts = repeat(0, 256)
+  for b in bytes { counts[to_nat(b)] += 1 }
+  counts
+}

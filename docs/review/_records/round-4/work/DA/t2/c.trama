@@ -1,0 +1,33 @@
+fn idx.build(words: [Str]) -> Map[Str, [Nat]] {
+  var out = [:]
+  for (i, w) in enumerate(words) {
+    match get(out, w) {
+      Some(xs) => { out[w] = push(xs, i) }
+      None => { out[w] = [i] }
+    }
+  }
+  out
+}
+
+fn dp.lcs(a: [Int], b: [Int]) -> Nat {
+  var t = repeat(repeat(0, len(b) + 1), len(a) + 1)
+  for i in range(0, len(a)) {
+    for j in range(0, len(b)) {
+      t[i + 1][j + 1] = if a[i] == b[j] { t[i][j] + 1 } else { max(t[i][j + 1], t[i + 1][j]) }
+    }
+  }
+  t[len(a)][len(b)]
+}
+
+fn memo.fib(n: Nat, memo: Map[Nat, Nat]) -> (Nat, Map[Nat, Nat]) {
+  if n < 2 { return (n, memo) }
+  match get(memo, n) {
+    Some(v) => (v, memo)
+    None => {
+      (a, m1) = fib(n - 1, memo)
+      (b, m2) = fib(n - 2, m1)
+      (a + b, put(m2, n, a + b))
+    }
+  }
+}
+

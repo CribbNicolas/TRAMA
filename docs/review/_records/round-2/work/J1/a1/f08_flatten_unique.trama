@@ -1,0 +1,1 @@
+fn flatten_unique(xss: [[a]]) = xss |> flatten |> uniq

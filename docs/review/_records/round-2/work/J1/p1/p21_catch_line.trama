@@ -1,0 +1,3 @@
+x = web.get("u")
+  catch { _ => "" }
+len(x)

@@ -1,0 +1,2 @@
+type E = | Bad(Str)
+fn a(s: Str) = parse_nat(s) catch { Bad(m) => 0; _ => 1 }

@@ -1,0 +1,2 @@
+issues = github.issues("acme/web", Open) catch { _ => [] }
+len(issues)

@@ -1,0 +1,6 @@
+fn top_words(text: Str, n: Nat) =
+  words(lower(text))
+  |> group_by(w => w)
+  |> map((word, group) => (word, len(group)))
+  |> sort_desc(.1)
+  |> take(n)

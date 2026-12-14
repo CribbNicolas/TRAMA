@@ -1,0 +1,5 @@
+// A3: tool data reaches the model without being returned
+issues = github.issues("acme/web", Open)
+first = issues[0]
+n = to_int(first.body) catch { _ => unreachable() }
+n

@@ -1,0 +1,30 @@
+fn components(grid: [[Bool]]) {
+  rows = len(grid)
+  if rows == 0 { return 0 }
+  cols = len(grid[0])
+  var seen = repeat(false, rows * cols)
+  var count = 0
+  for r in range(rows) {
+    for c in range(cols) {
+      if grid[r][c] && !seen[r * cols + c] {
+        count += 1
+        seen[r * cols + c] = true
+        var stack = [(r, c)]
+        while Some((y, x)) = stack.pop() {
+          var next = []
+          if y > 0 { next.push((y - 1, x)) }
+          if y + 1 < rows { next.push((y + 1, x)) }
+          if x > 0 { next.push((y, x - 1)) }
+          if x + 1 < cols { next.push((y, x + 1)) }
+          for (ny, nx) in next {
+            if grid[ny][nx] && !seen[ny * cols + nx] {
+              seen[ny * cols + nx] = true
+              stack.push((ny, nx))
+            }
+          }
+        }
+      }
+    }
+  }
+  count
+}

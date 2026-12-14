@@ -1,0 +1,4 @@
+fn group_by_first_letter(words: [Str]) =
+  words
+  |> filter(w => w != "")
+  |> group_by(w => slice(w, 0, 1))

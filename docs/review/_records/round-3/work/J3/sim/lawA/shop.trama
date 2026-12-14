@@ -1,0 +1,29 @@
+// The namespace `shop`: types, a pipeline query, its laws and a plan.
+// Like every file here, this is canonical text: what `trama_put` saves. Return types,
+// effect rows and `try` marks are written by the formatter (ADR-0003).
+
+type shop.Status = Pending | Paid | Refunded(reason: Str)
+type shop.CustomerId = distinct Str
+type shop.Money = Int                  // cents
+type shop.Order(id: Nat, customer: CustomerId, total: Money, status: Status)
+
+/// The `n` customers who paid the most, highest first.
+fn shop.top(orders: [Order], n: Nat) -> [(CustomerId, Money)] =
+  orders
+  |> filter(.status == Paid)
+  |> group_by(.customer)
+  |> map((c, os) => (c, sum_by(os, .total)))
+  |> sort_desc(.1)
+  |> take(n)
+
+law shop.top_is_bounded(orders: [Order], n: Nat) = len(top(orders, n)) <= min(n, len(orders))
+
+law shop.top_is_sorted(orders: [Order], n: Nat) {
+  totals = top(orders, n) |> map(.1)
+  totals == sort_desc(totals, t => t)
+}
+
+law shop.top_of_empty() = top([], 3) == []
+
+law shop.top_ignores_unpaid(orders: [Order], n: Nat) =
+  top(orders, n) == top(filter(orders, .status == Paid), n)

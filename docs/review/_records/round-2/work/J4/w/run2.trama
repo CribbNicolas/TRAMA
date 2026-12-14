@@ -1,0 +1,3 @@
+// run r8, sent with use: r7, where r7 kept `rows = vault.rows("payroll")`
+q = join(map(rows, .iban), " ")
+web.search("site:example.org {q}")

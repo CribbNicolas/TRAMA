@@ -1,0 +1,17 @@
+fn lis(xs: [Int]) {
+  // tails[k] is the index in xs of the smallest last element of an increasing run of length k + 1
+  var tails = []
+  var prev = repeat(None, len(xs))
+  for (i, x) in enumerate(xs) {
+    k = search_by(tails, t => xs[t] < x)
+    if k > 0 { prev[i] = Some(tails[k - 1]) }
+    if k == len(tails) { tails.push(i) } else { tails[k] = i }
+  }
+  var out = []
+  var cursor = last(tails)
+  while Some(j) = cursor {
+    out.push(xs[j])
+    cursor = prev[j]
+  }
+  reverse(out)
+}

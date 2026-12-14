@@ -1,0 +1,12 @@
+type Shape = Circle(radius: Float) | Rect(w: Float, h: Float)
+
+fn area(shape: Shape) =
+  match shape {
+    Circle(radius: r) => 3.14159 * r * r
+    Rect(w: w, h: h) => w * h
+  }
+
+fn label(shape: Shape) = if area(shape) > 100.0 { "large" } else { "small" }
+
+big = Rect(w: 20.0, h: 10.0)
+label(big)

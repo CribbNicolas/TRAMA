@@ -1,0 +1,6 @@
+var busy = []
+for repo in ["acme/web", "acme/api"] {
+  n = len(github.issues(repo, Open)) catch { _ => 0 }
+  if n > 50 { busy = push(busy, repo) }
+}
+busy

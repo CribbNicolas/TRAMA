@@ -1,0 +1,8 @@
+fn bank.total(ledger: Ledger) {
+  var all = 0
+  for (_, amount) in ledger.balances { all += amount }
+  all
+}
+
+law transfer_keeps_total(ledger: Ledger, from: Str, to: Str, amount: Nat) =
+  bank.total(bank.transfer(ledger, from, to, amount) catch { _ => ledger }) == bank.total(ledger)

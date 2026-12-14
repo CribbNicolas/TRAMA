@@ -1,0 +1,14 @@
+// The namespace `reports` (invented for the simulation; canonical form assumed).
+
+/// Best customers of the month, as lines of text.
+fn reports.monthly(orders: [shop.Order], limit: Nat) -> [Str] =
+  shop.top(orders, limit) |> map((c, total) => "{to_str(total)}")
+
+/// Reads the port and formats it.
+fn reports.banner(text: Str) -> Str ! {fail settings.ConfigError} {
+  port = try settings.port_of(text)
+  "listening on {to_str(port)}"
+}
+
+law reports.monthly_is_bounded(orders: [shop.Order], limit: Nat) =
+  len(monthly(orders, limit)) <= limit

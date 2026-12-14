@@ -1,0 +1,8 @@
+fn a(x: Int) {
+  if x > 1 {
+    "a"
+  }
+  else {
+    "b"
+  }
+}

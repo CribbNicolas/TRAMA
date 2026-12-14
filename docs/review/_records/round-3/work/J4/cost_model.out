@@ -1,0 +1,119 @@
+
+== script, bare eval harness
+  sonnet-5.5 cache: control $0.0250 (3 calls, 13.3k in, 1.19k out, output share 48%) | optimistic x0.99 | central x1.68 | pessimistic x2.04
+  sonnet-5.5 nocache: control $0.0385 (3 calls, 13.3k in, 1.19k out, output share 31%) | optimistic x0.99 | central x1.95 | pessimistic x2.66
+  opus-5.5   cache: control $0.0500 (3 calls, 13.3k in, 1.19k out, output share 48%) | optimistic x0.99 | central x1.68 | pessimistic x2.04
+  opus-5.5   nocache: control $0.0770 (3 calls, 13.3k in, 1.19k out, output share 31%) | optimistic x0.99 | central x1.95 | pessimistic x2.66
+  sonnet-4.6 cache: control $0.0297 (3 calls, 10.2k in, 0.91k out, output share 46%) | optimistic x0.99 | central x1.70 | pessimistic x2.09
+  sonnet-4.6 nocache: control $0.0442 (3 calls, 10.2k in, 0.91k out, output share 31%) | optimistic x0.99 | central x1.95 | pessimistic x2.66
+  gpt-5.5    cache: control $0.0429 (3 calls, 8.9k in, 0.79k out, output share 55%) | optimistic x0.99 | central x1.66 | pessimistic x2.08
+  gpt-5.5    nocache: control $0.0681 (3 calls, 8.9k in, 0.79k out, output share 35%) | optimistic x0.99 | central x1.92 | pessimistic x2.61
+  gemini-3.1-pro cache: control $0.0172 (3 calls, 8.9k in, 0.79k out, output share 55%) | optimistic x0.99 | central x1.66 | pessimistic x2.08
+  gemini-3.1-pro nocache: control $0.0272 (3 calls, 8.9k in, 0.79k out, output share 35%) | optimistic x0.99 | central x1.92 | pessimistic x2.61
+
+== script, inside a coding agent
+  sonnet-5.5 cache: control $0.0825 (3 calls, 77.2k in, 1.19k out, output share 14%) | optimistic x1.00 | central x1.23 | pessimistic x1.37
+  sonnet-5.5 nocache: control $0.1663 (3 calls, 77.2k in, 1.19k out, output share 7%) | optimistic x1.00 | central x1.48 | pessimistic x1.90
+  opus-5.5   cache: control $0.1650 (3 calls, 77.2k in, 1.19k out, output share 14%) | optimistic x1.00 | central x1.23 | pessimistic x1.37
+  opus-5.5   nocache: control $0.3326 (3 calls, 77.2k in, 1.19k out, output share 7%) | optimistic x1.00 | central x1.48 | pessimistic x1.90
+  sonnet-4.6 cache: control $0.1007 (3 calls, 59.2k in, 0.91k out, output share 14%) | optimistic x1.00 | central x1.26 | pessimistic x1.42
+  sonnet-4.6 nocache: control $0.1912 (3 calls, 59.2k in, 0.91k out, output share 7%) | optimistic x1.00 | central x1.48 | pessimistic x1.90
+  gpt-5.5    cache: control $0.1281 (3 calls, 51.5k in, 0.79k out, output share 19%) | optimistic x1.00 | central x1.28 | pessimistic x1.47
+  gpt-5.5    nocache: control $0.2811 (3 calls, 51.5k in, 0.79k out, output share 8%) | optimistic x1.00 | central x1.48 | pessimistic x1.90
+  gemini-3.1-pro cache: control $0.0512 (3 calls, 51.5k in, 0.79k out, output share 19%) | optimistic x1.00 | central x1.28 | pessimistic x1.47
+  gemini-3.1-pro nocache: control $0.1124 (3 calls, 51.5k in, 0.79k out, output share 8%) | optimistic x1.00 | central x1.48 | pessimistic x1.90
+
+== definition, bare eval harness
+  sonnet-5.5 cache: control $0.0479 (5 calls, 32.0k in, 2.52k out, output share 53%) | optimistic x1.01 | central x1.45 | pessimistic x1.99
+  sonnet-5.5 nocache: control $0.0892 (5 calls, 32.0k in, 2.52k out, output share 28%) | optimistic x1.11 | central x1.93 | pessimistic x2.53
+  opus-5.5   cache: control $0.0958 (5 calls, 32.0k in, 2.52k out, output share 53%) | optimistic x1.01 | central x1.45 | pessimistic x1.99
+  opus-5.5   nocache: control $0.1784 (5 calls, 32.0k in, 2.52k out, output share 28%) | optimistic x1.11 | central x1.93 | pessimistic x2.53
+  sonnet-4.6 cache: control $0.0578 (5 calls, 24.5k in, 1.93k out, output share 50%) | optimistic x1.02 | central x1.50 | pessimistic x2.04
+  sonnet-4.6 nocache: control $0.1026 (5 calls, 24.5k in, 1.93k out, output share 28%) | optimistic x1.11 | central x1.93 | pessimistic x2.53
+  gpt-5.5    cache: control $0.0854 (5 calls, 21.3k in, 1.68k out, output share 59%) | optimistic x1.00 | central x1.47 | pessimistic x2.05
+  gpt-5.5    nocache: control $0.1571 (5 calls, 21.3k in, 1.68k out, output share 32%) | optimistic x1.10 | central x1.89 | pessimistic x2.50
+  gemini-3.1-pro cache: control $0.0342 (5 calls, 21.3k in, 1.68k out, output share 59%) | optimistic x1.00 | central x1.47 | pessimistic x2.05
+  gemini-3.1-pro nocache: control $0.0628 (5 calls, 21.3k in, 1.68k out, output share 32%) | optimistic x1.10 | central x1.89 | pessimistic x2.50
+
+== definition, inside a coding agent
+  sonnet-5.5 cache: control $0.1097 (5 calls, 138.5k in, 2.52k out, output share 23%) | optimistic x1.01 | central x1.24 | pessimistic x1.49
+  sonnet-5.5 nocache: control $0.3022 (5 calls, 138.5k in, 2.52k out, output share 8%) | optimistic x1.03 | central x1.56 | pessimistic x1.87
+  opus-5.5   cache: control $0.2193 (5 calls, 138.5k in, 2.52k out, output share 23%) | optimistic x1.01 | central x1.24 | pessimistic x1.49
+  opus-5.5   nocache: control $0.6044 (5 calls, 138.5k in, 2.52k out, output share 8%) | optimistic x1.03 | central x1.56 | pessimistic x1.87
+  sonnet-4.6 cache: control $0.1386 (5 calls, 106.2k in, 1.93k out, output share 21%) | optimistic x1.01 | central x1.28 | pessimistic x1.54
+  sonnet-4.6 nocache: control $0.3475 (5 calls, 106.2k in, 1.93k out, output share 8%) | optimistic x1.03 | central x1.56 | pessimistic x1.87
+  gpt-5.5    cache: control $0.1848 (5 calls, 92.3k in, 1.68k out, output share 27%) | optimistic x1.00 | central x1.29 | pessimistic x1.60
+  gpt-5.5    nocache: control $0.5121 (5 calls, 92.3k in, 1.68k out, output share 10%) | optimistic x1.03 | central x1.55 | pessimistic x1.88
+  gemini-3.1-pro cache: control $0.0739 (5 calls, 92.3k in, 1.68k out, output share 27%) | optimistic x1.00 | central x1.29 | pessimistic x1.60
+  gemini-3.1-pro nocache: control $0.2048 (5 calls, 92.3k in, 1.68k out, output share 10%) | optimistic x1.03 | central x1.55 | pessimistic x1.88
+
+== share of run cost carried by code tokens (write + re-read), and what a 7% / 25% change of notation moves
+  script, bare eval harness            sonnet-5.5 code share 12.8%; a 7% change in code length moves 0.89% of cost
+  script, bare eval harness            gpt-5.5    code share 13.9%; a 7% change in code length moves 0.98% of cost
+  script, inside a coding agent        sonnet-5.5 code share 3.9%; a 7% change in code length moves 0.27% of cost
+  script, inside a coding agent        gpt-5.5    code share 4.7%; a 7% change in code length moves 0.33% of cost
+  definition, bare eval harness        sonnet-5.5 code share 20.1%; a 25% change in code length moves 5.02% of cost
+  definition, bare eval harness        gpt-5.5    code share 21.1%; a 25% change in code length moves 5.27% of cost
+  definition, inside a coding agent    sonnet-5.5 code share 8.8%; a 25% change in code length moves 2.19% of cost
+  definition, inside a coding agent    gpt-5.5    code share 9.7%; a 25% change in code length moves 2.43% of cost
+
+== decomposition of the pessimistic script ratio (sonnet-5.5, cache, bare harness)
+  code +5%                                      x1.007  (+0.7%)
+  + reference loaded (2,534 tok, one call)      x1.463  (+45.6%)
+  + reasoning x1.3                              x1.571  (+10.8%)
+  + 1.2 more failed attempts                    x2.042  (+47.1%)
+
+== one extra round trip, in dollars and in tokens of always-loaded text it would pay for (6-call conversation)
+  sonnet-5.5 ctx   3000: round trip $0.0053 =   1183 always-loaded tokens; prelude (339) costs $0.0015 -> pays if it avoids one trip in 3.5 conversations
+  sonnet-5.5 ctx  20000: round trip $0.0079 =   1750 always-loaded tokens; prelude (339) costs $0.0015 -> pays if it avoids one trip in 5.2 conversations
+  opus-5.5   ctx   3000: round trip $0.0106 =   1183 always-loaded tokens; prelude (339) costs $0.0031 -> pays if it avoids one trip in 3.5 conversations
+  opus-5.5   ctx  20000: round trip $0.0158 =   1750 always-loaded tokens; prelude (339) costs $0.0031 -> pays if it avoids one trip in 5.2 conversations
+  sonnet-4.6 ctx   3000: round trip $0.0066 =   1100 always-loaded tokens; prelude (339) costs $0.0020 -> pays if it avoids one trip in 3.2 conversations
+  sonnet-4.6 ctx  20000: round trip $0.0125 =   2071 always-loaded tokens; prelude (339) costs $0.0020 -> pays if it avoids one trip in 6.1 conversations
+  gpt-5.5    ctx   3000: round trip $0.0110 =   1467 always-loaded tokens; prelude (339) costs $0.0025 -> pays if it avoids one trip in 4.3 conversations
+  gpt-5.5    ctx  20000: round trip $0.0195 =   2600 always-loaded tokens; prelude (339) costs $0.0025 -> pays if it avoids one trip in 7.7 conversations
+  gemini-3.1-pro ctx   3000: round trip $0.0044 =   1467 always-loaded tokens; prelude (339) costs $0.0010 -> pays if it avoids one trip in 4.3 conversations
+  gemini-3.1-pro ctx  20000: round trip $0.0078 =   2600 always-loaded tokens; prelude (339) costs $0.0010 -> pays if it avoids one trip in 7.7 conversations
+
+== ADR-0003: output saved by the short form against one T3010 round trip (definition of 100 tokens, +11% canonical)
+  sonnet-5.5 saves $0.000165 per write; reading the canonical extra back costs $0.000046; one round trip $0.00337 = 20 writes' saving
+  opus-5.5   saves $0.000330 per write; reading the canonical extra back costs $0.000092; one round trip $0.00675 = 20 writes' saving
+  sonnet-4.6 saves $0.000190 per write; reading the canonical extra back costs $0.000059; one round trip $0.00492 = 26 writes' saving
+  gpt-5.5    saves $0.000330 per write; reading the canonical extra back costs $0.000072; one round trip $0.00780 = 24 writes' saving
+  gemini-3.1-pro saves $0.000132 per write; reading the canonical extra back costs $0.000029; one round trip $0.00312 = 24 writes' saving
+
+== staged budget in dollars (docs/eval: 50k tokens per script run; shares from the script model: 92% input, mostly cached)
+  sonnet-5.5 model run 30,903 billed tokens $0.0420 -> $/Mtok blended 1.36; steps 12M/36M/45M/270M = $16 / $49 / $61 / $367
+  opus-5.5   model run 30,903 billed tokens $0.0839 -> $/Mtok blended 2.72; steps 12M/36M/45M/270M = $33 / $98 / $122 / $733
+  sonnet-4.6 model run 23,692 billed tokens $0.0505 -> $/Mtok blended 2.13; steps 12M/36M/45M/270M = $26 / $77 / $96 / $576
+  gpt-5.5    model run 20,602 billed tokens $0.0711 -> $/Mtok blended 3.45; steps 12M/36M/45M/270M = $41 / $124 / $155 / $932
+  gemini-3.1-pro model run 20,602 billed tokens $0.0284 -> $/Mtok blended 1.38; steps 12M/36M/45M/270M = $17 / $50 / $62 / $373
+
+== sensitivity: the control also loads a reference of 600 tokens in its prefix; TRAMA's reference preloaded in the prefix (no call)
+  script, bare eval harness        sonnet-5.5     optimistic x1.28 | central x1.49 | pessimistic x1.82 | reference only x1.29
+  script, bare eval harness        gpt-5.5        optimistic x1.24 | central x1.47 | pessimistic x1.86 | reference only x1.25
+  script, bare eval harness        gemini-3.1-pro optimistic x1.24 | central x1.47 | pessimistic x1.86 | reference only x1.25
+  script, inside a coding agent    sonnet-5.5     optimistic x1.09 | central x1.16 | pessimistic x1.29 | reference only x1.09
+  script, inside a coding agent    gpt-5.5        optimistic x1.08 | central x1.17 | pessimistic x1.36 | reference only x1.09
+  script, inside a coding agent    gemini-3.1-pro optimistic x1.08 | central x1.17 | pessimistic x1.36 | reference only x1.09
+
+== 1.3x output tokens (Wu et al.) expressed as a ratio of dollars, input unchanged: 1 + 0.3 * output share
+  script, bare eval harness            sonnet-5.5 output share 48% -> x1.14; a dollar ratio of 1.3 needs output x1.63
+  script, bare eval harness            gpt-5.5    output share 55% -> x1.17; a dollar ratio of 1.3 needs output x1.54
+  script, inside a coding agent        sonnet-5.5 output share 14% -> x1.04; a dollar ratio of 1.3 needs output x3.08
+  script, inside a coding agent        gpt-5.5    output share 19% -> x1.06; a dollar ratio of 1.3 needs output x2.61
+  definition, bare eval harness        sonnet-5.5 output share 53% -> x1.16; a dollar ratio of 1.3 needs output x1.57
+  definition, bare eval harness        gpt-5.5    output share 59% -> x1.18; a dollar ratio of 1.3 needs output x1.51
+  definition, inside a coding agent    sonnet-5.5 output share 23% -> x1.07; a dollar ratio of 1.3 needs output x2.31
+  definition, inside a coding agent    gpt-5.5    output share 27% -> x1.08; a dollar ratio of 1.3 needs output x2.10
+
+== fixed surface per 6-call conversation, cached, sonnet-5.5 (o200k tokens x1.5)
+  TRAMA stage 1a: trama_run + instructions               1092 tok  $0.0049
+  TRAMA four tools + instructions                        2104 tok  $0.0095
+    + reference                                          4638 tok  $0.0209
+  Cloudflare search+execute (their figure)               1000 tok  $0.0045
+  10 tools at ~950 each (Anthropic's 58-tool example)    9500 tok  $0.0428
+  58 tools (Anthropic's example)                        55000 tok  $0.2475
+
+== geometric against arithmetic: 8% of TRAMA runs loop to 10x the cost, everything else equal
+  ratio of geometric means x1.20; ratio of total cost x1.72

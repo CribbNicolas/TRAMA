@@ -1,0 +1,1 @@
+fn a(xs: [Int]) = xs.map(x => x + 1).filter(x => x > 2)

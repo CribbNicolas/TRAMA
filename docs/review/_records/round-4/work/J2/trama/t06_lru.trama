@@ -1,0 +1,21 @@
+type Lru[k, v](capacity: Nat, items: Map[k, v])
+
+fn lru.new(capacity: Nat) = Lru(capacity: capacity, items: [:])
+
+fn lru.get(cache: Lru[k, v], key: k) =
+  match get(cache.items, key) {
+    Some(value) => (Some(value), cache with (items: put(remove(cache.items, key), key, value)))
+    None => (None, cache)
+  }
+
+fn lru.put(cache: Lru[k, v], key: k, value: v) {
+  if cache.capacity == 0 { return cache }
+  var items = remove(cache.items, key)
+  if len(items) >= cache.capacity {
+    match first(keys(items)) {
+      Some(oldest) => { items = remove(items, oldest) }
+      None => ()
+    }
+  }
+  cache with (items: put(items, key, value))
+}

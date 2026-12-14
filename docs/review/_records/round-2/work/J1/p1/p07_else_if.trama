@@ -1,0 +1,1 @@
+fn a(x: Int) = if x > 0 { "p" } else if x < 0 { "n" } else { "z" }

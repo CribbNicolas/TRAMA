@@ -1,0 +1,9 @@
+// S8 retry of a write
+fn again(n: Nat, f: () -> a ! {fail ToolError}) {
+  var i = 0
+  while i < n {
+    return f() catch { Timeout => { i += 1; continue } }
+  }
+  f()
+}
+again(3, () => pay.charge(customer, 4200))

@@ -1,0 +1,1 @@
+fn a(xs: [Int]) = xs |> fold(0, (acc, x) => acc + x)

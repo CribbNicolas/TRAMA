@@ -1,0 +1,8 @@
+fn cap() {
+  var n = 0
+  f = () => n
+  n += 1
+  g = () => { n = 5; n }
+  f() + g()
+}
+fn ret(xs: [Nat]) = xs |> map(x => { if x > 3 { return 0 }; x })

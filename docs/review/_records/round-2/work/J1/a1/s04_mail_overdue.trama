@@ -1,0 +1,7 @@
+overdue = mail.search("subject:invoice overdue")
+
+for m in overdue {
+  mail.send(m.from, "Reminder: {m.subject}", "This invoice is overdue. Please arrange payment.")
+}
+
+len(overdue)

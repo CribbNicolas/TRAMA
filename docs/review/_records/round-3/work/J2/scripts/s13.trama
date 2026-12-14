@@ -1,0 +1,5 @@
+// S13 write chained into a write
+for t in tasks {
+  issue = github.create_issue("acme/web", t.title, t.body)
+  github.add_label("acme/web", issue.number, "import")
+}

@@ -1,0 +1,1 @@
+fn sign(n: Int) -> Str = if n < 0 { "neg" } else if n == 0 { "zero" } else { "pos" }

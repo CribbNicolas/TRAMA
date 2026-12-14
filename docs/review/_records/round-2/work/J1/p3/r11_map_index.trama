@@ -1,0 +1,1 @@
+fn a(m: Map[Str, Int], k: Str) = m[k]

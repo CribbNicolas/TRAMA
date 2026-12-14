@@ -1,0 +1,29 @@
+fn lower_bound(sorted: [Float], x: Float) {
+  var lo = 0
+  var hi = len(sorted)
+  while lo < hi {
+    mid = (lo + hi) / 2
+    if sorted[mid] < x { lo = mid + 1 } else { hi = mid }
+  }
+  lo
+}
+
+fn running_median(xs: [Float], window: Nat) {
+  if window == 0 { return [] }
+  var sorted = []
+  var out = []
+  for (i, x) in enumerate(xs) {
+    pos = lower_bound(sorted, x)
+    sorted = concat(push(take(sorted, pos), x), drop(sorted, pos))
+    if i >= window {
+      gone = lower_bound(sorted, xs[i - window])
+      sorted = concat(take(sorted, gone), drop(sorted, gone + 1))
+    }
+    if len(sorted) == window {
+      mid = window / 2
+      median = if window % 2 == 1 { sorted[mid] } else { (sorted[mid - 1] + sorted[mid]) / 2.0 }
+      out = push(out, median)
+    }
+  }
+  out
+}

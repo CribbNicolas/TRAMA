@@ -1,0 +1,4 @@
+fn ops.half(total: Int) = {
+  half = total // 2
+  half
+}

@@ -1,0 +1,2 @@
+stale = github.issues(repo: "acme/web", state: Open)
+len(stale)

@@ -1,0 +1,11 @@
+fn merge(intervals: [(Int, Int)]) {
+  var out = []
+  for (lo, hi) in sort(intervals) {
+    if Some((plo, phi)) = last(out) && lo <= phi {
+      out[-1] = (plo, max(phi, hi))
+    } else {
+      out.push((lo, hi))
+    }
+  }
+  out
+}

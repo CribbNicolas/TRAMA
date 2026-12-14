@@ -1,0 +1,14 @@
+fn running_median(xs: [Float], window: Nat) {
+  if window == 0 { return [] }
+  var sorted = []
+  var out = []
+  for (i, x) in enumerate(xs) {
+    sorted.insert_at(search(sorted, x), x)
+    if i >= window { sorted.remove_at(search(sorted, xs[i - window])) }
+    if len(sorted) == window {
+      mid = window / 2
+      out.push(if window % 2 == 1 { sorted[mid] } else { (sorted[mid - 1] + sorted[mid]) / 2.0 })
+    }
+  }
+  out
+}

@@ -1,0 +1,4 @@
+// S12 one objectionable call in the batch
+for c in crm.overdue() {
+  mail.send(c.email, "Your invoice {c.invoice} is overdue")
+}

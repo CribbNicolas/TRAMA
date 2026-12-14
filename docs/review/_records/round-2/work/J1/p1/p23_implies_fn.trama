@@ -1,0 +1,1 @@
+fn a(p: Point) = p.x > 0.0 implies p.y > 0.0

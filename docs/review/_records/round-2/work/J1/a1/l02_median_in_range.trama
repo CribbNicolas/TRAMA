@@ -1,0 +1,2 @@
+law median_between_min_and_max(xs: [Float]) =
+  len(xs) > 0 implies (minimum(xs) <= median(xs) && median(xs) <= maximum(xs))

@@ -1,0 +1,1 @@
+fn first[a](xs: [a]) = xs[0]

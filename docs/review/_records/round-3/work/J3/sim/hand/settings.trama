@@ -1,0 +1,44 @@
+// The namespace `settings`. Text handling: local variables, loops, `match`, failures as an effect, `try` and `catch`.
+
+type settings.ConfigError = MissingEquals(line: Nat) | EmptyKey(line: Nat)
+
+/// Parses `key=value` lines. Skips blank lines and lines that start with `#`.
+fn settings.parse(text: Str) -> Map[Str, Str] ! {fail ConfigError} {
+  var out = [:]
+  for (i, raw) in enumerate(lines(text)) {
+    line = trim(raw)
+    if line == "" || starts_with(line, "#") { continue }
+    match split_once(line, "=") {
+      None => fail MissingEquals(line: i + 1)
+      Some((key, value)) => {
+        if trim(key) == "" { fail EmptyKey(line: i + 1) }
+        out[trim(key)] = trim(value)
+      }
+    }
+  }
+  out
+}
+
+/// The configured port, or 8080 when it is missing or not a number.
+fn settings.port(config: Map[Str, Str]) -> Nat =
+  match get(config, "port") {
+    Some(text) => parse_nat(text)
+    None => 8080
+  }
+
+/// Reads the port straight from the text. The failure of `parse` passes through,
+/// and the formatter marks where with `try`.
+fn settings.port_of(text: Str) -> Nat ! {fail ConfigError} {
+  config = try parse(text)
+  port(config)
+}
+
+law settings.parse_skips_blanks_and_comments() =
+  try parse("a=1\n\n# note\nb = 2") == ["a": "1", "b": "2"]
+
+law settings.parse_reports_the_line() =
+  try (parse("a=1\noops") catch { MissingEquals(line: l) => ["line": to_str(l)] })
+    == ["line": "2"]
+
+law settings.port_has_a_default(config: Map[Str, Str]) =
+  !has(config, "port") implies port(config) == 8080

@@ -1,0 +1,4 @@
+// S10 stale read between hold and approval
+open = github.issues("acme/web", Open) |> filter(.updated < now() - 30d)
+for issue in open { github.close("acme/web", issue.number) }
+len(open)

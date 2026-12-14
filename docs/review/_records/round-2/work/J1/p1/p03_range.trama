@@ -1,0 +1,5 @@
+fn a(x: Nat) {
+  var t = 0
+  for i in 0..x { t += i }
+  t
+}

@@ -1,0 +1,16 @@
+// The namespace `billing` (invented for the simulation).
+
+/// Number of reminders that would be sent.
+fn billing.remind(due: [shop.Order], count: Nat) -> Nat {
+  var sent = 0
+  for (c, total) in shop.top_customers(due, count) {
+    if total > 0 { sent += 1 }
+  }
+  sent
+}
+
+/// Starts the service on the configured port.
+fn billing.start(text: Str) -> Str ! {fail settings.ConfigError} {
+  banner = try reports.banner(text)
+  banner
+}

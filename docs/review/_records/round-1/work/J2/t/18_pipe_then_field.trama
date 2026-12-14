@@ -1,0 +1,1 @@
+fn newest(xs: [Issue]) = (xs |> sort_by(.updated) |> last).title

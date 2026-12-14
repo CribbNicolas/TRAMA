@@ -1,0 +1,3 @@
+post = slack.post
+send = if len(github.issues("acme/web", Open)) > 5 { post } else { mail.send }
+send("#triage", "hello")

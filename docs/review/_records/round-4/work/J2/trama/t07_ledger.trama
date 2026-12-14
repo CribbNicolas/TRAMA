@@ -1,0 +1,22 @@
+type Ledger(balances: Map[Str, Nat])
+type LedgerError = UnknownAccount(Str) | AccountExists(Str) | InsufficientFunds(account: Str, balance: Nat, needed: Nat)
+
+fn bank.open(ledger: Ledger, account: Str, deposit: Nat) {
+  if has(ledger.balances, account) { fail AccountExists(account) }
+  ledger with (balances: put(ledger.balances, account, deposit))
+}
+
+fn bank.balance(ledger: Ledger, account: Str) =
+  match get(ledger.balances, account) {
+    Some(amount) => amount
+    None => fail UnknownAccount(account)
+  }
+
+fn bank.transfer(ledger: Ledger, from: Str, to: Str, amount: Nat) {
+  available = bank.balance(ledger, from)
+  target = bank.balance(ledger, to)
+  if available < amount { fail InsufficientFunds(account: from, balance: available, needed: amount) }
+  if from == to { return ledger }
+  balances = ledger.balances |> put(from, available - amount) |> put(to, target + amount)
+  ledger with (balances: balances)
+}

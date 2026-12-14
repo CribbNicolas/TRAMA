@@ -1,0 +1,2 @@
+body = "\{\"count\": {n}\}"
+slack.post("#x", body)

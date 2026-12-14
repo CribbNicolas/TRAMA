@@ -1,0 +1,2 @@
+tool github.issues(repo: Str, state: IssueState) -> [Issue] ! {github.read, fail ToolError}
+tool slack.post(channel: Str, text: Str) -> () ! {slack.write, fail ToolError}

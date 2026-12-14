@@ -1,0 +1,15 @@
+type MatrixError = | BadShape
+
+fn matmul(a: [Float], b: [Float], n: Nat, m: Nat, p: Nat) {
+  if len(a) != n * m || len(b) != m * p { fail BadShape }
+  var c = repeat(0.0, n * p)
+  for i in range(0, n) {
+    for k in range(0, m) {
+      aik = a[i * m + k]
+      for j in range(0, p) {
+        c[i * p + j] += aik * b[k * p + j]
+      }
+    }
+  }
+  c
+}

@@ -1,0 +1,25 @@
+piece                                           o200k legacy ratio
+tools JSON.stringify compact                     1265   1288 1.02 5362 chars
+tools JSON indented(2)                           1722   1725 1.00 7271 chars
+tools: descriptions only                          535    545 1.02 2379 chars
+tools: schemas only (compact)                     562    574 1.02 2290 chars
+tools minus $schema/annotations/title            1077   1096 1.02 4656 chars
+trama_run only (stage 1a)                         253    259 1.02 1115 chars
+server instructions                               839    906 1.08 3342 chars
+skill (with frontmatter)                         2534   2747 1.08 8918 chars
+skill body (no frontmatter)                      2450   2655 1.08 8528 chars
+prelude section                                   339    419 1.24 1124 chars
+instructions: example block                       125    147 1.18 392 chars
+instructions: 11 rules                            447    460 1.03 1716 chars
+math4 59 67 +8 | py 47 legacy 63 54
+calc 68 76 +8 | py 67 legacy 61 59
+fizzbuzz 83 95 +12 | py 77 legacy 89 79
+factorial 44 46 +2 | py 38 legacy 38 32
+top-customers 62 69 +7 | py 66 legacy 72 71
+parse-config 134 147 +13 | py 134 legacy 149 147
+six samples short/canonical o200k 450 500 11.1% legacy 472 527
+put echo: saved line                               43     43 1.00 117 chars
+find result 2 lines                                79     80 1.01 203 chars
+one curated tool signature                         29     30 1.03 83 chars
+top-customers Python WITH type hints               87     93 1.07 351 chars
+top-customers TRAMA short                          62     72 1.16 173 chars

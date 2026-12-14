@@ -1,0 +1,17 @@
+law shop.top_is_bounded: pass, 200 cases, 0 discarded
+law shop.top_is_sorted: pass, 200 cases, 0 discarded
+law shop.top_of_empty: pass, 1 cases, 0 discarded
+law shop.top_ignores_unpaid: pass, 200 cases, 0 discarded
+law settings.parse_skips_blanks_and_comments: pass, 1 cases, 0 discarded
+law settings.parse_reports_the_line: pass, 1 cases, 0 discarded
+law settings.port_has_a_default: pass, 138 cases, 62 discarded
+law kernel.norm2_is_non_negative: pass, 200 cases, 0 discarded
+law kernel.histogram_counts_everything: pass, 200 cases, 0 discarded
+shop.top = ["c2:1700", "c1:1600", "c0:1500"]
+settings.port_of = Ok(9090)
+settings.port_of = Err(EmptyKey { line: 2 })
+settings.port_of = Ok(8080)
+kernel.norm2 = 497284b0
+kernel.histogram[0..4] = [20, 39, 0, 40]
+triage = Ok(29), posts 20, first "issue 0 (https://example.test/0)", clock reads 50
+law demo.overflow_in_sum_by: FAILS on case 0: T7002 overflow at shop.top 15:26

@@ -1,0 +1,3 @@
+// S5 tool that is both read and write
+rows = db.query("select id, email from users where plan = 'trial'")
+len(rows)

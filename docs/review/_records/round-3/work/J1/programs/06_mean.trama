@@ -1,0 +1,8 @@
+type MeanError = | EmptyInput
+
+fn mean(xs: [Float]) {
+  if len(xs) == 0 { fail EmptyInput }
+  var total = 0.0
+  for x in xs { total += x }
+  total / to_float(len(xs))
+}

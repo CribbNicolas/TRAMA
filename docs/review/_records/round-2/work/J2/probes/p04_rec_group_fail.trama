@@ -1,0 +1,4 @@
+type E = | Odd
+fn even(n: Nat) = if n == 0 { true } else { odd(n - 1) }
+fn odd(n: Nat) = if n == 0 { fail Odd } else { even(n - 1) catch { Odd => false } }
+fn spin(n: Nat) = spin(n)

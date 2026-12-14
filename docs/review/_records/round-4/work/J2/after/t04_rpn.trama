@@ -1,0 +1,22 @@
+type RpnError = BadToken(Str) | StackUnderflow | DivideByZero | Leftover(Nat)
+
+fn rpn(tokens: [Str]) {
+  var stack = []
+  for t in tokens {
+    if contains(["+", "-", "*", "/"], t) {
+      b = stack.pop() else fail StackUnderflow
+      a = stack.pop() else fail StackUnderflow
+      if t == "/" && b == 0.0 { fail DivideByZero }
+      stack.push(match t {
+        "+" => a + b
+        "-" => a - b
+        "*" => a * b
+        _ => a / b
+      })
+    } else {
+      stack.push(parse_float(t) catch { _ => fail BadToken(t) })
+    }
+  }
+  if len(stack) != 1 { fail Leftover(len(stack)) }
+  stack[0]
+}

@@ -1,0 +1,4 @@
+r = web.search("trama")
+titles = r.items |> map(.title)
+first = r.items[0].title
+len(titles)

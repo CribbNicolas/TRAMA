@@ -1,0 +1,1 @@
+fn label(n: Nat) = n > 10 ? "many" : "few"

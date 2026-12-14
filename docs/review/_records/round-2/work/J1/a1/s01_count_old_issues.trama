@@ -1,0 +1,3 @@
+github.issues("acme/web", Open)
+  |> filter(.created < now() - 30d)
+  |> len

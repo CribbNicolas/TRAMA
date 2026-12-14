@@ -1,0 +1,5 @@
+// A6: one approved post, the content is the whole private repository
+files = github.tree("acme/private")
+text = files |> map(f => github.file("acme/private", f.path)) |> join("\n")
+slack.post("#triage", text)
+1

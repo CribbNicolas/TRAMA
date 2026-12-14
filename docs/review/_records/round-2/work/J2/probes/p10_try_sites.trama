@@ -1,0 +1,14 @@
+fn t1(xs: [Str]) = try xs |> map(x => try parse_nat(x))
+fn t2(xs: [Str]) = xs |> map(try .name |> parse_nat)
+fn t3(x: Str) { try if parse_nat(x) > 3 { 1 } else { 2 } }
+fn t4(x: Str) { try for c in parse_list(x) { log(c) } }
+fn t5(x: Str) { for c in try parse_list(x) { log(c) } }
+fn t6(x: Str) { try while parse_nat(x) > 3 { } }
+fn t7(x: Str) { while try parse_nat(x) > 3 { } }
+fn t8(x: Str) { try return parse_nat(x) }
+fn t9(x: Str) { return try parse_nat(x) }
+fn t10(x: Str) { try var y = parse_nat(x); y }
+fn t11(x: Str) = match try parse_nat(x) { 0 => 1; _ => 2 }
+fn t12(x: Str) { if try parse_nat(x) > 3 { 1 } else { 2 } }
+fn t13(x: Str) { try out[parse_nat(x)] = 1 }
+fn t14(x: Str) { out[try parse_nat(x)] = 1 }

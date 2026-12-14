@@ -1,0 +1,12 @@
+per-vendor standard error: log cost ratio 0.038 (95% interval about x0.93..x1.08); success difference 1.9 points
+true ratio | first run: continue / between / stop | after the one repeat: continue / stop
+   0.90    |    100% /    0% /    0%          |    100% /    0%
+   0.95    |     98% /    2% /    0%          |    100% /    0%
+   1.00    |     52% /   48% /    0%          |     76% /   24%
+   1.03    |      9% /   91% /    0%          |     19% /   81%
+   1.05    |      3% /   97% /    0%          |      6% /   94%
+   1.10    |      0% /  100% /    0%          |      0% /  100%
+   1.20    |      0% /  100% /    0%          |      0% /  100%
+   1.30    |      0% /   50% /   50%          |      0% /  100%
+same, true ratio 1.00, true success difference -3 points:
+   first run continue 33%; final continue 60%, stop 40%
