@@ -1,6 +1,6 @@
 # Second round: where the cost is, and the proposals that followed
 
-This document joins the second round of research (annexes [D](annexes/D-NERD-and-token-measurements.md) to [H](annexes/H-Static-cost-targets-and-bootstrapping.md)) to the decisions it produced ([ADR-0009](../../spec/adr/0009-provenance-of-tool-data.md) to [ADR-0018](../../spec/adr/0018-one-notation-translated.md)). Every ADR is *proposed*. Claims are tagged as in the annexes: **VERIFIED**, **MEASURED** or **INFERRED**.
+This document joins the second round of research (annexes [D](annexes/D-NERD-and-token-measurements.md) to [H](annexes/H-Static-cost-targets-and-bootstrapping.md)) to the decisions it produced ([ADR-0009](../../spec/adr/0009-provenance-of-tool-data.md) to [ADR-0019](../../spec/adr/0019-in-place-update-and-static-ownership.md)). Every ADR is *proposed*. Claims are tagged as in the annexes: **VERIFIED**, **MEASURED** or **INFERRED**.
 
 ## 1. What this round asked
 
@@ -51,6 +51,7 @@ Quality follows a different list: what is checked without being asked. A behavio
 | [0016](../../spec/adr/0016-other-languages-and-a-public-corpus.md) | A public conformance corpus first; other languages reached through one component and a derived interface; code imported by translation checked against its original | Established (annex H) | Corpus now; the rest with a native back end |
 | [0017](../../spec/adr/0017-the-catalogue.md) | The catalogue of external tools fails closed: an uncurated tool is the most dangerous kind, the pin covers only what changes a call, output types can be observed and are checked | Follows from the threat model ([TRAMA-04](../../spec/TRAMA-04-Threat-model.md)); nobody has kept such a catalogue current | Stage 1b |
 | [0018](../../spec/adr/0018-one-notation-translated.md) | One notation, translated to an existing fast language; measured against a model writing Python and writing the target directly | The pillars count the model's time and tokens and the standard of the result, not the time to translate; the notation has room against the languages one writes for speed, and none against Python in size | Stage 1 |
+| [0019](../../spec/adr/0019-in-place-update-and-static-ownership.md) | Parameters updated in place; ownership decided at translation; every remaining copy reported | Rebuilding a value to change it costs tokens and copies, measured in review | Census, then stage 1 |
 
 ### 4.1 What changed in the proposals after the research
 
@@ -94,7 +95,7 @@ The first versions of these ideas were written before the annexes. The research 
 | A live interpreter session between calls | Rejected | The notebook failure (annex G §4.2) |
 | A built-in scheduler for several agents | Deferred to the host | Mixed evidence (annex F §5.4) |
 | `replace` inside a definition | Proposed, to be measured | Its failures are anchors; definitions are short (annex G §1.6) |
-| Plans and `trama_bench` in the surface of stages 1 and 2 | Postponed to stage 3 | Nothing can test a directive before a back end applies it, and they cost definition tokens in every session |
+| Plans and `trama_bench` in the surface of stages 1 and 2 | Postponed to stage 4 | Nothing can test a directive before a back end applies it, and they cost definition tokens in every session |
 | A register machine as the reference | Replaced by an evaluator with an explicit stack | The reference has to be right and readable before it is fast (ADR-0008) |
 | Reading as a security class | Rejected | A search query or a URL carries data out (TRAMA-04) |
 | Leaving the syntax untested until stage 1 exists | Rejected | The parser exists; a census needs nothing else (docs/eval) |
@@ -107,7 +108,7 @@ INFERRED from annex H §5 and §6.6.
 - The notations that became common were defined in practice by executable examples, required two independent implementations before a feature counted, and sat under a body that no vendor controls. TRAMA has one author and no implementation. That is an order of work.
 - A model's training cannot be commanded. The case to plan for is permanent use in context: a reference of about 2,500 tokens, four tools, and answers that carry the next step.
 - Tolerance has to be specified to be safe. RFC 9413 describes the hazards of applying the robustness principle too broadly and proposes active maintenance of the specification in its place (VERIFIED: RFC 9413, abstract and introduction). ADR-0015 follows it: the accepted spellings are in the grammar, and the formatter erases them (INFERRED).
-- The claim the project can test is narrow: with the served reference and the same tools, models from at least two of three vendors solve the evaluation suite at no higher cost, and with the same success, as over a subset of a language they already know (ADR-0016 decision 9; the rule is in [docs/eval](../eval/README.md)). An open specification, the corpus and a second implementation are what could widen it later.
+- The claim the project can test is narrow: with the served reference and the same scaffold, models from at least two of three vendors meet the decision rule against real languages they already know (ADR-0016 decision 9; the rule is in [docs/eval](../eval/README.md)). An open specification, the corpus and a second implementation are what could widen it later.
 - No lexeme should be chosen for one tokenizer. The three measured disagree on `|>`, on a digit after a space and on an underscore (annex D §8).
 
 ## 7. What appears to be new here
@@ -143,11 +144,9 @@ INFERRED. Nothing here starts before the creator accepts the ADRs it depends on.
 
 1. **Stage 0.5, with nothing built**: the census with the existing parser (ADR-0015); the conformance corpus over the existing examples (ADR-0016 decisions 1 and 2); diagnostics for the foreign forms already known.
 2. **Stage 1, the pillar test**: a checker and a translator to one existing language (ADR-0018, ADR-0008), one tool, and the three pillars measured on public definition and performance tasks.
-3. **Stage 2, programs that last**: the store, the other three tools, `rewrite` (ADR-0012), sketches (ADR-0011), laws with their strength (ADR-0010).
+3. **Stage 2, programs that last**: the store, the other three tools, `rewrite` and the behaviour line (ADR-0012), sketches (ADR-0011), laws with filled examples and their strength (ADR-0010).
 4. **Stage 3, scripts over tools**, when a host exists: kept bindings (ADR-0013), the catalogue (ADR-0017) and held writes (ADR-0009) are parked until then.
-4. **Stage 2, laws**: filled examples and the warning for the law that nothing breaks (ADR-0010); the behaviour line (ADR-0012); the cost table and `diverge` (ADR-0014).
-5. **With the journal** (ADR-0008): replay (ADR-0013 decisions 3 and 4).
-6. **Stage 3, a native back end**: plans, `trama_bench`, the component and its interface, imports by checked translation (ADR-0004, ADR-0016).
+5. **Stage 4, the performance layer**: plans and `trama_bench`, the cost table and `diverge` (ADR-0014), the component and its interface, imports by checked translation (ADR-0004, ADR-0016).
 
 Postponed with no stage: concurrent reads and laws made from a run (ADR-0013 decisions 6 to 8), a model call inside a script (ADR-0009 decision 11).
 

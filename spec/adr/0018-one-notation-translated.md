@@ -6,7 +6,8 @@ Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the th
 
 - **The pillars count the model's time and tokens, and the standard of the code that results.** Time spent translating or compiling is explicitly not counted. That gives the design its shape: whatever a compiler can decide should cost the model nothing.
 - **Where the room is.** On the two larger samples measured, TRAMA's short form is level with untyped Python, 32% to 40% shorter than typed TypeScript and 23% to 49% shorter than Rust (annex D §5; two tasks, three tokenizers, none of them a current one). Against the language models know best there is nothing to gain in size. Against the languages a model has to write to get speed or static guarantees there is.
-- **Where the model's time goes.** Reliability falls with every dependent step, and an invented name or a repair is a step (annex I §2.2, §2.4). A language that asks the model to manage ownership, layout or error plumbing adds steps; a language that leaves them to translation removes them.
+- **Where the model's time goes.** Most of a trajectory is not the final file (annex A §3.3). What a language can remove is turns and failed attempts.
+- **The premise that the fast language is expensive for models is weaker than first written.** On small tasks, current proprietary models solve 96% to 98% in Rust for 1.16 to 1.36 times the output tokens of Python, the same premium as Java (annex A §3.3): ownership costs them nothing that this study can see. The room, if there is any, is on larger programs and in programs that run and are wrong.
 - **An executor of TRAMA's own is the largest thing in the plan and measures none of the pillars.** One review counted thirteen deliverables before the first comparison in the staging this record replaces.
 
 ## Decision
@@ -15,7 +16,7 @@ Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the th
 2. **The first implementation is a translator.** A parser, name resolution, a type and effect checker, and the emission of source in one existing language whose compiler produces fast code. No evaluator, virtual machine or back end of TRAMA's own is built until a measurement asks for one.
 3. **The target is chosen by fit**, and the choice is the creator's ([ADR-0008](0008-implementation-and-back-end.md)): how closely its meanings match TRAMA's (checked integers, values without aliasing, sum types, failures in types), how fast its output is, how far its toolchain reaches. A spike that translates the canonical examples to each candidate decides, not familiarity.
 4. **Translation is where the thinking the model does not do is done**: which copies are real, what is updated in place, how a failure travels, where an overflow check can be dropped. The model never reads or edits translated code, and an error of the target's compiler is a bug of the translator, never a message to the model.
-5. **The baselines are real languages, untouched.** The comparison is with a model writing Python, the language it knows best, and writing the target language itself, which is what it would have to write for the same speed. Each baseline uses its ordinary tools. The project builds no rival, no subset and no control of its own.
+5. **The baselines are real languages with their real compilers.** The comparison is with a model writing Python, the language it knows best, and writing a fast compiled language, chosen by a pilot and independently of the target. Every arm works through the same scaffold, and each baseline also runs with a short guide of advice of the same size as TRAMA's reference: if a page of advice gives the same gain, the gain is not the language's. The project builds no subset and no dialect.
 6. **What would justify the language is written down before anything is measured.**
    - Against the target language: significantly fewer tokens and less model time at no lower success, with output whose speed is within a stated factor of what the model writes directly.
    - Against Python: no more tokens or model time, output that is much faster, and fewer programs that run and are wrong.
@@ -45,6 +46,10 @@ Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the th
 - **The target's compiler has a cost in wall-clock time.** It is not counted by the first pillar and is reported, because a person waits for it.
 - **Laws, effects and budgets need a run-time library in the target**, which is code to write and to trust.
 - **The first comparison no longer isolates the notation from its tools.** It answers the question the pillars ask, whether writing TRAMA beats writing a language, and not why. The census and the per-construct error counts are what explain a result.
+
+## The nearest existing languages
+
+The question "does this language already exist" is open. Swift has values, arithmetic that stops on overflow, typed failures and in-place parameters. Roc has purity inferred and all input and output supplied by a platform. Koka has inferred effect rows and reuse of memory. MoonBit is being written by models at the scale of thousands of lines. These are reviewers' readings and have not been checked at source here. The census puts them next to TRAMA with a reference of the same size ([docs/eval](../../docs/eval/README.md)): if a model writes one of them as validly, adopting it or translating to it comes before any further design.
 
 ## Prior work, and what is added here
 

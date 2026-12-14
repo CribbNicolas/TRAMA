@@ -146,7 +146,9 @@ VERIFIED — https://arxiv.org/pdf/2607.22807 (Wu, Anderson, Guha, "The Best Pro
 
 - Setup: 100 LiveCodeBench problems, mini-swe-agent, 40 turns and 10 minutes per problem, five models (Qwen3.6-35B, Gemma-4-26B, GLM-5.2, GPT-5.5, Claude Sonnet 4.6), four languages, mixed-effects models controlling for difficulty.
 - Output-token cost relative to Python (Java / Rust / OCaml): Gemma 0.85 (n.s.) / 1.07 (n.s.) / 1.44; Qwen 1.21 / 1.20 / 1.69; GLM 1.34 / 1.57 / 1.54; GPT-5.5 1.30 / 1.36 / 1.30; Sonnet 1.18 / 1.16 / 1.28.
-- Accuracy is mostly unaffected; the exception is Gemma on OCaml (62% solved against 84% in Python).
+- Accuracy is mostly unaffected; the exception is Gemma on OCaml (62% solved against 84% in Python). The two proprietary models solve, in Python / Java / Rust / OCaml: GPT-5.5 100 / 99 / 98 / 97%, Sonnet 4.6 92 / 96 / 96 / 95%. Rust is at the ceiling on these tasks.
+- Median input tokens per trajectory, Python and Rust: GPT-5.5 4,770 and 5,927; Sonnet 9,707 and 11,214. Median turns to a first passing solution in Rust: 3 for GPT-5.5, 1 for Sonnet. Median total output per trajectory, for the three open models: 2,548 tokens in Python, 4,300 in Rust.
+- The identity of the problem explains 73% to 97% of the variance in token cost, depending on the model.
 - Final files are similar in size (median tokens: Python 190, Java 276, Rust 303, OCaml 272). The extra cost is process: repeated non-compiling solutions in the unfamiliar language (92% of Gemma's failed OCaml snapshots were compile errors), loops that re-emit identical code, revising solutions that already pass, distrusting the provided tests in favour of invented inputs, and prototyping in Python before translating.
 - Limits stated: four languages, one scaffold, self-contained problems.
 

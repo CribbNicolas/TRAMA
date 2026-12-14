@@ -20,7 +20,7 @@ The brief asks for a language that frontier models from any vendor can use, and 
 6. **No source code is emitted for other languages** unless the evaluation finds a host that cannot load a component.
 7. **Code enters from other languages by checked translation.** A model translates a pure function; the original runs in a sandbox as the oracle; the translation is kept when both agree on generated inputs. What is saved: the definition, the input and output vectors as a law, the domain on which agreement was tested, and the provenance (source, licence, model). The result is called `tested`. A failed translation is generated again; counterexamples sent back to the model helped little in the study that tried it (annex H §4.4).
 8. **The first use of translation is the standard library and the evaluation set**: a few hundred pure functions from permissively licensed libraries.
-9. **The claim about universality that the project makes is the one it can test**: with the served reference and the same tools, models from at least two of three vendors solve the evaluation suite at no higher cost and with the same success as over a subset of a language they already know (the decision rule of [docs/eval](../../docs/eval/README.md)).
+9. **The claim about universality that the project makes is the one it can test**: with the served reference and the same scaffold, models from at least two of three vendors meet the decision rule of [docs/eval](../../docs/eval/README.md) against real languages they already know.
 
 ## Spec changes if accepted
 

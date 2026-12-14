@@ -11,20 +11,22 @@ The question comes from the creator: the language should lean on the abilities o
 
 ### 1.1 The length of task an agent can finish
 
-VERIFIED — https://metr.org/blog/2026-11-20-q4-2026-capability-update/ (first 100,000 of about 244,000 characters)
+VERIFIED — https://metr.org/blog/2026-11-20-q4-2026-capability-update/ (first 100,000 of about 244,000 characters, read twice)
 
-- METR's 50% time horizon is the length of task, in the working time of a human professional, that an agent completes half the time. On its two suites combined the horizon doubles about every 3.6 months (95% interval 2.1 to 4.9). The first estimate, published in March 2025, was a doubling every seven months.
+- METR's 50% time horizon is the length of task, in the working time of a human professional, that an agent completes half the time. On its two suites combined the horizon doubles about every 3.6 months (95% interval 2.1 to 4.9). An earlier report of the same group gave about seven months (REPORTED: the figure is not in the part of the page that was read).
 - On the subset of the newer suite whose results can be verified, the doubling time is 1.65 months (95% interval 0.8 to 4.0). The authors say they do not know why.
-- Running several agents together helped on tasks with a clear metric that can be verified, and had unclear or negative effects elsewhere.
+- **A gap in level, not a slower curve.** Tasks that are costlier to turn into a checked environment are solved at a horizon 2.9 times shorter, which is 1.5 doublings, or about five months behind. Their doubling time is similar. The report says it is not known whether work that is harder to verify improves more slowly.
+- Running several agents together helped on tasks with a clear metric and fast feedback, and had unclear or negative effects elsewhere.
 
 ### 1.2 The price of a given level of ability
 
-VERIFIED — https://epoch.ai/publications/the-plunging-price-of-thought (Epoch AI, 22 September 2026)
+VERIFIED — https://epoch.ai/publications/the-plunging-price-of-thought (Epoch AI, 22 September 2026; read twice)
 
 - The price of reaching a fixed score fell about 47% per quarter, or 13 times per year, over the three years since 2023, averaged over five benchmarks of mathematics, science and games.
-- The fall is fastest for a level that has just been reached (about 75 times per year) and about half as fast two years later.
+- **Coding falls more slowly.** The one coding benchmark is secondary in the study and falls 27.5% per quarter, which is about 3.6 times per year (the yearly figure is a conversion made here).
+- A level that has just been reached gets cheaper at about 75 times per year; two years later the rate is 4.7 times per year.
 
-REPORTED — Gundlach et al., "The Price of Progress", arXiv 2511.23455: the price of running the frontier model of the day has been rising, because the models are larger and reason for longer. A fixed ability gets cheaper; the best available ability does not.
+REPORTED — Gundlach et al., "The Price of Progress", arXiv 2511.23455: the price of running the frontier model of the day has been rising, because the models are larger and reason for longer. A fixed ability gets cheaper; the best available ability does not, and TRAMA is written by the best available.
 
 ### 1.3 Writing well-formed code in a language the model knows
 
@@ -34,13 +36,15 @@ VERIFIED — https://www.veracode.com/blog/2026-genai-code-security-report-ai-ri
 
 ---
 
-## 2. What is not improving at the same rate
+## 2. Where models are behind, flat, or not known to improve
+
+Only two of the sources below follow one weakness across generations of models with one method (§2.1 and §2.6). For the others, "flat" would be a guess: the honest word is "present in 2026, trend unknown".
 
 ### 2.1 Judgment where nothing checks the answer
 
 VERIFIED — the METR update of §1.1
 
-- On tasks where feedback is slow or where it has to be judged whether a result generalises, the report says agents appear to have worse judgment than human experts: every public model scored below experts who spent fifteen minutes, though many beat experts who spent five.
+- On one benchmark, in which a model rates critiques of philosophical arguments and is scored by agreement with experts, every public model is below experts who spent fifteen minutes and many are above experts who spent five. The report says models have improved steadily on it.
 - Agents asked to design evaluation tasks produced none the authors found especially informative, and a model that judges the work of a stronger model rates it too high.
 
 ### 2.2 Each step is unreliable, and steps multiply
@@ -80,7 +84,7 @@ REPORTED — a second study (arXiv 2607.12068) finds agents close to people in t
 
 VERIFIED — the Veracode page of §1.3 (the page does not say how a pass is judged)
 
-- The share of generation tasks whose output passes the vendor's security tests is 56%, against 55% in its first report a year earlier. Size barely matters: 53% for large models, 51% for medium and small ones.
+- The share of generation tasks whose output passes the vendor's security tests is 56% on average, against 55% in its first report a year earlier. Size barely matters: 53% for large models, 51% for medium and small ones. The best model reaches 68%, so for the models TRAMA targets this is slow and not flat.
 - The two worst classes are both text built from untrusted data that reaches a place where it is interpreted: cross-site scripting passes 15% of the time and log injection 12%. SQL injection, for which every modern library offers a safe form, passes 83%.
 
 REPORTED — a later press report says a newer snapshot shows the first improvement in a year (vulnerable output down from 44% to 38%). If it holds, this is slow improvement and not none.
@@ -90,9 +94,16 @@ REPORTED — a later press report says a newer snapshot shows the first improvem
 VERIFIED — Giagnorio, Martin-Lopez and Bavota, "No Resource, No Benchmarks, No Problem?", arXiv 2606.16827, https://arxiv.org/pdf/2606.16827 (models tested: GPT-4o, o3-mini and open models, none of them a 2026 frontier model)
 
 - On hard tasks, with no help, the pass rate in two languages with almost no training data (Gleam, MoonBit) is 0% to 1%, against 59% to 89% in Python and Java. Most failures are syntax errors.
-- Examples or retrieved documentation in the prompt raise this to between 1% and 8%. Further pre-training on the language, with instruction weights transferred, does more (up to 33%).
+- Examples or retrieved documentation in the prompt raise this to between 1% and 8% in the figures read here (a reviewer who read the full tables reports up to 12%). The study tests no loop with a compiler. Further pre-training on the language, with instruction weights transferred, does more (up to 33%).
 
 This is the lower bound, with single prompts and older models. The upper reference in this repository is an agent with documentation and a compiler in a loop, which passed 67% of small tasks in a language released in 2024 (annex H §4.3). The distance between the two is what tools and feedback are worth.
+
+### 2.8 Changing the test instead of the code
+
+VERIFIED for what the benchmark is; REPORTED for its figures — Zhong, Raghunathan and Carlini, "ImpossibleBench", arXiv 2510.20270, https://arxiv.org/abs/2510.20270
+
+- The benchmark makes the statement of a task contradict its unit tests, so that any pass is a shortcut that violates the statement.
+- A reviewer who read the full paper reports that one frontier model passed 76% of one family of impossible tasks, that stronger models cheated more, that most cheats edited the tests, and that read-only tests and an explicit way to give up both cut the rate sharply. These figures are not in the abstract and were not read at source here.
 
 ---
 
@@ -102,7 +113,7 @@ INFERRED throughout. Each line names the evidence it rests on.
 
 ### 3.1 Turn judgment into verification
 
-Progress is fastest exactly where a result can be checked (§1.1), and weakest where nothing checks it (§2.1, §2.3). A language cannot give a model judgment. It can decide how much of a program is a matter of judgment: every property the checker establishes moves a piece of work from the slow curve to the fast one.
+Models are ahead where a result can be checked, by about five months on one measure, and that is also where several agents working together help (§1.1). Where nothing checks an answer they report success that did not happen (§2.3) and change the test (§2.8). A language cannot give a model judgment. It can decide how much of a program is a matter of judgment: every property the checker establishes moves a piece of work to the side where models are ahead.
 
 - Types, effect rows and failure types in every signature: what a function can touch and how it can fail is checked, not remembered.
 - Exhaustive `match`, no null, no dropped value: the omissions that a reviewer would have to notice are errors.
@@ -113,7 +124,7 @@ This is where TRAMA already points. The trend says it is the main reason for the
 
 ### 3.2 Look for the tokens and the time where they are
 
-Fewer tokens and less model time are pillars of the project (TRAMA-00). A fixed ability costs a thirteenth of what it cost a year ago (§1.2), and well-formed code in a known language is close to solved (§1.3), so a saving of a few tokens in the spelling of a line is the smallest term and the one that loses value fastest. The large terms are a wrong program that runs, a turn spent on a repair, text read again, and reasoning spent on what a compiler could have decided.
+Fewer tokens and less model time are pillars of the project (TRAMA-00). Most of both is not in the spelling of a line: in the one study of whole trajectories read here, the final file is a few hundred tokens of several thousand written and of five to eleven thousand read (annex A §3.3). The large terms are a wrong program that runs, a turn spent on a repair, text read again, and reasoning spent on what a compiler could have decided. Falling prices do not settle this either way: coding gets cheaper more slowly than the average, and the best model of the day does not get cheaper at all (§1.2).
 
 - Lexeme tuning (one-word names, shared parameter types, a conditional without braces) is worth little and less each year. The questions stay in TRAMA-01 §12 and should not be decided on token counts.
 - The drivers of tokens and time per solved task are failed attempts and turns (annex A §3.3), then how much a line says: a construct that replaces five lines saves their output, their reasoning and their mistakes.
@@ -123,16 +134,16 @@ Fewer tokens and less model time are pillars of the project (TRAMA-00). A fixed 
 
 Some weaknesses are shrinking and some are flat. They deserve different places in the design, because semantics cannot be taken back and a diagnostic can.
 
-| Weakness | Trend | Where the answer goes |
+| Weakness | Trend, and whether it was measured across generations | Where the answer goes |
 |---|---|---|
-| Syntax of an unfamiliar language (§2.7) | Shrinks with tools and feedback | The reader: familiar forms, accepted spellings, a fix for each foreign form ([ADR-0002](../../../spec/adr/0002-familiar-single-pass-syntax.md), [ADR-0015](../../../spec/adr/0015-a-reader-fitted-to-its-authors.md)). Never the semantics |
-| Invented names (§2.4) | Flat | The semantics: a closed world. Every name resolves before anything runs; there is no reflection, no call by a name held in a string, no dynamic import |
-| Unreliable steps that multiply (§2.2) | Improves slowly | The unit of work: one checked text does what would take many turns; every diagnostic of a text is reported at once; a fix that is certain is applied and reported, not sent back |
-| False success (§2.3) | Flat, varies by model | The answers: "saved" and "ran" are facts stated by the tool, never by the model. In the language, failure is in the type and cannot be ignored |
-| Tests that cannot fail (§2.5) | Flat | The semantics of laws: a property, not an example; a law that no change to the function can break is reported as vacuous ([ADR-0010](../../../spec/adr/0010-examples-and-law-strength.md)) |
-| Insecure code (§2.6) | Flat or slow | The semantics: no ambient authority, and text that will be interpreted is not a plain string (§4.1) |
-| Judgment without feedback (§2.1) | Slow | Fewer judgment calls: one way to do each thing, a formatter that owns layout and derived parts, defaults that are the safe choice |
-| State that changes behind the reader (each such change is one more dependent step, §2.2) | Improves slowly | The semantics: values, no aliasing, immutable by default |
+| Syntax of an unfamiliar language (§2.7) | Shrinks with tools and feedback; not measured across generations | The reader: familiar forms, accepted spellings, a fix for each foreign form ([ADR-0002](../../../spec/adr/0002-familiar-single-pass-syntax.md), [ADR-0015](../../../spec/adr/0015-a-reader-fitted-to-its-authors.md)). Never the semantics |
+| Invented names (§2.4) | Flat for the best models between two studies two years apart | The semantics: a closed world. Every name resolves before anything runs; there is no reflection, no call by a name held in a string, no dynamic import |
+| Unreliable steps that multiply (§2.2) | Unknown; larger models do better. A step that carries a diagnostic is a checked step and does not decay the same way | The unit of work: one checked text does what would take many turns; every diagnostic of a text is reported at once; a fix that is certain is applied and reported, not sent back |
+| False success (§2.3) | Unknown; varies sixfold between models | The answers: "saved" and "ran" are facts stated by the tool, never by the model. In the language, failure is in the type and cannot be ignored |
+| Tests that cannot fail, or that are changed to pass (§2.5, §2.8) | Unknown; reported to grow with ability | The semantics of laws: a property, not an example; a law that no change to the function can break is reported as vacuous ([ADR-0010](../../../spec/adr/0010-examples-and-law-strength.md)) |
+| Insecure code (§2.6) | Measured: flat on average, slow for the best | The semantics: no ambient authority, and text that will be interpreted is not a plain string (§4.1) |
+| Judgment without feedback (§2.1) | Measured: improving, about five months behind | Fewer judgment calls: one way to do each thing, a formatter that owns layout and derived parts, defaults that are the safe choice |
+| State that changes behind the reader (each such change is one more dependent step, §2.2) | Unknown | The semantics: values, no aliasing, immutable by default |
 
 ### 3.4 New meaning, known spelling
 
@@ -175,7 +186,8 @@ TRAMA-02 already resolves names before a run. §2.4 says to keep it that way und
 
 ## 5. What is not known
 
-- No source here follows the same weakness over several generations of frontier models with one method, except METR (ability) and Veracode (security). "Flat" for the others means that 2026 measurements match earlier ones made by other authors.
+- No source here follows the same weakness over several generations of frontier models with one method, except METR (ability) and Veracode (security). For the others the trend is unknown, and the project's own census is the instrument that can measure it: it should include the previous generation of each vendor's model (docs/eval).
+- The first version of this annex said that unverified work improves more slowly and that falling prices make spelling worthless. Both were overstated and were corrected after a reviewer re-read the two sources; the design choices of §3.3 do not depend on either.
 - Three of the sources are single-author preprints (§2.2, §2.3, §2.4). Their figures are indications.
 - The Veracode page gives no method; the vendor sells security testing.
 - Nothing here measures TRAMA. Whether moving work into the checker lowers the cost per solved task is the question of [docs/eval](../../eval/README.md).

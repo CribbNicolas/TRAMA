@@ -38,7 +38,7 @@ This document fixes what a program means. It does not fix how it is implemented:
 | `Bool`, `Str`, `()` | Boolean; immutable UTF-8 text; unit |
 | `Int`, `Nat` | 64-bit signed and unsigned integers. Overflow, or going below zero in `Nat`, is a panic (§4.3) |
 | `Float` | 64-bit IEEE 754 |
-| `I8 I16 I32 I64 U8 U16 U32 U64 F32 F64` | Fixed sizes, to control representation. From stage 3; the names are reserved before |
+| `I8 I16 I32 I64 U8 U16 U32 U64 F32 F64` | Fixed sizes, to control representation. Reserved until they are needed: the first performance tasks need `U8` and a byte list, so these arrive with stage 1 if the census confirms it |
 | `Duration`, `Time` | A duration and an instant. `now()` has the `clock` effect |
 | `[a]` | List: a contiguous sequence |
 | `Map[k, v]`, `Set[a]` | Map and set that **iterate in insertion order** |
@@ -52,15 +52,20 @@ This document fixes what a program means. It does not fix how it is implemented:
 - **Inference.** Checking is bidirectional: a type that is known at a place (a parameter, a written return type, the argument position of a known function) is pushed into the expression, and otherwise the type is synthesised. Unknowns are unification variables that live inside one function body and must all be solved by its end. A local lambda is not generalised. Functions that call each other are inferred together and are monomorphic inside their group; polymorphic recursion and types that grow at each recursive use are refused.
 - **The return type.** An author may leave it out. Once written, by the author or by the formatter, it is an annotation: the body is checked against it, and it steers the inference of literals and empty collections in the body. A return type that no longer fits is T3010 with a fix. No tool applies it unasked, because the return type is asserted text (§1).
 - **Literals.** An integer literal has a type variable that may become `Int`, `Nat` or a fixed size, and defaults to `Int` when the body leaves it free; a literal with a point or an exponent likewise defaults to `Float`. `[]`, `[:]` and `None` have a variable for their element type that the rest of the body must solve; where nothing does it is T3011.
-- **Operators.** Both operands of an arithmetic or comparison operator have the same type. The exceptions are fixed: `Time - Time` is a `Duration`, `Time ± Duration` is a `Time`, `Duration * Int` and `Duration / Int` are a `Duration`. Integer `/` truncates towards zero and `%` takes the sign of the dividend; dividing by zero is a panic.
+- **Operators.** Both operands of an arithmetic or comparison operator have the same type. The exceptions are fixed: `Time - Time` is a `Duration`, `Time ± Duration` is a `Time`, `Duration * Int` and `Duration / Int` are a `Duration`. Integer `/` truncates towards zero and `%` takes the sign of the dividend, as in the languages TRAMA is translated to and unlike Python, where both round down; dividing by zero is a panic. This is a place where a model's habit and the language disagree in silence. The proposal to close it: `/` and `%` on `Nat` only, and `div`, `rem` and `mod` as named functions on `Int`, so that the choice is written. It is decided with the census (TRAMA-01 §12).
 - **`Never`.** `fail`, `return`, `break`, `continue` and `unreachable()` have the type `Never`, which fits any place, so an arm that fails can sit next to an arm that returns a value.
-- **Ordering and equality.** `Str` orders by code point. Floats order with every NaN equal to every other and above all numbers, so sorting is total. Two maps are equal when they hold the same pairs, in any order; `sort` is stable.
-- **Scope.** A name bound inside a block ends with the block. A lambda cannot assign to a variable of the function around it (T2008): it holds a copy, and the assignment would be lost.
+- **Ordering and equality.** `Str` orders by code point. Two maps are equal when they hold the same pairs, in any order; `sort` is stable.
+- **Floats have two comparisons, each in its place.** The operators `==`, `!=`, `<` and the rest are those of IEEE 754: a NaN equals nothing, itself included, and `is_nan(x)` tests for one. A total order, in which every NaN equals every other and sits above all numbers and `-0.0` equals `0.0`, is used where the language needs one: `sort`, `min`, `max`, keys of maps and members of sets, and equality of records and lists inside laws. An earlier text gave the total order to the operators as well, which contradicted §4.4 and made `x != x` always false.
+- **Open, and to be closed by executable cases before stage 1**: the rounding of `round` and what it does out of range; conversions between number types; the text of a float (`to_str`); whether indexes into text (`slice`, `find`, `len`) count bytes or code points, given that steps count bytes; what `trim` and `lower` do outside ASCII; `lines` on a final line break; what `parse_nat` accepts. Two translations of one example disagreed on one of these (a no-break space), so the prelude is defined by a table of cases with its own data, never by the library of a target.
+- **Scope.** A name bound inside a block ends with the block, and may be bound again after it; T2004 is for binding a name twice in one block.
+- **Rules a first attempt meets.** `len` is defined on lists, text, maps and sets; it is the one prelude name with a signature per collection. `range(a, b)` is a list as far as a program can tell. A literal `[]`, `[:]` or `None` given as an argument of a constructor or of a function takes its type from the parameter. A use of an empty collection that needs its type before anything has fixed it (a field of an element, say) is T3011, and the fix is the annotation that TRAMA-01 §12 still has to give a spelling. A local named like the namespace of a function it calls is T2009, whatever the namespace. A lambda cannot assign to a variable of the function around it (T2008): it holds a copy, and the assignment would be lost.
 - **No** subtyping, no user overloading (a name has one signature) and no implicit conversions: `Int` becomes `Float` through `to_float`.
 
 The prelude is small and its signatures are part of the reference, because a model writes code before it searches (TRAMA-03 §2). Its names and the order of its arguments are fixed from what models write unprompted in the census of stage 0.5 ([docs/eval](../docs/eval/README.md)); the names used in this specification are provisional until then. The rest of the library is found with `trama_find`, by name or by type shape.
 
-The provisional prelude, as the reference serves it. It holds the names this specification uses, the ones a reviewer reached for while writing two dozen scripts from the reference alone, and their counterparts (`max` next to `min`); a name on this list costs tokens in every conversation, so the census removes the ones nobody writes:
+The provisional prelude, as the reference serves it. The prelude combinators that take a function (`map`, `filter`, `sum_by` and the rest) are intrinsics: the translator emits them as loops, which is what lets the row and the failures of the argument pass through and gives the order of §4.4.
+
+It holds the names this specification uses, the ones a reviewer reached for while writing two dozen scripts from the reference alone, and their counterparts (`max` next to `min`); a name on this list costs tokens in every conversation, so the census removes the ones nobody writes and adds the ones the baselines' answers call. Asked for in review and waiting for that count: searching and inserting into a sorted list, removing at an index, `pop`, removing a key and listing keys and values of a map, counting occurrences, splitting text once, classes of characters, a `range` with one argument or a step, aggregation by key without building groups, and bit operations and wrapping arithmetic as named functions:
 
 ```text
 lists    len(xs) is_empty(xs) contains(xs, x) push(xs, x) concat(a, b) flatten(xss)
@@ -68,7 +73,7 @@ lists    len(xs) is_empty(xs) contains(xs, x) push(xs, x) concat(a, b) flatten(x
          repeat(x, n) sum(xs) filter(xs, f) map(xs, f) group_by(xs, f) sum_by(xs, f)
          sort(xs) sort_by(xs, f) sort_desc(xs, f)
          first(xs) last(xs) minimum(xs) maximum(xs)      -> Option[a]
-numbers  min(a, b) max(a, b) to_float(n) round(x) -> Int
+numbers  min(a, b) max(a, b) to_float(n) to_nat(n) to_int(n) round(x) -> Int   is_nan(x)
 text     to_str(x) lower(s) upper(s) trim(s) lines(s) words(s) chars(s) split(s, sep) join(xs, sep)
          slice(s, from, to) starts_with(s, p) ends_with(s, p) pad_left(s, width, fill)
          find(s, sub) -> Option[Nat]
@@ -121,7 +126,8 @@ A panic is a bug in the program: an index out of range, an overflow, a division 
 Given the same inputs and the same answers from the host to each effect, a program gives the same result bit for bit, on any machine and under any plan. This holds because every observable is defined by the language and not by the execution (annex C §2.4 and §5.4):
 
 - Maps and sets iterate in insertion order. Addresses, capacities and hash order cannot be observed.
-- Floats follow IEEE 754, with no reordering and no fused operations.
+- Floats follow IEEE 754, with no reordering and no fused operations; a target that fuses by default has that turned off.
+- **A pipeline of `map` and `filter` stages runs element by element.** In `xs |> map(f) |> map(g)`, `g` is applied to the first element before `f` is applied to the second. So when two stages could stop the program, the one that stops it is the one reached first in that order, and a translator may fuse the stages into one loop without changing what a program does. A binding, a `sort` and a `group_by` complete a stage. Without this rule one program panics when run stage by stage and returns a catchable failure when fused.
 - Library reductions are specified so that their order cannot be observed where the mathematics allows it: `sum` over integers panics only if the total does not fit; `min`, `max`, `any`, `all` and `count` do not depend on order. Reductions over floats go left to right.
 - When several elements of a collection could fail, panic or match, the one reported is that of the lowest index.
 
@@ -166,6 +172,7 @@ law shop.top_of_empty() = top([], 3) == []
 
 - A law is a function that returns `Bool` and whose only possible effect is `fail` (T5001 otherwise). With no parameters it is an example; with parameters it is a property.
 - **Generation.** Every input is decoded from a sequence of choices, and a generator is an ordinary function from choices to a value, derived from the type. The seed comes from the law's elaborated term with references abstracted, so the cache and the inputs agree: neither a rename, nor editing the function under test, nor a new `try` changes the inputs a law is tried on.
+- **A law changed together with the code it covers is reported as that.** A model that cannot make a test pass sometimes changes the test (annex I §2.8), and a law is text that the same call can rewrite or delete. When one call changes or removes a law and also changes something the law covers, the answer says so as a fact, runs the previous law against the new code and reports the result. A replacement that fewer mutants fail is reported as weaker ([ADR-0010](adr/0010-examples-and-law-strength.md)). The mark for a law known to fail, with its reason, is the honest way out and has to exist for that reason.
 - **A counterexample is committed.** When a law fails, the tool can write the input it found as a law without parameters marked as found, next to the law it broke, so that a reviewer and a fresh clone try it too. A law known to fail is marked as such in the text; an unmarked failing law fails `trama check`. The spellings of both marks are open. When the whole domain is small it is enumerated, and the answer says `exhaustive`. Generated floats are finite unless the law asks otherwise. Parameters of function type and `Json` parameters are not generated in v0.1 (T5005).
 - **Shrinking** works on the sequence of choices, so no type needs a shrinker of its own. When an input breaks the law, the smallest one that still breaks it is reported, with the value obtained (T5002). The counterexample is kept as its sequence of choices and tried first on every later run.
 - **An implementation always tries the same inputs for the same law; two implementations need not agree.** Making generation identical everywhere would turn a random generator, a size schedule and every pass of a shrinker into specification. The conformance corpus stores the inputs it wants tried, and a stored counterexample is a value that any implementation can run ([ADR-0016](adr/0016-other-languages-and-a-public-corpus.md)). The input reported is a small one that still breaks the law, not necessarily the smallest.
@@ -177,7 +184,7 @@ law shop.top_of_empty() = top([], 3) == []
 
 ## 7. Plans
 
-**Stage 3.** Plans are not part of the surface of stages 1 and 2: the word is reserved, a `plan` definition is refused (T6000), and nothing in this section is implemented or tested until a native back end exists. The design is recorded here so that the rest of the language is not specified in a way that rules it out.
+**Stage 4.** Plans are not part of the surface of stages 1 and 2: the word is reserved, a `plan` definition is refused (T6000), and nothing in this section is implemented or tested until a native back end exists. The design is recorded here so that the rest of the language is not specified in a way that rules it out.
 
 ```trama
 plan shop.top {
@@ -208,7 +215,7 @@ Every system that promises a result-preserving schedule gets there by restrictin
 - **The unplanned version is the reference.** It defines the meaning, and everything else is measured against it.
 - **A plan is never needed.** An implementation may ignore every plan and still be correct. 
 
-### 7.2 Directives proposed for stage 3
+### 7.2 Directives proposed for stage 4
 
 | Directive | Target | What it does | Precondition |
 |---|---|---|---|
@@ -234,7 +241,7 @@ Directives stay coarse on purpose. In Exo, a scheduling language fine enough to 
 - **Lambdas capture by value**, the one at the moment they are created.
 - **No collector and no lifetime annotations.** Values cannot form cycles, so counting references is enough, and an update of a value nobody else holds happens in place: the code reads as immutable and does not copy. This is what Koka and Lean 4 do (annex C §1).
 - **The cliff is a silent copy.** When a value is still shared, the update copies it: the result is correct and the cost is not. The `inplace` directive turns that into a compile-time demand, and `trama_bench` counts copies and names the binding that kept the value alive (annex C §8.3).
-- **No concurrency in the surface.** Parallelism comes only from a plan, on pure code, from stage 3. Calling tools in parallel is outside v0.1 ([ADR-0013](adr/0013-runs-as-values.md) proposes it and postpones it).
+- **No concurrency in the surface.** Parallelism comes only from a plan, on pure code, from stage 4. Calling tools in parallel is outside v0.1 ([ADR-0013](adr/0013-runs-as-values.md) proposes it and postpones it).
 
 ## 9. Canonical text and projections
 

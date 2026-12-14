@@ -18,7 +18,7 @@ TRAMA is a general-purpose typed language, and its toolchain, for programs that 
 
 - The source of truth is canonical text in Git. Agents read and change the program through a small fixed set of MCP tools, over a typed graph derived from that text; a file edited by hand or by another tool is brought back to canonical form by one command ([ADR-0001](adr/0001-canonical-text-and-derived-graph.md), [ADR-0007](adr/0007-fixed-stateless-mcp-surface.md)).
 - An agent writes a short form in a familiar syntax; the formatter saves the elaborated text, with everything the compiler derived written out ([ADR-0002](adr/0002-familiar-single-pass-syntax.md), [ADR-0003](adr/0003-short-input-elaborated-canonical-text.md)).
-- What a function computes is separate from how it runs. The logic has value semantics, with no pointers and no collector. From stage 3 on, a `plan` chooses layout, vectorisation and parallelism and cannot change a result ([ADR-0004](adr/0004-value-semantics-and-plans.md)).
+- What a function computes is separate from how it runs. The logic has value semantics, with no pointers and no collector. From stage 4 on, a `plan` chooses layout, vectorisation and parallelism and cannot change a result ([ADR-0004](adr/0004-value-semantics-and-plans.md)).
 - Effects are inferred and visible in every type. External MCP tools are typed functions pinned by a hash of their interface, so a script's type says what it can touch before it runs ([ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md)).
 - Properties (`law`) are part of the program, run on every change and cached by content hash ([ADR-0006](adr/0006-laws-as-part-of-the-program.md)).
 
@@ -26,7 +26,13 @@ The language is meant for two uses: programs that have to be right and fast, and
 
 ## The thesis, and how it can fail
 
-TRAMA rests on one claim that can be tested: **a model that writes TRAMA reaches a correct, fast program in less of its own time and with significantly fewer tokens than a model that writes an existing language.** Nothing measured so far shows it. The notation is level with untyped Python in size and well below typed TypeScript and Rust (annex D §5), and a new language starts with a handicap: frontier models spend about 1.3 times the output tokens of Python in a less familiar language at equal accuracy (annex A §3.3).
+TRAMA rests on one claim that can be tested: **a model that writes TRAMA reaches a correct, fast program in less of its own time and with significantly fewer tokens than a model that writes an existing language.** Nothing measured so far shows it, and what has been measured is against it on small tasks:
+
+- In text TRAMA is not shorter than Python: 450 tokens against 429 on six samples (annex D §5), and 1.26 times typed Python on sixteen tasks a reviewer wrote three times, where it was 0.80 times Rust.
+- Current models already write Rust well on small tasks: 96% to 98% solved, for 1.16 to 1.36 times the output tokens of Python (annex A §3.3).
+- A language no model has seen starts behind (annex H §4.3).
+
+The claim can still hold where those measurements do not reach: on programs large enough for turns and failed attempts to dominate, and wherever a wrong program would otherwise run.
 
 **Where the gain could come from** is stated before anything is measured ([ADR-0018](adr/0018-one-notation-translated.md)):
 
@@ -35,19 +41,19 @@ TRAMA rests on one claim that can be tested: **a model that writes TRAMA reaches
 - a wrong program is refused before it runs more often, so fewer turns are spent finding out;
 - a signature says what a body does, so less is read.
 
-So the first things built are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of what models write on a first attempt, which needs little more than the parser that exists today, and then the smallest translator that lets the three pillars be measured against a model writing real languages. If TRAMA does not win there, nothing more is built on the language as it is and its foundations are reviewed with the measurements in hand. The project advances as each step shows that what it does works, and adds no complexity ahead of a good result.
+So the first things done are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of first attempts in TRAMA and in existing languages, which needs little more than the parser that exists today and already reads the first two pillars; then a naive translator and thirty tasks. If TRAMA does not win there, nothing more is built on the language as it is and its foundations are reviewed with the measurements in hand. The project advances as each step shows that what it does works, and adds no complexity ahead of a good result.
 
 ## What changes with the models, and what does not
 
 The language is designed for models that keep changing, so it separates what is improving fast from what is not (annex [I](../docs/research/annexes/I-What-models-improve-at-and-what-they-do-not.md)).
 
-- **Improving fast**: the length of task an agent finishes, most of all where the result can be verified; the price of a fixed ability; well-formed code in a known language.
-- **Flat or slow**: judgment where nothing checks the answer; reliability per step, which multiplies over a long task; reporting success that did not happen; invented names; tests that cannot fail; insecure handling of text that will be interpreted.
+- **Ahead and improving**: the length of task an agent finishes, most of all where the result can be verified; work that several agents can check against a clear metric; well-formed code in a known language.
+- **Behind, flat, or not known to improve**: judgment where nothing checks the answer; reliability per unchecked step, which multiplies over a long task; reporting success that did not happen; changing a test so that it passes; invented names; insecure handling of text that will be interpreted. Only some of these have been measured across generations of models; the census is where this project measures them.
 
 Four rules follow, and each is about the language itself:
 
-1. **Turn judgment into verification.** Every property the checker establishes moves work from the slow curve to the fast one, and takes it out of what the model has to think about (pillar 1).
-2. **Look for the tokens where they are.** Fewer tokens is a pillar, and most of them are not in the spelling of a line: they are in failed attempts, in turns, in text read again and in the reference. A significant saving comes from programs that need fewer lines because the language says more per line, from code that is right the first time, and from reading signatures where a body would otherwise be read. A few tokens shaved off a keyword are the smallest term, and the one that loses value fastest as prices fall.
+1. **Turn judgment into verification.** Every property the checker establishes moves work to the side where models are ahead, and takes it out of what the model has to think about (pillar 1).
+2. **Look for the tokens where they are.** Fewer tokens is a pillar, and most of them are not in the spelling of a line: they are in failed attempts, in turns, in text read again and in the reference. A significant saving comes from programs that need fewer lines because the language says more per line, from code that is right the first time, and from reading signatures where a body would otherwise be read. A few tokens shaved off a keyword are the smallest term.
 3. **Permanent problems get semantics; passing problems get diagnostics.** A weakness that is flat is answered by what programs mean (a closed world of names, values without aliasing, failures in types). A weakness that is shrinking is answered in the reader and the reference, where the answer can be removed.
 4. **New meaning, known spelling.** The budget for novelty goes to semantics. A construct is spelled the way models already write it, unless that spelling would silently mean something else.
 
@@ -88,11 +94,11 @@ When two priorities clash the lower number wins, and the decision is recorded in
 | Stage | What exists at the end | What it has to show before the next one starts |
 |---|---|---|
 | 0. Specification | This repository: a grammar that parses its own examples, semantics, the MCP surface, the ADRs and the research behind them | — |
-| 0.5 Census | Almost nothing is built: a pass over names is added to `tools/check_examples.py`. Models from three vendors write TRAMA for a fixed set of prompts, with and without the reference | First-attempt validity, the errors by construct, and the names models reach for. It settles the open syntax questions (TRAMA-01 §12), the prelude, and the first accepted spellings ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)). The grammar is frozen until it has run |
-| 1. The pillar test | A parser, name resolution, a type and effect checker for the constructs the tasks need, and a translator to one existing language ([ADR-0018](adr/0018-one-notation-translated.md), [ADR-0008](adr/0008-implementation-and-back-end.md)). A command line and one tool that checks and runs a text. No store, no graph, no hashes, no formatter beyond what the answers need | The three pillars, against a model writing Python and writing the target language: public definition tasks with hidden tests, and tasks with a performance target ([docs/eval](../docs/eval/README.md)) |
-| 2. Programs that last | The store and the formatter, `trama_find`, `trama_view`, `trama_put`; laws with generators, shrinking and a cache by hash | Changes, repairs and reuse inside a repository; whether laws find more bugs than they cost |
-| 3. Scripts over tools | `tool` definitions, the manifest of a script, `trama_run`. It needs a host, which is a separate project (see "Core and host") | Script tasks against a Code Mode as shipped |
-| 4. The performance layer | Plans and directives, deterministic counters, reasons for missed optimisations | Performance tasks beyond what translation gives by itself |
+| 0.5 Census | Almost nothing is built: a pass over names is added to `tools/check_examples.py`. Current and previous models of three vendors write first attempts for a fixed set of prompts in TRAMA, Python, Rust and the nearest existing languages | **Hypothesis: a first attempt in TRAMA costs clearly fewer of the model's tokens than one in a fast language, and no existing language does as well.** First-attempt validity and tokens, the errors by construct, the names models reach for, and what they believe a program means. It settles the open syntax questions (TRAMA-01 §12), the prelude and the first accepted spellings ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)). If the hypothesis fails, nothing is built |
+| 1. The pillar test | A parser, name resolution, a type and effect checker for the constructs the tasks need, and a translator to one existing language, naive at first ([ADR-0018](adr/0018-one-notation-translated.md), [ADR-0008](adr/0008-implementation-and-back-end.md)). A command line that checks and runs a text. No store, no graph, no hashes, no formatter beyond what the answers need | **Hypothesis: over whole tasks the saving survives repairs, and translated code is fast.** First a look for futility on thirty tasks; then the three pillars against a model writing Python and a fast language, through one scaffold ([docs/eval](../docs/eval/README.md)) |
+| 2. Programs that last | The store and the formatter, `trama_find`, `trama_view`, `trama_put`; laws with generators, shrinking and a cache by hash | **Hypothesis: laws and derived signatures find more than they cost.** Changes, repairs and reuse inside a repository, against the fast language with property tests, mutants, lints and a formatter |
+| 3. Scripts over tools | `tool` definitions, the manifest of a script, `trama_run`. It needs a host, which is a separate project (see "Core and host") | **Hypothesis: effects known before a run are worth a new language for scripts.** Script tasks against a Code Mode as shipped |
+| 4. The performance layer | Plans and directives, deterministic counters, reasons for missed optimisations | **Hypothesis: a separate, checked plan beats what translation and an existing engine give.** Performance tasks beyond what translation gives by itself |
 
 Each stage is measured before the next one starts. A stage that does not pass is a reason to stop and revisit the ADRs, not to continue. Stage 0.5 needs no decision about the implementation; stage 1 needs [ADR-0008](adr/0008-implementation-and-back-end.md). Stage 1 is meant to be small: one person directing agents, weeks and not months. Whatever is not needed to measure the pillars waits.
 
@@ -113,7 +119,10 @@ No surveyed project combines a derived graph interface, short input with elabora
 3. [ADR-0008](adr/0008-implementation-and-back-end.md), which is open: the language TRAMA is translated to, and the language the translator is written in.
 4. The three syntax questions that most affect what models write: derived parts of a signature, `try` as a derived mark, and shadowing (TRAMA-01 §12).
 5. Whether the order of the two uses stands: programs first, scripts over tools when a host exists. The design of a host (catalogue, policy, approvals) is outside this repository; the records that had started to design one are parked.
-6. Each later proposal, [ADR-0009](adr/0009-provenance-of-tool-data.md) to [ADR-0018](adr/0018-one-notation-translated.md), and first of all ADR-0018, which decides what stage 1 builds. None of them is in the v0.1 texts yet; each lists the changes it would make.
+6. Each later proposal, [ADR-0009](adr/0009-provenance-of-tool-data.md) to [ADR-0019](adr/0019-in-place-update-and-static-ownership.md), and first of all ADR-0018, which decides what stage 1 builds. None of them is in the v0.1 texts yet; each lists the changes it would make.
 7. The terms under which the conformance corpus is published (ADR-0016 decision 3). The repository is under the Apache License 2.0.
 8. Whether a `let` keyword replaces the bare `name = expr` for an immutable binding (TRAMA-01 §12). The census of stage 0.5 measures it; the choice is the creator's.
-9. What "significantly fewer tokens" means as a number, and how far the speed of translated code may be from what a model writes directly in the target language (docs/eval proposes a fifth fewer tokens and a factor of 1.25).
+9. What "significantly fewer tokens" means as a number, and how far the speed of translated code may be from code written directly. docs/eval proposes a fifth fewer tokens than the fast language and a factor of 1.25, and shows what the first implies: on small tasks it asks TRAMA to cost less than Python.
+10. [ADR-0019](adr/0019-in-place-update-and-static-ownership.md): parameters updated in place and ownership decided at translation.
+11. Whether a named definition must state its return type (TRAMA-01 §12 item 23).
+12. Rust as the language TRAMA is translated to (the recommendation of ADR-0008 after a first spike).

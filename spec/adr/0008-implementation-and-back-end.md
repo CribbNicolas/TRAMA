@@ -31,7 +31,21 @@ The model never reads the translation, so how well models write the target does 
 | **Zig** | Overflow checks and tagged unions in the language; fast compilation; compiles C alongside | The language is not stable yet; smaller ecosystem |
 | **Go** | Very fast compilation, simple output | Integers wrap silently, slices alias, no sum types; a collector decides memory behaviour |
 
-The table is reasoning from general knowledge and has to be checked at each language's documentation before a choice. **No recommendation is made here**: the choice is the creator's, and the evidence should be a spike. Translate the four canonical examples of `spec/examples` by hand to each of two or three candidates, and record for each: the lines of run-time support that had to be written, the speed of the `kernel` example against a version written directly in the target, and the time to compile.
+The table is reasoning from general knowledge and has to be checked at each language's documentation before a choice.
+
+**A first spike has been run** (round 4 of review; code, scheme and outputs in `docs/review/_records/round-4/work/J1`). The four canonical examples were translated by hand, as a mechanical translator would, to Rust and to C; kernels also to Zig and Go. Swift could not be installed.
+
+- **The translation holds.** Every law passes in Rust and in C, and values agree across Rust, two C compilers, Zig and Go, except where the specification leaves a meaning open (floats, text).
+- **Speed against code written directly in the target** (time ratio; mechanical translation, then with stages fused and ownership reused): numeric kernels 1.8 to 2.1, then 0.8 to 1.0; a list updated in a loop 1.1; a pipeline over two million records 3.3 to 3.6, then 1.8; integer recursion 1.5 in Rust and 2.1 in C.
+- **Run-time support**: 182 lines in Rust and 142 in C for these examples; a real library will be several times that. 66 lines of TRAMA became 184 of Rust and 314 of C, the C with 70 hand-placed releases of memory.
+- **Compile time with optimisation**: Rust 1.4 to 2.1 seconds, C under a second, Zig and Go 8 to 16 seconds cold.
+- **What each target lacks**: Rust, little (an ordered map, TRAMA's float equality, one emitted type per set of failures); C, everything; Go, checked arithmetic, sum types and values; Zig, closures.
+
+**Recommendation, for the creator to accept or reject: Rust.** Its derived operations give copying, equality and hashing; `Result` and `?` are `fail` and `try`; floats are strict without a flag; and its own checker verifies the translator's ownership analysis, where the same mistake in C is a use of freed memory. The strongest alternative is Swift, whose meanings are closest and which was not tested. What would reverse it: a Swift spike within the limit on the list and record programs with no analysis by the translator, or a Rust compile of more than thirty seconds on five thousand emitted lines.
+
+**The languages nearest in meaning are not in the table** and should be: Roc, Koka and MoonBit already offer values, inferred effects or purity, and native code (as reviewers report; not read at source here). They matter twice: as targets whose compilers already remove copies, and as the answer to "does this language already exist", which the census tests ([docs/eval](../../docs/eval/README.md)).
+
+**The fast baseline of the evaluation is chosen independently of this.** How well models write the target does not matter for translation; it decides the comparison, so the baseline is fixed by the pilot and not by this choice.
 
 ## Question 1b: an executor of TRAMA's own, later
 

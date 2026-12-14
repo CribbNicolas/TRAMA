@@ -6,7 +6,7 @@ Every block tagged `trama` in this repository is parsed by `tools/check_examples
 
 ## 1. General shape
 
-A program is a set of named definitions: `fn`, `type`, `law` and `tool`, and `plan` from stage 3 (TRAMA-02 §7; until then the word is reserved and a plan is refused). There is no file header, no `import` and no order among definitions. The text an agent sends to `trama_put` holds one or more definitions; a script for `trama_run` holds statements and, when needed, local definitions ([TRAMA-03](TRAMA-03-MCP-Surface.md)).
+A program is a set of named definitions: `fn`, `type`, `law` and `tool`, and `plan` from stage 4 (TRAMA-02 §7; until then the word is reserved and a plan is refused). There is no file header, no `import` and no order among definitions. The text an agent sends to `trama_put` holds one or more definitions; a script for `trama_run` holds statements and, when needed, local definitions ([TRAMA-03](TRAMA-03-MCP-Surface.md)).
 
 Every construct starts with a keyword or with `name =`, and the parser decides in one pass with two tokens of lookahead (§11).
 
@@ -370,8 +370,13 @@ For the creator to decide before the grammar is accepted:
 17. **`//` is a comment and, in Python, a division.** `h = total // 2` parses and means `h = total` (probe `c-01`). This is the kind of form TRAMA-00 rules out: a known spelling that silently means something else. Either comments take another lexeme (`#` has no second meaning in the languages models write most), or `//` between two operands on one line is an error with a fix. It is decided with the census and closed before stage 1 whatever the census says.
 18. **Marks on laws.** A committed counterexample and a law known to fail each need a spelling (TRAMA-02 §6).
 19. **Function parameters that cannot be stored or returned.** It would make the effect rule for functions handed on to functions unnecessary (TRAMA-02 §4.1), at the price of forbidding a table of handlers.
+20. **Updating in place** ([ADR-0019](adr/0019-in-place-update-and-static-ownership.md)): `var` on a parameter, assignment to a path, and a call as a statement on a `var`.
+21. **`x.f(a)` as `f(x, a)`.** Models write method calls in every major language, and today the form parses as a field access followed by a call. Either it means the call, or it is an error that names `f(x, a)` and `|>`.
+22. **Bindings that can fail to match**: `if Pattern = expr`, `while Pattern = expr`, and `expr else fallback` on an `Option`. In review, taking a value out of a map or failing cost 22 tokens with `match` and 10 with `else`.
+23. **A written return type on every named definition.** A derived return type that becomes the author's claim only repeats the body, mistakes included; requiring `->` costs a few tokens and gives the checker an independent claim. Against it: the short form is shorter. Both ways are run in stage 1.
+24. **Division and remainder on signed integers** as named functions (TRAMA-02 §3), and bit operations.
 
-**The grammar is frozen until the census has run.** Items 12 to 19 are known gaps; fixing them one at a time before measuring what models write would tune the notation to its reviewers.
+**The grammar is frozen until the census has run.** Items 12 to 24 are known gaps; fixing them one at a time before measuring what models write would tune the notation to its reviewers.
 
 Items 3, 4, 8, 9, 10 and 11 are decided by the census of stage 0.5 ([docs/eval](../docs/eval/README.md)).
 

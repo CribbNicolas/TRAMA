@@ -112,8 +112,9 @@ fn port_of(text: Str) {
 Effects are inferred: `clock`, `random`, `fail T`, and one for each external tool scope (`github.read`). There is no ambient I/O. A script for `trama_run` is a list of statements that ends in the value to return:
 
 ```trama
+cutoff = now() - 30d
 stale = github.issues("acme/web", Open)
-  |> filter(.updated < now() - 30d)
+  |> filter(.updated < cutoff)
 
 for issue in take(stale, 20) {
   slack.post("#triage", "{issue.title} ({issue.url})")
@@ -164,7 +165,7 @@ lists    len(xs) is_empty(xs) contains(xs, x) push(xs, x) concat(a, b) flatten(x
          repeat(x, n) sum(xs) filter(xs, f) map(xs, f) group_by(xs, f) sum_by(xs, f)
          sort(xs) sort_by(xs, f) sort_desc(xs, f)
          first(xs) last(xs) minimum(xs) maximum(xs)      -> Option[a]
-numbers  min(a, b) max(a, b) to_float(n) round(x) -> Int
+numbers  min(a, b) max(a, b) to_float(n) to_nat(n) to_int(n) round(x) -> Int   is_nan(x)
 text     to_str(x) lower(s) upper(s) trim(s) lines(s) words(s) chars(s) split(s, sep) join(xs, sep)
          slice(s, from, to) starts_with(s, p) ends_with(s, p) pad_left(s, width, fill)
          find(s, sub) -> Option[Nat]

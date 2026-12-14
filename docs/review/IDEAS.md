@@ -21,8 +21,8 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Idea | From | Status |
 |---|---|---|
 | `let x = …` for immutable bindings; bare `name = expr` looks like Python and means the opposite | R1-J1 | open: TRAMA-00 pending decision 8; the census measures it |
-| Accept `x.f(a)` as `f(x, a)`; keep `\|>` only if the census shows equal validity | R4-J2 | new |
-| Refutable bindings: `if`/`while Pattern = expr`, and `expr else fallback` on `Option` (22 tokens become 10 in the reviewer's count) | R4-J2 | new |
+| Accept `x.f(a)` as `f(x, a)`; keep `\|>` only if the census shows equal validity | R4-J2 | open: TRAMA-01 §12 item 21 |
+| Refutable bindings: `if`/`while Pattern = expr`, and `expr else fallback` on `Option` (22 tokens become 10 in the reviewer's count) | R4-J2 | open: TRAMA-01 §12 item 22 |
 | Several patterns in one arm (`A \| B =>`); `return`, `break`, `continue` as the body of an arm | R2-J1, R4-J2 | open: TRAMA-01 §12 item 16 |
 | A quoted string inside an interpolation; keep bare `{expr}` unless over a tenth of census strings hold literal braces | R2-J1 | open: TRAMA-01 §12 item 16 |
 | Borrow each construct together with its nearest satellites, or reject those by name: every first-attempt failure completed the language a construct came from | R2-J1 | candidate: a rule for ADR-0002 |
@@ -48,11 +48,11 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Function parameters that cannot be stored or returned, as Effekt does, which removes that case | R3-J1 | open: TRAMA-01 §12 item 19 |
 | Failures as inferred open sums: the row holds constructors and a partial `catch` shrinks it (Zig's error sets, Roc's tags, OCaml's polymorphic variants) | R1-J1, R2-J2 | candidate |
 | A form that turns a failure into a value | R1-J1 | open: TRAMA-01 §12 |
-| Require `->` on named definitions: a derived return type frozen as the author's claim only echoes the body | R4-J3 | new |
-| Predicates on parameters and fields (`n: Nat where n <= len(xs)`), checked by generated inputs and at run time, written so a solver could discharge them later | R4-J3 | new |
-| Numbers: IEEE comparison for operators and a total order only inside `sort`, `min`, `max` and keys, with `is_nan`; `%` on `Nat` only, `rem` and `mod` named for `Int`; specify `round`, conversions and text indexes | R4-J3 | new |
-| State the unstated rules a first attempt hits: `len` on text and maps, the type of `range`, rebinding after a block, empty collections, generic constructors, units of text indexes | R4-J2 | new |
-| A local that shadows a namespace it calls is an error for every namespace, not only tools | R4-J2 | new |
+| Require `->` on named definitions: a derived return type frozen as the author's claim only echoes the body | R4-J3 | open: TRAMA-01 §12 item 23; TRAMA-00 pending decision 11 |
+| Predicates on parameters and fields (`n: Nat where n <= len(xs)`), checked by generated inputs and at run time, written so a solver could discharge them later | R4-J3 | candidate |
+| Numbers: IEEE comparison for operators and a total order only inside `sort`, `min`, `max` and keys, with `is_nan`; `%` on `Nat` only, `rem` and `mod` named for `Int`; specify `round`, conversions and text indexes | R4-J3 | applied for comparison and `is_nan` (TRAMA-02 §3); remainder and the rest open (TRAMA-01 §12 item 24) |
+| State the unstated rules a first attempt hits: `len` on text and maps, the type of `range`, rebinding after a block, empty collections, generic constructors, units of text indexes | R4-J2 | applied: TRAMA-02 §3; the units of text indexes are open there |
+| A local that shadows a namespace it calls is an error for every namespace, not only tools | R4-J2 | applied: TRAMA-02 §3 |
 | Reject polymorphic recursion and non-regular types; "iterable" is not a constraint | R2-J2 | applied |
 | Cut `implies` outside laws; cut fixed-size numbers until native code | R1-J1, R2-J2 | open. R4-J2 argues the opposite for stage 1: `U8`, `Bytes` and `Char` are needed to judge speed |
 | Text that will be interpreted has its own type and escapes on interpolation; needs a constructor private to its namespace | annex I §4.1, R4-J3 | candidate |
@@ -63,15 +63,15 @@ Every idea that a review round produced, whether or not it was taken, so that no
 
 | Idea | From | Status |
 |---|---|---|
-| Mutable value semantics: `var` parameters that are exclusive and never stored; `path.f(args)` on a `var` updates in place; `m[k] = v` on maps. Fewer tokens and no copy by construction (Hylo, Swift) | R4-J2; set aside by R1-J1 | new; the reviewer calls it a blocker for the first pillar test |
+| Mutable value semantics: `var` parameters that are exclusive and never stored; `path.f(args)` on a `var` updates in place; `m[k] = v` on maps. Fewer tokens and no copy by construction (Hylo, Swift) | R4-J2; set aside by R1-J1 | candidate: ADR-0019 (proposed); TRAMA-01 §12 item 20 |
 | Accept mutation where a uniqueness rule shows it cannot be observed | R2-DA | candidate; superseded if the line above is taken |
 | Report the copies a definition makes when it is saved (`copy 5:3 xs, read again at 7:9`), from a conservative uniqueness analysis (Koka's `fip`, Hylo, Lean) | R1-J1, R4-J2 | candidate |
 | Purity reflection instead of directives: a library combinator takes the parallel path when its argument is pure and total (Flix) | R1-J1 | candidate, for stage 4 |
-| Complexity as a contract: the reference states that `sort_by \|> take(k)` is O(n log k) and that an insertion moves in place | R4-J2 | new |
+| Complexity as a contract: the reference states that `sort_by \|> take(k)` is O(n log k) and that an insertion moves in place | R4-J2 | candidate |
 | Lower relational pipelines to an existing columnar engine's plan format (Substrait, Ibis, LINQ) | R2-DA | candidate, for stage 4 |
 | Steps must bound work: count each element read or written | R2-J2 | applied: TRAMA-02 §4.5 |
 | Plans leave v0.1; a plan cannot be enforced by an executor that applies nothing | R1-J1, R1-J4, R1-DA | applied: stage 4 |
-| The 1.25 limit on translated code is unfalsifiable if a miss is blamed on the translator: allow two translator iterations, then judge the semantics | R4-J2 | new |
+| The 1.25 limit on translated code is unfalsifiable if a miss is blamed on the translator: allow two translator iterations, then judge the semantics | R4-J2 | applied: docs/eval, what a result decides |
 
 ## 5. Laws and tests
 
@@ -80,19 +80,19 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Inputs from a sequence of choices; seed from the law's own term; small domains enumerated | R1-J1, R1-J4 | applied: TRAMA-02 §6 |
 | Generation deterministic per implementation, not identical across them; the corpus stores inputs | R2-J2 | applied |
 | A counterexample is committed next to its law; a law known to fail is marked; an unmarked failing law fails the check | R3-J3 | applied in TRAMA-02 §6; spellings open (TRAMA-01 §12 item 18) |
-| When one call changes a law and the code it covers: say so as a fact, run the old law on the new body, report a replacement that kills fewer mutants as weakened | R3-J3, R4-J3 | new; evidence in ImpossibleBench as the reviewer reports it |
+| When one call changes a law and the code it covers: say so as a fact, run the old law on the new body, report a replacement that kills fewer mutants as weakened | R3-J3, R4-J3 | applied: TRAMA-02 §6 |
 | A law that cannot fail is an error, limited to what is static: no reference to a user definition, both sides the same term, a constant body | annex I §4.2, R4-J3 | candidate |
 | Answers of tools as generated inputs, so scripts get laws without doubles | R2-J2 | candidate, with scripts |
 | Laws in a baseline arm as plain annotated functions, to separate the notation from the tooling | R3-DA | candidate for docs/eval |
-| Keep laws total and pure so that proof stays possible later; verification is the checkable skill that improves fastest | R4-J3 | new |
+| Keep laws total and pure so that proof stays possible later; verification is the checkable skill that improves fastest | R4-J3 | candidate |
 
 ## 6. Prelude and library
 
 | Idea | From | Status |
 |---|---|---|
 | A provisional prelude with signatures in the reference | R2-J1 | applied: TRAMA-02 §3, the skill |
-| About eighty names, not a small prelude; add `search`, `insert_at`, `remove_at`, `pop`, map `remove`/`keys`/`values`, `counts`, `split_once`, character classes, variadic `min`/`max`, `range(n)`, `to_nat`/`to_int` | R4-J2 | new |
-| Mine the prelude from what the baseline arms call on the census tasks | R4-J2 | new |
+| About eighty names, not a small prelude; add `search`, `insert_at`, `remove_at`, `pop`, map `remove`/`keys`/`values`, `counts`, `split_once`, character classes, variadic `min`/`max`, `range(n)`, `to_nat`/`to_int` | R4-J2 | open: listed in TRAMA-02 §3 as waiting for the census |
+| Mine the prelude from what the baseline arms call on the census tasks | R4-J2 | applied: docs/eval, the census |
 | Prelude aliases chosen by vote: the census winner is canonical and runners-up are accepted and erased by the formatter | R2-J1 | candidate, within ADR-0015 |
 | Rank an unknown name by the type of the call, not by spelling | R2-J1 | candidate |
 | Editions: a manifest with language, prelude, formatter and step versions, since every prelude addition is a breaking change | R3-J3 | candidate |
@@ -109,8 +109,8 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Stage 1 serves one tool, with the reference in its description: a round trip costs more than keeping it loaded | R3-J4 | applied: TRAMA-03 §1 |
 | Files and a command line first for coding agents; MCP for sandboxed scripts | R1-DA, R1-J2 | applied in part: stage 1 has both a command line and one tool |
 | A cost ledger per diagnostic code: the turns it caused times their price | R3-J4 | applied: docs/eval measures |
-| Retire an accepted spelling or a reference line when two generations of models no longer need it | R4-J3 | new |
-| Spend the room of the reference on semantic traps, not on fewer rules | R4-J3 | new |
+| Retire an accepted spelling or a reference line when two generations of models no longer need it | R4-J3 | applied: docs/eval, the census |
+| Spend the room of the reference on semantic traps, not on fewer rules | R4-J3 | candidate |
 
 ## 8. Repository, text and hashes
 
@@ -144,8 +144,8 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Idea | From | Status |
 |---|---|---|
 | A census of first attempts before anything is built, with a pass over names, one repair round and a model never used in tuning | R1-J4, R2-J3, R2-J1 | applied: docs/eval |
-| A semantic census: ask what a program returns where TRAMA differs from habit (division, `%`, NaN, map order, text indexes, capture by value) | R4-J3 | new |
-| The previous generation of each vendor in the census, to measure trends | R4-J3 | new |
+| A semantic census: ask what a program returns where TRAMA differs from habit (division, `%`, NaN, map order, text indexes, capture by value) | R4-J3 | applied: docs/eval, the census |
+| The previous generation of each vendor in the census, to measure trends | R4-J3 | applied: docs/eval, the census |
 | A census over eight variants of the six open syntax questions (a fractional design) | R2-J3 | candidate |
 | A placebo arm: a known language with its keywords renamed, to separate unfamiliarity from design | R2-J3 | candidate |
 | An advocate for the baseline: an agent whose only goal is to make the baseline win on the development set | R2-J3 | candidate; baselines are now untouched, so it would tune prompts only |
@@ -153,8 +153,8 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | The rule as non-inferiority in money per solved task | R3-J4 | not taken: the pillars ask for fewer tokens, so the gate is strict on purpose; money is reported next to it |
 | One interim look in a sequential design; or a Bayesian expected-loss rule if the creator is the only audience | R2-J3 | candidate |
 | Tasks from public sets (LiveCodeBench for definitions, AgentDojo for scripts) | R3-DA | applied as a rule; the sets are not chosen or read yet |
-| A fourth arm: Python under a static compiler, the real rival for Python's cost at native speed | R4-J2 | new |
-| Re-measure the size comparison on thirty tasks or more: on sixteen, TRAMA is 1.26 times typed Python and 0.80 times Rust | R4-J2 | new; it contradicts "level with Python" in annex D |
+| A fourth arm: Python under a static compiler, the real rival for Python's cost at native speed | R4-J2 | candidate |
+| Re-measure the size comparison on thirty tasks or more: on sixteen, TRAMA is 1.26 times typed Python and 0.80 times Rust | R4-J2 | applied in part: the count is recorded in annex D and docs/eval; a re-measurement by the repository's own scripts is still to do |
 | A third arm that writes a known language and reads TRAMA | R3-J4 | not taken: no second surface |
 | Mine real Code Mode trajectories as tasks | R1-DA | candidate, with scripts |
 
@@ -190,25 +190,45 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Endorsement through the approval that already gates a branch, not a signed hash | R3-J3 |
 | An approval inbox on the host, with MCP only pointing to it | R3-J2 |
 
-## 13. From the devil's advocate of round 4
+## 13. From round 4: the devil's advocate, the translation by hand and the experiment
 
-All *new*: the round is still being triaged.
-
-| Idea | From |
-|---|---|
-| A kill test inside the census, with no translator: reasoning plus output tokens of first attempts in TRAMA, Rust, Swift, Roc and Python; twenty parsed TRAMA answers translated by hand to run hidden checks. Repairs only add cost, so if TRAMA is not a fifth under Rust there, stop | R4-DA |
-| A "plain Rust" arm as the control: the ordinary compiler, the same single tool and answer format, a 300-token style guide (pass by value, clone freely, `?`, no lifetimes), overflow checks on, lints that forbid ambient input and output | R4-DA |
-| Write the predicted token budget of each arm into the plan before building, saying how the reference and cached input are counted | R4-DA |
-| Decide on programs where the baseline is not at its ceiling: several hundred lines, shared state, several failure types | R4-DA |
-| Roc, Swift and MoonBit as census arms; Koka and Roc in the translation spike, since their compilers already remove copies. If a model writes Roc as validly as TRAMA from a reference of the same size, adopt it or translate to it | R4-DA |
-| A second-class in-place parameter, and a line of copied bytes in the answer of a run | R4-DA (also R4-J2) |
-| Bit operations and wrapping arithmetic as prelude functions (`xor`, `shl`, `wrapping_mul`); publish the share of performance tasks the language cannot express | R4-DA |
-| Name the hypothesis each stage tests; the baseline of stage 2 is Rust with a layer of property tests, mutants, lints and a formatter | R4-DA |
-| A first translator that uses copy on write, before any copy removal | R4-DA |
-| TRAMA as a contract layer over Rust: the model writes Rust, and the tool derives each function's effects and failure types from the call graph, prints the elaborated signature, runs laws by hash and reports changes of behaviour | R4-DA |
-| For plans, the baseline is a columnar query engine that already chooses layout and parallelism | R4-DA |
-| An ablation of derivation: run TRAMA with canonical text required as input, to see whether derived types, rows and marks save anything | R4-DA |
-| Rust's spelling wherever meanings coincide | R4-DA |
+| Idea | From | Status |
+|---|---|---|
+| A kill test inside the census, with no translator: reasoning plus output tokens of first attempts in TRAMA, Rust and Python; twenty parsed TRAMA answers translated by hand to run hidden checks; stop if TRAMA is not a fifth under Rust | R4-DA | applied: docs/eval |
+| A "plain Rust" arm as the control: the ordinary compiler, the same scaffold, a short guide (pass by value, copy freely, no lifetimes), overflow checks on | R4-DA | applied: docs/eval, arms |
+| Write the predicted token budget of each arm into the plan before building | R4-DA, R4-J4 | applied: docs/eval, the prior |
+| Decide on programs where the baseline is not at its ceiling: several hundred lines, shared state, several failure types | R4-DA | applied: docs/eval, task families |
+| Roc, Swift and MoonBit as census arms; Koka and Roc in the translation spike. If a model writes one as validly as TRAMA, adopt it or translate to it | R4-DA | applied: docs/eval, ADR-0018; the spike with Koka and Roc is still to do |
+| Bit operations and wrapping arithmetic as prelude functions; publish the share of performance tasks the language cannot express | R4-DA | open: TRAMA-01 §12 item 24 |
+| Name the hypothesis each stage tests; the baseline of stage 2 is Rust with property tests, mutants, lints and a formatter | R4-DA | applied: TRAMA-00, stages |
+| A first translator that copies everywhere or uses copy on write, before any copy removal | R4-DA, R4-J4 | applied: docs/eval, stage 1 |
+| TRAMA as a contract layer over Rust: the model writes Rust, and the tool derives effects and failure types from the call graph, prints the elaborated signature, runs laws by hash and reports changes of behaviour | R4-DA | candidate: the fallback if the census says stop |
+| For plans, the baseline is a columnar query engine that already chooses layout and parallelism | R4-DA | candidate, for stage 4 |
+| An ablation of derivation: run TRAMA with canonical text required as input, to see whether derived types, rows and marks save anything | R4-DA | candidate |
+| Rust's spelling wherever meanings coincide | R4-DA | candidate, for the census to weigh with TRAMA-01 §12 |
+| A pipeline of `map` and `filter` runs element by element, so that fusing stages cannot change what stops a program | R4-J1 | applied: TRAMA-02 §4.4 |
+| Ownership decided at translation: move at the last read, borrow read-only parameters, test for sharing once outside a loop; counts only for text and recursive sums | R4-J1 | candidate: ADR-0019 |
+| Static cost facts on every save: copies, checks, stages fused; a diagnostic naming the read that forces a copy | R4-J1 | candidate: ADR-0019 decision 4 |
+| Prelude combinators as intrinsics emitted as loops | R4-J1 | applied: TRAMA-02 §3 |
+| The prelude defined by executable cases with its own tables, never by a target's library | R4-J1 | applied as a requirement: TRAMA-02 §3; the cases are still to write |
+| One table of float operations with their bits; fused multiply-add off in the target | R4-J1 | applied in part: TRAMA-02 §3 and §4.4 |
+| Run-time errors mapped back to TRAMA: values in the report, a stack in TRAMA's names, a panic inside a law | R4-J1 | candidate: requirements for stage 1, listed in ADR-0018 risks |
+| Overflow checks discharged by intervals, or delayed to the end of a pure loop with a sticky flag | R4-J1 | candidate |
+| Aggregation by key in the prelude, without building groups | R4-J1 | open: waits for the census (TRAMA-02 §3) |
+| Insertion order of a map paid only where a program observes it | R4-J1 | candidate |
+| Rust as the target; Zig and Go dropped; C kept for reach later; Swift untested | R4-J1 | recorded: ADR-0008, recommendation |
+| No step counting in translated code in stage 1 | R4-J1 | candidate |
+| Speed reported by family of program, with memory, and the direct arm held to the same results | R4-J1 | applied: docs/eval |
+| The paired ratio on the logarithm decides, totals guard it, failed runs enter at a stated cap | R4-J4 | applied: docs/eval |
+| The fast baseline fixed by a pilot, independently of the target of translation | R4-J4 | applied: docs/eval |
+| One scaffold for every arm; equal effort on every arm's guidance | R4-J4 | applied: docs/eval |
+| Pillar 1 decided on reasoning plus output tokens and calls; seconds as a check | R4-J4 | applied: docs/eval |
+| Speed as instructions retired in a published container, per task both solved, at two input sizes | R4-J4 | applied: docs/eval |
+| Task statements that define every edge; neutral types; no check that reads the program; tasks dated after the models' cutoff | R4-J4 | applied: docs/eval |
+| A futility look first: a naive translator, thirty tasks | R4-J4 | applied: docs/eval, stage 1 |
+| The ratio split into tokens before and after the first program that checks | R4-J4 | applied: docs/eval |
+| A family of tasks seeded for silent errors, registered in advance | R4-J4 | applied: docs/eval |
+| Enter TRAMA as a fifth language in a published protocol, with baselines measured by others | R4-J4 | candidate |
 
 ## 14. Where the full texts are
 

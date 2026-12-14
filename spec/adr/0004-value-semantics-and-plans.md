@@ -2,6 +2,8 @@
 
 Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §1, §2, §4 and §8; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5.
 
+**Under review.** [ADR-0019](0019-in-place-update-and-static-ownership.md) proposes to replace counted references by ownership decided at translation and to add parameters that are updated in place, after measurements in round 4 of review. Plans are stage 4 of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md).
+
 ## Context
 
 TRAMA has to produce fast programs, and the first idea was to have the model write at a low level. Two facts argue against it.
@@ -14,7 +16,7 @@ Halide, Exo and Futhark separate what is computed from how. Each gets a result-p
 ## Decision
 
 1. **The surface has value semantics.** No pointers, no references, no identity, no `null`, no lifetime annotations and no collector. Underneath: counted references with drop-guided reuse. The surface has no mutable cells, so cycles cannot exist.
-2. **A `plan` is a separate definition that says how a function runs.** It cannot change what the function returns. **Plans are stage 3**: the word is reserved, and the parser, the store and the reference of stages 1 and 2 carry nothing of them, because nothing can test a directive before a back end applies it.
+2. **A `plan` is a separate definition that says how a function runs.** It cannot change what the function returns. **Plans are stage 4**: the word is reserved, and the parser, the store and the reference of stages 1 and 2 carry nothing of them, because nothing can test a directive before a back end applies it.
 3. **The guarantee is stated by class** (TRAMA-02 §7.1), and exactly: if the unplanned run returns a value, the planned one returns it; if it panics, the planned one panics. Representation holds by construction. Reordering is legal only where the combining operation is associative as the language defines it, panics included: that covers order-free reductions and integer sums checked once at the end, and does not cover a loop that checks an overflow at every step. Everything else is *tested*. Substituting an algorithm is not something a plan can express.
 4. **The language defines every observable the guarantee needs**: insertion-ordered maps, no access to addresses or capacities, ordered float reductions, order-free integer reductions, and "the lowest index wins" for failures, panics and matches (TRAMA-02 §4.4).
 5. **Legality is checked first.** A directive that cannot be applied is an error and is never ignored in silence. Comparing against the unplanned version is a second line of defence against toolchain bugs.
@@ -38,4 +40,4 @@ Halide, Exo and Futhark separate what is computed from how. Each gets a result-p
 - **Threads.** Atomic counts everywhere cost between 5% and 59% in the Perceus report; workers of `par` should receive borrowed read-only views.
 - **Failure paths are not free**: failures compile to explicit result values.
 - **Directive creep** toward a scheduling language. The table in TRAMA-02 §7.2 is the budget.
-- **None of this exists until stage 3.** The first executor stores plans and applies none.
+- **None of this exists until stage 4.** The first executor stores plans and applies none.

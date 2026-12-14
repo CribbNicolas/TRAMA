@@ -7,8 +7,9 @@
 // Before anything runs, the inferred type of the script already says what it can touch:
 //   Nat ! {github.read, slack.write, clock, fail ToolError}
 
+cutoff = now() - 30d
 stale = github.issues("acme/web", Open)
-  |> filter(.updated < now() - 30d)
+  |> filter(.updated < cutoff)
   |> sort_by(.updated)
 
 for issue in take(stale, 20) {

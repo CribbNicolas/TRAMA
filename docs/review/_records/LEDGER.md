@@ -145,3 +145,30 @@ Commits `58f7721` (annex I, four rules), `f6cb74d` (three pillars), `7f9ca11` (o
 ## Round 4 lenses
 
 J1 translator spike by hand (Rust, C or Go; kernel benchmarks; 1.25 limit) · J2 the three pillars measured on itself (16 tasks × TRAMA/Python/Rust, tokens and first-attempt validity) · J3 model trends (verify annex I, classify every feature, propose language features) · J4 the pillar experiment (model time, public task sets, rule simulation) · DA: the language already exists or is not needed (Swift, Koka, Roc, MoonBit, Mojo…; model writes Rust directly; library over an existing language).
+
+## Round 4
+
+| Reviewer | Verdict | Sound | Fit | Evid | Feas | Clar | Nov | Blockers |
+|---|---|---|---|---|---|---|---|---|
+| J1 translation by hand | yes after changes | 6 | 6 | 5 | 7 | 6 | 5 | F1 order of stops in a pipeline |
+| J2 pillars on itself | yes after changes | 6 | 5 | 5 | 7 | 6 | 5 | F1 in-place update; F2 unstated rules |
+| J3 model trends | yes after changes | 7 | 5 | 5 | 6 | 6 | 5 | none (three majors required before stage 1) |
+| J4 the experiment | yes after changes | 6 | 4 | 6 | 6 | 5 | 5 | F1 rule and size |
+| DA "already exists" | no (yes to an extended census) | 5 | 3 | 6 | 4 | 5 | 4 | F1 premise contradicted; F2 control deleted |
+| mean | | 6.0 | 4.6 | 5.4 | 6.0 | 5.6 | 4.8 | 6 blockers |
+
+Creator's direction during the round: everything is to be written into the repository, so that the project can be taken up from it.
+
+### Triage
+- The prior written into docs/eval and TRAMA-00: Rust at 96 to 98% solved for 1.16 to 1.36 times Python's output tokens; TRAMA 1.26 times typed Python and 0.80 times Rust in text on sixteen tasks; the 0.8 threshold asks for less than Python's process cost (DA F1, J4 F2, J2 F3). Figures re-read at source by the session before entering the texts.
+- Census extended into the first test of pillars 1 and 2: first-attempt tokens in TRAMA, Python, Rust; Swift, Roc, MoonBit as arms; previous generation of each vendor; a check of meaning; a stop rule (DA I1, F3; J3 F3, I1; J4 I1).
+- Stage 1 = futility look with a naive translator, speed tested apart by hand (J4 I1, DA F7).
+- Evaluation: one scaffold for all arms; fast baseline fixed by pilot and independent of the target; baseline with a page of plain advice as control; equal tuning (DA F2; J4 F3, F4, F10). Paired log ratio decides, totals guard, caps stated (J4 F1). Pillar 1 on reasoning plus output tokens and calls (J4 F5). Speed by family, instruction counts, two sizes, memory (J4 F8, J1 F3). Neutral task statements, no effects check, tasks after cutoff (J4 F6, F7). Seeded silent-error family, two halves of the ratio (J4 I3, I4). Translator gets two iterations before the semantics is judged (J2 F6, DA F8).
+- ADR-0019 (proposed): in-place parameters, path assignment, ownership decided at translation, copies reported (J2 F1, DA F4, J1 F2, J1 I1).
+- ADR-0008: spike results recorded; Rust recommended, Swift the untested alternative; Roc, Koka, MoonBit named as missing (J1 §6, DA F3).
+- ADR-0018: premise corrected; baselines through one scaffold with a plain-advice control; nearest existing languages named.
+- TRAMA-02: IEEE operators with a total order where needed, `is_nan` (J3 F4, J1 F4); remainder flagged with a proposal (J3 F4); pipeline stages element by element (J1 F1); text and number functions to be defined by executable cases (J1 F5); rules a first attempt meets (J2 F2); combinators as intrinsics (J1 F6); a law changed with its code is reported (J3 F6); rebinding after a block.
+- TRAMA-01 §12 items 20 to 24: in-place update, `x.f(a)`, refutable bindings, required return type, signed division and bit operations (J2 F5, §6; J3 F5; DA F5).
+- Annex I corrected after re-reading METR and Epoch: a gap in level and not a slower curve; coding prices fall 3.6 times a year; trends marked measured or unknown; test tampering added (J3 F1, F2, F6, F10). TRAMA-00 rules 1 and 2 reworded.
+- Consistency: plans are stage 4 everywhere; second round §9 renumbered; README annex range; four texts that promised a control arm; task example (DA F10, J4 F4, F7, J1 F8, F9).
+Not applied, kept in IDEAS.md: about eighty prelude names (waits for the census); predicates on parameters; complexity as a contract; TRAMA as a contract layer over Rust (the fallback if the census fails); a fifth language in a published protocol; overflow checks discharged by intervals; order paid only where observed; editions; an ablation of derivation.

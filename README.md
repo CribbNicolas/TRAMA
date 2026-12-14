@@ -51,7 +51,7 @@ plan shop.top {
 
 Safety is not in the ranking. It is a floor: inferred effects, tools resolved only through a catalogue that fails closed, approvals the model cannot give itself or word ([threat model](spec/TRAMA-04-Threat-model.md)).
 
-**The thesis can fail, and the plan says how.** The first thing to run is a census of what models write on a first attempt, which needs only the parser in this repository. The first thing to build is compared against the same tools over a subset of a language models already know; if TRAMA does not beat that, building stops and the foundations are reviewed, while the tools continue ([evaluation](docs/eval/README.md)). Complexity is added only after a result that earns it.
+**The thesis can fail, and the plan says how.** The first thing to run is a census of what models write on a first attempt, which needs only the parser in this repository. That census is also the first test: if first attempts in TRAMA do not cost clearly fewer tokens than first attempts in a fast language models already write well, nothing is built and the foundations are reviewed ([evaluation](docs/eval/README.md)). Complexity is added only after a result that earns it.
 
 Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-Scope.md).
 
@@ -68,7 +68,7 @@ Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-S
 | [0007](spec/adr/0007-fixed-stateless-mcp-surface.md) | A fixed, stateless MCP surface of four tools | proposed |
 | [0008](spec/adr/0008-implementation-and-back-end.md) | Implementation language and back end | **open** |
 
-Later research and review produced ten more proposals. They extend the first eight, and ADR-0018 changes what is built first; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
+Later research and review produced eleven more proposals. They extend the first eight, and ADR-0018 changes what is built first; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
 
 | ADR | Proposal | Status |
 |---|---|---|
@@ -82,6 +82,7 @@ Later research and review produced ten more proposals. They extend the first eig
 | [0016](spec/adr/0016-other-languages-and-a-public-corpus.md) | A public corpus, one artifact for other languages, imports by checked translation | proposed |
 | [0017](spec/adr/0017-the-catalogue.md) | The catalogue of external tools: defaults that fail closed, a narrower pin, observed output types | proposed |
 | [0018](spec/adr/0018-one-notation-translated.md) | One notation, translated to an existing fast language, and measured against a model writing real languages | proposed |
+| [0019](spec/adr/0019-in-place-update-and-static-ownership.md) | Parameters updated in place; ownership decided at translation; every remaining copy reported | proposed |
 
 ## Structure
 
@@ -91,7 +92,7 @@ spec/                 the specification
   adr/                decisions, one per file
   examples/           canonical text: what the formatter would save
   mcp/                tool definitions, result shapes, server instructions
-docs/research/        origin, second round and annexes A to H; every claim marked VERIFIED, MEASURED or INFERRED
+docs/research/        origin, second round and annexes A to I; every claim marked VERIFIED, MEASURED or INFERRED
   data/tokens/        the samples behind the token measurements, and their results
   data/census/        probes of forms that other languages make habitual, and what the parser does with them
 docs/eval/            how the design will be measured

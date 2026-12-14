@@ -21,7 +21,7 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 |---|---|---|
 | Definitions of the four tools | At start, or on demand if the client defers tools | 1,265 tokens |
 | Server instructions | At start | 839 tokens, 3,342 characters |
-| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,586 tokens, with the provisional prelude (about 390 of them) |
+| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,603 tokens, with the provisional prelude (about 400 of them) |
 
 Measured on 2026-12-14 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
 
@@ -181,7 +181,7 @@ used 1840 steps, 912 ms, github.issues x1, slack.post x20
 
 Intermediate data stays in the executor. The model receives only the final value, cut at the cap, and a summary of what was called. Results of external tools are untrusted data: they are never interpreted as instructions and never copied into the answer unless the script returns them.
 
-### 3.5 `trama_bench`: measure and tune (stage 3)
+### 3.5 `trama_bench`: measure and tune (stage 4)
 
 Not part of the surface of stages 1 and 2: its definition is kept in `spec/mcp/stage3-tools.json`, and it is served when a back end that optimises exists.
 
@@ -263,7 +263,7 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | T5002 | A law that fails, with the smallest counterexample |
 | T5003 | A vacuous law: `implies` discards nearly every input |
 | T5005 | A law parameter of a type that is not generated in v0.1 |
-| T6000 | A `plan` definition before stage 3 |
+| T6000 | A `plan` definition before stage 4 |
 | T6001 | The plan names a target that does not exist |
 | T6002 | A directive that cannot be applied to that target |
 | T6003 | The directive would change the result without `approx` |
