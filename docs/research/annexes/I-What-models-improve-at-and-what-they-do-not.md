@@ -111,12 +111,13 @@ Progress is fastest exactly where a result can be checked (§1.1), and weakest w
 
 This is where TRAMA already points. The trend says it is the main reason for the language to exist, ahead of the size of its text.
 
-### 3.2 Do not spend design on what is getting cheap by itself
+### 3.2 Look for the tokens and the time where they are
 
-A fixed ability costs a thirteenth of what it cost a year ago (§1.2), and well-formed code in a known language is close to solved (§1.3). A saving of a few tokens per line is an asset that loses most of its value every year. What does not get cheaper is a wrong program that runs, a turn spent on a repair, and the attention of the person who reviews.
+Fewer tokens and less model time are pillars of the project (TRAMA-00). A fixed ability costs a thirteenth of what it cost a year ago (§1.2), and well-formed code in a known language is close to solved (§1.3), so a saving of a few tokens in the spelling of a line is the smallest term and the one that loses value fastest. The large terms are a wrong program that runs, a turn spent on a repair, text read again, and reasoning spent on what a compiler could have decided.
 
 - Lexeme tuning (one-word names, shared parameter types, a conditional without braces) is worth little and less each year. The questions stay in TRAMA-01 §12 and should not be decided on token counts.
-- Cost per solved task is still the first priority, but its drivers are failed attempts and turns (annex A §3.3), not characters.
+- The drivers of tokens and time per solved task are failed attempts and turns (annex A §3.3), then how much a line says: a construct that replaces five lines saves their output, their reasoning and their mistakes.
+- Whatever the model would have to think about and a compiler can decide (layout, copies, the order of evaluation that is fastest, error plumbing) is time taken out of the model and put into translation, which the first pillar does not count.
 
 ### 3.3 Permanent problems get semantics; passing problems get diagnostics
 

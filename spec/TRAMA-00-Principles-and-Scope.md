@@ -2,6 +2,16 @@
 
 Revised: 2026-12-14 · Status: **proposed**. Authority: decisions of the creator. This document fixes what TRAMA is, what it is not, in which order its qualities are prioritised and what is still undecided. Nothing here is accepted until the creator accepts the ADRs it points to.
 
+## The three pillars
+
+Set by the creator. Every decision in this repository is judged against them, and a proposal that serves none of them does not belong here.
+
+1. **Less time to a solution.** A model solves a problem sooner writing TRAMA than writing an existing language. Time is what the model spends thinking and writing: reasoning, output and the turns in between. What the toolchain spends translating or compiling TRAMA does not count.
+2. **Significantly fewer tokens.** Input and output together, over the whole task.
+3. **Code of a high standard.** The program that results is fast, and its quality is that of careful engineering.
+
+The pillars are the goal. The decision rule of [docs/eval](../docs/eval/README.md) is the gate that says whether to keep going towards it.
+
 ## What it is
 
 TRAMA is a general-purpose typed language, and its toolchain, for programs that **AI agents write and people review**.
@@ -31,8 +41,8 @@ The language is designed for models that keep changing, so it separates what is 
 
 Four rules follow, and each is about the language itself:
 
-1. **Turn judgment into verification.** Every property the checker establishes moves work from the slow curve to the fast one. This, more than the size of the text, is what the language is for.
-2. **Do not spend design on what gets cheap by itself.** A few tokens per line lose value every year; a wrong program that runs, an extra turn and a reviewer's attention do not.
+1. **Turn judgment into verification.** Every property the checker establishes moves work from the slow curve to the fast one, and takes it out of what the model has to think about (pillar 1).
+2. **Look for the tokens where they are.** Fewer tokens is a pillar, and most of them are not in the spelling of a line: they are in failed attempts, in turns, in text read again and in the reference. A significant saving comes from programs that need fewer lines because the language says more per line, from code that is right the first time, and from reading signatures where a body would otherwise be read. A few tokens shaved off a keyword are the smallest term, and the one that loses value fastest as prices fall.
 3. **Permanent problems get semantics; passing problems get diagnostics.** A weakness that is flat is answered by what programs mean (a closed world of names, values without aliasing, failures in types). A weakness that is shrinking is answered in the reader and the reference, where the answer can be removed.
 4. **New meaning, known spelling.** The budget for novelty goes to semantics. A construct is spelled the way models already write it, unless that spelling would silently mean something else.
 
@@ -46,8 +56,8 @@ Four rules follow, and each is about the language itself:
 
 ## Priorities, in order
 
-1. **Cost per solved task.** Tokens in and out, turns and wall-clock time, measured on whole trajectories ([docs/eval](../docs/eval/README.md)).
-2. **Performance of the resulting program.** Measured, with the unplanned version as the reference.
+1. **Time and tokens per solved task** (pillars 1 and 2). The model's time thinking and writing, and tokens in and out, measured on whole trajectories ([docs/eval](../docs/eval/README.md)). Time the toolchain spends translating or compiling is not counted.
+2. **Performance and quality of the resulting program** (pillar 3). Measured, with the unplanned version as the reference.
 3. **Determinism and verifiability.** The same inputs give the same result on any machine and under any plan; every claim the toolchain makes can be re-run.
 4. **A small core.** One way to do each thing, and a reference that fits in a context window.
 
