@@ -172,3 +172,11 @@ Creator's direction during the round: everything is to be written into the repos
 - Annex I corrected after re-reading METR and Epoch: a gap in level and not a slower curve; coding prices fall 3.6 times a year; trends marked measured or unknown; test tampering added (J3 F1, F2, F6, F10). TRAMA-00 rules 1 and 2 reworded.
 - Consistency: plans are stage 4 everywhere; second round §9 renumbered; README annex range; four texts that promised a control arm; task example (DA F10, J4 F4, F7, J1 F8, F9).
 Not applied, kept in IDEAS.md: about eighty prelude names (waits for the census); predicates on parameters; complexity as a contract; TRAMA as a contract layer over Rust (the fallback if the census fails); a fifth language in a published protocol; overflow checks discharged by intervals; order paid only where observed; editions; an ablation of derivation.
+
+## Round 4 applied
+
+Commit `9ccb961` on `refinement`, pushed.
+
+## Round 5 lenses
+
+J1 prepares and pilots the census and its stop rule · J2 answers "does this language already exist" at the sources, with programs in the nearest languages · J3 the semantics a translator must implement, ADR-0019 hardest · J4 a new session that starts from the repository alone · DA: no language can meet the second pillar on cheap tasks; the census rule is unfair both ways; a language designed for the cost of reading.

@@ -30,6 +30,7 @@ The records are raw. They quote section numbers and file names of the day they w
 | 2 | first author; types and effects; the experiment; red team; "a subset of a known language wins" | 5 yes after changes | 5.8 | 5.2 | 5.6 | 5.0 | 5.8 | 5.8 |
 | 3 | builds a slice of the core; held writes as an operator; the human reviewer over a year; the cost model; "too large to test" | 4 yes after changes, 1 no | 5.2 | 4.8 | 5.8 | 4.8 | 5.2 | 5.4 |
 | 4 | translation by hand; the pillars measured on itself; what models improve at; the experiment for the pillars; "the language already exists" | 4 yes after changes, 1 no | 6.0 | 4.6 | 5.4 | 6.0 | 5.6 | 4.8 |
+| 5 | preparing and piloting the census; "does this language already exist", at the sources; the semantics a translator needs; a new session starting from the repository alone; "no language can meet the second pillar" | in progress | | | | | | |
 
 ## What the rounds changed, in one line each
 
