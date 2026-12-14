@@ -1,0 +1,21 @@
+fn parse_pairs(s: Str) {
+  var out = []
+  for entry in split(s, ";") {
+    match find(entry, "=") {
+      Some(i) => {
+        key = trim(slice(entry, 0, i))
+        value = trim(slice(entry, i + 1, len(chars(entry))))
+        var replaced = false
+        for (j, (k, _)) in enumerate(out) {
+          if k == key {
+            out[j] = (key, value)
+            replaced = true
+          }
+        }
+        if !replaced { out = push(out, (key, value)) }
+      }
+      None => ()
+    }
+  }
+  out
+}

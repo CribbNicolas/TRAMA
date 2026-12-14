@@ -1,0 +1,17 @@
+fn classify(n: Int) -> Str {
+  if n < 0 {
+    label = "neg"
+    return label
+  }
+  label = "pos"
+  for d in range(0, 3) {
+    label = "x"
+    n += d
+  }
+  label
+}
+
+fn deposit(ledger: Ledger, account: Str, amount: Nat) -> Ledger {
+  ledger.balances[account] = amount
+  ledger
+}

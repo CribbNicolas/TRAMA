@@ -1,0 +1,9 @@
+type PortError = NotANumber(Str) | OutOfRange(Nat)
+
+fn parse_port(text: Str) {
+  n = parse_nat(trim(text)) catch { _ => fail NotANumber(text) }
+  if n == 0 || n > 65535 { fail OutOfRange(n) }
+  n
+}
+
+fn ports(texts: [Str]) = texts |> map(parse_port)

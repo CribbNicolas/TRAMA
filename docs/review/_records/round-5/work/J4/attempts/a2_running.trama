@@ -1,0 +1,18 @@
+// "Running maximum of a list; empty list gives empty list."
+fn running_max(xs: [Int]) -> [Int] {
+  var out = []
+  var max = 0
+  for (i, x) in enumerate(xs) {
+    if i == 0 { max = x } else { max = max(max, x) }
+    out.push(max)
+  }
+  out
+}
+
+fn normalise(xs: [Float]) -> [Float] {
+  total = sum(xs)
+  if total == 0.0 { return xs }
+  for x in xs { total = total + x }
+  result = xs.map(x => x / total)
+  result
+}

@@ -1,0 +1,14 @@
+// "Return the n most frequent words of a text, most frequent first; ties by first appearance."
+fn top_words(text: Str, n: Nat) {
+  words = words(lower(text))
+  var counts = [:]
+  for w in words {
+    count = match get(counts, w) {
+      Some(c) => c + 1
+      None => 1
+    }
+    counts[w] = count
+  }
+  pairs = sort_desc(counts, .1)
+  take(pairs, n) |> map(.0)
+}

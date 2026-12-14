@@ -1,0 +1,9 @@
+fn evens(xs: [Int]) {
+  var out = []
+  for x in xs {
+    if x % 2 == 0 {
+      out = push(out, x)
+    }
+  }
+  out
+}

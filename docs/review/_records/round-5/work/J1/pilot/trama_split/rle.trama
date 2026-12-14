@@ -1,0 +1,16 @@
+fn rle(s: Str) {
+  var out = ""
+  var current = ""
+  var count = 0
+  for c in chars(s) {
+    if c == current {
+      count += 1
+    } else {
+      if count > 0 { out = "{out}{current}{count}" }
+      current = c
+      count = 1
+    }
+  }
+  if count > 0 { out = "{out}{current}{count}" }
+  out
+}

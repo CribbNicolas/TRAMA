@@ -1,0 +1,3 @@
+fn is_stale(updated: Time, at: Time, limit: Duration) = at - updated > limit
+
+fn stale_now(updated: Time) = is_stale(updated, now(), 30d)

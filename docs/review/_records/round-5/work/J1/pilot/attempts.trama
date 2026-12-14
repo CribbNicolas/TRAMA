@@ -1,0 +1,204 @@
+//== sieve_count
+fn sieve_count(n: Nat) {
+  if n < 3 { return 0 }
+  var composite = repeat(false, n)
+  var count = 0
+  for i in range(2, n) {
+    if !composite[i] {
+      count += 1
+      var j = i * i
+      while j < n {
+        composite[j] = true
+        j += i
+      }
+    }
+  }
+  count
+}
+//== apply_swaps
+fn apply_swaps(xs: [Int], swaps: [(Nat, Nat)]) {
+  var out = xs
+  for (a, b) in swaps {
+    if a < len(out) && b < len(out) {
+      tmp = out[a]
+      out[a] = out[b]
+      out[b] = tmp
+    }
+  }
+  out
+}
+//== ledger
+type Account(name: Str, cents: Nat)
+type Transfer(from: Str, to: Str, cents: Nat)
+
+fn ledger(accounts: [Account], transfers: [Transfer]) {
+  var out = accounts
+  for t in transfers {
+    if t.from != t.to {
+      match (position(out, t.from), position(out, t.to)) {
+        (Some(i), Some(j)) => {
+          if out[i].cents >= t.cents {
+            out[i].cents -= t.cents
+            out[j].cents += t.cents
+          }
+        }
+        _ => ()
+      }
+    }
+  }
+  out
+}
+
+fn position(accounts: [Account], name: Str) {
+  for (i, a) in enumerate(accounts) {
+    if a.name == name { return Some(i) }
+  }
+  None
+}
+//== rpn
+type RpnError = | BadExpression
+
+fn rpn(tokens: [Str]) {
+  var stack = []
+  for t in tokens {
+    if t == "+" || t == "-" || t == "*" {
+      if len(stack) < 2 { fail BadExpression }
+      b = stack[len(stack) - 1]
+      a = stack[len(stack) - 2]
+      stack = drop_last(stack, 2)
+      r = match t {
+        "+" => a + b
+        "-" => a - b
+        _ => a * b
+      }
+      stack = push(stack, r)
+    } else {
+      n = parse_int(t) catch { _ => fail BadExpression }
+      stack = push(stack, n)
+    }
+  }
+  if len(stack) != 1 { fail BadExpression }
+  stack[0]
+}
+//== caesar
+fn caesar(s: Str, k: Int) {
+  shift = to_nat(((k % 26) + 26) % 26)
+  chars(s)
+  |> map(c => shift_letter(c, shift))
+  |> join("")
+}
+
+fn shift_letter(c: Str, shift: Nat) {
+  lower_letters = "abcdefghijklmnopqrstuvwxyz"
+  upper_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  match find(lower_letters, c) {
+    Some(i) => slice(lower_letters, (i + shift) % 26, (i + shift) % 26 + 1)
+    None => match find(upper_letters, c) {
+      Some(i) => slice(upper_letters, (i + shift) % 26, (i + shift) % 26 + 1)
+      None => c
+    }
+  }
+}
+//== rle
+fn rle(s: Str) {
+  var out = ""
+  var current = ""
+  var count = 0
+  for c in chars(s) {
+    if c == current {
+      count += 1
+    } else {
+      if count > 0 { out = "{out}{current}{count}" }
+      current = c
+      count = 1
+    }
+  }
+  if count > 0 { out = "{out}{current}{count}" }
+  out
+}
+//== parse_pairs
+fn parse_pairs(s: Str) {
+  var out = []
+  for entry in split(s, ";") {
+    match find(entry, "=") {
+      Some(i) => {
+        key = trim(slice(entry, 0, i))
+        value = trim(slice(entry, i + 1, len(chars(entry))))
+        var replaced = false
+        for (j, (k, _)) in enumerate(out) {
+          if k == key {
+            out[j] = (key, value)
+            replaced = true
+          }
+        }
+        if !replaced { out = push(out, (key, value)) }
+      }
+      None => ()
+    }
+  }
+  out
+}
+//== truncate
+fn truncate(s: Str, n: Nat) {
+  cs = chars(s)
+  if len(cs) <= n { return s }
+  head = join(take(cs, n), "")
+  "{head}..."
+}
+//== midpoint
+fn midpoint(a: Int, b: Int) {
+  ha = floor_half(a)
+  hb = floor_half(b)
+  ha + hb + ((a - 2 * ha) + (b - 2 * hb)) / 2
+}
+
+fn floor_half(x: Int) {
+  q = x / 2
+  if q * 2 > x { q - 1 } else { q }
+}
+//== checked_sum
+type SumError = | Overflow
+
+fn checked_sum(xs: [Int]) {
+  hi = 9223372036854775807
+  lo = -hi - 1
+  pos = filter(xs, x => x >= 0)
+  neg = filter(xs, x => x < 0)
+  var acc = 0
+  var i = 0
+  var j = 0
+  while i < len(pos) || j < len(neg) {
+    take_neg = j < len(neg) && (acc >= 0 || i >= len(pos))
+    if take_neg {
+      if acc < lo - neg[j] { fail Overflow }
+      acc += neg[j]
+      j += 1
+    } else {
+      if acc > hi - pos[i] { fail Overflow }
+      acc += pos[i]
+      i += 1
+    }
+  }
+  acc
+}
+//== isqrt
+fn isqrt(n: Nat) {
+  if n < 2 { return n }
+  var lo = 1
+  var hi = min(n, 3037000499)
+  while lo < hi {
+    mid = lo + (hi - lo + 1) / 2
+    if mid <= n / mid { lo = mid } else { hi = mid - 1 }
+  }
+  lo
+}
+//== format_cents
+fn format_cents(c: Int) {
+  text = to_str(c)
+  negative = starts_with(text, "-")
+  digits = if negative { slice(text, 1, len(chars(text))) } else { text }
+  padded = pad_left(digits, 3, "0")
+  n = len(chars(padded))
+  sign = if negative { "-" } else { "" }
+  "{sign}{slice(padded, 0, n - 2)}.{slice(padded, n - 2, n)}"
+}

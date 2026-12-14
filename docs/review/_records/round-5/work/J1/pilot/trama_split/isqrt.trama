@@ -1,0 +1,10 @@
+fn isqrt(n: Nat) {
+  if n < 2 { return n }
+  var lo = 1
+  var hi = min(n, 3037000499)
+  while lo < hi {
+    mid = lo + (hi - lo + 1) / 2
+    if mid <= n / mid { lo = mid } else { hi = mid - 1 }
+  }
+  lo
+}

@@ -1,0 +1,18 @@
+fn caesar(s: Str, k: Int) {
+  shift = to_nat(((k % 26) + 26) % 26)
+  chars(s)
+  |> map(c => shift_letter(c, shift))
+  |> join("")
+}
+
+fn shift_letter(c: Str, shift: Nat) {
+  lower_letters = "abcdefghijklmnopqrstuvwxyz"
+  upper_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  match find(lower_letters, c) {
+    Some(i) => slice(lower_letters, (i + shift) % 26, (i + shift) % 26 + 1)
+    None => match find(upper_letters, c) {
+      Some(i) => slice(upper_letters, (i + shift) % 26, (i + shift) % 26 + 1)
+      None => c
+    }
+  }
+}

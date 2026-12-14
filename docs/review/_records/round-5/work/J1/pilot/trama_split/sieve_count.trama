@@ -1,0 +1,16 @@
+fn sieve_count(n: Nat) {
+  if n < 3 { return 0 }
+  var composite = repeat(false, n)
+  var count = 0
+  for i in range(2, n) {
+    if !composite[i] {
+      count += 1
+      var j = i * i
+      while j < n {
+        composite[j] = true
+        j += i
+      }
+    }
+  }
+  count
+}

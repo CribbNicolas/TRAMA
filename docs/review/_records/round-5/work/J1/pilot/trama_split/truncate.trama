@@ -1,0 +1,6 @@
+fn truncate(s: Str, n: Nat) {
+  cs = chars(s)
+  if len(cs) <= n { return s }
+  head = join(take(cs, n), "")
+  "{head}..."
+}
