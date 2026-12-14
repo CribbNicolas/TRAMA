@@ -1,0 +1,9 @@
+[Issue] 8 rows (number, title, state, author, updated, comments)
+101, "Crash on empty config file", Open, "ana", "2026-11-02", 4
+104, "Port is ignored when set by environment", Open, "luz", "2026-11-05", 1
+107, "Document the retry policy", Closed, "ana", "2026-11-09", 0
+112, "Timeout while listing large folders", Open, "marco", "2026-11-12", 7
+118, "Wrong total after refund", Open, "luz", "2026-11-20", 3
+121, "Add a dry-run flag to sync", Closed, "ines", "2026-11-23", 2
+125, "Parser rejects keys with dots", Open, "marco", "2026-11-28", 5
+130, "Slow start on first request", Open, "ines", "2026-12-01", 9

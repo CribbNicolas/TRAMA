@@ -1,0 +1,8 @@
+fn factorial n
+let result one
+let x n
+while x gt one
+  let result result times x
+  dec x
+done
+ret result

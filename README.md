@@ -1,0 +1,124 @@
+# TRAMA
+
+A typed language, and its toolchain, for programs that AI agents write and people review.
+
+**Status: stage 0, specification.** Nothing is implemented. Every decision is recorded as an ADR in state *proposed* or *open*, waiting for the creator to accept, reject or change it. What exists today is a grammar that parses its own examples, the semantics, the MCP surface, the research behind them, and token measurements that anyone can run again.
+
+## The idea in one example
+
+An agent writes the short form:
+
+```trama
+fn shop.top(orders: [Order], n: Nat) =
+  orders
+  |> filter(.status == Paid)
+  |> group_by(.customer)
+  |> map((c, os) => (c, sum_by(os, .total)))
+  |> sort_desc(.1)
+  |> take(n)
+
+law shop.top_is_bounded(orders: [Order], n: Nat) = len(top(orders, n)) <= n
+```
+
+It sends it through one tool call and gets a few lines back:
+
+```text
+saved shop.top : ([Order], Nat) -> [(CustomerId, Money)]  pure  @a3f9
+saved law shop.top_is_bounded  @91be
+laws 1 ran, 0 cached
+all laws pass
+```
+
+The text saved in Git is the elaborated one, with the derived return type written out. Making it fast is a separate definition that cannot change what the function returns:
+
+```trama
+plan shop.top {
+  orders: columns
+  filter, sum_by: simd
+  group_by: presized
+  self: par
+}
+```
+
+## Principles, in order
+
+1. **Cost per solved task**: tokens in and out, turns and time, measured on whole trajectories.
+2. **Performance of the resulting program**, measured against the unplanned version.
+3. **Determinism and verifiability.**
+4. **Safety by construction**: inferred effects, external tools pinned by interface, approvals the model cannot give itself.
+5. **A small core**: one way to do each thing and a reference that fits in a context window.
+
+Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-Scope.md).
+
+## Decisions
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](spec/adr/0001-canonical-text-and-derived-graph.md) | Canonical text in Git is the source of truth; agents work on a derived graph | proposed |
+| [0002](spec/adr/0002-familiar-single-pass-syntax.md) | Familiar ASCII syntax that parses in one pass | proposed |
+| [0003](spec/adr/0003-short-input-elaborated-canonical-text.md) | Short input; the formatter writes what the compiler derived | proposed |
+| [0004](spec/adr/0004-value-semantics-and-plans.md) | Value semantics, and plans that cannot change a result | proposed |
+| [0005](spec/adr/0005-inferred-effects-and-pinned-tools.md) | Inferred effects, failure as an effect, external tools pinned by interface | proposed |
+| [0006](spec/adr/0006-laws-as-part-of-the-program.md) | Laws are part of the program | proposed |
+| [0007](spec/adr/0007-fixed-stateless-mcp-surface.md) | A fixed, stateless MCP surface of five tools | proposed |
+| [0008](spec/adr/0008-implementation-and-back-end.md) | Implementation language and back end | **open** |
+
+A second round of research produced eight more proposals. They extend the first eight and change none of them; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
+
+| ADR | Proposal | Status |
+|---|---|---|
+| [0009](spec/adr/0009-provenance-of-tool-data.md) | Provenance of tool data: inferred labels, a policy over flows, approvals that list them | proposed |
+| [0010](spec/adr/0010-examples-and-law-strength.md) | Example values filled by evaluation, an example beside each signature, law strength | proposed |
+| [0011](spec/adr/0011-sketches.md) | Sketches: definitions saved with holes, and fits found by search | proposed |
+| [0012](spec/adr/0012-rewrites-and-behaviour-reports.md) | Rewrites tested as laws, and a behaviour report on every change | proposed |
+| [0013](spec/adr/0013-runs-as-values.md) | Runs as values: kept bindings, replay, probes and concurrent reads | proposed |
+| [0014](spec/adr/0014-cost-termination-and-counted-approvals.md) | Cost classes, a `diverge` effect and approvals that carry a count | proposed |
+| [0015](spec/adr/0015-a-reader-fitted-to-its-authors.md) | An error census, accepted spellings and tokenizer-neutral lexemes | proposed |
+| [0016](spec/adr/0016-other-languages-and-a-public-corpus.md) | A public corpus, one artifact for other languages, imports by checked translation | proposed |
+
+## Structure
+
+```
+spec/                 the specification
+  TRAMA-00 … 03       principles and scope, grammar, semantics, MCP surface
+  adr/                decisions, one per file
+  examples/           canonical text: what the formatter would save
+  mcp/                tool definitions, result shapes, server instructions
+docs/research/        origin, second round and annexes A to H; every claim marked VERIFIED, MEASURED or INFERRED
+  data/tokens/        the samples behind the token measurements, and their results
+docs/eval/            how the design will be measured
+tools/                checks that need no implementation
+.agents/skills/       the syntax reference for agents, mirrored in .claude/skills/
+```
+
+## Reading order
+
+1. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): what it is, what it is not, and the decisions that are waiting.
+2. The [ADRs](spec/adr/), in order.
+3. [TRAMA-01](spec/TRAMA-01-Grammar.md), [TRAMA-02](spec/TRAMA-02-Semantics.md) and [TRAMA-03](spec/TRAMA-03-MCP-Surface.md).
+4. [The second round](docs/research/02-Second-round.md) and ADR-0009 to ADR-0016: what the research added.
+5. [Research](docs/research/00-README.md), for the evidence behind each decision.
+
+## Checks
+
+```sh
+python3 tools/check_examples.py     # every `trama` block and example parses; `trama-invalid` blocks fail
+pip install jsonschema
+python3 tools/check_repo.py         # tool definitions, client limits, skill mirror, links
+npm install --no-save js-tiktoken
+node tools/count_tokens.mjs         # token estimates of what a model loads (TRAMA-03 §2)
+npm install --no-save @anthropic-ai/tokenizer
+node tools/measure_tokens.mjs       # the measurements of annex D, written to docs/research/data/tokens/RESULTS.md
+```
+
+`check_examples.py` is a single-pass parser for the v0.1 grammar. It parses and does not type-check.
+
+## For agents
+
+Read [AGENTS.md](AGENTS.md) first. The syntax reference is the skill `trama-syntax` in `.agents/skills/`.
+
+## Credits and licence
+
+TRAMA is created and directed by Nicolás Cribb. The research, the drafts and the measurements were produced with Claude, an AI system made by Anthropic, under his direction. The work this design rests on is credited decision by decision in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
+
+Licensed under the [Apache License, Version 2.0](LICENSE). Material from other projects is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

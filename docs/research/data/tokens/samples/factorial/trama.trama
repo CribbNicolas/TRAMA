@@ -1,0 +1,9 @@
+fn factorial(n: Nat) {
+  var result = 1
+  var x = n
+  while x > 1 {
+    result *= x
+    x -= 1
+  }
+  result
+}

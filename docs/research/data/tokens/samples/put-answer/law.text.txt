@@ -1,0 +1,5 @@
+saved shop.top : ([Order], Nat) -> [(CustomerId, Money)]  pure  @c05e  (was @b770)
+laws 4 ran, 0 cached
+law shop.top_is_bounded failed
+  orders = [Order(id: 0, customer: CustomerId(""), total: 0, status: Paid)], n = 0
+  got false

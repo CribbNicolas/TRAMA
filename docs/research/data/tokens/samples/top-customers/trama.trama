@@ -1,0 +1,7 @@
+fn top(orders: [Order], n: Nat) =
+  orders
+  |> filter(.status == Paid)
+  |> group_by(.customer)
+  |> map((c, os) => (c, sum_by(os, .total)))
+  |> sort_desc(.1)
+  |> take(n)

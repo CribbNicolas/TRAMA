@@ -1,0 +1,39 @@
+# ADR-0002 — Familiar syntax that parses in one pass
+
+Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §2 and §3; KEDO annex G §3.3 and §4.1.
+
+## Context
+
+The first idea for TRAMA was a notation that did not have to be readable by people, as compact as possible in tokens. The evidence points the other way:
+
+- **Glyphs cost more tokens, not fewer.** In a comparison over Rosetta Code tasks APL scored 110 tokens against 70 for J, an array language written in ASCII, because each glyph splits into several tokens (annex A §3.2).
+- **The cost of an unfamiliar language is in the process.** Final files are about the same size across languages; the extra tokens go to code that does not compile, identical re-emissions and revisions after success (annex A §3.3).
+- **The terse-syntax projects have no end-to-end data.** ilo reports micro-measurements; KARN's numbers come with no method (annex A §2).
+- **Significant whitespace and long runs of closing parentheses** are the two syntax traits named as hard for models (annex A §3.1).
+- **What models propose when asked** to design their own language is not evidence: two of them proposed S-expressions, against the tokenisation concern above (annex A §2).
+
+## Decision
+
+1. **ASCII only.** Keywords and operators come from the languages models know best, where the meaning is the same: `fn`, `match`, `=>`, `|>`, `if` and `else`, `for … in`.
+2. **Indentation never means anything.** A line break ends a statement, and a short, fixed list of tokens continues a line (TRAMA-01 §3).
+3. **Two kinds of delimiters, each with one separator.** `{ }` holds lines; `( )` and `[ ]` hold comma lists.
+4. **Pipelines instead of nested calls.**
+5. **One way to write each thing.** No ternary operator, no optional separators, no user-defined operators, and one signature per name.
+6. **Records and variants are built the way they are declared.**
+7. **Every construct starts with a keyword or with `name =`.** The grammar is parsed by recursive descent with Pratt parsing for expressions, two tokens of lookahead, two cover grammars and no backtracking (TRAMA-01 §11), which is the parser KEDO already has (KEDO ADR-0007, D2).
+
+`tools/check_examples.py` is that parser, and every example in the repository goes through it.
+
+## Alternatives rejected
+
+- **A compact notation with glyphs or prefix operators.** See the context.
+- **S-expressions.** Uniform to parse, and the closing-parenthesis problem at its worst.
+- **Significant indentation.** Fewer tokens on paper; a documented failure class for models, and fragile under partial edits.
+- **A strict subset of TypeScript or Rust.** It would keep the priors of models intact. It was set aside because the semantics TRAMA needs (no aliasing, inferred effects, plans) are not what that syntax means to a model, and code that looks like a known language but behaves slightly differently is where silent errors come from (KEDO annex G §4.1 and §7.3). The evaluation can reopen it.
+
+## Consequences and risks
+
+- Most constructs read as something a model has seen. Three rules do not, and the server instructions state them first: the argument that starts with a dot, line continuation, and `var`.
+- The grammar is small enough to state in one document and to check mechanically.
+- Formatting is about a quarter of the input tokens in brace languages (annex A §3.2). Because indentation means nothing, the tools may serve text without it; that is left open in TRAMA-01 §12.
+- The evaluation has to report syntax errors per construct, so that a rule models keep getting wrong is removed and not defended.

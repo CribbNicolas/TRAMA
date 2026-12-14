@@ -1,0 +1,525 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trama-results-v0.1",
+  "title": "TRAMA result shapes (CLI --json)",
+  "$defs": {
+    "trama_find": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "next_cursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "trama_view": {
+      "type": "object",
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/item"
+        },
+        "text": {
+          "type": "string",
+          "description": "Source text for `body` and `full`."
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "description": "For `deps`, `uses` and `laws`."
+        }
+      },
+      "required": [
+        "definition"
+      ],
+      "additionalProperties": false
+    },
+    "trama_put": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "description": "True when the change was saved, or would be with check_only."
+        },
+        "saved": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Dependents that were re-checked."
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "expected": {
+                "type": "string",
+                "description": "The type expected at the hole."
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Signatures that fit.",
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "expected",
+              "candidates"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "laws": {
+          "type": "object",
+          "properties": {
+            "ran": {
+              "type": "integer"
+            },
+            "cached": {
+              "type": "integer"
+            },
+            "failed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "law": {
+                    "type": "string"
+                  },
+                  "counterexample": {
+                    "type": "string",
+                    "description": "The smallest failing input, as source text."
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "description": "What happened: false, a failure value or a panic."
+                  },
+                  "discard_rate": {
+                    "type": "number",
+                    "description": "Share of generated inputs discarded by `implies`, 0 to 1."
+                  }
+                },
+                "required": [
+                  "law",
+                  "counterexample",
+                  "outcome"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "ran",
+            "cached",
+            "failed"
+          ],
+          "additionalProperties": false
+        },
+        "unchanged": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Definitions sent again with the content they already had."
+        }
+      },
+      "required": [
+        "ok",
+        "diagnostics"
+      ],
+      "additionalProperties": false
+    },
+    "trama_run": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "checked",
+            "invalid",
+            "denied",
+            "needs_approval",
+            "failed",
+            "panicked",
+            "budget_exceeded"
+          ]
+        },
+        "type": {
+          "type": "string"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "denied": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Effects the host did not allow."
+        },
+        "value": {
+          "description": "The returned value as JSON."
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "used": {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "integer"
+            },
+            "ms": {
+              "type": "number"
+            },
+            "calls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "tool",
+                  "count"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "steps",
+            "ms",
+            "calls"
+          ],
+          "additionalProperties": false
+        },
+        "needs_approval": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Effects that need an approval the client cannot ask for."
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "trama_bench": {
+      "type": "object",
+      "properties": {
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "`base`, `plan`, or the index of a candidate."
+              },
+              "steps": {
+                "type": "integer",
+                "description": "Deterministic step count on the reference executor."
+              },
+              "allocations": {
+                "type": "integer"
+              },
+              "copies": {
+                "type": "integer",
+                "description": "Values copied because they were still shared."
+              },
+              "ms": {
+                "type": "number",
+                "description": "Wall-clock time; secondary, it varies between runs."
+              },
+              "equal": {
+                "type": "boolean",
+                "description": "Same result as the unplanned version."
+              },
+              "level": {
+                "enum": [
+                  "by_construction",
+                  "tested"
+                ],
+                "description": "How result preservation is known."
+              },
+              "plan": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "steps",
+              "equal"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "hot": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "description": "Stage, loop or called function."
+              },
+              "share": {
+                "type": "number",
+                "description": "Fraction of the time, 0 to 1."
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at",
+              "share"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "hints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "fix": {
+                "type": "string",
+                "description": "Fix id for trama_put, when the change can be applied."
+              }
+            },
+            "required": [
+              "title",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "backend": {
+          "type": "string"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "directives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "directive": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "applied": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why it was not applied, in the back end's words."
+              }
+            },
+            "required": [
+              "directive",
+              "target",
+              "applied"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "variants"
+      ],
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "fn",
+            "type",
+            "law",
+            "plan",
+            "tool"
+          ]
+        },
+        "signature": {
+          "type": "string",
+          "description": "Elaborated signature: parameter types, return type and effects."
+        },
+        "hash": {
+          "type": "string"
+        },
+        "doc": {
+          "type": "string"
+        },
+        "laws": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "passed",
+            "total"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "signature",
+        "hash"
+      ],
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code, for example T3001."
+        },
+        "level": {
+          "enum": [
+            "error",
+            "warning",
+            "hole"
+          ]
+        },
+        "node": {
+          "type": "string",
+          "description": "Qualified name of the definition the diagnostic belongs to."
+        },
+        "message": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "description": "1-based, in the text sent in this call."
+        },
+        "col": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "end_col": {
+          "type": "integer"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Opaque handle for trama_put {fix}. It expires; see TRAMA-03 section 4."
+              },
+              "title": {
+                "type": "string"
+              },
+              "applicability": {
+                "enum": [
+                  "safe",
+                  "maybe_incorrect",
+                  "has_placeholders"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "applicability"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "code",
+        "level",
+        "message"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

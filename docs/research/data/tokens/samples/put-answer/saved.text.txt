@@ -1,0 +1,3 @@
+saved shop.top : ([Order], Nat) -> [(CustomerId, Money)]  pure  @b770  (was @a3f9)
+laws 2 ran, 2 cached
+all laws pass

@@ -1,0 +1,9 @@
+issues[8]{number,title,state,author,updated,comments}:
+  101,Crash on empty config file,open,ana,2026-11-02,4
+  104,Port is ignored when set by environment,open,luz,2026-11-05,1
+  107,Document the retry policy,closed,ana,2026-11-09,0
+  112,Timeout while listing large folders,open,marco,2026-11-12,7
+  118,Wrong total after refund,open,luz,2026-11-20,3
+  121,Add a dry-run flag to sync,closed,ines,2026-11-23,2
+  125,Parser rejects keys with dots,open,marco,2026-11-28,5
+  130,Slow start on first request,open,ines,2026-12-01,9

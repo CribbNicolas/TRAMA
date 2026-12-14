@@ -1,0 +1,238 @@
+{
+  "tools": [
+    {
+      "name": "trama_find",
+      "title": "Find definitions",
+      "description": "TRAMA search, discover, look up. Find functions, types, laws, plans and external tools in the program graph by name, by type shape or by words in their documentation. Use it to discover what exists for a job. You do not need it before every call: an unknown name sent to trama_put is answered with the closest matches. A query that contains `->` is a type shape, for example `([a], (a) -> k) -> Map[k, [a]]`. Returns one signature line per result, best match first.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A name or prefix (`shop.`), a type shape (contains `->`), or free text."
+          },
+          "kind": {
+            "enum": [
+              "any",
+              "fn",
+              "type",
+              "law",
+              "plan",
+              "tool"
+            ],
+            "default": "any"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "description": "`next_cursor` of the previous page."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trama_view",
+      "title": "View a definition",
+      "description": "TRAMA read, inspect, show. Read one definition by name or by `@hash`. The default detail `sig` is one line; ask for `body`, the canonical text, only when you are going to change it. `full` adds the type of every binding; `deps` and `uses` list the signatures of what it depends on and of what depends on it; `laws` lists its properties and their state.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Qualified or unique short name, or `@hash`."
+          },
+          "detail": {
+            "enum": [
+              "sig",
+              "body",
+              "full",
+              "deps",
+              "uses",
+              "laws"
+            ],
+            "default": "sig"
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trama_put",
+      "title": "Add or change definitions",
+      "description": "TRAMA write, define, edit, fix, rename, delete. Add or replace definitions, apply a suggested fix, or rename and delete. Give exactly one of `code`, `fix` or `ops`. The change is checked as a whole together with everything that depends on it, and it is saved only if the graph still type-checks; otherwise nothing is saved and the diagnostics say why. The answer is complete: each saved signature with its derived return type and effects, diagnostics with fix ids, and the laws that ran, with the smallest failing input of each one that failed or `all laws pass`. Send only the definitions that change, in the short form: leave out return types, effect rows and `try`. When you replace a definition you have read, pass its hash in `base`.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "One or more definitions: fn, type, law, plan."
+          },
+          "fix": {
+            "type": "string",
+            "description": "A fix id from a previous diagnostic."
+          },
+          "ops": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "rename",
+                    "delete"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string",
+                  "description": "New qualified name, for `rename`."
+                }
+              },
+              "required": [
+                "op",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "base": {
+            "type": "object",
+            "description": "Name to the hash it had when you read it. The call is refused if any of them changed.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "check_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "Check and report without saving."
+          },
+          "strict": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also refuse to save when a law fails."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trama_run",
+      "title": "Run a script",
+      "description": "TRAMA run, execute, script, call tools. Run a short script in the sandbox: statements that may call graph functions and external tools, ending in the expression to return. The script is type-checked first and its inferred effects are compared with what the host allows. When an effect needs approval the user is asked through the client, and when one is denied the script does not start; you cannot approve effects yourself. Intermediate data stays in the sandbox: return only what you need to read. Use `dry` to see the type and effects without running.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dry": {
+            "type": "boolean",
+            "default": false
+          },
+          "max_steps": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Step budget; the host sets the ceiling."
+          },
+          "max_output_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 4000
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "trama_bench",
+      "title": "Measure and tune a function",
+      "description": "TRAMA benchmark, profile, optimize, performance, plan. Measure a function on a given input, with and without its plan, and optionally with candidate plans. Every variant is checked against the unplanned version before it is measured. Returns deterministic cost counters and timings for each variant, where the cost goes, which directives were applied and why the others were not, and hints with a fix id when the change can be applied. Use it after the plain version is correct.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name of the function to measure."
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An expression that builds the arguments, as a tuple."
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Candidate `plan` definitions to compare."
+          },
+          "tune": {
+            "type": "boolean",
+            "default": false,
+            "description": "Let the tool search plan variants by measuring."
+          }
+        },
+        "required": [
+          "target",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

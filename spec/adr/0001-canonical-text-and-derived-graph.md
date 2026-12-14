@@ -1,0 +1,41 @@
+# ADR-0001 — Canonical text in Git is the source of truth; agents work on a derived graph
+
+Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1, §4 and §6.1.
+
+## Context
+
+An agent that edits text files asks the compiler afterwards what its edit meant. It re-reads whole files to find one definition, re-emits code that did not change, and can leave the program broken between two edits. The opposite design makes a structured store the source of truth and lets the agent edit that.
+
+Two projects tried the second design:
+
+- **Zero** went through four authoring models in seven months. Version 0.2.0 had canonical text and graph patches that rewrote it. Version 0.3.0 made a binary store canonical and rejected text at the compiler boundary; 0.3.3, four days later, re-admitted edited text; 0.3.4 accepted whole-file rewrites. By December 2026 `main` had dropped the source language altogether. No reason was published for any of the moves (annex A §1.1).
+- **Unison** made a content-addressed store work and reached 1.0, at the price of building its own version control, hosting, review tool, language server and MCP server (annex A §4.1).
+
+Darklang dropped its structured editor, which was about half its code (annex A §4.3).
+
+## Decision
+
+1. **Canonical text in Git is the source of truth.** One file per namespace, definitions in canonical order, one format produced by a formatter with no options.
+2. **The typed graph is derived from that text.** It is an index addressed by hash, kept out of Git and rebuilt from the text at any time. It is never edited on its own, so it cannot drift and needs no drift check.
+3. **Agents read and write only through the tools**, and the tools rewrite the text. People read, review and merge text with the tools they already have. Text changed by hand or by a merge is checked by the same core before it counts.
+4. **Identity is a structural hash per definition**, as in Unison: dependencies enter by their hash and names are left out. It keys the caches of checking, law results and measurements.
+5. **The unit of change is the whole definition.** Zero drifted from node-level operations to whole-function replacement within a week (annex A §1.1).
+6. **Every write carries the hash it was based on.** A stale or ill-typed write changes nothing.
+
+## Alternatives rejected
+
+- **A binary graph as the source** (Zero 0.3). It loses review in Git, needs a drift check between two editable representations, and was walked back in days.
+- **A store with its own version control** (Unison). It works, and it means rebuilding everything Git already gives.
+- **Text files edited directly by agents**, the current practice. It keeps the costs this project exists to remove.
+
+## Consequences and risks
+
+- Most of the benefit comes from content hashing and a semantic index, not from where the bytes live (annex A §4.4). This decision bets on that.
+- A rename is not free as in a pure store: it rewrites the text of every definition that mentions the name. Hashes do not change.
+- Merge conflicts happen in text, as usual. Canonical order and whole-definition changes keep them small.
+- Where a definition is stored is decided by its namespace, never by the agent.
+- The index has to be rebuilt fast. KEDO already does this per file, by hash and with early cut-off (KEDO ADR-0007, D4).
+
+## Open
+
+One file per namespace or one file per definition. The first is easier to read; the second gives the smallest diffs and conflicts.

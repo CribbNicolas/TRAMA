@@ -1,0 +1,66 @@
+[
+  {
+    "number": 101,
+    "title": "Crash on empty config file",
+    "state": "open",
+    "author": "ana",
+    "updated": "2026-11-02",
+    "comments": 4
+  },
+  {
+    "number": 104,
+    "title": "Port is ignored when set by environment",
+    "state": "open",
+    "author": "luz",
+    "updated": "2026-11-05",
+    "comments": 1
+  },
+  {
+    "number": 107,
+    "title": "Document the retry policy",
+    "state": "closed",
+    "author": "ana",
+    "updated": "2026-11-09",
+    "comments": 0
+  },
+  {
+    "number": 112,
+    "title": "Timeout while listing large folders",
+    "state": "open",
+    "author": "marco",
+    "updated": "2026-11-12",
+    "comments": 7
+  },
+  {
+    "number": 118,
+    "title": "Wrong total after refund",
+    "state": "open",
+    "author": "luz",
+    "updated": "2026-11-20",
+    "comments": 3
+  },
+  {
+    "number": 121,
+    "title": "Add a dry-run flag to sync",
+    "state": "closed",
+    "author": "ines",
+    "updated": "2026-11-23",
+    "comments": 2
+  },
+  {
+    "number": 125,
+    "title": "Parser rejects keys with dots",
+    "state": "open",
+    "author": "marco",
+    "updated": "2026-11-28",
+    "comments": 5
+  },
+  {
+    "number": 130,
+    "title": "Slow start on first request",
+    "state": "open",
+    "author": "ines",
+    "updated": "2026-12-01",
+    "comments": 9
+  }
+]

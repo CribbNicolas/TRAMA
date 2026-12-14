@@ -1,0 +1,1 @@
+{"ok":true,"saved":[{"name":"shop.top","kind":"fn","signature":"([Order], Nat) -> [(CustomerId, Money)]","hash":"c05e","laws":{"passed":3,"total":4}}],"diagnostics":[],"laws":{"ran":4,"cached":0,"failed":[{"law":"shop.top_is_bounded","counterexample":"orders = [Order(id: 0, customer: CustomerId(\"\"), total: 0, status: Paid)], n = 0","outcome":"false"}]}}
