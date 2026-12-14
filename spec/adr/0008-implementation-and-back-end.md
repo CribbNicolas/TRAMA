@@ -13,6 +13,8 @@ What the research says:
 - **Wall-clock time is a poor signal for a model.** Reference patches stayed valid across machines in only 11 of 140 tasks of one benchmark; deterministic counters do not flip (annex C §6.2 and §6.3).
 - **Equality saturation does not pay in the compile path.** The author of Cranelift's mid-end reports about 2% better code for 7–8% more compile time (annex C §3).
 
+**If [ADR-0018](0018-one-core-two-surfaces.md) is accepted**, the thing implemented first is the core (checker, evaluator, hashes) with a front end over a subset of Python, and the questions below are asked of the core. The recommendation does not change; the reason for a core library with no I/O gets stronger, because two front ends share it.
+
 ## Question 1: which executors, in which order
 
 Recommended (annex C §8.5):

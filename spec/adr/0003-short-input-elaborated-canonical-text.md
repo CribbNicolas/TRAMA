@@ -18,7 +18,7 @@ No surveyed project resolves this; each picks a side (annex A §6.1). Ronacher s
 1. The derived parts in v0.1 are the **return type** of a function, its **effect row**, and the **`try` marks** ([ADR-0005](0005-inferred-effects-and-pinned-tools.md)).
 2. **Parameter types are always written by the author.** They are what makes inference local.
 3. **Both forms are valid input.** An agent can edit canonical text it has read and send it back.
-4. **What the formatter wrote is derived again; what an author wrote is checked.** Canonical text sent back with a return type, a row or a `try` that the previous version of the definition already had is not a claim: the body may have changed, and the derived parts follow it. A return type or a row that differs from the previous derived one is an assertion: a wrong return type is T3010 and an effect outside the row is T4001, each with a fix. `! {}` written by an author is kept by the formatter as a lasting bound. An unnecessary `try` is only a warning (T4004). A missing effect row never constrains.
+4. **Derived text is derived again; an author's claim has its own spelling.** A row or a `try` in the text is never a claim: the body may have changed, and the derived parts follow it. A written return type is an annotation the body is checked against (T3010, with a fix). A bound on effects that has to last is written `! only {…}`, and an effect outside it is T4001. An unnecessary `try` is only a warning (T4004). The meaning of a text never depends on the version before it.
 5. **Stale derived text is repaired, never an error.** After a merge or a hand edit, `trama check --fix` derives everything again ([ADR-0001](0001-canonical-text-and-derived-graph.md)).
 6. **The canonical text is what Git holds and what `trama_view` returns.** It is explicit and reads with no tool.
 7. **The answer to `trama_put` echoes every elaborated signature**, so the author sees what was derived without another call.
@@ -34,5 +34,5 @@ No surveyed project resolves this; each picks a side (annex A §6.1). Ronacher s
 - There are two forms of input for one stored form. "One way" holds for what is stored and reviewed.
 - A change in a function's body can change its written signature, and the diff shows it. For a return type that is desirable. For effects it means that adding an effect deep in the call graph rewrites the signature of every caller: the review is honest and can be noisy.
 - Text sent back after an edit that changed the type is rejected with T3010 unless the old annotation was removed. The fix is `safe`.
-- A bound that has to survive later edits, such as a function that must stay pure, cannot be expressed while everyone writes the short form. It is outside v0.1 (TRAMA-02 §10).
+- A bound that has to survive later edits, such as a function that must stay pure, needs the `only` spelling of decision 4, which the grammar does not have yet (TRAMA-01 §12).
 - The formatter needs the results of type and effect inference. It is part of `trama_put`, not a separate text tool.

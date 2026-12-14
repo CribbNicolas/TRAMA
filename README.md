@@ -66,7 +66,7 @@ Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-S
 | [0007](spec/adr/0007-fixed-stateless-mcp-surface.md) | A fixed, stateless MCP surface of four tools | proposed |
 | [0008](spec/adr/0008-implementation-and-back-end.md) | Implementation language and back end | **open** |
 
-A second round of research produced nine more proposals. They extend the first eight and change none of them; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
+A second round of research produced ten more proposals. They extend the first eight and change none of them; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
 
 | ADR | Proposal | Status |
 |---|---|---|
@@ -79,6 +79,7 @@ A second round of research produced nine more proposals. They extend the first e
 | [0015](spec/adr/0015-a-reader-fitted-to-its-authors.md) | An error census, accepted spellings and tokenizer-neutral lexemes | proposed |
 | [0016](spec/adr/0016-other-languages-and-a-public-corpus.md) | A public corpus, one artifact for other languages, imports by checked translation | proposed |
 | [0017](spec/adr/0017-the-catalogue.md) | The catalogue of external tools: defaults that fail closed, a narrower pin, observed output types | proposed |
+| [0018](spec/adr/0018-one-core-two-surfaces.md) | One core, two surfaces: a checked subset of Python first, TRAMA's notation second, compared over the same core | proposed |
 
 ## Structure
 
@@ -101,7 +102,7 @@ tools/                checks that need no implementation
 1. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): what it is, what it is not, how the thesis can fail, and the decisions that are waiting.
 2. The [ADRs](spec/adr/), in order.
 3. [TRAMA-01](spec/TRAMA-01-Grammar.md), [TRAMA-02](spec/TRAMA-02-Semantics.md) and [TRAMA-03](spec/TRAMA-03-MCP-Surface.md).
-4. [The second round](docs/research/02-Second-round.md) and ADR-0009 to ADR-0017: what the research added.
+4. [The second round](docs/research/02-Second-round.md) and ADR-0009 to ADR-0018: what the research added.
 5. [Research](docs/research/00-README.md), for the evidence behind each decision.
 
 ## Checks

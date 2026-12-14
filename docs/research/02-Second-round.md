@@ -1,6 +1,6 @@
 # Second round: where the cost is, and the proposals that followed
 
-This document joins the second round of research (annexes [D](annexes/D-NERD-and-token-measurements.md) to [H](annexes/H-Static-cost-targets-and-bootstrapping.md)) to the decisions it produced ([ADR-0009](../../spec/adr/0009-provenance-of-tool-data.md) to [ADR-0017](../../spec/adr/0017-the-catalogue.md)). Every ADR is *proposed*. Claims are tagged as in the annexes: **VERIFIED**, **MEASURED** or **INFERRED**.
+This document joins the second round of research (annexes [D](annexes/D-NERD-and-token-measurements.md) to [H](annexes/H-Static-cost-targets-and-bootstrapping.md)) to the decisions it produced ([ADR-0009](../../spec/adr/0009-provenance-of-tool-data.md) to [ADR-0018](../../spec/adr/0018-one-core-two-surfaces.md)). Every ADR is *proposed*. Claims are tagged as in the annexes: **VERIFIED**, **MEASURED** or **INFERRED**.
 
 ## 1. What this round asked
 
@@ -50,6 +50,7 @@ Quality follows a different list: what is checked without being asked. A behavio
 | [0015](../../spec/adr/0015-a-reader-fitted-to-its-authors.md) | The evaluation keeps a census of errors; spellings that models bring from other languages are accepted when they mean exactly the same, and erased by the formatter; lexemes are one token in every tokenizer measured | Strong for the problem; no measurement of a tolerant reader (annexes F, H) | Evaluation across vendors |
 | [0016](../../spec/adr/0016-other-languages-and-a-public-corpus.md) | A public conformance corpus first; other languages reached through one component and a derived interface; code imported by translation checked against its original | Established (annex H) | Corpus now; the rest with a native back end |
 | [0017](../../spec/adr/0017-the-catalogue.md) | The catalogue of external tools fails closed: an uncurated tool is the most dangerous kind, the pin covers only what changes a call, output types can be observed and are checked | Follows from the threat model ([TRAMA-04](../../spec/TRAMA-04-Threat-model.md)); nobody has kept such a catalogue current | Stage 1b |
+| [0018](../../spec/adr/0018-one-core-two-surfaces.md) | Everything is defined on a typed core; a checked subset of Python is the first surface and TRAMA's notation the second, so that the comparison measures the notation and its control is not thrown away | The guarantees do not need the notation; what the notation could add is unmeasured | Stage 1a |
 
 ### 4.1 What changed in the proposals after the research
 
@@ -68,7 +69,7 @@ The first versions of these ideas were written before the annexes. The research 
 
 ### 4.2 How the proposals meet
 
-- Kept bindings (ADR-0013) are also the first defence against injected text: what the model does not read cannot instruct it (ADR-0009 decision 9).
+- Kept bindings (ADR-0013) are also the first defence against injected text: what the model does not read cannot instruct it (ADR-0009 decision 11).
 - The journal that replay needs (ADR-0013) is the journal that pausing needs (ADR-0008), and it gives code with effects its first laws.
 - The behaviour comparison (ADR-0012) and a filled example (ADR-0010) report the same fact, what the previous version did. One needs no law.
 - A rewrite tested as a law (ADR-0012) uses the word plans use, `tested` (ADR-0004).
@@ -141,8 +142,8 @@ Each item is something we did not find in the work we read. That is a statement 
 INFERRED. Nothing here starts before the creator accepts the ADRs it depends on. The stages are those of TRAMA-00.
 
 1. **Stage 0.5, with nothing built**: the census with the existing parser (ADR-0015); the conformance corpus over the existing examples (ADR-0016 decisions 1 and 2); diagnostics for the foreign forms already known.
-2. **Stage 1a, scripts**: `trama_run` with kept bindings (ADR-0013 decisions 1 and 2), checks before a run, and the comparison against the control arm that decides whether the language continues.
-3. **Stage 1b, definitions**: the store, the other three tools, `rewrite` (ADR-0012), the catalogue (ADR-0017), labels with the `flows` block and approvals (ADR-0009), sketches (ADR-0011).
+2. **Stage 1a, scripts**: the host, the core and the surface over a subset of Python (ADR-0018); `trama_run` with kept bindings (ADR-0013 decisions 1 and 2); checks before a run; then TRAMA's notation as the second surface and the comparison that decides whether it continues.
+3. **Stage 1b, definitions**: the store, the other three tools, `rewrite` (ADR-0012), the catalogue (ADR-0017), held writes approved as concrete calls (ADR-0009 decisions 1 and 2), sketches (ADR-0011). Static labels (ADR-0009 decisions 3 to 10) wait for a measurement that asks for them.
 4. **Stage 2, laws**: filled examples and the warning for the law that nothing breaks (ADR-0010); the behaviour line (ADR-0012); the cost table and `diverge` (ADR-0014).
 5. **With the journal** (ADR-0008): replay (ADR-0013 decisions 3 and 4).
 6. **Stage 3, a native back end**: plans, `trama_bench`, the component and its interface, imports by checked translation (ADR-0004, ADR-0016).
@@ -168,7 +169,9 @@ Added to [docs/eval](../eval/README.md):
 | Which constructs fail on a first attempt, by model? | 0015 |
 | Does an accepted spelling lower first-attempt failures without raising silent errors? | 0015 |
 | Does a grammar mask, where a vendor offers one, change anything the census does not? | 0015 |
-| Do models from three vendors solve the suite within a stated multiple of their cost in Python? | 0016 |
+| Do models from three vendors solve the suite within the margins of the decision rule against the control arm? | 0016 |
+| Is the subset surface no worse than a Code Mode as shipped? Does TRAMA's notation beat it anywhere, and by which of the four routes? | 0018 |
+| How many scripts that write need more than one phase of approval, and how long does an approval of held writes take? | 0009 |
 
 ## Numbers re-read at their source
 

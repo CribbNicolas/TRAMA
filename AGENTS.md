@@ -6,11 +6,12 @@ TRAMA is a language and toolchain at the specification stage. Before changing an
 
 - **Nothing is accepted yet.** Every ADR is `proposed` or `open` until the creator decides. Do not present a proposed decision as settled, and do not start implementing against an open one ([ADR-0008](spec/adr/0008-implementation-and-back-end.md)).
 - **Safety is a floor.** The invariants of [spec/TRAMA-04-Threat-model.md](spec/TRAMA-04-Threat-model.md) are not traded for cost.
-- **ADR-0009 to ADR-0017 are not in the v0.1 texts**, beyond what TRAMA-00 to TRAMA-04 already say. Each lists the changes it would make to `spec/`. Do not write them into TRAMA-01 to TRAMA-03, the tool definitions or the skill until the creator accepts the ADR.
-- **Priorities**: cost per solved task > performance of the result > determinism > safety > small core. A change that trades a higher one for a lower one needs an ADR.
+- **ADR-0009 to ADR-0018 are not in the v0.1 texts**, beyond what TRAMA-00 to TRAMA-04 already say. Each lists the changes it would make to `spec/`. Do not write them into TRAMA-01 to TRAMA-03, the tool definitions or the skill until the creator accepts the ADR.
+- **Priorities**: cost per solved task > performance of the result > determinism > small core. A change that trades a higher one for a lower one needs an ADR. Safety is outside the ranking, as the rule above says.
 - **The specification comes first.** A change to the grammar, the semantics or the MCP surface starts in `spec/`; if it changes a decision, it starts in an ADR.
 - **Every example parses.** Blocks tagged `trama` and the files in `spec/examples` go through `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. Tool output goes in `text` blocks.
 - **`spec/examples` is canonical text**: what the formatter would save, with return types, effect rows and `try` marks written out. Blocks in documents may use the short form.
+- **The grammar of TRAMA's own notation is frozen until the census has run** (TRAMA-00, stage 0.5). Its known gaps are listed in TRAMA-01 §12; do not fix them one by one.
 - **A change to the grammar changes three things together**: [TRAMA-01](spec/TRAMA-01-Grammar.md), `tools/check_examples.py` and the examples.
 - **The model-facing texts have budgets.** `spec/mcp/server-instructions.txt` stays under 4,096 characters and `spec/mcp/tools.json` keeps four tools with closed input schemas; `tools/check_repo.py` enforces both.
 - **Skills are mirrored.** Edit `.agents/skills/` and copy to `.claude/skills/`; the check fails if they differ.

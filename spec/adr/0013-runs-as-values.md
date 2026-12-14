@@ -17,7 +17,7 @@ TRAMA has the properties that make these cheap. A script is a pure function of t
 ## Decision
 
 1. **Every run has a short identifier**, shown on the first line of the answer (`run r7`). It is minted by the server, bound to the principal, and expires like a fix handle. It is never part of a program.
-2. **The top-level bindings of a run are kept as an immutable snapshot**, up to the point of a failure when the run fails, which is the case that needs them most. The answer lists each one with its type and size and shows none of them. `trama_run` takes `use`, a run identifier: the bindings of that run are then in scope under their own names, read-only, as if they were parameters of the script. An answer that was cut says which binding holds the rest.
+2. **The top-level bindings of a run are kept as an immutable snapshot**, up to the point of a failure when the run fails, which is the case that needs them most. The answer lists each one with its type and size and shows none of them. Each kept binding keeps the set of sources it came from ([ADR-0009](0009-provenance-of-tool-data.md) decision 2), so a later script that takes it with `use` cannot launder it. `trama_run` takes `use`, a run identifier: the bindings of that run are then in scope under their own names, read-only, as if they were parameters of the script. An answer that was cut says which binding holds the rest.
 3. **The host journals every effect result of a run**: each tool call under its pin and its arguments in canonical form, with a count for repeats, and each reading of `clock` and `rand`.
 4. **`trama_run` takes `replay`**, a run identifier. Reads are matched by tool, pin and arguments. **A write is matched by where it was made**: its call site and the key of the iteration it ran in, so that a corrected script whose message text changed does not send again the writes that were delivered. Where a tool accepts an idempotency key, the catalogue says so and the same identity is passed as the key. Each journal entry is used at most once; everything else runs live.
    - Replay is never implicit. A replayed read is as old as its journal, and a replayed write is skipped; both are right after fixing a script and wrong when the effect is wanted again.
@@ -38,7 +38,7 @@ kept issues : [Issue] (20), stale : [Issue] (3)
 
 ## Spec changes if accepted
 
-- TRAMA-03 §3.4: arguments `use`, `replay` and `probe`; the `run` and `kept` lines; the wording of a cut answer. §3.3: the `law_from_run` operation. §4.3: run identifiers and probe handles follow the lifetime rules of fix handles.
+- TRAMA-03 §3.4: arguments `use`, `replay` and `probe`; the `run` and `kept` lines; the wording of a cut answer. §3.3: the `law_from_run` operation. §4.3: run identifiers and probe handles follow the lifetime rules of fix handles and are bound to the principal that received them.
 - TRAMA-02 §4.4: the journal, the rule for concurrent reads, the rule for repeated reads. §5: the catalogue marks each scope as reading or writing. §6: laws over a journal.
 - ADR-0007 decision 2: run identifiers join fix handles as server-minted state, kept in the same store as the graph.
 - ADR-0005: its risk "effectful code is hard to test" is answered by decision 8.

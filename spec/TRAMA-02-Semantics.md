@@ -8,8 +8,9 @@ This document fixes what a program means. It does not fix how it is implemented:
 
 - A **node** is a definition: `fn`, `type`, `law` or `tool` (and `plan` from stage 3). It has a unique qualified name and two hashes.
 - The **self hash** covers the definition's qualified name and its elaborated body, with every reference written as the qualified name and the signature hash of what it names. It changes when the definition changes or when something it uses changes its signature, and not when a helper changes its body. It is what `base` compares (TRAMA-03 §3.3).
-- The **deep hash** also covers the deep hashes of everything the definition uses, so it identifies behaviour. It keys every cache: checking, law results, measurements. Definitions that refer to each other are hashed as one group, each identified by its name within the group.
-- The name is part of both. Unison leaves names out, and then two types with the same structure are one type unless a unique value is added to them (annex A §4.1); TRAMA's nominal types (`distinct`, records, sums) need the name. The price is that a rename changes hashes and re-runs the laws that depend on it.
+- The **deep hash** identifies behaviour and keys every cache: checking, law results, measurements. For a function or a law it is computed over the core term ([ADR-0018](adr/0018-one-core-two-surfaces.md)) with local names replaced by positions and every reference replaced by the deep hash of what it names, so renaming a function runs no law again. For a type the qualified name is part of it: two types with the same structure and different names are different types, which a store that leaves names out can only get by adding a unique value to each (annex A §4.1). Definitions that refer to each other are hashed as one group.
+- The **signature hash** of a definition covers its parameter types, its return type and its row.
+- The encoding of core terms into bytes, and the order of the members of a group, are part of the specification of the core and are fixed with it; until then no hash in this repository is normative.
 - Formatting and comments are in neither hash. Both use SHA-256. A hash is shown as its shortest prefix that is unique in the graph, six digits at least.
 - The **edges** come from references: a function depends on what it calls, a law on what it mentions, a plan on its function.
 - **Invariant: the saved graph always type-checks.** A change goes in whole or not at all (TRAMA-03 §3.3). An agent never finds the program half broken.
@@ -21,7 +22,7 @@ This document fixes what a program means. It does not fix how it is implemented:
 - Qualified names are unique, and there is no `import`. A definition belongs to the namespace written in its header: `fn shop.top` is `top` in `shop`.
 - In canonical text a short name is a local binding, a definition of the same namespace, or a name of the prelude. Everything else is written qualified. The meaning of a file therefore depends on that file, the prelude and the definitions it names, and never on what else exists in the graph.
 - On input an agent may write a short name for a definition of another namespace when exactly one has that name; the formatter writes it qualified. With more than one candidate it is T2001, which lists them qualified; with none it is T2002, which lists the closest names with their signatures.
-- A prelude name cannot be defined again in any namespace.
+- A prelude name cannot be defined again in any namespace, and neither can the words the tools answer to (`reference`, any diagnostic code) or a name inside the namespace of a catalogued tool. A local binding named like a tool namespace that the same function calls is T2009.
 - In `a.b`, if `a` is a local name the dot is field access; otherwise it is qualification. Locals always win, so adding a namespace never changes the meaning of code that already exists.
 - A constructor resolves by unique name or by the type expected at that place. `Type.Variant` disambiguates.
 
@@ -42,9 +43,10 @@ This document fixes what a program means. It does not fix how it is implemented:
 
 - **Nominal types.** Records, sums and `distinct`. `distinct T` makes a new type with the representation of `T`: it keeps equality, ordering and hashing and inherits nothing else. It is built with `Name(value)` and taken apart with the pattern `Name(x)`.
 - **Generics.** Type variables are lowercase and are quantified implicitly in the signature: `fn first(xs: [a]) -> Option[a]`.
-- **Constraints.** v0.1 has a closed set: `Eq`, `Ord`, `Hash`, `Num` and iterable (lists, sets, ranges, and maps as pairs). They are inferred and shown in the canonical signature (`where a: Num`); new ones cannot be declared.
-- **Inference.** Local: with the parameters annotated, the type of every expression is deduced inside the function. Return type and effects are derived. Functions that call each other are inferred together and are monomorphic inside their group.
-- **Literals.** An integer literal is `Int` unless its place expects `Nat` or a fixed size; a literal with a point or an exponent is `Float`. `[]` and `[:]` take their type from the place that expects them, and are T3011 where nothing does.
+- **Constraints.** v0.1 has a closed set: `Eq`, `Ord`, `Hash` and `Num`. What a `for` or a pipeline can iterate is a fixed list of types (lists, sets, ranges, and maps as pairs), not a constraint a signature can name. They are inferred and shown in the canonical signature (`where a: Num`); new ones cannot be declared.
+- **Inference.** Checking is bidirectional: a type that is known at a place (a parameter, a written return type, the argument position of a known function) is pushed into the expression, and otherwise the type is synthesised. Unknowns are unification variables that live inside one function body and must all be solved by its end. A local lambda is not generalised. Functions that call each other are inferred together and are monomorphic inside their group; polymorphic recursion and types that grow at each recursive use are refused.
+- **The return type.** An author may leave it out. Once written, by the author or by the formatter, it is an annotation: the body is checked against it, and it steers the inference of literals and empty collections in the body. A return type that no longer fits is T3010 with a fix that can be applied without review, which is what `trama check --fix` does after a merge.
+- **Literals.** An integer literal has a type variable that may become `Int`, `Nat` or a fixed size, and defaults to `Int` when the body leaves it free; a literal with a point or an exponent likewise defaults to `Float`. `[]`, `[:]` and `None` have a variable for their element type that the rest of the body must solve; where nothing does it is T3011.
 - **Operators.** Both operands of an arithmetic or comparison operator have the same type. The exceptions are fixed: `Time - Time` is a `Duration`, `Time ± Duration` is a `Time`, `Duration * Int` and `Duration / Int` are a `Duration`. Integer `/` truncates towards zero and `%` takes the sign of the dividend; dividing by zero is a panic.
 - **`Never`.** `fail`, `return`, `break`, `continue` and `unreachable()` have the type `Never`, which fits any place, so an arm that fails can sit next to an arm that returns a value.
 - **Ordering and equality.** `Str` orders by code point. Floats order with every NaN equal to every other and above all numbers, so sorting is total. Two maps are equal when they hold the same pairs, in any order; `sort` is stable.
@@ -52,6 +54,23 @@ This document fixes what a program means. It does not fix how it is implemented:
 - **No** subtyping, no user overloading (a name has one signature) and no implicit conversions: `Int` becomes `Float` through `to_float`.
 
 The prelude is small and its signatures are part of the reference, because a model writes code before it searches (TRAMA-03 §2). Its names and the order of its arguments are fixed from what models write unprompted in the census of stage 0.5 ([docs/eval](../docs/eval/README.md)); the names used in this specification are provisional until then. The rest of the library is found with `trama_find`, by name or by type shape.
+
+The provisional prelude, as the reference serves it. It holds the names this specification uses, the ones a reviewer reached for while writing two dozen scripts from the reference alone, and their counterparts (`max` next to `min`); a name on this list costs tokens in every conversation, so the census removes the ones nobody writes:
+
+```text
+lists    len(xs) is_empty(xs) contains(xs, x) push(xs, x) concat(a, b) flatten(xss)
+         take(xs, n) drop(xs, n) drop_last(xs, n) range(from, to) enumerate(xs) uniq(xs)
+         filter(xs, f) map(xs, f) group_by(xs, f) sum_by(xs, f)
+         sort(xs) sort_by(xs, f) sort_desc(xs, f)
+         first(xs) last(xs) minimum(xs) maximum(xs)      -> Option[a]
+numbers  min(a, b) max(a, b) to_float(n) round(x) -> Int
+text     to_str(x) lower(s) upper(s) trim(s) lines(s) words(s) chars(s) split(s, sep) join(xs, sep)
+         slice(s, from, to) starts_with(s, p) ends_with(s, p) pad_left(s, width, fill)
+         find(s, sub) -> Option[Nat]
+time     now() today()
+Json     field(j, name) at(j, i) as_str(j) as_int(j) as_float(j) as_bool(j) as_list(j) as_map(j)
+         is_null(j)                                      each as_ and field/at can fail
+```
 
 Still open, and needed before stage 1b: a way to state the type of a binding and of a lambda parameter, the `where` clause as input, a form that turns a failure into a value, and strings that hold braces and quotes without escapes (TRAMA-01 §12).
 
@@ -70,16 +89,20 @@ Every function has an effect row: the set of things it may do besides computing.
 
 - **There are no ambient effects.** No function can read the clock, ask for randomness or touch network or disk without the label appearing in its type.
 - **Rows are inferred.** The row of a function is the union of the rows of what it calls, minus what it handles with `catch`. Inference is a union of sets; there are no row variables.
-- **A function that calls its argument names it in its row.** `fn map(xs: [a], f: (a) -> b) -> [b] ! {f}` does whatever `f` does, and at a call the label is replaced by the row of the argument. A parameter of function type with no row accepts any function; `(a) -> b ! {}` accepts only pure ones. A function type stored inside a value has a closed row.
-- **Derived and asserted.** The formatter writes the derived row, and what it writes is re-derived every time: text sent back with a row that the definition's previous version already had is not a claim. A row that differs from the derived one on input is a bound: if the inferred row does not fit, it is T4001. `! {}` written by an author asserts purity, and the formatter keeps it. A missing row asserts nothing.
+- **A function that calls its argument names it in its row.** `fn map(xs: [a], f: (a) -> b) -> [b] ! {f}` does whatever `f` does, and at a call the label is replaced by the row of the argument. This is a row variable with the parameter's name; no other variable exists.
+- **A function type always has a row.** In a parameter, `(a) -> b` with no row accepts any function; `(a) -> b ! {}` accepts only pure ones. Anywhere else (a field, a return type, a binding) a function type with no row is pure, and the formatter writes the row out. A function whose row is smaller fits where a larger row is expected; that inclusion is the only subtyping in the language.
+- **Handling part of what an argument does.** A function that catches a failure of its argument writes what it expects and leaves the rest open: `fn retry(n: Nat, f: () -> a ! {fail ToolError, ..}) -> a ! {f}`. Inside, `f` may be caught for `ToolError`; the `..` stands for whatever else the argument does, which still reaches the caller through `{f}`.
+- **Derived and asserted have different spellings.** `! {clock}` is derived: the formatter writes it, and it is derived again every time the text is read, so a stale one is rewritten and never an error. `! only {clock}` is an author's bound: if the inferred row does not fit it is T4001, and the formatter keeps it. `! only {}` asserts purity. The meaning of a text therefore never depends on a previous version of it. The word is not in the grammar yet (TRAMA-01 §12); until it is, every written row is read as derived.
 
 ### 4.2 Failures and `try`
 
-`fail v` ends the function with `v` and adds `fail T` to its row. The failure propagates through the calls. `expr catch { arms }` evaluates `expr`; if it fails, the arm whose pattern matches the value is chosen. If the arms cover every value of `T`, `fail T` leaves the row; otherwise it stays.
+`fail v` ends the function with `v` and adds `fail T` to its row. The failure propagates through the calls. `expr catch { arms }` evaluates `expr`; if it fails, the arm whose pattern matches the value is chosen.
+
+A row may hold several failure types. Each arm of a `catch` matches one of them, by a constructor of that type or by a pattern with a written type; a bare name or `_` is allowed only as the last arm and matches whatever is left, at a type that is known only when one failure type is left. A failure type leaves the row when the arms cover every value of it; the others stay.
 
 A failure is part of a function's contract: malformed input, a missing resource. The caller sees it in the type and decides.
 
-**`try` is a derived mark.** It changes nothing about what the program does. The formatter writes it at the start of the nearest enclosing statement, arm or lambda body of every call that can fail and is not handled there, and removes it where it stopped applying. An explicit `fail` needs no mark. The result is that the canonical text shows every point where control can leave a function, without the author having written any of them ([ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md)).
+**`try` is a derived mark.** It changes nothing about what the program does. The formatter writes it at one of a closed list of places, the nearest that encloses a call that can fail and is not handled there: before the expression of an expression statement, of a binding, of an assignment, of a `return`, of the header of a `for`, `while`, `if` or `match`, of an arm, and of a lambda body. It removes the mark where it stopped applying. An explicit `fail` needs no mark. The result is that the canonical text shows every point where control can leave a function, without the author having written any of them ([ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md)).
 
 ### 4.3 Panics
 
@@ -96,13 +119,14 @@ Given the same inputs and the same answers from the host to each effect, a progr
 
 The only exception is `approx` in a plan (§7), which is explicit.
 
-**No value is dropped in silence.** An expression used as a statement whose value is not unit and is not used is T2007, with the fix that binds it: `push(xs, 2)` alone does nothing under value semantics, and is the mistake a habit of mutation produces.
+**No pure value is dropped in silence.** An expression used as a statement, with an empty row and a value that is not unit, is T2007, with the fix that binds it: `push(xs, 2)` alone does nothing under value semantics, and is the mistake a habit of mutation produces. A call with effects may stand alone, whatever it returns: `slack.post(channel, text)` is a statement.
 
 ### 4.5 Steps
 
 A step is defined on the language and not on an executor, so that a budget, a counter and a cost class mean the same thing on every implementation:
 
-- one step for each call, each arm tested by a `match` or a `catch`, each iteration of a loop, and each operator applied;
+- one step for each call, each arm tested by a `match` or a `catch`, each iteration of a loop, and each operator applied to scalars;
+- for an operator or a function over a collection or a text, one step for each element or byte it reads or writes: comparing two lists costs their length, and so does joining two texts. Steps therefore bound work and memory, which a count of operations alone would not;
 - for a prelude function, the steps its reference entry states, as a function of the sizes of its arguments ([ADR-0014](adr/0014-cost-termination-and-counted-approvals.md));
 - nothing for binding a name, for a literal, or for a derived mark.
 
@@ -118,8 +142,9 @@ tool github.issues(repo: Str, state: IssueState) -> [Issue] ! {github.read, fail
 
 - **The catalogue generates it**, not an agent ([ADR-0017](adr/0017-the-catalogue.md)). The parameters come from the tool's input schema and the return type from its output schema (`Json` when it declares none). The namespace and the name are assigned by the catalogue, because MCP names are unique only within a server and server names are not unique. The scope of the effect (`github.read`) is assigned at curation; tool annotations are untrusted hints and do not define it.
 - **The model sees the curated signature, never the upstream description.** `trama_find` and `trama_view` return this typed definition and a documentation line written at curation. The prose a server publishes about its own tool does not reach the model, which closes the main channel of tool poisoning (annex B §4 and §7.8).
-- **Pin.** Every `tool` definition carries a cryptographic hash of the canonical form of the interface it was curated from: the identity the catalogue gave the server, the upstream tool name, its description, input schema, output schema and annotations. If the server later publishes anything different, the pin no longer matches and the tool stops resolving (T2010) until someone curates it again. The pin is part of the definition's identity, so everything that uses the tool is re-checked when it changes. It is shown next to the tool's signature and in an approval request, not in effect rows: a pin in a row costs five tokens every time the row is read (annex D §8).
-- **What the pin covers, and what it does not.** It covers a change of description or schema after approval. It does not cover what the server does behind an unchanged interface, malicious content inside a result, a look-alike server, or a description that was already malicious when it was curated.
+- **Pin.** Every `tool` definition carries a cryptographic hash of what can change a call: the identity the catalogue gave the server, the upstream tool name, the input schema and the output schema. If the server later publishes anything different there, the pin no longer matches and the tool stops resolving (T2010) until someone curates it again; a change of description or annotations notifies the curator and stops nothing ([ADR-0017](adr/0017-the-catalogue.md)). The pin is part of the definition's identity, so everything that uses the tool is re-checked when it changes. It is shown next to the tool's signature, not in effect rows: a pin in a row costs five tokens every time the row is read (annex D §8).
+- **What the pin covers, and what it does not.** It covers a change of schema or identity after approval. It does not cover what the server does behind an unchanged interface, malicious content inside a result, a look-alike server, or a description that was already malicious when it was curated.
+- **`Json` is read through a fixed set of accessors**, each of which can fail: `field(j, name)`, `at(j, index)`, `as_str(j)`, `as_int(j)`, `as_float(j)`, `as_bool(j)`, `as_list(j)`, `as_map(j)`, and `is_null(j)`. Dot access and indexing are not defined on `Json`. The names are provisional, like the rest of the prelude (§3).
 - **Results are untrusted data.** A result is checked against the pinned output schema and fails with `ToolError` if it does not match. It stays inside the script as a typed value: only what the script returns reaches the model's context. That includes failures and panics: when a value in a failure or a panic report derives from a tool, the report gives its type and size and not its content (TRAMA-03 §3.4).
 - **`ToolError` is a closed type** with the cases `Timeout`, `Refused`, `NotFound`, `InvalidResult`, `RateLimited` and `Other`. It carries no text from upstream, so a server cannot speak to the model through an error.
 - **Grants.** The host decides per scope: allowed, ask, or denied. A script is type-checked before it runs; its row says everything it can touch, and if it asks for something denied it does not start (TRAMA-03 §5). A grant is never an argument the model fills in.
@@ -132,9 +157,9 @@ law shop.top_of_empty() = top([], 3) == []
 ```
 
 - A law is a function that returns `Bool` and whose only possible effect is `fail` (T5001 otherwise). With no parameters it is an example; with parameters it is a property.
-- **Generation.** Every input is decoded from a sequence of choices, and a generator is an ordinary function from choices to a value, derived from the type. The seed comes from the law's own text and name, so editing the function under test does not change the inputs it is tried on. When the whole domain is small it is enumerated, and the answer says `exhaustive`. Generated floats are finite unless the law asks otherwise. Parameters of function type and `Json` parameters are not generated in v0.1 (T5005).
+- **Generation.** Every input is decoded from a sequence of choices, and a generator is an ordinary function from choices to a value, derived from the type. The seed comes from the law's name and its core term, in which derived marks do not appear, so neither editing the function under test nor a new `try` changes the inputs it is tried on. When the whole domain is small it is enumerated, and the answer says `exhaustive`. Generated floats are finite unless the law asks otherwise. Parameters of function type and `Json` parameters are not generated in v0.1 (T5005).
 - **Shrinking** works on the sequence of choices, so no type needs a shrinker of its own. When an input breaks the law, the smallest one that still breaks it is reported, with the value obtained (T5002). The counterexample is kept as its sequence of choices and tried first on every later run.
-- **The generator, the size schedule and the order of shrinking are part of the specification**, because the conformance corpus expects every implementation to try the same inputs ([ADR-0016](adr/0016-other-languages-and-a-public-corpus.md)).
+- **An implementation always tries the same inputs for the same law; two implementations need not agree.** Making generation identical everywhere would turn a random generator, a size schedule and every pass of a shrinker into specification. The conformance corpus stores the inputs it wants tried, and a stored counterexample is a value that any implementation can run ([ADR-0016](adr/0016-other-languages-and-a-public-corpus.md)). The input reported is a small one that still breaks the law, not necessarily the smallest.
 - **`implies`.** `a implies b` discards inputs that do not satisfy `a`. Every result reports the discard rate; when nearly everything is discarded the law proves nothing and is T5003.
 - **A failure or a panic** inside a law makes it fail, with the input that caused it.
 - **When it runs.** A law is a node: it runs again when the hash of something it depends on changes, and its result is stored by hash. What did not change is not tested again.

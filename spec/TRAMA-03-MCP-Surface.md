@@ -21,7 +21,7 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 |---|---|---|
 | Definitions of the four tools | At start, or on demand if the client defers tools | 1,265 tokens |
 | Server instructions | At start | 839 tokens, 3,342 characters |
-| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,195 tokens, before the prelude signatures are added |
+| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,534 tokens, with the provisional prelude (339 of them) |
 
 Measured on 2026-12-14 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
 
@@ -246,8 +246,9 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | T2002 | Unknown name; lists the closest names with their signatures |
 | T2004 | An immutable name is bound again |
 | T2006 | A binding that is never read |
-| T2007 | The value of an expression statement is dropped; the fix binds it |
+| T2007 | The value of a pure expression statement is dropped; the fix binds it |
 | T2008 | A lambda assigns to a variable of the function around it |
+| T2009 | A local binding named like a tool namespace that the same function calls |
 | T2010 | The pin of an external tool no longer matches its interface |
 | T3001 | Incompatible types |
 | T3005 | Non-exhaustive `match`; lists the missing cases |
@@ -313,7 +314,8 @@ When an effect is set to "ask" and the client declared `elicitation`, `trama_run
 
 The client shows the form to the person and repeats the same call with `inputResponses` and the same `requestState`. With `accept` the script runs; with `decline` or `cancel` the result is `denied` and nothing ran.
 
-- **`requestState` is sealed** with authenticated encryption and carries the principal, an expiry of minutes, the digest of every argument of the call, the digest of the dialog as it was rendered, the approved effect row, the pins of the tools the script calls, the versions of the policy and of the catalogue, and a nonce that the host consumes. If anything does not match it is rejected: the approval is valid once, for that exact call and that exact manifest.
+- **`requestState` is sealed** with authenticated encryption and carries the principal, an expiry of minutes, the digest of every argument of the call, the deep hash of every definition the script reaches, the text of the request as the server produced it, the approved effect row, the pins of the tools the script calls, the versions of the policy and of the catalogue, and a nonce that the host consumes. If anything does not match it is rejected: the approval is valid once, for that exact call, that exact code and that exact manifest.
+- **An answer through the client is not proof of a person.** The protocol leaves the interaction to the client, and what a client says about itself cannot be verified. A form is accepted only for scopes the policy lists as low risk; everything else is approved on a page of the host ([TRAMA-04](TRAMA-04-Threat-model.md) §5).
 - **The dialog has a fixed grammar.** Its text is built by the checker from the manifest. Nothing the model wrote appears in it except literals that reach a tool, which are shown as literals, escaped and cut at a fixed length ([TRAMA-04](TRAMA-04-Threat-model.md) I4).
 - **If the client did not declare `elicitation`**, or nobody is there to answer, the server does not ask: it answers `needs_approval` with the list of effects. Only the policy configured on the server side can allow them.
 - **There is no `grant` argument.** If the model could pass the list of allowed effects, it would be approving itself.
@@ -334,6 +336,6 @@ Resources are a second way in, for clients that expose them. Nothing a model nee
 1. **Text only.** What each client passes to the model has to be checked. If one needs structured output, the alternative is a `format` argument per tool (ADR-0007).
 2. **Discovery from inside a script.** Exposing `find` as a function inside `trama_run`, to search and call in one round trip, as Cloudflare's durable runtime does (annex B §7.12).
 3. **A label for each external tool.** Besides type and effects, keeping the cost observed in real use (calls, latency, tokens returned) and showing it in `trama_find`, to choose between alternatives.
-4. **Single-use approval.** `requestState` bounds replay with its expiry but does not guarantee one use; whether a server-side record of used approvals is needed has to be decided.
+4. **Where approvals are remembered.** Single use comes from a nonce that the host consumes (§5), which needs the same store that run identifiers need (ADR-0013). A host with no store can allow or deny and cannot ask.
 5. **Fix safety.** The three applicability levels come from rustc. Zero used a ladder by impact (format only, behaviour preserving, local edit, API changing, needs human review; annex A §1.3), which may suit unattended agents better.
 6. **The table of records.** TOON (annex D §6) writes the same table with a header `name[N]{fields}:` and leaves strings unquoted unless a quote is needed; on the measured sample it takes 202 tokens against 224 for the form of §3.4. Adopting its header and quoting rule would reuse a published format that models may already have seen; the cells would still be TRAMA literals, since TOON encodes the JSON data model and has no variants.

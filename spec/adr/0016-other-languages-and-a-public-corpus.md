@@ -27,7 +27,7 @@ The brief asks for a language that frontier models from any vendor can use, and 
 - `spec/examples` and every `trama` block in the specification gain expected results; `tools/check_examples.py` grows into the runner once an executor exists.
 - TRAMA-00: the stages name the corpus before the first executor. TRAMA-02 §10: export moves from "outside v0.1" to a stage.
 - ADR-0008 question 1: the order of executors gains the component as the form in which native code is delivered.
-- `docs/eval`: the three-vendor comparison against Python, and the import pipeline as the source of tasks.
+- `docs/eval`: the three-vendor comparison against the control arm, and the import pipeline as the source of tasks.
 
 ## Alternatives rejected
 

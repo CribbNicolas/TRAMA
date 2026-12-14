@@ -32,7 +32,7 @@ Darklang dropped its structured editor, which was about half its code (annex A �
 ## Consequences and risks
 
 - Most of the benefit comes from content hashing and a semantic index, not from where the bytes live (annex A §4.4). This decision bets on that.
-- A rename is not free as in a pure store: it rewrites the text of every definition that mentions the name. Hashes do not change.
+- A rename is not free as in a pure store: it rewrites the text of every definition that mentions the name and changes the self hash of each. The deep hash of a function or a law does not change, so no law runs again; a renamed type is a new type.
 - Merge conflicts happen in text, as usual. Canonical order and whole-definition changes keep them small.
 - Where a definition is stored is decided by its namespace, never by the agent.
 - The index has to be rebuilt fast. Rebuilding by hash with early cut-off is established practice in build systems and in incremental compilers (annex G §7.1).

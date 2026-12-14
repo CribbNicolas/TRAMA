@@ -135,7 +135,7 @@ directive  = name [ "(" [ args ] ")" ] ;
 ```
 
 - **Names.** The name in a header may be qualified: `fn shop.top`, `type shop.Order`. Everything before the last dot is the namespace; a header with no dot defines a name in the root namespace. Inside a definition, a short name reaches the definitions of its own namespace (TRAMA-02 §2).
-- **`fn`**. Parameter types are required. The return type and the effect row are derived: an agent leaves them out and the canonical text has them. When they are written they must agree with what the compiler derives (T3010, T4001). A missing effect row never constrains; `! {}` asserts purity. The body is `= expression` or a block.
+- **`fn`**. Parameter types are required. The return type and the effect row are derived: an agent leaves them out and the canonical text has them. A written return type is an annotation that the body is checked against (T3010). A written row is derived text and is derived again; a bound that an author wants kept has a spelling of its own, which the grammar does not have yet (TRAMA-02 §4.1; open decision 13 below). The body is `= expression` or a block.
 - **`law`**. A property: a function that returns `Bool`. Its parameters are generated; with no parameters it is a fixed example (TRAMA-02 §6).
 - **`tool`**. The signature of an external tool. The catalogue generates it from the tool's MCP schema; an agent reads it and does not write it (TRAMA-02 §5).
 - **`type`**. Four forms, each recognised by what follows the name:
@@ -355,7 +355,7 @@ For the creator to decide before the grammar is accepted:
 2. **`try`.** Today a derived mark. The alternatives are no mark at all, or a mark the author must write (as in Zig and Swift).
 3. **Shadowing.** Today forbidden inside a function. The alternative is to allow `x = f(x)` as Rust does; it is a frequent habit of models, and T2004 comes with an automatic fix.
 4. **Leading `.field`.** The only abbreviation with a scope rule to remember. If the evaluation shows it causes errors, it goes and only the explicit lambda remains.
-5. **User-defined interfaces.** v0.1 has a closed set of constraints (`Eq`, `Ord`, `Hash`, `Num`, iterable); TRAMA-02 §3.
+5. **User-defined interfaces.** v0.1 has a closed set of constraints (`Eq`, `Ord`, `Hash`, `Num`); TRAMA-02 §3.
 6. **Type ascription in expressions**, multi-line strings, block comments and bit operators: outside v0.1.
 7. **Visibility.** Every definition is public within the graph. Whether a definition can be private to a namespace is undecided.
 8. **A conditional value without braces.** `if c { a } else { b }` takes 9 tokens and `if c then a else b` takes 6 (annex D §8). The braced form would stay for statements.
@@ -363,9 +363,12 @@ For the creator to decide before the grammar is accepted:
 10. **Parameters that share a type.** `fn add(a, b: Float)` takes 12 tokens against 14 for `fn add(a: Float, b: Float)`. It is a second way to write the same thing.
 11. **`let` for an immutable binding.** Today `name = expr` binds and `var name = expr` declares a variable. A bare `name = expr` looks like an assignment in Python and means the opposite; `let` costs one token and has the meaning Rust and Swift give it. `let` is also the first thing the probes show models writing.
 12. **The precedence of `fail`.** Today it binds like a unary operator, so `fail a + b` is `(fail a) + b`. It should bind like `return`.
-13. **Forms the semantics needs and the grammar lacks** (TRAMA-02 §3): the type of a binding (`name: T = expr`) and of a lambda parameter, the `where` clause as input, a form that turns a failure into a value, strings that hold braces and quotes, named arguments on calls to tools ([ADR-0017](adr/0017-the-catalogue.md)).
+13. **Forms the semantics needs and the grammar lacks** (TRAMA-02 §3): the type of a binding (`name: T = expr`) and of a lambda parameter, the `where` clause as input, a form that turns a failure into a value, strings that hold braces and quotes, named arguments on calls to tools ([ADR-0017](adr/0017-the-catalogue.md)), a bound on effects (`! only {…}`), the open rest of a row in a parameter's type (`..`), and a pattern with a written type in a `catch` (TRAMA-02 §4.1, §4.2).
 14. **Forms that parse and mean something else.** `"${name}"` keeps the `$`; a line that starts with `-` after a split expression is a new statement; `x.f(a)` is a field access followed by a call. Each becomes an error with a fix, or an accepted spelling ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)); the second is caught by T2007 once a checker exists.
 15. **The grammar and `tools/check_examples.py` disagree in places**: the checker restores its position in one rule, accepts a pipeline after `catch` and an index after a stage, and the EBNF defines `target` twice and never defines the conditional expression. They are reconciled before stage 1a, with the checker's behaviour on the canonical examples as the starting point.
+16. **Forms a first author reached for and did not find**: several patterns in one arm (`A | B =>`), `return`, `break` and `continue` as the body of an arm, a quoted string inside an interpolation, and a local named like a tool namespace (T2009). Whether a name bound inside a block may be bound again after it (T2004 against block scope) is stated nowhere.
+
+**The grammar is frozen until the census has run.** Items 12 to 16 are known gaps; fixing them one at a time before measuring what models write would tune the notation to its reviewers. If [ADR-0018](adr/0018-one-core-two-surfaces.md) is accepted, this document specifies the second of two surfaces.
 
 Items 3, 4, 8, 9, 10 and 11 are decided by the census of stage 0.5 ([docs/eval](../docs/eval/README.md)).
 
