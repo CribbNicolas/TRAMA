@@ -19,9 +19,9 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-007 | Study: the ceiling of what reading less can save, from public agent trajectories | 0.5 | — | to write |
 | T-008 | [The task set of the coarse tests](T-008-the-task-set.md): twelve tasks from outside the project and twelve held back, solved in Python and Rust | 0.5 | T-001; a yes from the creator to the source | ready |
 | T-009 | [The runner, and the first run of the yardsticks](T-009-runner-and-yardsticks.md): one model, Python and Rust, every call recorded, the expectation written first | 0.5 | T-008; to run it, the creator (model, key, a ceiling on spending) | ready to build; needs the creator to run |
-| T-010 | The TRAMA arm: a reference for a session without tools; first attempts judged by the parser, the names reached for, the check of meaning | 0.5 | T-009 | to write |
+| T-010 | The TRAMA arm: a reference for a session without tools; first attempts judged by the parser, the names reached for, the check of meaning | 0.5 | T-009, T-012 | to write |
 | T-011 | The spellings: the list of constructs, the candidates of each, the three tests in order | 0.5 | T-010 | to write |
-| T-012 | The decided syntax in the grammar, in one change: `let` and `var`, the return type, no `try` marks, `x.f(a)` | 0.5 | needs the creator, T-011 for the rest | to write |
+| T-012 | [The decided syntax, in the grammar, in one change](T-012-the-decided-syntax.md): `let` and `var`, the return type, no `try` marks, `x.f(a)`. It comes before T-010 | 0.5 | T-001; six answers from the creator | needs the creator |
 | T-013 | Reconcile TRAMA-01 with the reference parser (TRAMA-01 §12, item 15), from the differences T-002 and T-003 record | 1 | needs the creator, T-003 | to write |
 
 Statuses: **to write** (a line here, no file), **ready** (the file is complete and nothing blocks it), **needs the creator** (a decision is asked for in the file), **in progress**, **done**. A status changes in the same pull request as the work.
@@ -29,6 +29,8 @@ Statuses: **to write** (a line here, no file), **ready** (the file is complete a
 ## Two tracks
 
 The tasks fall into two tracks that do not wait for each other. **Building** (T-002 to T-005, T-013) makes the pieces of stage 1 and is checked against the reference parser. **Measuring** (T-006 to T-012) is stage 0.5: it needs almost nothing built and it decides the grammar the builders will have to follow. If only one session works at a time, measuring comes first once T-001 is in: what it finds changes the grammar, and the less is built on the old one the less is redone. T-002 is cut so that little of it depends on a spelling.
+
+The numbers are names, not an order. An order that works with one session at a time: T-001, T-008, T-012, T-002, T-009, T-003, T-010, then the rest.
 
 ## What a task file contains
 
