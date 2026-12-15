@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 and 1 (parts A to D); parts E and F are notes placed where later stages will find them |
 | Depends on | nothing to start. Each part says what it does if the task it touches is already done, in progress or not started |
-| Needs the creator | a yes or a correction to the points under "Needs the creator"; a yes to all is enough |
+| Needs the creator | a yes or a correction to the seven points under "Needs the creator"; a yes to all is enough |
 | Size | medium, and wide: one session for parts A to D, a short one for E and F |
 
 ## Why
@@ -49,15 +49,18 @@ What to do:
 4. `--` leaves the list of candidates for the comment lexeme: one line in T-011.
 5. Also for T-011, as data and not as a change: today's precedence groups every pair of binary operators as JavaScript does, and as Python does except after `!`; a probe for `!a == b` waits for the census to show it written.
 
-## Part B: before the vectors are sealed (T-008) and the runs are read (T-009, T-010)
+## Part B: the task set (T-008, done) and how the runs are read (T-009, T-010)
 
-1. **Mutants before sealing** ([round 5](../../research/claude/round-5.md)). For each task, every single-point change of one reference solution is run against the vectors, and the survivors that behave differently from the reference are read. Each survivor is a wrong program that would be counted as solved. The output is the list of survivors, each with a case it gets wrong; **no score** (annex F §3 and ADR-0010 decision 7 already refuse a mutation score). It goes into T-008 after its step 7, which breaks one line per task by hand. The round's scripts are the starting point: `research/claude/tools/r5_mutants.py`.
-2. **What a survivor is allowed to change.** T-008 says vectors are never edited and statements take nothing added. So a gap found by the mutants has two honest outcomes, and the creator chooses which is allowed (point 3 below): the task carries added vectors in a separate file, each with its reason and never mixed with the source's; or the task is passed over as loose data, which T-008's "Risks" already permits.
-3. **The first known case**: in the source's `bank-account`, nothing in the statement says whether 0 may be deposited or withdrawn, and the canonical cases never use it; 23 wrong programs passed every case in the round's samples.
-4. **Reading the update form** ([round 4](../../research/claude/round-4.md)). Where T-010 or docs/eval reads what models write for a function that updates its argument, the question ADR-0019 waits for:
-   - the evidence is the `state` family only. The pilot kit cannot show the form at all: 0 of 144 programs define such a function;
-   - updating functions are counted in three classes: returns nothing, can fail, returns a value. Counted as one class, "returns something" is nearly three times the shape the question is about.
+**T-008 is merged.** It delivered 11 fixed tasks and 9 held back, and `docs/eval/tasks/SELECTION.md` says why the sets are smaller: of the 81 eligible exercises only two are a structure changed step by step that can be compared by one result, so `state` has two fixed tasks (`camicia`, `save-the-cow`) and none held back. The exercises written as a list of operations (`bank-account`, `circular-buffer` and their like) were passed over, because their cases have no result of their own. So everything in this part is a correction to what T-008 delivered, or a note for the runs.
+
+1. **Mutants of the reference solutions** ([round 5](../../research/claude/round-5.md)). For each of the 20 tasks, every single-point change of its Python reference solution is run through `tools/eval/drive.py`, and the survivors that behave differently from the reference are read. Each is a wrong program that the vectors count as solved. The output is the list of survivors, each with a case it gets wrong; **no score** (annex F §3 and ADR-0010 decision 7 already refuse a mutation score). It becomes `python3 tools/eval/check_tasks.py . --mutants`, run by hand and not in CI. The round's `research/claude/tools/r5_mutants.py` is the starting point. For the held-back set the report gives counts only.
+2. **What a survivor is allowed to change.** T-008 says vectors are never edited and statements take nothing added. So a gap has two honest outcomes, and the creator chooses which is allowed (point 3 under "Needs the creator"): the task carries added vectors in a separate file, each with its reason and never mixed with the source's; or the gap is recorded beside the task and every run reports that task with the caveat.
+3. **The task set cannot show the update form.** [Round 4](../../research/claude/round-4.md) found that the question ADR-0019 waits for (does a function that updates its argument also return a value) can only be read on tasks with operations over a structure: on the pilot kit 0 of 144 programs define such a function, and on five state exercises all 30 do. Those are exactly the exercises T-008's rule passed over. With two `state` tasks, neither a list of operations, the coarse tests will say nothing about that form, and a reader could take the silence for "it never appears". Two things follow:
+   - one sentence in docs/eval and in T-010: the fixed and held-back sets are not evidence for or against the update form;
+   - a question for the creator (point 7): add a small third set for that one question, the five state exercises of round 4 with the statements it wrote (`research/claude/data/round-4/state/tasks.md`), kept apart from the two sets and never mixed into their ratios.
+4. **Counting, when that form is read**: three classes of updating function, returns nothing, can fail, returns a value. Counted as one class, "returns something" is nearly three times the shape the question is about.
 5. **One model's samples agree with each other** (rounds 2 and 5): six programs from one model agreed on all 4,071 inputs. Agreement between samples is not evidence that an edge is decided. One sentence in docs/eval, where samples are described.
+6. **T-009's size**: its file says 12 tasks and 48 cells. With 11 fixed tasks it is 44 cells and about 59 calls; correct the table there if T-009 is not started, and leave the ceiling as it is.
 
 ## Part C: the prelude and the table of cases (T-004, `spec/cases`)
 
@@ -119,6 +122,7 @@ For this task, "parked" means one line in the document named, pointing at the ro
 4. **Part C**: yes to the rows and `open` lines as listed. A yes to the list is enough; any single row can be refused.
 5. **Part D**: yes to the four sentences, or his wording.
 6. **Rule (3) of `spec/cases` against the parsers** (round 8): keep the stated grammar and refuse `"+5"`, `".5"` and `"5."`, which every donor accepts, or accept them. Either keeps the round-trip law. Proposal: keep the grammar; a narrow rule is easier to state and to translate.
+7. **A third, small set for the update form** (part B, point 3): the five state exercises of round 4, read apart from the fixed and held-back sets. Proposal: yes, when T-010 is built, since ADR-0019 is a working assumption that only this can test; it adds about thirty cells per language.
 
 ## Choices made here, and why
 
@@ -149,7 +153,8 @@ For this task, "parked" means one line in the document named, pointing at the ro
 
 - Each row of the table of ideas in `research/claude/README.md` that this file names has a status that says where it went: a task, a document and section, parked with its place, or refused by the creator.
 - The three forms of part A have a probe each; with the creator's yes, `tools/check_examples.py` refuses them with a message that names what was meant, and the Rust lexer agrees if it exists.
-- T-008, or what it delivered, has the mutant step and the answer on added vectors.
+- `check_tasks.py --mutants` exists, its survivors for the fixed set are listed in the pull request, and the answer on added vectors is written into `docs/eval/tasks/README.md`.
+- docs/eval and T-010 say that the two sets are not evidence about the update form.
 - The corrected cells of `spec/cases` cite the versions they were run with.
 - No file of a task that was in progress was changed; the report lists what was left for after its merge.
 - The checks pass.
