@@ -4,10 +4,12 @@ This folder holds research done by Claude (Anthropic's model) at the creator's r
 
 Evidence is tagged as in the rest of the repository: VERIFIED (source read, link given), MEASURED (by a script in [tools](tools/), with its tokenizer named) or INFERRED. Each idea says whether it is Claude's own or comes from a source.
 
+**Where the ideas went next.** After each round was judged ([validation](validation/README.md)), another session carried what fits the project into [T-016](../../docs/tasks/T-016-what-the-research-rounds-change.md), each idea to the task where it takes effect (parts A to D). Its part F lists the ideas parked for later, each with when it comes back; "Not carried, and why" lists the rest. The status column below is updated when T-016 is done (its step 6).
+
 ## Reading order
 
 1. This page: what each round asked and where each idea stands.
-2. The rounds in order, [1](round-1.md) to [12](round-12.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
+2. The rounds in order, [1](round-1.md) to [13](round-13.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
 3. Only if you want to check a number: [data](data/) holds what the models wrote and what the scripts read, and [tools](tools/) the scripts; "Reproducing" below has one line per round.
 
 ## Rounds
@@ -26,6 +28,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | [10](round-10.md) | Which list entries of the prelude does a habit read another way, and do the laws notice? (data for T-004's `open` lines and `spec/cases`, not a new idea) | `sort_desc` on ties, `uniq`, `uniq_by`, `group_by` and `divmod` each split between common spellings. On `shop.top`, three readings change 999, 864 and 337 of 2000 results and pass all four laws, so §7.1's top-k rewrite needs a tie case, not the laws. The string-order rows pass under UTF-16 order too |
 | [11](round-11.md) | Does ADR-0012's behaviour comparison see the changes on equal values that the laws miss? | Only if generated values start small: uniform values (proptest's default for `i64`) see none of the `shop.top` or `uniq` changes in 200 seeds, size-scaled values (QuickCheck's rule) see all within 68 inputs. One sentence in TRAMA-02 §6 decides it |
 | [12](round-12.md) | Is the card proposed in review shorter than the definition it stands for? | Not with its laws written out: longer than the whole definition for 2 of the 5 example functions with laws (11 of 17 in the repository), 12% more tokens than the definitions. With the laws listed by name, every example card is shorter and they save 48%. Short definitions are not the problem: doc and header save 76% in TRAMA |
+| [13](round-13.md) | Can the first run of T-009 resolve a quarter, and does its control between samples say so? | No. In round 4's programs two samples differ little but the Rust to Python ratio moves a lot from task to task, which the control cannot see; simulated with T-009's figures, its verdict says nothing about the run, a third sample barely helps and 11 tasks are about a third of what is needed |
 
 ## Ideas and where they stand
 
@@ -68,9 +71,12 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | TRAMA-02 §6: equal generated values are common enough to be found within the budget (a property, after review), limits at a stated rate as well | 11 | candidate |
 | A generator self-test in the conformance corpus: a `uniq` pair and a `shop.top` tie pair must be told apart | 11 | candidate |
 | §7.1 class C is checked by the behaviour comparison (ADR-0012), and a `trama_bench` proposal that differs is withdrawn; the tie case is a corpus input | 10, 11 | candidate |
-| The card lists laws by name with their state; statements stay under detail `laws` | 12 | candidate |
-| When a card would be no shorter than the definition, the view shows the definition (compared in bytes) | 12 | candidate |
-| The card ablation runs its laws arm twice, names and verbatim, each against the definitions replaced | 12 | candidate |
+| The card lists laws by name with their state; statements stay under detail `laws` (waits on the ablation, after review) | 12 | candidate |
+| When a card would be no shorter than the definition, the view shows the definition with the card's law lines (reworded after review; compared in bytes) | 12 | candidate |
+| The card ablation runs its laws arm twice, names and verbatim, each against both baselines (the definition, and the definition plus its laws) | 12 | candidate |
+| T-009 reads its result through an interval from the per-task ratios; the control between samples describes noise and stops deciding a third sample | 13 | candidate |
+| `expectation.md` states the range a true ratio would give at the run's size, from simulated cells, before any call | 13 | candidate |
+| When the spread asks for more, add tasks before samples, in T-009 and T-010 | 13 | candidate |
 | Naming outside methods: a joined path costs twice the tokens of the method name | 3 | open question |
 | A soft size limit per definition | 1 | candidate |
 | Single variant with a payload needs no leading `\|` | 2 | candidate |
@@ -99,6 +105,7 @@ research/claude/tools/r9_order.sh                                               
 research/claude/tools/r10_names.sh                                               # round 10; needs Python, Node, Rust, Go and a JDK
 research/claude/tools/r11_collide.sh                                             # round 11; needs Python
 research/claude/tools/r12_cards.sh                                               # round 12; needs Python and Node
+research/claude/tools/r13_power.sh                                               # round 13; needs Python and Node
 ```
 
 The round-2 samples are in [data/round-2](data/round-2/): the brief the models received, the tasks, and the 48 programs with each sample's own summary of its syntax. They are written in invented syntaxes, so they use the extension `.lang` and are not checked as TRAMA.

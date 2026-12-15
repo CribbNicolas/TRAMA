@@ -1,0 +1,4 @@
+sets	tasks	s_len	sd_log_ratio	tau	geo_mean_rs_over_py	min_ratio	max_ratio
+kit	24	0.088	0.419	0.413	1.628	0.81	3.97
+state	5	0.043	0.077	0.069	1.535	1.36	1.64
+both	29	0.082	0.381	0.376	1.611	0.81	3.97
