@@ -1,0 +1,22 @@
+# Syntax (zero/b)
+
+- Function: `fn name(p: T, q: T = default) -> R { stmts; last_expr }` or `fn name(...) -> R = expr`. Block value is its last expression; `return e` exits early. Overloading by first-parameter type is allowed.
+- Return type: `-> R` after the parameter list; omitted means unit. Errors/effects are never written (inferred).
+- Bindings: `let x = e` immutable, `var x = e` mutable; types inferred; destructuring `let (a, b) = t`. Compound assign `+= -= ...`, indexed assign `xs[i] = v`, `m[k] = v`.
+- In-place parameter: `mut c: Lru` in the signature; caller passes a `var` with no extra marker (`put(c, k, v)` / `c.put(k, v)`).
+- Types: `int float str bool bytes`, list `[T]`, map `{K: V}`, set `set[T]`, tuple `(A, B)`, optional `T?`, function `fn(A) -> B`.
+- Record: `type Sale = {region: str, amount: int}`; build `Sale{region: "x", amount: 1}` (field shorthand `Sale{region, amount}`); access `s.region`; update `s with {amount: 2}`.
+- Sum type: `type Tok = Ident(str) | Num(int) | LParen`; variants are constructors used unqualified.
+- Match: `match e { Pat => expr, Pat if guard => expr, A | B => expr, _ => expr }`; exhaustive. Patterns: literals, variants, tuples, `Some(p)`, `None`, `_`. Also `if let P = e {}` and `while let P = e {}`.
+- Lambda: `x => expr`, `(a, b) => expr`, `x => { stmts; expr }`.
+- Chaining: uniform call syntax, `x.f(a)` means `f(x, a)`: `text.words().sort_by(p => p.1).take(n)`. Tuple fields `t.0`, `t.1`.
+- Failing: `fail E` where E is any sum-type value (e.g. `fail BadToken(t)`); `fail` is an expression of type never.
+- Propagation: default and silent; calling a failing function passes its failures up.
+- Catching: `e catch err => handler` or `e catch { DivZero => 0, Overflow => -1 }` (unlisted errors keep propagating); handler has e's type or fails.
+- Optionals: `Some(x)`, `None`, type `T?`; `opt ?? fallback` (fallback lazy, may be `fail X`); match for the rest. Std lookups (`get`, `pop`, `last`, `parse_int`) return `T?`.
+- If: `if c { a } else if d { b } else { c }` is an expression.
+- Loops: `for x in xs {}`, `for (i, x) in xs.enumerate() {}`, `for (k, v) in m.pairs() {}`, `while c {}`, `while let P = e {}`, `break`, `continue`.
+- Ranges are lists: `a..b` (exclusive), `a..=b` (inclusive), `.step(k)`; slices `xs[i..j]`.
+- Literals: list `[1, 2]`, map `{"a": 1}`, empty map `{:}`, set `set[1, 2]`, tuple `(1, "a")`, `repeat(v, n)`.
+- Laws: `law name(x: T, y: U) = bool_expr` (compiler generates inputs); zero-arg laws are fixed tests.
+- Comments: `// ...`. Statements end at newline or `;`. Operators: `&& || !`, `== != < <= > >=`, `+ - * / %`.

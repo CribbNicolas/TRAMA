@@ -1,0 +1,31 @@
+type Token = Ident(str) | Num(int) | LParen | RParen | Op(str)
+type LexError = BadChar(str, int)
+
+fn tokenize(src: str) -> [Token] {
+  let cs = chars(src)
+  var out: [Token] = []
+  var i = 0
+  while i < len(cs) {
+    let c = cs[i]
+    if is_space(c) {
+      i += 1
+    } else if is_alpha(c) {
+      let j = i
+      while i < len(cs) && is_alnum(cs[i]) { i += 1 }
+      push(mut out, Ident(join(cs[j..i], "")))
+    } else if is_digit(c) {
+      let j = i
+      while i < len(cs) && is_digit(cs[i]) { i += 1 }
+      push(mut out, Num(parse_int(join(cs[j..i], ""))))
+    } else {
+      push(mut out, match c {
+        "(" => LParen
+        ")" => RParen
+        "+" | "-" | "*" | "/" | "=" => Op(c)
+        _ => fail BadChar(c, i)
+      })
+      i += 1
+    }
+  }
+  out
+}

@@ -1,0 +1,14 @@
+type MatError = BadSize(str, int, int)
+
+fn matmul(a: [int], b: [int], n: int, m: int, p: int) -> [int] {
+  if len(a) != n * m { fail BadSize("a", len(a), n * m) }
+  if len(b) != m * p { fail BadSize("b", len(b), m * p) }
+  var c = repeat(0, n * p)
+  for i in 0..n {
+    for k in 0..m {
+      let x = a[i * m + k]
+      for j in 0..p { c[i * p + j] += x * b[k * p + j] }
+    }
+  }
+  c
+}

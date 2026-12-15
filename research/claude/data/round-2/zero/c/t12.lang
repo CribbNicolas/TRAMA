@@ -1,0 +1,21 @@
+fn lis(xs: [int]) -> [int] {
+  var tails: [int] = []          -- tails[k] = index of smallest tail of a run of length k+1
+  var prev = repeat(-1, len(xs))
+  for (i, x) in enumerate(xs) {
+    var lo = 0
+    var hi = len(tails)
+    while lo < hi {
+      let mid = (lo + hi) / 2
+      if xs[tails[mid]] < x { lo = mid + 1 } else { hi = mid }
+    }
+    if lo > 0 { prev[i] = tails[lo - 1] }
+    if lo == len(tails) { push(mut tails, i) } else { tails[lo] = i }
+  }
+  var out: [int] = []
+  var k = last(tails) ?? -1
+  while k >= 0 {
+    push(mut out, xs[k])
+    k = prev[k]
+  }
+  reverse(out)
+}

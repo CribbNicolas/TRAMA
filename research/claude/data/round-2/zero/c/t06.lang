@@ -1,0 +1,31 @@
+-- items keeps recency order: first key is least recently used
+type Lru = {cap: int, items: {str: int}}
+
+fn lru_new(cap: int) -> Lru = {cap: cap, items: {}}
+
+fn lru_get(mut c: Lru, key: str) -> int? {
+  match get(c.items, key) {
+    None => None
+    Some(v) => {
+      remove(mut c.items, key)
+      c.items[key] = v
+      Some(v)
+    }
+  }
+}
+
+fn lru_put(mut c: Lru, key: str, value: int) {
+  if c.cap <= 0 { return }
+  if has(c.items, key) {
+    remove(mut c.items, key)
+  } else if len(c.items) >= c.cap {
+    remove(mut c.items, keys(c.items)[0])
+  }
+  c.items[key] = value
+}
+
+law lru_never_exceeds_cap(cap: int, ops: [(str, int)]) = {
+  var c = lru_new(cap)
+  for (k, v) in ops { lru_put(mut c, k, v) }
+  len(c.items) <= max(cap, 0)
+}

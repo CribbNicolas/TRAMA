@@ -1,0 +1,29 @@
+// items is insertion ordered: first key = least recently used
+type Lru = { cap: int, items: {str: int} }
+
+fn lru(cap: int) -> Lru = Lru { cap: cap, items: {:} }
+
+fn get(mut c: Lru, key: str) -> ?int {
+  match c.items.remove(key) {
+    None => None
+    Some(v) => { c.items[key] = v; Some(v) }
+  }
+}
+
+fn put(mut c: Lru, key: str, value: int) {
+  if c.cap <= 0 { return }
+  c.items.remove(key)
+  if c.items.len() >= c.cap {
+    match c.items.keys().first() {
+      Some(k) => c.items.remove(k)
+      None => ()
+    }
+  }
+  c.items[key] = value
+}
+
+law lru_evicts = {
+  var c = lru(2)
+  c.put("a", 1); c.put("b", 2); c.get("a"); c.put("c", 3)
+  c.get("b") == None && c.get("a") == Some(1)
+}

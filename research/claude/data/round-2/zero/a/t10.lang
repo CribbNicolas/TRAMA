@@ -1,0 +1,15 @@
+type SizeError = BadSize(str, int, int)
+
+fn matmul(a: [int], b: [int], n: int, m: int, p: int) -> [int] {
+  if a.len() != n * m { fail BadSize("a", a.len(), n * m) }
+  if b.len() != m * p { fail BadSize("b", b.len(), m * p) }
+  var c = [0; n * p]
+  for i in 0..n {
+    for j in 0..p {
+      var s = 0
+      for k in 0..m { s += a[i * m + k] * b[k * p + j] }
+      c[i * p + j] = s
+    }
+  }
+  c
+}

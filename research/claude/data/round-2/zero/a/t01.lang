@@ -1,0 +1,8 @@
+fn top_words(text: str, n: int) -> [(str, int)] {
+  var counts: {str: int} = {:}
+  for w in text.words() { counts[w] = (counts.get(w) ?? 0) + 1 }
+  counts.pairs().sort_by_desc(|(_, c)| c).take(n)   // stable: ties keep first appearance
+}
+
+law top_words_example = top_words("a b a c b a", 2) == [("a", 3), ("b", 2)]
+law top_words_empty = top_words("", 3) == []

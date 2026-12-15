@@ -1,0 +1,12 @@
+type WindowError = BadWindow(int)
+
+fn running_median(xs: [float], w: int) -> [float] {
+  if w <= 0 { fail BadWindow(w) }
+  xs.windows(w).map(median)
+}
+
+fn median(v: [float]) -> float {
+  let s = v.sort()
+  let h = s.len() / 2
+  if s.len() % 2 == 1 { s[h] } else { (s[h - 1] + s[h]) / 2.0 }
+}

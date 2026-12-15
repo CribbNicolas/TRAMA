@@ -1,0 +1,17 @@
+fn edit_distance(a: str, b: str) -> int {
+  let s = chars(a)
+  let t = chars(b)
+  var prev = list(0..=len(t))
+  for i in 1..=len(s) {
+    var cur = [i]
+    for j in 1..=len(t) {
+      let cost = if s[i - 1] == t[j - 1] { 0 } else { 1 }
+      push(mut cur, min(min(prev[j] + 1, cur[j - 1] + 1), prev[j - 1] + cost))
+    }
+    prev = cur
+  }
+  prev[len(t)]
+}
+
+law edit_distance_symmetric(a: str, b: str) = edit_distance(a, b) == edit_distance(b, a)
+law edit_distance_self(a: str) = edit_distance(a, a) == 0

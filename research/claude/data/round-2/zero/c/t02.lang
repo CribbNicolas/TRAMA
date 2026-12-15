@@ -1,0 +1,17 @@
+type PairError = MissingEq(int, str) | EmptyKey(int)
+
+fn parse_pairs(text: str) -> {str: str} {
+  var out: {str: str} = {}
+  for (i, line) in enumerate(lines(text)) {
+    if trim(line) == "" { continue }
+    match split_once(line, "=") {
+      None => fail MissingEq(i + 1, line)
+      Some((k, v)) => {
+        let key = trim(k)
+        if key == "" { fail EmptyKey(i + 1) }
+        out[key] = trim(v)
+      }
+    }
+  }
+  out
+}

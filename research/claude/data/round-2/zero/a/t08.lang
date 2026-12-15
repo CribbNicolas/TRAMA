@@ -1,0 +1,32 @@
+type Token = Ident(str) | Num(int) | LParen | RParen | Op(str)
+type LexError = BadChar(str, int)
+
+fn tokenize(source: str) -> [Token] {
+  let cs = source.chars()
+  var out: [Token] = []
+  var i = 0
+  while i < cs.len() {
+    let c = cs[i]
+    match c {
+      "(" => { out.push(LParen); i += 1 }
+      ")" => { out.push(RParen); i += 1 }
+      "+" | "-" | "*" | "/" | "=" => { out.push(Op(c)); i += 1 }
+      _ if c.is_space() => i += 1
+      _ if c.is_alpha() => {
+        let s = i
+        while i < cs.len() && cs[i].is_alnum() { i += 1 }
+        out.push(Ident(cs[s..i].join("")))
+      }
+      _ if c.is_digit() => {
+        let s = i
+        while i < cs.len() && cs[i].is_digit() { i += 1 }
+        out.push(Num(cs[s..i].join("").parse_int()))
+      }
+      _ => fail BadChar(c, i)
+    }
+  }
+  out
+}
+
+law tokenize_example = tokenize("x1 = (42+y)*3") ==
+  [Ident("x1"), Op("="), LParen, Num(42), Op("+"), Ident("y"), RParen, Op("*"), Num(3)]

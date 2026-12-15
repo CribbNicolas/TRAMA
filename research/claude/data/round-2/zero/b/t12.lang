@@ -1,0 +1,21 @@
+fn lis(xs: [int]) -> [int] {
+  var tails = []                    // tails[l] = index of smallest tail of an increasing run of length l+1
+  var prev = repeat(-1, xs.len())
+  for (i, x) in xs.enumerate() {
+    var lo = 0
+    var hi = tails.len()
+    while lo < hi {
+      let mid = (lo + hi) / 2
+      if xs[tails[mid]] < x { lo = mid + 1 } else { hi = mid }
+    }
+    if lo > 0 { prev[i] = tails[lo - 1] }
+    if lo == tails.len() { tails.push(i) } else { tails[lo] = i }
+  }
+  var out = []
+  var k = tails.last() ?? -1
+  while k >= 0 {
+    out.push(xs[k])
+    k = prev[k]
+  }
+  out.reverse()
+}

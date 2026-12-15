@@ -1,0 +1,17 @@
+type Lru = {cap: int, vals: {str: int}}   // map order = recency, first key is least recent
+
+fn lru(cap: int) -> Lru = Lru{cap, vals: {:}}
+
+fn get(mut c: Lru, key: str) -> int? {
+  match c.vals.remove(key) {
+    None => None,
+    Some(v) => { c.vals[key] = v; Some(v) },
+  }
+}
+
+fn put(mut c: Lru, key: str, value: int) {
+  c.vals.remove(key)
+  if c.cap <= 0 { return }
+  if c.vals.len() >= c.cap { c.vals.remove(c.vals.keys()[0]) }
+  c.vals[key] = value
+}

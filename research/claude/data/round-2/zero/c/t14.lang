@@ -1,0 +1,26 @@
+fn components(grid: [[bool]]) -> int {
+  let h = len(grid)
+  var seen = grid |> map(row => repeat(false, len(row)))
+  var count = 0
+  for r in 0..h {
+    for c in 0..len(grid[r]) {
+      if grid[r][c] && !seen[r][c] {
+        count += 1
+        seen[r][c] = true
+        var stack = [(r, c)]
+        while !is_empty(stack) {
+          let (y, x) = pop(mut stack)
+          for (dy, dx) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+            let ny = y + dy
+            let nx = x + dx
+            if ny >= 0 && ny < h && nx >= 0 && nx < len(grid[ny]) && grid[ny][nx] && !seen[ny][nx] {
+              seen[ny][nx] = true
+              push(mut stack, (ny, nx))
+            }
+          }
+        }
+      }
+    }
+  }
+  count
+}

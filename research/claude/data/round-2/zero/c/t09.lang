@@ -1,0 +1,7 @@
+fn histogram(data: bytes) -> [int] {
+  var h = repeat(0, 256)
+  for b in data { h[b] += 1 }
+  h
+}
+
+law histogram_total(data: bytes) = sum(histogram(data)) == len(data)

@@ -1,0 +1,10 @@
+fn primes(n: int) -> [int] {
+  if n < 2 { return [] }
+  var sieve = repeat(true, n + 1)
+  var i = 2
+  while i * i <= n {
+    if sieve[i] { for j in (i * i..=n).step(i) { sieve[j] = false } }
+    i += 1
+  }
+  (2..=n).filter(k => sieve[k])
+}

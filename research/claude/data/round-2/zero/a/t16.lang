@@ -1,0 +1,17 @@
+fn edit_distance(a: str, b: str) -> int {
+  let s = a.chars()
+  let t = b.chars()
+  var prev = (0..=t.len()).list()
+  for i in 1..=s.len() {
+    var cur = [i]
+    for j in 1..=t.len() {
+      let cost = if s[i - 1] == t[j - 1] { 0 } else { 1 }
+      cur.push(min(min(prev[j] + 1, cur[j - 1] + 1), prev[j - 1] + cost))
+    }
+    prev = cur
+  }
+  prev[t.len()]
+}
+
+law edit_example = edit_distance("kitten", "sitting") == 3
+law edit_symmetric(a: str, b: str) = edit_distance(a, b) == edit_distance(b, a)

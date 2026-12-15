@@ -1,0 +1,27 @@
+fn components(grid: [[bool]]) -> int {
+  var seen = grid.map(|row| row.map(|_| false))
+  var count = 0
+  for r in 0..grid.len() {
+    for c in 0..grid[r].len() {
+      if grid[r][c] && !seen[r][c] {
+        count += 1
+        seen[r][c] = true
+        var stack = [(r, c)]
+        while !stack.is_empty() {
+          let (y, x) = stack.pop()
+          for (dy, dx) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+            let ny = y + dy
+            let nx = x + dx
+            if ny >= 0 && ny < grid.len() && nx >= 0 && nx < grid[ny].len() && grid[ny][nx] && !seen[ny][nx] {
+              seen[ny][nx] = true
+              stack.push((ny, nx))
+            }
+          }
+        }
+      }
+    }
+  }
+  count
+}
+
+law components_empty = components([]) == 0
