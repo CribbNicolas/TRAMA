@@ -25,6 +25,7 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-013 | Reconcile TRAMA-01 with the reference parser (TRAMA-01 §12, item 15), from the differences T-002 and T-003 record | 1 | needs the creator, T-003 | to write |
 | T-014 | The spellings, the reading test: a model is shown programs in each surviving spelling and translates them; the translations are run | 0.5 | T-011, T-009 | to write |
 | T-015 | The spellings, the writing test for the finalists, token counts as the model reports them, and the grammar proposed as one change | 0.5 | T-014; the creator decides each construct | to write |
+| T-016 | [What the research rounds change](T-016-what-the-research-rounds-change.md): the proposals of `research/claude` that fit the project, each carried to the one place where it takes effect, without editing a task that is in progress | 0.5 and 1 | nothing to start; six answers from the creator | needs the creator |
 
 Statuses: **to write** (a line here, no file), **ready** (the file is complete and nothing blocks it), **needs the creator** (a decision is asked for in the file), **in progress**, **done**. A status changes in the same pull request as the work.
 
