@@ -1,6 +1,6 @@
 # ADR-0005 — Inferred effects, failure as an effect, and external tools pinned by interface
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1.4, §3, §4, §6 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §2 and §6.1.
+Date: 2026-12-13 · Status: working assumption · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1.4, §3, §4, §6 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §2 and §6.1.
 
 ## Context
 

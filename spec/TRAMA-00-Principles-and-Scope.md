@@ -10,19 +10,28 @@ Set by the creator. Every decision in this repository is judged against them, an
 2. **Significantly fewer tokens.** Input and output together, over the whole task.
 3. **Code of a high standard.** The program that results is fast, and its quality is that of careful engineering.
 
-The pillars are the goal. The decision rule of [docs/eval](../docs/eval/README.md) is the gate that says whether to keep going towards it.
+**How they are read**, as the creator settled it:
+
+- **What leads is the cost of the correction loop.** The gain is in the input: the least that is precise and readable. A model given exact, short input answers better and faster, and its context stays clean. So failures must be fast and cheap; what a tool answers is built for a model and bounded in size; and the text is cheap to read. The measures are what is added to the context at each iteration and how many iterations a solution takes.
+- **The second pillar is two numbers**: tokens generated (reasoning and output) per solved task, and cost under a price list with raw tokens reported next to it. Parity is expected on small tasks; the saving is looked for on programs of several hundred lines and inside repositories, where most of what an agent spends is spent reading.
+- **Performance comes later.** The meanings that make fast code possible are decided now, because they cannot be added afterwards; making translation fast is work for a later stage, and until then nothing here claims the third pillar. Translated code within 1.25 times code written directly is an aspiration.
+- **A gain everywhere is the aspiration**; the claim is made first where a language has leverage.
+
+Measuring starts loose and becomes strict ([docs/eval](../docs/eval/README.md)): coarse tests that give a clear indication while the language is being shaped, extensive ones once there is a considerable implementation.
 
 ## What it is
 
-TRAMA is a general-purpose typed language, and its toolchain, for programs that **AI agents write and people review**.
+TRAMA is a general-purpose typed language for programs that **AI agents write and people review**. It lives in a repository as the source of truth and has no engine of its own: a command turns it into packaged, compiled, working code in an existing language, which the developer chooses.
 
-- The source of truth is canonical text in Git. Agents read and change the program through a small fixed set of MCP tools, over a typed graph derived from that text; a file edited by hand or by another tool is brought back to canonical form by one command ([ADR-0001](adr/0001-canonical-text-and-derived-graph.md), [ADR-0007](adr/0007-fixed-stateless-mcp-surface.md)).
-- An agent writes a short form in a familiar syntax; the formatter saves the elaborated text, with everything the compiler derived written out ([ADR-0002](adr/0002-familiar-single-pass-syntax.md), [ADR-0003](adr/0003-short-input-elaborated-canonical-text.md)).
-- What a function computes is separate from how it runs. The logic has value semantics, with no pointers and no collector. From stage 4 on, a `plan` chooses layout, vectorisation and parallelism and cannot change a result ([ADR-0004](adr/0004-value-semantics-and-plans.md)).
-- Effects are inferred and visible in every type. External MCP tools are typed functions pinned by a hash of their interface, so a script's type says what it can touch before it runs ([ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md)).
+- **It is not tied to a target.** The language is specified without reference to any language it is translated to: integers, floats, text and the order of evaluation mean one thing everywhere, and the prelude is defined by tables of cases. Rust is the first target ([ADR-0018](adr/0018-one-notation-translated.md), [ADR-0008](adr/0008-implementation-and-back-end.md)); a second one is what will prove the claim. Translated code is an output of the build, and no model reads it.
+- **It is not written "like" any one language.** The spelling of each construct is chosen among those of existing languages by measurement: what it costs in tokens, how reliably models write it, and what it leads them to expect (rule 4 below).
+- The source of truth is canonical text in Git. Agents find, read and change the program through a small surface made for them, over a typed graph derived from that text, without reading files to learn where to write ([ADR-0001](adr/0001-canonical-text-and-derived-graph.md), [ADR-0007](adr/0007-fixed-stateless-mcp-surface.md), [ADR-0020](adr/0020-a-code-first-tool-surface.md)).
+- The logic has value semantics, with no pointers and no collector; a function can update its receiver in place; what is copied and what is shared is decided at translation ([ADR-0004](adr/0004-value-semantics-and-plans.md), [ADR-0019](adr/0019-in-place-update-and-static-ownership.md)).
+- Effects and failures are inferred and visible in every signature, so that a signature can be read in place of a body ([ADR-0005](adr/0005-inferred-effects-and-pinned-tools.md)).
 - Properties (`law`) are part of the program, run on every change and cached by content hash ([ADR-0006](adr/0006-laws-as-part-of-the-program.md)).
+- A program uses what exists in a target's ecosystem through declarations that give each outside function a signature and its effects ([ADR-0021](adr/0021-using-a-targets-ecosystem.md), open).
 
-The language is meant for two uses: programs that have to be right and fast, and short scripts that call tools (the role TypeScript plays in today's Code Modes). The first is where the pillars can be tested without anything but the language, so it is built first. The second needs a host for the tools, and waits for it.
+The language is meant for whole programs in a repository first. Short scripts that call tools (the role TypeScript plays in today's Code Modes) are a second use, and need a host that is a separate project.
 
 ## The thesis, and how it can fail
 
@@ -41,7 +50,7 @@ The claim can still hold where those measurements do not reach: on programs larg
 - a wrong program is refused before it runs more often, so fewer turns are spent finding out;
 - a signature says what a body does, so less is read. This is the largest term in a repository, where most of an agent's tokens are spent reading, and it is not true yet: two versions of one function that order ties differently have the same signature and pass the same laws. What a definition must show so that its body is never opened (its effects and failures, its laws as written, one filled example, a hash of that interface apart from the hash of the body) is the design question behind the second pillar, and is listed with the ideas of review.
 
-So the first things done are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of first attempts in TRAMA and in existing languages, which needs little more than the parser that exists today and already reads the first two pillars; then a naive translator and thirty tasks. If TRAMA does not win there, nothing more is built on the language as it is and its foundations are reviewed with the measurements in hand. The project advances as each step shows that what it does works, and adds no complexity ahead of a good result.
+So the first things done are the ones that can say cheaply whether the claim is alive ([docs/eval](../docs/eval/README.md)): coarse first measurements with one model, which need little more than the parser that exists today; then the checker, the tool surface and a naive translator, tested on the same tasks in Python and in Rust; then a real application, where the strict measuring starts. The project stops after three months without a favourable measurement on some pillar, or after two reviews of its foundations each followed by a failed gate. It advances as each step shows that what it does works, and adds no complexity ahead of a good result.
 
 ## What changes with the models, and what does not
 
@@ -55,7 +64,7 @@ Four rules follow, and each is about the language itself:
 1. **Turn judgment into verification.** Every property the checker establishes moves work to the side where models are ahead, and takes it out of what the model has to think about (pillar 1).
 2. **Look for the tokens where they are.** Fewer tokens is a pillar, and most of them are not in the spelling of a line: they are in failed attempts, in turns, in text read again and in the reference. A significant saving comes from programs that need fewer lines because the language says more per line, from code that is right the first time, and from reading signatures where a body would otherwise be read. A few tokens shaved off a keyword are the smallest term.
 3. **Permanent problems get semantics; passing problems get diagnostics.** A weakness that is flat is answered by what programs mean (a closed world of names, values without aliasing, failures in types). A weakness that is shrinking is answered in the reader and the reference, where the answer can be removed.
-4. **New meaning, known spelling.** The budget for novelty goes to semantics. A construct is spelled the way models already write it, unless that spelling would silently mean something else.
+4. **New meaning; for each construct, the best spelling that exists.** The budget for novelty goes to semantics. No language is the model for the syntax: for each construct the candidates are the ways existing languages write it, and the choice is made by measurement of three things, in this order: that it cannot silently mean something else; how reliably models write and read it; what it costs in tokens. A first table is in [`SPELLINGS.md`](../docs/research/data/tokens/SPELLINGS.md): no language is cheapest throughout, and a type with two cases costs 35 tokens in one spelling and 75 in another. A construct is borrowed together with the forms that surround it in its language, or those are refused by name, because a model completes the language a construct came from.
 
 ## What it is not
 
@@ -67,8 +76,8 @@ Four rules follow, and each is about the language itself:
 
 ## Priorities, in order
 
-1. **Time and tokens per solved task** (pillars 1 and 2). The model's time thinking and writing, and tokens in and out, measured on whole trajectories ([docs/eval](../docs/eval/README.md)). Time the toolchain spends translating or compiling is not counted.
-2. **Performance and quality of the resulting program** (pillar 3). Measured, with the unplanned version as the reference.
+1. **The cost of the correction loop, and tokens per solved task** (pillars 1 and 2). What is added to the context at each iteration, how many iterations, tokens generated; measured on whole trajectories ([docs/eval](../docs/eval/README.md)). Time the toolchain spends translating or compiling is not counted.
+2. **Quality and performance of the resulting program** (pillar 3). Correctness always; speed from the stage that takes it up.
 3. **Determinism and verifiability.** The same inputs give the same result on any machine and under any plan; every claim the toolchain makes can be re-run.
 4. **A small core.** One way to do each thing, and a reference that fits in a context window.
 
@@ -94,13 +103,13 @@ When two priorities clash the lower number wins, and the decision is recorded in
 | Stage | What exists at the end | What it has to show before the next one starts |
 |---|---|---|
 | 0. Specification | This repository: a grammar that parses its own examples, semantics, the MCP surface, the ADRs and the research behind them | — |
-| 0.5 Census | Almost nothing is built: a pass over names is added to `tools/check_examples.py`. Current and previous models of three vendors write first attempts for a fixed set of prompts in TRAMA, Python, Rust and the nearest existing languages | **Hypothesis: a first attempt in TRAMA costs clearly fewer of the model's tokens than one in a fast language, and no existing language does as well.** First-attempt validity and tokens, the errors by construct, the names models reach for, and what they believe a program means. It settles the open syntax questions (TRAMA-01 §12), the prelude and the first accepted spellings ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)). If the hypothesis fails, nothing is built |
-| 1. The pillar test | A parser, name resolution, a type and effect checker for the constructs the tasks need, and a translator to one existing language, naive at first ([ADR-0018](adr/0018-one-notation-translated.md), [ADR-0008](adr/0008-implementation-and-back-end.md)). A command line that checks and runs a text. No store, no graph, no hashes, no formatter beyond what the answers need | **Hypothesis: over whole tasks the saving survives repairs, and translated code is fast.** First a look for futility on thirty tasks; then the three pillars against a model writing Python and a fast language, through one scaffold ([docs/eval](../docs/eval/README.md)) |
-| 2. Programs that last | The store and the formatter, `trama_find`, `trama_view`, `trama_put`; laws with generators, shrinking and a cache by hash | **Hypothesis: laws and derived signatures find more than they cost.** Changes, repairs and reuse inside a repository, against the fast language with property tests, mutants, lints and a formatter |
+| 0.5 First measurements | Almost nothing is built. One frontier model writes first attempts in TRAMA, Python and Rust on a small fixed set of tasks; the candidate spellings of each construct are compared | **Hypothesis: a model can write the language from a short reference, and some spelling of each construct is clearly better than the others.** Coarse figures: validity, tokens generated, the names models reach for, what they believe a program means. It settles the open syntax questions (TRAMA-01 §12) and the prelude |
+| 1. The loop | A parser that builds a tree, name resolution, a type and effect checker whose answers are built for a model; the code-first surface for finding, reading and changing definitions ([ADR-0020](adr/0020-a-code-first-tool-surface.md)); a naive translator to Rust so that programs run ([ADR-0018](adr/0018-one-notation-translated.md)) | **Hypothesis: a wrong program is found and corrected in fewer iterations, each adding less to the context, than in Python or Rust.** Coarse tests on the same tasks in every language |
+| 2. A real program | The store and the formatter; laws with generators, shrinking and a cache by hash; the use of a target's ecosystem ([ADR-0021](adr/0021-using-a-targets-ecosystem.md)); modules and the build command. A small real application written wholly in TRAMA by an agent | **Hypothesis: inside a repository an agent reads less and iterates less.** The same application written directly in Python and in Rust; tokens read per change, iterations, tokens generated. The extensive, strict phase of measurement starts here |
 | 3. Scripts over tools | `tool` definitions, the manifest of a script, `trama_run`. It needs a host, which is a separate project (see "Core and host") | **Hypothesis: effects known before a run are worth a new language for scripts.** Script tasks against a Code Mode as shipped |
-| 4. The performance layer | Plans and directives, deterministic counters, reasons for missed optimisations | **Hypothesis: a separate, checked plan beats what translation and an existing engine give.** Performance tasks beyond what translation gives by itself |
+| 4. The performance layer | Ownership analysis in the translator; plans and directives, deterministic counters, reasons for missed optimisations; a second target | **Hypothesis: translated code is within reach of code written directly, and the same program gives the same results on two targets.** |
 
-Each stage is measured before the next one starts. A stage that does not pass is a reason to stop and revisit the ADRs, not to continue. Stage 0.5 needs no decision about the implementation; stage 1 needs [ADR-0008](adr/0008-implementation-and-back-end.md). Stage 1 is meant to be small: one person directing agents, weeks and not months. Whatever is not needed to measure the pillars waits.
+Each stage is measured before the next one starts, coarsely at first and strictly from stage 2. A stage that does not pass is a reason to stop and revisit the records, not to continue. Each stage is meant to be small: one person directing agents, weeks and not months. Whatever is not needed for the next measurement waits.
 
 ## What the design rests on
 
@@ -112,22 +121,35 @@ Each stage is measured before the next one starts. A stage that does not pass is
 
 No surveyed project combines a derived graph interface, short input with elaborated text, a separate plan layer and inferred effects with pinned tools (annex A §6.2). The pieces exist separately; the integration is the risk.
 
-## Decisions the creator has to make
+## Decisions
 
-Nothing is accepted yet. Each decision says what waits for it and what review proposes, so that work that does not depend on it can go on.
+A record is **accepted** (binding), a **working assumption** (built against, and revisited at the gate of its stage), **proposed**, **open** or **parked**.
 
-| # | Decision | Blocks | Proposed in review |
-|---|---|---|---|
-| 1 | **How the second pillar is counted.** Raw tokens in and out, or cost under a frozen price list with raw tokens reported next to it | The threshold of every gate | On small tasks no language can show a fifth fewer raw tokens: the final file is a few hundred tokens of several thousand, and the reference a new language carries is input on every turn. Price-weighted cost, with parity on small tasks and the saving looked for in large programs |
-| 2 | **The census protocol**: its threshold, whether it can stop the project or only inform it, models, effort settings, budget | Stage 0.5 | Two phases; the rule must first pass Python against the fast language; stop only when TRAMA is clearly dearer ([docs/eval](../docs/eval/README.md)) |
-| 3 | **Which pillar leads, and how the three are traded** when they disagree (a copy to remove costs a turn) | The decision rule of stage 1 | Lead with the third: fast code and fewer programs that run and are wrong, at a cost no higher than the fast language's |
-| 4 | **When the project ends** | Nothing yet | After two reviews of the foundations that are each followed by a failed gate, publish what was learned and stop |
-| 5 | [ADR-0018](adr/0018-one-notation-translated.md): one notation, translated | Stage 1 | Accept; answer the Swift subset as an alternative spelling with the census |
-| 6 | [ADR-0008](adr/0008-implementation-and-back-end.md): the target of translation and the language of the translator | Stage 1 | Rust as target; a two-day comparison for the translator's language |
-| 7 | [ADR-0019](adr/0019-in-place-update-and-static-ownership.md): updating in place, ownership at translation | The grammar after the census; the translator | Accept with the failure rule of its decision 2; spelling by the census |
-| 8 | **The semantics a translator needs**: evaluation order, scope, floats (written in TRAMA-02), and what is still open there: integer `/`, reading an absent key, nominal failure types, deferred inference, a panic inside a law, the tables of `spec/cases` | The evaluator of the census; stage 1 | The nine answers of `docs/review/_records/round-5/J3.md` |
-| 9 | The syntax questions of TRAMA-01 §12: `let`, shadowing, `try`, a required return type, `x.f(a)`, the comment lexeme | The grammar after the census | The census is the evidence; item 17 is closed whatever it shows |
-| 10 | The speed translated code must reach | The rule of stage 1 | Within 1.25 for loops and kernels, 1.5 overall; pipelines over records are at 1.8 today |
-| 11 | ADR-0001 to ADR-0007, and 0010 to 0012, 0014 to 0016 | Stage 2 | — |
-| 12 | The order of the two uses: programs first, scripts over tools when a host exists | Stage 3 | Keep; the host is another project and its records are parked |
-| 13 | The terms under which the conformance corpus is published (ADR-0016 decision 3) | Stage 2 | — |
+### Decided by the creator
+
+| Subject | Decision |
+|---|---|
+| What the language is | The source of truth of a repository, with no engine, translated by a command to a target the developer chooses; specified without reference to any target |
+| The pillars | The three above, read as above: the correction loop leads; the second pillar is two numbers; performance later |
+| Syntax | No language is the model. Each construct takes the best existing spelling, chosen by measurement (rule 4). For a first implementation: `let` and `var`; a return type on every named definition; no `try` marks in stored text; `x.f(a)` is a call |
+| Translation | [ADR-0018](adr/0018-one-notation-translated.md) accepted. Rust is the first target and the language the tools are written in ([ADR-0008](adr/0008-implementation-and-back-end.md)): what fits frontier models best, not what anyone already knows |
+| Updating in place | [ADR-0019](adr/0019-in-place-update-and-static-ownership.md) as a working assumption: `inout`, on the receiver only |
+| Meanings | Integer `/` is an error and division has named functions; reading an absent key panics, with `get_or` and `counts`; failures are inferred tags; a panic inside a law is a third outcome; text is indexed by Unicode scalar values with a fast path for ASCII; `Int` is a checked 64-bit integer |
+| Prelude | Large, about eighty to a hundred and twenty names, in one data file from which the specification, the reference and the tables are generated |
+| Tools | A code-first surface that ships with the language ([ADR-0020](adr/0020-a-code-first-tool-surface.md); the design is open) |
+| Measuring | Loose first, strict later. One frontier model to start (Opus 5.5 at high effort, or Fable 5.2 at normal): today's frontier is next year's floor. Yardsticks: an easy language, a hard one, the two most popular others, and C for speed; start with Python and Rust. Problems come from outside the project. First measurements do not stop the project for failing to show a saving on small tasks |
+| Stopping | Three months without a favourable measurement on some pillar, or two reviews of the foundations each followed by a failed gate. A fallback in which the model writes another language and TRAMA is a layer over it is rejected |
+| Records | ADR-0001 to ADR-0007 are working assumptions; ADR-0003 is to be revised for the return type and the `try` marks. Three statuses, as above |
+| Way of working | A Rust workspace; the checks in continuous integration; sessions push to branches and `main` changes by pull request; Apache-2.0, for the corpus too |
+| Scope | The host for tools stays a separate project. A short study of the cost of reading runs now; building for it comes with stage 2 |
+
+### Still open
+
+| # | What | Needed for |
+|---|---|---|
+| 1 | The design of the code-first surface ([ADR-0020](adr/0020-a-code-first-tool-surface.md)), after a short study of prior work | Stage 1 |
+| 2 | How a program uses a target's ecosystem ([ADR-0021](adr/0021-using-a-targets-ecosystem.md)); modules, the build command, how a failure at run time is reported in TRAMA's terms | Stage 2 |
+| 3 | The spelling of each construct, by the method of rule 4; the comment lexeme, by counting | The grammar after the first measurements |
+| 4 | The rest of the semantics a checker needs: inference of an empty collection typed by a later use; the tables of `spec/cases` | Stage 1 |
+| 5 | The ceiling of what reading less can save, from public agent trajectories | How much of the work goes to the tool surface |
+| 6 | ADR-0010 to ADR-0012 and ADR-0014 to ADR-0016 | Stage 2 and later |

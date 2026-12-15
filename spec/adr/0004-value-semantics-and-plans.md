@@ -1,6 +1,6 @@
 # ADR-0004 — Value semantics, and plans that cannot change a result
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §1, §2, §4 and §8; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5.
+Date: 2026-12-13 · Status: working assumption · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §1, §2, §4 and §8; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5.
 
 **Under review.** [ADR-0019](0019-in-place-update-and-static-ownership.md) proposes to replace counted references by ownership decided at translation and to add parameters that are updated in place, after measurements in round 4 of review. Plans are stage 4 of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md).
 

@@ -1,6 +1,6 @@
 # ADR-0007 — A fixed, stateless MCP surface of four tools
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1, §3 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5, §3.3, §4.1 and §6.1; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §5 and §6.
+Date: 2026-12-13 · Status: working assumption · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1, §3 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5, §3.3, §4.1 and §6.1; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §5 and §6.
 
 ## Context
 

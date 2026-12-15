@@ -4,33 +4,35 @@ This file is the entry point for any agent or person who opens the repository. I
 
 ## What this is
 
-A typed language whose programs are written by AI agents and reviewed by people, translated to an existing fast language. It is a language: no host, no platform, no agent framework.
+A typed language for programs that AI agents write and people review. It lives in a repository as the source of truth and has no engine of its own: a command turns it into compiled, working code in an existing language that the developer chooses. Rust is the first target; the language is specified without reference to any. It is a language: no host, no platform, no agent framework.
 
-It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md)): a model reaches a solution in less of its own time writing TRAMA than writing an existing language (thinking and writing; translating and compiling do not count); significantly fewer tokens, in and out; and the code that results is fast and of a high standard.
+It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md)): less of the model's own time to a solution (thinking and writing; translating and compiling do not count); significantly fewer tokens, in and out; code that is fast and of a high standard.
+
+**What leads is the cost of the correction loop.** The gain is in the input: the least that is precise and readable, failures that are fast and cheap, answers built for a model, a text that is cheap to read. Performance comes later.
 
 ## Where it stands
 
-- **Stage 0, specification. Nothing executes TRAMA yet.** There is a grammar with a parser that checks every example, semantics, proposed decisions, research with sources, and five rounds of blind review.
-- **Accepted by the creator: nothing yet.** Every record is `proposed`, `open` or `parked`.
-- **The thesis is unproven, and what has been measured is against the second pillar on small tasks.** Models already write Rust well and cheaply there; TRAMA's text is shorter than Rust on programs with pipelines and laws and longer on arithmetic at the edges. This is known. Do not soften it and do not argue it away: measure.
-- **Next: stage 0.5, the census** ([docs/eval](docs/eval/README.md), [docs/eval/census](docs/eval/census/README.md)).
+- **Stage 0, specification. Nothing executes TRAMA yet.** There is a grammar with a parser that checks every example, semantics, records of decisions, research with sources, and five rounds of blind review.
+- **The creator has decided the foundations**: [TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md). Each record is accepted, a working assumption, proposed, open or parked.
+- **The syntax of today is a starting point.** No language is its model: the spelling of each construct is to be chosen among those of existing languages, by measurement.
+- **The thesis is unproven.** On small tasks nothing measured so far shows a saving, and none is expected there; the claim is about the loop and about work inside a repository. Do not soften this and do not argue it away: measure, coarsely first.
+- **Next: stage 0.5, first measurements, and stage 1, the loop** ([TRAMA-00, "Stages"](spec/TRAMA-00-Principles-and-Scope.md); [docs/eval](docs/eval/README.md)).
 
 ## What success, failure and stopping mean
 
 | | Rule | Where |
 |---|---|---|
-| The goal | The pillars are met against a fast language written by the same model, for two of three vendors | docs/eval, "The decision rule" |
-| Keep going | Tokens not above the baseline and success within 5 points | same |
-| Stop | 1.3 times the tokens, or 10 points lower; or a second result between the two. Stopping means reviewing the foundations, not giving up | same |
-| The numbers | Several thresholds are proposals that wait for the creator | TRAMA-00, "Decisions" |
+| Now | Coarse tests with one frontier model, always against the same tasks in Python and Rust; only differences above a quarter are acted on; the expectation is written before each run | docs/eval, "How measuring starts" |
+| From stage 2 | The strict plan: a real application in TRAMA, Python and Rust; the decision rule and its thresholds are proposals until then | docs/eval |
+| Stop | Three months without a favourable measurement on some pillar, or two reviews of the foundations each followed by a failed gate. Stopping means reviewing the foundations | TRAMA-00, "Decisions" |
 
 ## What needs the creator
 
-The table of [TRAMA-00, "Decisions the creator has to make"](spec/TRAMA-00-Principles-and-Scope.md) lists thirteen decisions, what each blocks and what review proposes. Ask before changing an ADR, a pillar, a threshold, the grammar (frozen until the census has run; TRAMA-01 §12 lists the gaps, do not fix them one by one), or the census protocol after its first run.
+[TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md) lists what he has decided and the six things still open. Ask before changing a pillar, a decision, an accepted record or a threshold. The grammar changes only by the method of rule 4 (a spelling chosen by measurement) and never one gap at a time.
 
 ## What you may do without asking
 
-- Build what the census needs under `tools/` and `docs/eval/census/`: a parser that builds a tree, the pass over names, the evaluator that judges census answers, the table of cases, the runner, the analysis script.
+- Build what stages 0.5 and 1 need: the parser, the pass over names, the checker, the table of cases, the runner of the coarse tests.
 - Fix a contradiction between two documents when one of them is plainly stale; say which in the commit.
 - Research, with sources fetched and tagged as the annexes do.
 - Add to [docs/review/IDEAS.md](docs/review/IDEAS.md) or change a status there. Never delete a line.
@@ -38,15 +40,15 @@ The table of [TRAMA-00, "Decisions the creator has to make"](spec/TRAMA-00-Princ
 ## Do next
 
 1. Run the checks below. All pass today.
-2. Read [docs/eval/census/README.md](docs/eval/census/README.md): what exists (a pilot kit from review) and the seven things that do not.
-3. Go through [docs/before-implementation.md](docs/before-implementation.md) with the creator: the agenda of what has to be settled before an implementation plan is written. The census cannot be run without decisions 1 and 2 of TRAMA-00; the evaluator cannot be finished without 8.
-4. Meanwhile, build the tree-building parser and the names pass with tests, starting from the prototype in the kit.
+2. Read [docs/before-implementation.md](docs/before-implementation.md): what was settled with the creator and what an implementation plan still needs.
+3. Write the implementation plan for stages 0.5 and 1 with the creator, from the stage table of TRAMA-00.
+4. Work that waits for nothing: the Rust workspace with a parser that builds a tree and the pass over names, tested against `tools/check_examples.py`; the prelude as one data file; continuous integration for the checks; the two short studies (prior work for the tool surface, [ADR-0020](spec/adr/0020-a-code-first-tool-surface.md); the ceiling of what reading less can save).
 
 ## Rules
 
 - **The specification comes first.** A change to grammar, semantics or tools starts in `spec/`; if it changes a decision, in an ADR. A change of grammar changes TRAMA-01, `tools/check_examples.py` and the examples together.
 - **Every example parses.** Blocks tagged `trama` and every `.trama` file go through `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. `spec/examples` is canonical text.
-- **Proposed records are not written into the v0.1 texts.** ADR-0009 to ADR-0019 each list the changes they would make; TRAMA-01 to TRAMA-03, the tool definitions and the skill wait for acceptance.
+- **The v0.1 texts lag the decisions.** TRAMA-01 to TRAMA-03, the tool definitions and the skill still describe the starting point; the decisions of TRAMA-00 and the accepted records win where they differ, and the texts are brought up to date as each stage needs them.
 - **Evidence is tagged.** VERIFIED (source fetched, URL given), MEASURED (by a script in `tools/`) or INFERRED. A number from a paper is read at its source before it enters an ADR. A count of tokens names its tokenizer.
 - **Other people's work is credited**: in the annex that uses it and in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) when a decision rests on it. Paraphrase; one short quotation per source at most.
 - **Safety is a floor**: no ambient effects, every effect visible in a type, bounded execution, the same result from the same inputs.
@@ -73,7 +75,8 @@ Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` 
 | Write or read TRAMA | the skill `trama-syntax` (`.agents/skills`) |
 | Work on the census or the evaluation | [docs/eval/README.md](docs/eval/README.md) |
 | Touch the grammar, the names pass or the evaluator | TRAMA-01; TRAMA-02 §1 to §4; `spec/cases` |
-| Build stage 1 | ADR-0018, ADR-0008, ADR-0019 |
+| Build stage 1 | ADR-0018, ADR-0008, ADR-0019, ADR-0020 |
+| Choose a spelling | TRAMA-00 rule 4; `docs/research/data/tokens/SPELLINGS.md`; TRAMA-01 §12 |
 | Understand why something was proposed | its ADR, then the annex sections it names |
 | See what review found and every idea it produced | [docs/review](docs/review/README.md) |
 | Not needed before stage 2 | TRAMA-03, TRAMA-04, ADR-0009 to ADR-0017, most annexes |

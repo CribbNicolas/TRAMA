@@ -1,6 +1,6 @@
 # ADR-0006 — Laws are part of the program
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §5 and §8.4; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §3.3 and §6.1.
+Date: 2026-12-13 · Status: working assumption · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §5 and §8.4; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §3.3 and §6.1.
 
 ## Context
 

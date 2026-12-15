@@ -1,6 +1,6 @@
 # ADR-0018 — One notation, translated, and measured against the languages it replaces
 
-Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the three pillars of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md); [docs/eval](../../docs/eval/README.md); annex [D](../../docs/research/annexes/D-NERD-and-token-measurements.md) §5; annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md); annex [I](../../docs/research/annexes/I-What-models-improve-at-and-what-they-do-not.md) §3.
+Date: 2026-12-14 · Status: accepted · Decider: the creator · Based on: the three pillars of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md); [docs/eval](../../docs/eval/README.md); annex [D](../../docs/research/annexes/D-NERD-and-token-measurements.md) §5; annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md); annex [I](../../docs/research/annexes/I-What-models-improve-at-and-what-they-do-not.md) §3.
 
 ## Context
 
@@ -12,7 +12,7 @@ Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the th
 
 ## Decision
 
-1. **TRAMA is one notation with one semantics.** There is no second surface and no dialect of another language.
+1. **TRAMA is one notation with one semantics.** There is no second surface and no dialect of another language. It is specified without reference to any language it is translated to: a target is an output that the developer chooses, and Rust is the first.
 2. **The first implementation is a translator.** A parser, name resolution, a type and effect checker, and the emission of source in one existing language whose compiler produces fast code. No evaluator, virtual machine or back end of TRAMA's own is built until a measurement asks for one.
 3. **The target is chosen by fit**, and the choice is the creator's ([ADR-0008](0008-implementation-and-back-end.md)): how closely its meanings match TRAMA's (checked integers, values without aliasing, sum types, failures in types), how fast its output is, how far its toolchain reaches. A spike that translates the canonical examples to each candidate decides, not familiarity.
 4. **Translation is where the thinking the model does not do is done**: which copies are real, what is updated in place, how a failure travels, where an overflow check can be dropped. The model never reads or edits translated code, and an error of the target's compiler is a bug of the translator, never a message to the model.
@@ -61,7 +61,7 @@ Read by a reviewer at each language's documentation and release notes (sources a
 
 - **In none of nine languages read**: properties whose inputs are generated from the types of the parameters, and saved text in which a formatter writes what was inferred. Values updated in place together with inferred effects: in none.
 - **What stage 1 tests, Swift already has**, in a spelling models know. On six small programs a reviewer counted TRAMA at 0.65 of Swift in tokens, and at 0.90 once the pipeline over records and the property test were left out: the difference was the library and `law`, not the notation.
-- So Swift belongs among the baselines, and a checked subset of Swift is the alternative spelling this record has to answer. It differs from the Python subset rejected above: where TRAMA's meanings and Swift's agree, a subset differs from the full language only by what it refuses.
+- The creator has decided that no language is the model for the syntax: Swift's spellings are candidates for each construct like those of any other language, chosen by measurement (TRAMA-00, rule 4), and a fallback in which the model writes another language is rejected.
 - Agents have built systems of 1,000 to 10,000 lines in a language as new as MoonBit, the best model completing 19 of 22 (reported by the same reviewer from arXiv 2602.09447). Being new is a cost, and not a wall.
 
 ## Prior work, and what is added here

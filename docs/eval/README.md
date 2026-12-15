@@ -1,6 +1,6 @@
 # Evaluating TRAMA
 
-Status: **proposed plan**. Nothing here is implemented. It follows the pillars and the stages of [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md), [ADR-0018](../../spec/adr/0018-one-notation-translated.md), and the measurement advice of annexes [A](../research/annexes/A-Languages-for-agents.md) §3.3 and [C](../research/annexes/C-Performance-without-low-level-authoring.md) §6.
+Status: the way measuring starts is decided by the creator; the strict plan is **proposed**. Nothing here is implemented. It follows the pillars and the stages of [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md), [ADR-0018](../../spec/adr/0018-one-notation-translated.md), and the measurement advice of annexes [A](../research/annexes/A-Languages-for-agents.md) §3.3 and [C](../research/annexes/C-Performance-without-low-level-authoring.md) §6.
 
 ## The question
 
@@ -9,6 +9,26 @@ The three pillars, as measurements. When a model writes TRAMA and not an existin
 1. does it reach a correct program in **less of its own time**, thinking and writing;
 2. does the whole task take **significantly fewer tokens**, input and output;
 3. is the program that results **fast and of a high standard**?
+
+## How measuring starts: loose, then strict
+
+Decided by the creator. While the language is being shaped, iterating on it answers more than analysis does, so the first tests are coarse and cheap; the strict plan further down is for when there is a considerable implementation.
+
+**The coarse tests**
+
+- **One frontier model**: Opus 5.5 at high effort, or Fable 5.2 at normal. Today's frontier is next year's floor. More models and effort levels come when results are favourable; a second vendor comes before anything is called universal.
+- **Yardsticks.** Every figure is a ratio against the same tasks in another language, never a number alone. The set to grow into: a language that is easy to write, a hard one, the two most popular that are neither, and C as the reference for speed on a few kernels written by hand. Start with Python and Rust.
+- **A dozen or so tasks**, taken from outside the project, kept fixed from one version of the language to the next so that versions can be compared, with a second set held back so that the language is not shaped to the first.
+- **The expectation is written before each run.**
+- **Only large differences are acted on**: more than a quarter. At this size anything smaller is noise.
+- **What is looked at**, in the order of what leads: how many iterations to a correct program; what each iteration adds to the context (the size of the answers of the tools, the code read again); tokens generated; and, from stage 2, tokens read per change inside a repository.
+- **A first measurement does not stop the project** for failing to show a saving on small tasks: that is where none is expected. It can show that something is clearly wrong.
+
+**Spellings.** The syntax is chosen construct by construct among the ways existing languages write it (TRAMA-00, rule 4). For each construct: the candidate spellings are counted in tokens ([`SPELLINGS.md`](../research/data/tokens/SPELLINGS.md) is a first table); a model writes and reads small programs in each; and a spelling that can silently mean something else is out whatever it costs. Token counts use the provider's own count wherever a decision rests on them.
+
+**A study with nothing built**: on public trajectories of agents, how much of what was read was never needed for the change. It gives the ceiling of what reading less can save, and so how much of the work belongs to the tool surface ([ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md)).
+
+**The strict phase** begins at stage 2, with a real application written in TRAMA, in Python and in Rust. Everything below this section describes it: the census in two phases, the arms, the decision rule. Its thresholds are proposals until then.
 
 ## What the evidence predicts, written before any run
 

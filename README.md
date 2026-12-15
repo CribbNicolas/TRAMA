@@ -1,10 +1,10 @@
 # TRAMA
 
-A typed language, and its toolchain, for programs that AI agents write and people review.
+A typed language for programs that AI agents write and people review. It lives in a repository as the source of truth and has no engine of its own: a command turns it into compiled, working code in an existing language that the developer chooses. Rust is the first.
 
-It is judged against three pillars: a model reaches a solution in less of its own time writing TRAMA than writing an existing language (thinking and writing; translating and compiling do not count), with significantly fewer tokens in and out, and the code that results is fast and of a high standard. Nothing measured so far shows that it does; the first thing built is the test that can.
+It is judged against three pillars: a model reaches a solution in less of its own time writing TRAMA than writing an existing language (thinking and writing; translating and compiling do not count), with significantly fewer tokens in and out, and the code that results is fast and of a high standard. What leads is the cost of the correction loop: the least input that is precise and readable, failures that are fast and cheap, answers built for a model. Nothing measured so far shows that the pillars are met; the first things built are the ones that can show it.
 
-**Status: stage 0, specification.** Nothing is implemented. Every decision is recorded as an ADR in state *proposed* or *open*, waiting for the creator to accept, reject or change it. What exists today is a grammar that parses its own examples, the semantics, the MCP surface, the research behind them, and token measurements that anyone can run again.
+**Status: stage 0, specification.** Nothing is implemented. The creator has decided what the language is, how the pillars are read, the first target and how work proceeds ([TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md)); each record says whether it is *accepted*, a *working assumption*, *proposed*, *open* or *parked*. What exists today is a grammar that parses its own examples, the semantics, the research behind them and five rounds of blind review. The syntax shown below is the starting point: the spelling of each construct is still to be chosen by measurement among those of existing languages.
 
 ## The idea in one example
 
@@ -59,16 +59,16 @@ Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-S
 
 | ADR | Decision | Status |
 |---|---|---|
-| [0001](spec/adr/0001-canonical-text-and-derived-graph.md) | Canonical text in Git is the source of truth; agents work on a derived graph | proposed |
-| [0002](spec/adr/0002-familiar-single-pass-syntax.md) | Familiar ASCII syntax that parses in one pass | proposed |
-| [0003](spec/adr/0003-short-input-elaborated-canonical-text.md) | Short input; the formatter writes what the compiler derived | proposed |
-| [0004](spec/adr/0004-value-semantics-and-plans.md) | Value semantics, and plans that cannot change a result | proposed |
-| [0005](spec/adr/0005-inferred-effects-and-pinned-tools.md) | Inferred effects, failure as an effect, external tools pinned by interface | proposed |
-| [0006](spec/adr/0006-laws-as-part-of-the-program.md) | Laws are part of the program | proposed |
-| [0007](spec/adr/0007-fixed-stateless-mcp-surface.md) | A fixed, stateless MCP surface of four tools | proposed |
-| [0008](spec/adr/0008-implementation-and-back-end.md) | Implementation language and back end | **open** |
+| [0001](spec/adr/0001-canonical-text-and-derived-graph.md) | Canonical text in Git is the source of truth; agents work on a derived graph | working assumption |
+| [0002](spec/adr/0002-familiar-single-pass-syntax.md) | Familiar ASCII syntax that parses in one pass | working assumption |
+| [0003](spec/adr/0003-short-input-elaborated-canonical-text.md) | Short input; the formatter writes what the compiler derived | working assumption |
+| [0004](spec/adr/0004-value-semantics-and-plans.md) | Value semantics, and plans that cannot change a result | working assumption |
+| [0005](spec/adr/0005-inferred-effects-and-pinned-tools.md) | Inferred effects, failure as an effect, external tools pinned by interface | working assumption |
+| [0006](spec/adr/0006-laws-as-part-of-the-program.md) | Laws are part of the program | working assumption |
+| [0007](spec/adr/0007-fixed-stateless-mcp-surface.md) | A fixed, stateless MCP surface of four tools | working assumption |
+| [0008](spec/adr/0008-implementation-and-back-end.md) | The target of translation and the language of the tools: Rust first | accepted in part |
 
-Later research and review produced eleven more proposals. They extend the first eight, and ADR-0018 changes what is built first; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
+Later research, review and the creator's decisions produced thirteen more records. They extend the first eight, and ADR-0018 changes what is built first; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
 
 | ADR | Proposal | Status |
 |---|---|---|
@@ -81,8 +81,10 @@ Later research and review produced eleven more proposals. They extend the first 
 | [0015](spec/adr/0015-a-reader-fitted-to-its-authors.md) | An error census, accepted spellings and tokenizer-neutral lexemes | proposed |
 | [0016](spec/adr/0016-other-languages-and-a-public-corpus.md) | A public corpus, one artifact for other languages, imports by checked translation | proposed |
 | [0017](spec/adr/0017-the-catalogue.md) | The catalogue of external tools: defaults that fail closed, a narrower pin, observed output types | parked |
-| [0018](spec/adr/0018-one-notation-translated.md) | One notation, translated to an existing fast language, and measured against a model writing real languages | proposed |
-| [0019](spec/adr/0019-in-place-update-and-static-ownership.md) | Parameters updated in place; ownership decided at translation; every remaining copy reported | proposed |
+| [0018](spec/adr/0018-one-notation-translated.md) | One notation, with no engine, translated to a target the developer chooses; Rust first | accepted |
+| [0019](spec/adr/0019-in-place-update-and-static-ownership.md) | Parameters updated in place; ownership decided at translation; every remaining copy reported | working assumption |
+| [0020](spec/adr/0020-a-code-first-tool-surface.md) | A code-first surface for finding, reading and changing a program | accepted in direction; design open |
+| [0021](spec/adr/0021-using-a-targets-ecosystem.md) | Using a target's ecosystem; modules and the build | **open** |
 
 ## Structure
 

@@ -1,6 +1,6 @@
 # ADR-0019 — Updating in place, and ownership decided at translation
 
-Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the pillars of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md); [ADR-0004](0004-value-semantics-and-plans.md); annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §1; the reviews of round 4 (`docs/review/_records/round-4`: sixteen tasks written three times; four examples translated by hand to Rust and C).
+Date: 2026-12-14 · Status: working assumption · Decider: the creator · Based on: the pillars of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md); [ADR-0004](0004-value-semantics-and-plans.md); annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §1; the reviews of round 4 (`docs/review/_records/round-4`: sixteen tasks written three times; four examples translated by hand to Rust and C).
 
 ## Context
 
@@ -22,7 +22,7 @@ Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the pi
 
 **Open in this record**
 
-- **The spelling.** `var` on a parameter means an owned copy in at least one language models may know, the opposite of what is meant here; `inout`, with a `&` that the formatter writes at the argument, is the spelling of the two languages that have exactly this meaning. The census measures both.
+- **The spelling is `inout`, on the receiver only**, as the creator settled it: `var` on a parameter means an owned copy in at least one language models may know, the opposite of what is meant here.
 - **A loop that updates each element**, `for var x in xs { … }`, which models write by habit.
 - The full rules, a table of cases and the programs that test them were written in review: `docs/review/_records/round-5/work/J3/adr-0019-rules.md`.
 

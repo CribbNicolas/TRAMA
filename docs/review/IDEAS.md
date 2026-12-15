@@ -15,11 +15,13 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Choose by fit, never by habit or convenience | C | applied: review brief; ADR-0008 |
 | Stopping means reviewing the foundations; no complexity ahead of results | C | applied: docs/eval, TRAMA-00 |
 | TRAMA must stand without the creator's earlier language | C | applied |
-| What leads is the cost of the correction loop: failures that are fast and cheap, error output built for the model, little to read between iterations; performance later | C | direction given: docs/before-implementation.md |
-| A code-first tool surface that ships with the language: the model writes a short piece of code to find, read and change definitions, in place of reading files | C | candidate; nearest written forms are TRAMA-03 and the contract card |
+| What leads is the cost of the correction loop: failures that are fast and cheap, error output built for the model, little to read between iterations; performance later | C | applied: TRAMA-00 |
+| A code-first tool surface that ships with the language: the model writes a short piece of code to find, read and change definitions, in place of reading files | C | accepted in direction: ADR-0020; the design is open |
 | Single-letter keywords `L`, `V`, `C` for `let`, `var`, `const` | C | measured: no saving in three tokenizers; `let` and `var` for the first implementation |
-| Several yardsticks: an easy language, a hard one, the two most popular others, C for speed; start with two | C | settled: docs/before-implementation.md |
-| One frontier model first, since today's frontier is next year's floor; coarse tests before extensive ones | C | settled: docs/before-implementation.md |
+| Several yardsticks: an easy language, a hard one, the two most popular others, C for speed; start with two | C | applied: docs/eval |
+| One frontier model first, since today's frontier is next year's floor; coarse tests before extensive ones | C | applied: TRAMA-00, docs/eval |
+| The language is the source of truth of a repository, with no engine, translated by a command to a target the developer chooses; not tied to Rust | C | applied: TRAMA-00, ADR-0018 |
+| No language is the model for the syntax: a merge of the best spelling of each construct across all languages, for the cheapest input | C | applied as a method: TRAMA-00 rule 4, docs/eval; first table in SPELLINGS.md; the choices are still to make |
 
 ## 2. Syntax
 
@@ -207,7 +209,7 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Bit operations and wrapping arithmetic as prelude functions; publish the share of performance tasks the language cannot express | R4-DA | open: TRAMA-01 §12 item 24 |
 | Name the hypothesis each stage tests; the baseline of stage 2 is Rust with property tests, mutants, lints and a formatter | R4-DA | applied: TRAMA-00, stages |
 | A first translator that copies everywhere or uses copy on write, before any copy removal | R4-DA, R4-J4 | applied: docs/eval, stage 1 |
-| TRAMA as a contract layer over Rust: the model writes Rust, and the tool derives effects and failure types from the call graph, prints the elaborated signature, runs laws by hash and reports changes of behaviour | R4-DA | candidate: the fallback if the census says stop |
+| TRAMA as a contract layer over Rust: the model writes Rust, and the tool derives effects and failure types from the call graph, prints the elaborated signature, runs laws by hash and reports changes of behaviour | R4-DA | not taken: rejected by the creator, since the language must not be a layer over one target |
 | For plans, the baseline is a columnar query engine that already chooses layout and parallelism | R4-DA | candidate, for stage 4 |
 | An ablation of derivation: run TRAMA with canonical text required as input, to see whether derived types, rows and marks save anything | R4-DA | candidate |
 | Rust's spelling wherever meanings coincide | R4-DA | candidate, for the census to weigh with TRAMA-01 §12 |

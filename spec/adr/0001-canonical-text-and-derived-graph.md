@@ -1,6 +1,6 @@
 # ADR-0001 — Canonical text in Git is the source of truth; agents work on a derived graph
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1, §4 and §6.1.
+Date: 2026-12-13 · Status: working assumption · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1, §4 and §6.1.
 
 ## Context
 

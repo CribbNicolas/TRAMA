@@ -1,0 +1,43 @@
+# ADR-0020 — A code-first tool surface
+
+Date: 2026-12-14 · Status: accepted in direction by the creator; the design is open · Decider: the creator · Based on: the pillars of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md) as the creator reads them; [TRAMA-03](../TRAMA-03-MCP-Surface.md); annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1 and §2; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md); the reviews of rounds 3 and 5 (`docs/review/_records`).
+
+## Context
+
+- **The gain is in the input.** What leads the project is the cost of the correction loop: what is added to an agent's context at each iteration, and how many iterations there are. In a repository most of what an agent spends is spent reading (a reviewer's reading of a study of trajectories, not yet read at source here).
+- **Reading files to learn where to write is the expensive way.** An agent that opens files receives whole bodies it does not need, again and again.
+- **A round trip costs more than almost anything it fetches**: each turn sends the conversation again (round 3 of review).
+- **Code Modes showed the alternative for external tools**: the model writes a short piece of code against a typed interface, and only the result comes back (annex B §1).
+- **TRAMA-03 already has four tools** for finding, viewing, changing and running definitions. They are fixed calls: a question that needs three of them is three round trips.
+- **A language of its own can make such a surface exact**, which a tool over an existing language cannot promise: names are a closed world, there is no dynamic dispatch, a signature carries effects and failures, and canonical text means that an edit of a definition always applies.
+
+## Decision
+
+1. **The language ships with a surface through which an agent finds, reads and changes a program by writing code, and not by reading files.**
+2. **One tool, and the same thing as a command.** The agent sends a short expression in TRAMA; the program itself is available to that expression as values: definitions, their signatures, who uses them, their laws.
+3. **Answers are built for a model and bounded in size.** Signatures before bodies; what was already shown is answered as unchanged; a diagnostic names what was found, what was expected and the fix; a fix that is certain is applied and reported.
+4. **The unit of change is a definition**, never a region of a file.
+5. **The reference of the language is served through the same surface**, a piece at a time, so that the fixed cost in context is small.
+
+A sketch of the kind of exchange meant, in a notation that is not decided:
+
+```text
+ask:    who calls shop.total, signatures only
+answer: three definitions, one line each, with effects and failures
+ask:    replace the body of shop.total with …; run its laws and those of its callers
+answer: saved; 4 laws pass; shop.receipt changed its row: + clock
+```
+
+## Open
+
+- **The interface itself**: the names and types of what an expression can ask of the program; whether the four tools of TRAMA-03 become functions of it.
+- **What a definition shows so that its body is not opened**: the card raised in review (signature, effects, failures, its laws as written, one filled example, a hash of that interface apart from the hash of the body).
+- **Where the program lives while it is being changed**: the store and the working tree (TRAMA-02 §1).
+- **Prior work to read before designing**: code execution against tool interfaces (annex B), interfaces built for agents and edit formats (annex G), language servers, query languages over code, image-based environments in which code is browsed by definition. None of it has been read for this purpose yet.
+
+## Consequences and risks
+
+- **The benefit shows in a repository, not on a small task**, so it is measured there: tokens read per change.
+- **Such a surface can be built over any language.** What TRAMA adds is exactness; whether that is worth a language is what stage 2 measures.
+- **It is the part that was cut for size in review** and it comes back to the front. It has to stay small: one tool.
+- **The closed world of names still holds for programs.** The values that describe the program exist in a tool session only; a program cannot inspect itself at run time.

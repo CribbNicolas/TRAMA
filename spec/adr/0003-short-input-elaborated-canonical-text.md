@@ -1,6 +1,8 @@
 # ADR-0003 — Short input, elaborated canonical text
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §3.1 and §6.1.
+Date: 2026-12-13 · Status: working assumption · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §3.1 and §6.1.
+
+**To be revised.** The creator has decided that a named definition states its return type and that `try` marks are not kept in stored text. What remains of this record is that the effect row is derived and written by the formatter.
 
 ## Context
 

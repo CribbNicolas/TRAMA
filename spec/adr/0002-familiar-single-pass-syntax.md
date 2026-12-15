@@ -1,6 +1,6 @@
 # ADR-0002 — Familiar syntax that parses in one pass
 
-Date: 2026-12-13 · Status: proposed · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §2 and §3; annex [H](../../docs/research/annexes/H-Static-cost-targets-and-bootstrapping.md) §4; annex [D](../../docs/research/annexes/D-NERD-and-token-measurements.md) §4 and §8.
+Date: 2026-12-13 · Status: working assumption · Decider: the creator · Based on: annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §2 and §3; annex [H](../../docs/research/annexes/H-Static-cost-targets-and-bootstrapping.md) §4; annex [D](../../docs/research/annexes/D-NERD-and-token-measurements.md) §4 and §8.
 
 ## Context
 
@@ -24,7 +24,7 @@ The first idea for TRAMA was a notation that did not have to be readable by peop
 
 `tools/check_examples.py` is that parser, and every example in the repository goes through it.
 
-**Scope.** The grammar is frozen until the census of stage 0.5 has run. The rule that guides every later change is in TRAMA-00: new meaning, known spelling. A construct is spelled the way models already write it, unless that spelling would silently mean something else.
+**Scope.** "Familiar" does not mean "like one language". The creator has decided that the spelling of each construct is the best one that exists in any language, chosen by measurement: that it cannot silently mean something else, how reliably models write and read it, and what it costs in tokens (TRAMA-00, rule 4; a first table in `docs/research/data/tokens/SPELLINGS.md`). The grammar of today is the starting point of that work and is frozen until the first measurements have run.
 
 ## Alternatives rejected
 
