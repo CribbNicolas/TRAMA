@@ -116,6 +116,6 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 
 ## Report
 
-**The creator's question for this task.** The required return type moved TRAMA from 4.9% to 11.7% above untyped Python on six small samples ([annex D](../research/annexes/D-NERD-and-token-measurements.md) §5; TRAMA-01 §12, item 23). It pays for itself if requiring it lowers the attempts until a program parses and its names resolve. This run measures the cost side: how often a first attempt leaves the type out, and what that costs in attempts. The benefit needs the same tasks with the type optional, an arm this task does not run. The report says which side it measured, and what a second arm would take.
+**The required return type.** The report gives, in one sentence, the share of the generated tokens that are return types, with the T1016 refusals of the table above. It is the cost of a decision the creator keeps (TRAMA-01 §12, item 23). Its benefit shows only once a checker compares the type with the body and a reader uses a signature without the body, so this task does not weigh one against the other ([IDEAS](../review/IDEAS.md)).
 
 The second pull request says: the share of first attempts that parse, with the spread between samples; attempts until parsing; the ratio of first-attempt tokens against each yardstick and the reference's input cost; the top of both tables; the check of meaning as right, habitual and other; the items that could not be admitted; the expectation against the result.
