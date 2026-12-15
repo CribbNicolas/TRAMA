@@ -2,6 +2,8 @@
 
 This folder holds a first judgement of each round in [research/claude](../README.md), written by a separate Claude session at the creator's request, before the research moves on to the next round. The reviewer did not take the rounds' conclusions on trust: it reran what could be rerun cheaply, read the cited sources, and searched the repository for each idea before accepting that it is new. It decides nothing; the creator does, through the usual route (TRAMA-00, an ADR, rule 4). It changes nothing outside this folder.
 
+**The next link.** What these judgements advanced is carried into the project by [T-016](../../../docs/tasks/T-016-what-the-research-rounds-change.md): parts A to D place each idea in the task where it takes effect, part F lists the ideas parked for later with when each comes back, and "Not carried, and why" the rest.
+
 ## Criteria
 
 Each idea is judged on four questions, in this order:
