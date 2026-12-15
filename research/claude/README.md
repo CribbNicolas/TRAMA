@@ -74,9 +74,9 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | The card lists laws by name with their state; statements stay under detail `laws` (waits on the ablation, after review) | 12 | candidate |
 | When a card would be no shorter than the definition, the view shows the definition with the card's law lines (reworded after review; compared in bytes) | 12 | candidate |
 | The card ablation runs its laws arm twice, names and verbatim, each against both baselines (the definition, and the definition plus its laws) | 12 | candidate |
-| T-009 reads its result through an interval from the per-task ratios; the control between samples describes noise and stops deciding a third sample | 13 | candidate |
-| `expectation.md` states the range a true ratio would give at the run's size, from simulated cells, before any call | 13 | candidate |
-| When the spread asks for more, add tasks before samples, in T-009 and T-010 | 13 | candidate |
+| T-009 reads its result through an interval from the per-task ratios; the control between samples describes noise and stops deciding a third sample | 13 | decided by the creator: T-009, "Reading the result" |
+| `expectation.md` states the range a true ratio would give at the run's size, from simulated cells, before any call | 13 | decided by the creator: T-009, "The controls" |
+| When the spread asks for more, add tasks before samples, in T-009 and T-010 | 13 | decided by the creator, noting that tasks are scarce: the first run may measure the instrument, and says so (T-009, T-010) |
 | Naming outside methods: a joined path costs twice the tokens of the method name | 3 | open question |
 | A soft size limit per definition | 1 | candidate |
 | Single variant with a payload needs no leading `\|` | 2 | candidate |
