@@ -33,8 +33,8 @@ Checked on `main` at `27b19f3`.
   - `1e5` is `int` then `name` (an exponent needs a fractional part), `1.` is `int` then `op`, and a lone `\r` is whitespace;
   - `/// doc` is discarded like any comment, so the reference keeps no documentation.
 - One place where the reference is wrong against the specification: its `\d` accepts every Unicode digit, so `x = ٣` gives an `int` token, while TRAMA-01 §2 says an integer is `[0-9][0-9_]*`.
-- A character that starts no token is the only lexical error: `unexpected character` with its line and column. A string left open is such an error at its opening quote (`x = "abc` fails at `1:5`).
-- The four checks see `.trama` files and fenced blocks in Markdown: 66 samples. `docs/research/data/census/probes` holds 55 more inputs.
+- Lexical errors. A character that starts no token is `unexpected character` with its line and column; a string left open is such an error at its opening quote (`x = "abc` fails at `1:5`). Since T-012 the reference refuses three more forms, each with its own message ([TRAMA-01](../../spec/TRAMA-01-Grammar.md) §2; [T-016](T-016-what-the-research-rounds-change.md), part A): two adjacent `-` (T1013); a number, float or duration that starts with `0` followed by a digit or `_` (T1014), except after a `.`; and an escape in a string that is not `\" \\ \n \t \r \{ \} \u{…}` with one to six hexadecimal digits naming a Unicode scalar value (T1015). A `law` followed by `->` is refused with a message of its own. `let` is a keyword.
+- The four checks see `.trama` files and fenced blocks in Markdown: 66 samples. `docs/research/data/census/probes` holds 58 more inputs.
 
 ## What to deliver
 
@@ -46,7 +46,7 @@ Checked on `main` at `27b19f3`.
    - `diagnostic`: one type for everything the tools will ever report: level, code (`T` and four digits), span, what was found, what was expected, notes, and an optional fix (a span, the replacement text and an applicability). One function renders it in the shape of TRAMA-03 §4.1. This task fills no fix.
    - `lexer`: text in; tokens and diagnostics out. A token has a kind, a span and `newline_before`. Comments are not tokens but are kept, in order, with their spans and whether each is documentation (`///`): the formatter and the tool surface need them later and the reference throws them away.
 3. **`trama lex`**: for each path given (or `-` for standard input), one line per token, `kind text line:col newline_before`, then the diagnostics. `trama lex --batch` reads one JSON object per line (`{"id": ..., "text": ...}`) and writes one per line with the tokens or the error, so that thousands of inputs cost one process. Exit code 1 if any input had an error.
-4. **`tools/check_lexer.py`**, the fifth check. It collects the 66 samples, the 55 probes and 10,000 mutants of them, runs the reference lexer in process and `trama lex --batch` once, and compares: the same tokens with the same kind, text, line, column and `newline_before`, or the same error at the same line and column. It prints the three counts and exits with 1 on any difference, showing the first twenty.
+4. **`tools/check_lexer.py`**, the fifth check. It collects the 66 samples, the 58 probes and 10,000 mutants of them, runs the reference lexer in process and `trama lex --batch` once, and compares: the same tokens with the same kind, text, line, column and `newline_before`, or the same error at the same line and column. It prints the three counts and exits with 1 on any difference, showing the first twenty.
    - Mutants are made with a fixed seed from the texts of the samples and probes, at the level of characters: delete one, duplicate one, swap two neighbours, insert one drawn from the set of every character that appears in any sample plus `"`, `\`, `@`, `?`, `.`, a digit, a line break, `é` and `٣`.
 5. **The reference corrected in one place**: `TOKEN_RE` and `INT_RE` read ASCII digits only, as TRAMA-01 §2 says. The four existing checks print the same figures afterwards.
 6. **A job `rust` in `.github/workflows/checks.yml`**: `cargo fmt --check`; `cargo clippy --all-targets -- -D warnings`; `cargo test`; `cargo build -p trama_core --target wasm32-unknown-unknown`; `cargo build --release`; `python3 tools/check_lexer.py .`.
@@ -86,7 +86,7 @@ Checked on `main` at `27b19f3`.
 
 ## Done when
 
-- `python3 tools/check_lexer.py .` prints 66 samples, 55 probes and 10,000 mutants compared, 0 different, and takes under ten seconds after the release build exists.
+- `python3 tools/check_lexer.py .` prints 66 samples, 58 probes and 10,000 mutants compared, 0 different, and takes under ten seconds after the release build exists.
 - The four earlier checks print the figures they printed before.
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass; `cargo build -p trama_core --target wasm32-unknown-unknown` succeeds.
 - `cargo tree -p trama_core` shows no dependency.

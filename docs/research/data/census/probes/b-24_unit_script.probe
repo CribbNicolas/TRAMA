@@ -1,4 +1,4 @@
-issues = github.issues("acme/web", Open)
-comments = issues |> map(i => (i, github.comments("acme/web", i.number)))
-busy = comments |> filter((i, cs) => len(cs) > 10) |> map((i, cs) => i.title)
+let issues = github.issues("acme/web", Open)
+let comments = issues |> map(i => (i, github.comments("acme/web", i.number)))
+let busy = comments |> filter((i, cs) => len(cs) > 10) |> map((i, cs) => i.title)
 busy

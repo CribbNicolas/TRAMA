@@ -1,4 +1,4 @@
-fn port_of(text: Str) {
-  config = parse_config(text)?
+fn port_of(text: Str) -> Nat {
+  let config = parse_config(text)?
   port(config)
 }

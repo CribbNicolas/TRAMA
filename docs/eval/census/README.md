@@ -10,7 +10,7 @@ Material for measuring first attempts. The project's first measurements are coar
 |---|---|
 | `kit/PROTOCOL-stage-0.5.md` | The protocol in two phases as its reviewer proposed it. The plan's own section is the current text; where they differ, the plan wins |
 | `kit/prompts.py`, `kit/prompts.json` | 24 prompts with a signature in words and 167 hidden vectors, written before their author had read the grammar |
-| `kit/meaning/` | Twelve "what does this return" items; three have no answer the specification determines |
+| `kit/meaning/` | Twelve "what does this return" items; three have no answer the specification determines. Their programs were given return types and `let` by T-012, because the checks parse them; nothing else in the kit was brought to the decided syntax |
 | `kit/translation-scheme.md` | The written rules used to turn a TRAMA answer into Rust by hand, in the pilot |
 | `kit/analysis.py` | The paired analysis and a simulation of the rule |
 | `kit/run_python.py`, `kit/gen_rust_harness.py`, `kit/count_tokens.mjs` | Runners and counters of the pilot |

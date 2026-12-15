@@ -1,0 +1,4 @@
+fn letter() -> Str {
+  let a = "\x41"
+  a
+}

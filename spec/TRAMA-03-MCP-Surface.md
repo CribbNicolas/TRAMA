@@ -19,11 +19,11 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 
 | Piece | When it loads | Measured size |
 |---|---|---|
-| Definitions of the four tools | At start, or on demand if the client defers tools | 1,265 tokens |
-| Server instructions | At start | 841 tokens, 3,352 characters |
-| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,728 tokens, with the provisional prelude (about 500 of them) |
+| Definitions of the four tools | At start, or on demand if the client defers tools | 1,258 tokens |
+| Server instructions | At start | 894 tokens, 3,523 characters |
+| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,827 tokens, with the provisional prelude (about 500 of them) |
 
-Measured on 2026-12-14 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
+Measured on 2026-12-15 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
 
 Client limits the surface respects (annex B §3.6, Claude Code): instructions and descriptions loaded at start are cut at 4,096 characters; the full name `mcp__trama__<tool>` stays under 128; no `anyOf`, `oneOf` or `allOf` at the root of an input schema; a result warns at 10,000 tokens and is cut at 25,000; a call moves to the background after two minutes.
 
@@ -241,24 +241,29 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | T1001 | Unexpected token |
 | T1011 | Chained comparisons |
 | T1012 | Arithmetic after a pipeline stage without parentheses |
+| T1013 | `--`: two adjacent `-`, which the grammar would read as a double negation or a subtraction joined to the next line; the message names the decrement and SQL's comment, and the fixes `x -= 1` and `-(-x)` |
+| T1014 | A number with a leading `0` followed by a digit or `_`: the message gives its decimal value and, where it differs, the octal one; the fix is the decimal |
+| T1015 | An escape in a string that is not on the list of TRAMA-01 §2, or a `\u{…}` that names no Unicode scalar value; the fix for `\x41` is `\u{41}` |
+| T1016 | A `fn` without a return type; the fix writes the type of the body when the checker can find it |
 | T1020 | A leading `.` outside an argument |
 | T2001 | Ambiguous name; lists the qualified candidates |
 | T2002 | Unknown name; lists the closest names with their signatures |
-| T2004 | An immutable name is bound again |
+| T2004 | An immutable name is bound again: `let` on a visible name, or `=` on a name bound with `let` or on a parameter; the fix makes the first binding a `var` and the second an assignment |
 | T2006 | A binding that is never read |
 | T2007 | The value of a pure expression statement is dropped; the fix binds it |
 | T2008 | A lambda assigns to a variable of the function around it |
 | T2009 | A local binding named like a tool namespace that the same function calls |
 | T2010 | The pin of an external tool no longer matches its interface |
+| T2011 | `=` on a name that was never declared; the fix adds `let` |
 | T3001 | Incompatible types |
 | T3005 | Non-exhaustive `match`; lists the missing cases |
 | T3009 | A leading-dot lambda where a value was expected |
-| T3010 | The written return type differs from the derived one |
+| T3010 | The body does not fit the written return type |
 | T3011 | An empty list or map whose element type nothing determines |
 | T3020 | Typed hole: expected type and candidates. Level `hole` |
 | T4001 | An effect outside the written row |
 | T4002 | An effect denied by the policy |
-| T4004 | `try` on an expression that cannot fail. Level `warning` |
+| T4004 | No longer produced: `try` on input is dropped by the formatter (TRAMA-01 §10). Kept so that the code is never reused |
 | T5001 | A law with effects |
 | T5002 | A law that fails, with the smallest counterexample |
 | T5003 | A vacuous law: `implies` discards nearly every input |

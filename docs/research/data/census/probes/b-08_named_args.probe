@@ -1,2 +1,2 @@
-stale = github.issues(repo: "acme/web", state: Open)
+let stale = github.issues(repo: "acme/web", state: Open)
 len(stale)

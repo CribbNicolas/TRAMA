@@ -34,15 +34,16 @@ After the parser, this is the first pass that knows what a program refers to. It
    - T2001 lists the candidates, qualified;
    - T2002 lists the closest names that are visible there, with their signatures, at most five;
    - two definitions with one qualified name, and a definition named like a prelude name, are errors. If TRAMA-03 §4.2 has no code for them, the row is added in the same pull request;
-   - the diagnostic T-012 adds for assigning to a name never declared, if T-012 is merged.
-3. **Fixes as data**, the first in the project: T2004 (the first binding becomes a variable), T2002 (replace with the closest name) and the missing `let`, each with the span, the replacement text and its level of confidence. Nothing applies a fix in this task.
+   - T2011, which T-012 added: `=` on a name never declared, with the fix that adds `let`.
+3. **Fixes as data**, the first in the project: T2004 (the first binding becomes a variable), T2002 (replace with the closest name) and T2011 (add `let`), each with the span, the replacement text and its level of confidence. Nothing applies a fix in this task.
 4. **A third rendering in `tools/prelude.py`**: `crates/core/src/prelude_table.rs`, generated from the data file and covered by `render --check`.
 5. **`trama names <files>`**: the diagnostics. `--table` prints the resolution, one use per line. `--unknown` prints only the names called that resolve to nothing, one per line with a count, which is what T-010 reads. `--batch` as before.
 6. **A table of cases**: `crates/core/tests/names/`, one small file per sentence of the rules, each starting with a comment that quotes the section it tests and lists the diagnostics expected, by code and position. At least one case that must be accepted and one that must be refused per rule.
 7. **`tools/check_names.py`**, a check for CI, with three parts:
    - the five canonical programs and `spec/cases/cases.trama` resolve with no diagnostic, or each diagnostic is listed in the pull request as a mistake found in an example;
    - **every use is seen**: for each use of a name in the canonical programs, the use is replaced by a name that exists nowhere and the pass must report exactly one T2002, at that span;
-   - **every definition matters**: each definition is removed in turn and the pass must report T2002 at each of its uses and nowhere else.
+   - **every definition matters**: each definition is removed in turn and the pass must report T2002 at each of its uses and nowhere else;
+   - **every sample**: the pass runs over every sample that `tools/check_examples.py` reads, the blocks of the Markdown files included, and prints any T2011. A T2011 there is a binding that T-012 left without `let`, which no earlier check could see (T-012, "Risks"); it is corrected in this pull request.
 8. **Texts**: "Checks" in AGENTS.md and README.md; the status in [the list](README.md).
 
 ## Choices made here, and why
@@ -76,7 +77,7 @@ After the parser, this is the first pass that knows what a program refers to. It
 
 ## Done when
 
-- `python3 tools/check_names.py .` prints, for the canonical programs: 0 diagnostics (or the list explained in the pull request); the number of uses mutated and 0 missed; the number of definitions removed and 0 wrong.
+- `python3 tools/check_names.py .` prints, for the canonical programs: 0 diagnostics (or the list explained in the pull request); the number of uses mutated and 0 missed; the number of definitions removed and 0 wrong; and for every sample, 0 T2011.
 - `cargo test` runs the table of cases; every sentence of TRAMA-02 §2 and of the paragraph "Scope" has a file that quotes it.
 - A text with a name bound twice prints T2004 in the shape of TRAMA-03 §4.1 with its fix line, and the fix's replacement, applied by hand, makes the diagnostic go away.
 - `trama names --unknown` on a text that calls `lenght(xs)` prints `lenght 1`, and the diagnostic suggests `len`.

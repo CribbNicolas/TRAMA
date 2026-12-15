@@ -1,5 +1,5 @@
-fn f(a: Int, b: Int) {
-  total = a
+fn f(a: Int, b: Int) -> Int {
+  let total = a
     - b
   total
 }

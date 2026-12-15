@@ -27,8 +27,8 @@ Every idea that a review round produced, whether or not it was taken, so that no
 
 | Idea | From | Status |
 |---|---|---|
-| `let x = …` for immutable bindings; bare `name = expr` looks like Python and means the opposite | R1-J1 | open: TRAMA-00 pending decision 8; the census measures it |
-| Accept `x.f(a)` as `f(x, a)`; keep `\|>` only if the census shows equal validity | R4-J2 | open: TRAMA-01 §12 item 21 |
+| `let x = …` for immutable bindings; bare `name = expr` looks like Python and means the opposite | R1-J1 | applied: decided by the creator; TRAMA-01 §6 (T-012) |
+| Accept `x.f(a)` as `f(x, a)`; keep `\|>` only if the census shows equal validity | R4-J2 | applied: decided by the creator, `x.f(a)` is the field called or `f(x, a)`; TRAMA-02 §2 (T-012). `\|>` stays until the census |
 | Refutable bindings: `if`/`while Pattern = expr`, and `expr else fallback` on `Option` (22 tokens become 10 in the reviewer's count) | R4-J2 | open: TRAMA-01 §12 item 22 |
 | Several patterns in one arm (`A \| B =>`); `return`, `break`, `continue` as the body of an arm | R2-J1, R4-J2 | open: TRAMA-01 §12 item 16 |
 | A quoted string inside an interpolation; keep bare `{expr}` unless over a tenth of census strings hold literal braces | R2-J1 | open: TRAMA-01 §12 item 16 |
@@ -50,12 +50,12 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Bidirectional inference with variables scoped to one body; literal defaults; no generalisation of local lambdas | R2-J2 | applied: TRAMA-02 §3 |
 | An author's bound has its own spelling (`! only {…}`), so that a text never depends on its previous version | R2-J2 | applied in TRAMA-02; the word is not in the grammar yet |
 | A `..` rest in the row of a parameter; function types carry rows; row inclusion | R2-J2 | applied: TRAMA-02 §4.1 |
-| `catch` over several failure types; a closed list of places for `try` | R2-J2 | applied: TRAMA-02 §4.2 |
+| `catch` over several failure types; a closed list of places for `try` | R2-J2 | applied: TRAMA-02 §4.2; the list of places for `try` went when the creator removed the mark (T-012) |
 | Effect of a function handed on to a function that was itself passed | R3-J1 | applied: TRAMA-02 §4.1 |
 | Function parameters that cannot be stored or returned, as Effekt does, which removes that case | R3-J1 | open: TRAMA-01 §12 item 19 |
 | Failures as inferred open sums: the row holds constructors and a partial `catch` shrinks it (Zig's error sets, Roc's tags, OCaml's polymorphic variants) | R1-J1, R2-J2 | candidate |
 | A form that turns a failure into a value | R1-J1 | open: TRAMA-01 §12 |
-| Require `->` on named definitions: a derived return type frozen as the author's claim only echoes the body | R4-J3 | open: TRAMA-01 §12 item 23; TRAMA-00 pending decision 11 |
+| Require `->` on named definitions: a derived return type frozen as the author's claim only echoes the body | R4-J3 | applied: decided by the creator; TRAMA-01 §4, T1016 (T-012) |
 | Predicates on parameters and fields (`n: Nat where n <= len(xs)`), checked by generated inputs and at run time, written so a solver could discharge them later | R4-J3 | candidate |
 | Numbers: IEEE comparison for operators and a total order only inside `sort`, `min`, `max` and keys, with `is_nan`; `%` on `Nat` only, `rem` and `mod` named for `Int`; specify `round`, conversions and text indexes | R4-J3 | applied for comparison and `is_nan` (TRAMA-02 §3); remainder and the rest open (TRAMA-01 §12 item 24) |
 | State the unstated rules a first attempt hits: `len` on text and maps, the type of `range`, rebinding after a block, empty collections, generic constructors, units of text indexes | R4-J2 | applied: TRAMA-02 §3; the units of text indexes are open there |
@@ -129,7 +129,7 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Asserted, derived and observed parts of stored text, one rule each | R3-J3 | applied: TRAMA-02 §1 |
 | A merge per definition, with derived parts erased and regenerated; the check as the gate | R1-J1, R3-J3 | applied: TRAMA-02 §1 |
 | The graph is a function of one working tree; a definition that does not check is left out with its dependents | R3-J3 | applied |
-| `try` out of stored text, shown on request | R3-J3, R4-J3, R4-J2 | open: TRAMA-01 §12 item 2 |
+| `try` out of stored text, shown on request | R3-J3, R4-J3, R4-J2 | applied: decided by the creator, no mark in stored text; TRAMA-01 §10 (T-012). Showing it on request is not decided |
 | Review routing by consequence: a generated interface file per namespace, so that only a change of signature, a new effect or a weakened law needs a person | R3-J3 | candidate |
 | A typed golden corpus now: program, expected signature or code, expected canonical text | R2-J2 | candidate |
 

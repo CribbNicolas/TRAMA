@@ -1,1 +1,1 @@
-fn f(xs: [(Str, Int)]) = xs |> sort_desc(.1) |> map(.0)
+fn f(xs: [(Str, Int)]) -> [Str] = xs |> sort_desc(.1) |> map(.0)

@@ -1,4 +1,4 @@
-fn factorial(n: Nat) {
+fn factorial(n: Nat) -> Nat {
   var result = 1
   var x = n
   while x > 1 {

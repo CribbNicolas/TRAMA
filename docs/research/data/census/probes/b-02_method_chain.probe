@@ -1,2 +1,2 @@
-fn top(orders: [Order], n: Nat) =
+fn top(orders: [Order], n: Nat) -> [Order] =
   orders.filter(o => o.status == Paid).take(n)

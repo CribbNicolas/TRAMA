@@ -1,1 +1,1 @@
-fn sign(x: Int) = x > 0 ? 1 : 0
+fn sign(x: Int) -> Int = x > 0 ? 1 : 0

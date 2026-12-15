@@ -1,1 +1,1 @@
-fn f(a: Bool, b: Bool) = a and not b
+fn f(a: Bool, b: Bool) -> Bool = a and not b

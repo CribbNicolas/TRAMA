@@ -1,6 +1,6 @@
 // The namespace `shop`: types, a pipeline query, its laws and a plan.
-// Like every file here, this is canonical text: what `trama_put` saves. Return types,
-// effect rows and `try` marks are written by the formatter (ADR-0003).
+// Like every file here, this is canonical text: what `trama_put` saves. Return types are
+// written by the author; effect rows are written by the formatter (ADR-0003).
 
 type shop.Status = Pending | Paid | Refunded(reason: Str)
 type shop.CustomerId = distinct Str
@@ -19,7 +19,7 @@ fn shop.top(orders: [Order], n: Nat) -> [(CustomerId, Money)] =
 law shop.top_is_bounded(orders: [Order], n: Nat) = len(top(orders, n)) <= n
 
 law shop.top_is_sorted(orders: [Order], n: Nat) {
-  totals = top(orders, n) |> map(.1)
+  let totals = top(orders, n) |> map(.1)
   totals == sort_desc(totals, t => t)
 }
 

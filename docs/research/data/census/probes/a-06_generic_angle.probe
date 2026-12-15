@@ -1,1 +1,1 @@
-fn first(xs: List<Int>) = xs[0]
+fn first(xs: List<Int>) -> Int = xs[0]

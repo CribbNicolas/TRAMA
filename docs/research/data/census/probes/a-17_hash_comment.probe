@@ -1,2 +1,2 @@
 # compute
-fn f(x: Int) = x
+fn f(x: Int) -> Int = x

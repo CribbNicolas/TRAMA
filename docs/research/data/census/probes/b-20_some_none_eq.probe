@@ -1,1 +1,1 @@
-fn has_port(c: Map[Str, Str]) = get(c, "port") != None
+fn has_port(c: Map[Str, Str]) -> Bool = get(c, "port") != None

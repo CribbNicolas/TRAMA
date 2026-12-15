@@ -1,1 +1,1 @@
-fn greet(name: Str) = "hello ${name}"
+fn greet(name: Str) -> Str = "hello ${name}"

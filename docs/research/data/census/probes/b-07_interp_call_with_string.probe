@@ -1,2 +1,2 @@
-msg = "{get(config, "port")}"
+let msg = "{get(config, "port")}"
 msg

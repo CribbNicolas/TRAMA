@@ -36,7 +36,7 @@ const groups = [
   ["math4: four arithmetic functions", "samples/math4/", [
     ["NERD, as published", NERD + "math4.nerd"],
     ["TypeScript, as published by NERD (no types, one line each)", NERD + "math4.published.ts"],
-    ["TRAMA, short form", "trama.trama"],
+    ["TRAMA, as written", "trama.trama"],
     ["TRAMA, canonical", "trama.canonical.trama"],
     ["Python", "python.py"],
     ["JavaScript", "javascript.js"],
@@ -47,14 +47,14 @@ const groups = [
   ["calc: dispatch on an operation code, with an error case", "samples/calc/", [
     ["NERD, as published", NERD + "calc.nerd"],
     ["TypeScript, as published by NERD", NERD + "calc.published.ts"],
-    ["TRAMA, short form", "trama.trama"],
+    ["TRAMA, as written", "trama.trama"],
     ["TRAMA, canonical", "trama.canonical.trama"],
     ["Python", "python.py"],
     ["Rust", "rust.rs"],
   ]],
   ["fizzbuzz", "samples/fizzbuzz/", [
     ["NERD, as published", NERD + "fizzbuzz.nerd"],
-    ["TRAMA, short form", "trama.trama"],
+    ["TRAMA, as written", "trama.trama"],
     ["TRAMA, canonical", "trama.canonical.trama"],
     ["Python", "python.py"],
     ["JavaScript", "javascript.js"],
@@ -63,7 +63,7 @@ const groups = [
   ]],
   ["factorial: a loop with two variables", "samples/factorial/", [
     ["NERD, as published", NERD + "factorial.nerd"],
-    ["TRAMA, short form", "trama.trama"],
+    ["TRAMA, as written", "trama.trama"],
     ["TRAMA, canonical", "trama.canonical.trama"],
     ["Python", "python.py"],
     ["JavaScript", "javascript.js"],
@@ -71,14 +71,14 @@ const groups = [
     ["Rust", "rust.rs"],
   ]],
   ["top-customers: filter, group, sum, sort, take", "samples/top-customers/", [
-    ["TRAMA, short form", "trama.trama"],
+    ["TRAMA, as written", "trama.trama"],
     ["TRAMA, canonical", "trama.canonical.trama"],
     ["Python", "python.py"],
     ["TypeScript, typed", "typescript.ts"],
     ["Rust", "rust.rs"],
   ]],
   ["parse-config: text parsing with two failure cases", "samples/parse-config/", [
-    ["TRAMA, short form", "trama.trama"],
+    ["TRAMA, as written", "trama.trama"],
     ["TRAMA, canonical", "trama.canonical.trama"],
     ["Python", "python.py"],
     ["TypeScript, typed", "typescript.ts"],
@@ -128,9 +128,9 @@ for (const [title, dir, variants] of groups) {
 
 // Code travels to a tool inside a JSON string: every line break and every quote is escaped.
 const asArgument = [
-  ["top-customers", "samples/top-customers/", [["TRAMA, short form", "trama.trama"], ["Python", "python.py"], ["TypeScript, typed", "typescript.ts"], ["Rust", "rust.rs"]]],
-  ["parse-config", "samples/parse-config/", [["TRAMA, short form", "trama.trama"], ["Python", "python.py"], ["TypeScript, typed", "typescript.ts"], ["Rust", "rust.rs"]]],
-  ["fizzbuzz", "samples/fizzbuzz/", [["TRAMA, short form", "trama.trama"], ["Python", "python.py"], ["TypeScript, typed", "typescript.ts"], ["Rust", "rust.rs"]]],
+  ["top-customers", "samples/top-customers/", [["TRAMA, as written", "trama.trama"], ["Python", "python.py"], ["TypeScript, typed", "typescript.ts"], ["Rust", "rust.rs"]]],
+  ["parse-config", "samples/parse-config/", [["TRAMA, as written", "trama.trama"], ["Python", "python.py"], ["TypeScript, typed", "typescript.ts"], ["Rust", "rust.rs"]]],
+  ["fizzbuzz", "samples/fizzbuzz/", [["TRAMA, as written", "trama.trama"], ["Python", "python.py"], ["TypeScript, typed", "typescript.ts"], ["Rust", "rust.rs"]]],
 ];
 console.log(`\n### as a tool argument: the same code as plain text and inside a JSON string (${counters.map(([name]) => name).join(" / ")})\n`);
 console.log("| Task | Variant | Lines | Plain text | JSON string | Added, first tokenizer |\n|---|---|---:|---|---|---:|");
@@ -177,7 +177,7 @@ for (const [symbol, word] of pieces) {
 // TRAMA's own vocabulary, each after one space: what a keyword, a type name or a library name costs.
 const triple = (text) => counters.map(([, count]) => count(text)).join("/");
 const vocabulary = [
-  ["keywords", ["fn", "law", "plan", "tool", "var", "if", "else", "match", "for", "in", "while", "break", "continue", "return", "fail", "try", "catch", "with", "implies", "distinct", "true", "false"]],
+  ["keywords", ["fn", "law", "plan", "tool", "let", "var", "if", "else", "match", "for", "in", "while", "break", "continue", "return", "fail", "try", "catch", "with", "implies", "distinct", "true", "false"]],
   ["built-in types", ["Bool", "Int", "Nat", "Float", "Str", "Duration", "Time", "Map", "Set", "Option", "Json", "Some", "None"]],
   ["sized types", ["I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64", "F32", "F64"]],
   ["library names, one word", ["filter", "map", "take", "len", "enumerate", "sum", "sort", "range", "trim", "lines", "get", "has"]],
@@ -194,8 +194,8 @@ for (const [group, items] of vocabulary) {
 // The same construct written in different ways.
 const alternatives = [
   ["a small function", [
-    "fn add(a: Float, b: Float) = a + b",
-    "fn add(a, b: Float) = a + b",
+    "fn add(a: Float, b: Float) -> Float = a + b",
+    "fn add(a, b: Float) -> Float = a + b",
     "fn add a b\nret a plus b",
     "def add(a, b):\n    return a + b",
     "function add(a: number, b: number): number {\n  return a + b;\n}",
@@ -233,7 +233,7 @@ for (const [construct, notations] of alternatives) {
 const proposals = [
   ["an example law, value written by the author", ['law shop.top_example() = top(shop.sample(), 2) == [(CustomerId("ana"), 120.0), (CustomerId("luz"), 80.5)]']],
   ["an example law, value left to the tool", ["law shop.top_example() = top(shop.sample(), 2) == ?"]],
-  ["one read per element, TRAMA", ["cs = issues |> map(i => github.comments(repo, i.number))"]],
+  ["one read per element, TRAMA", ["let cs = issues |> map(i => github.comments(repo, i.number))"]],
   ["one read per element, TypeScript", ["const cs = await Promise.all(issues.map((i) => github.comments({ repo, number: i.number })));"]],
   ["one read per element, Python", ["cs = await asyncio.gather(*(github.comments(repo, i.number) for i in issues))"]],
   ["a rewrite of every call", ['{"op":"rewrite","from":"shop.top(?o, ?n)","to":"shop.top(?o, ?n, Desc)"}']],

@@ -39,7 +39,7 @@ The language is meant for whole programs in a repository first. Short scripts th
 
 TRAMA rests on one claim that can be tested: **a model that writes TRAMA reaches a correct, fast program in less of its own time and with significantly fewer tokens than a model that writes an existing language.** Nothing measured so far shows it, and what has been measured is against it on small tasks:
 
-- In text TRAMA is not shorter than Python: 450 tokens against 429 on six samples (annex D §5), and 1.26 times typed Python on sixteen tasks a reviewer wrote three times, where it was 0.80 times Rust.
+- In text TRAMA is not shorter than Python: 479 tokens against 429 on six samples (annex D §5; 450 on the starting syntax, which left the return type out), and 1.26 times typed Python on sixteen tasks a reviewer wrote three times, where it was 0.80 times Rust.
 - Current models already write Rust well on small tasks: 96% to 98% solved, for 1.16 to 1.36 times the output tokens of Python (annex A §3.3).
 - A language no model has seen starts behind (annex H §4.3).
 
@@ -93,7 +93,7 @@ When two priorities clash the lower number wins, and the decision is recorded in
 |---|---|
 | Grammar, parser, formatter, canonical text | Where a graph lives and who may write to it |
 | Graph, hashing, resolution, transactions | Catalogue of external tools: curation, namespaces, effect scopes, pins |
-| Types, effect inference, `try` marks | Policy for each effect scope: allowed, ask, denied |
+| Types, effect inference | Policy for each effect scope: allowed, ask, denied |
 | Laws: generation, shrinking, cache | The approval dialogue with the person |
 | Plans: legality checks, differential oracle | Budgets: steps, time, output |
 | Reference executor, later native back ends | Providers of each effect: clock, randomness, tool calls |
@@ -121,7 +121,7 @@ Each stage is measured before the next one starts, coarsely at first and strictl
 - Every system that promises a result-preserving schedule gets there by restricting what a program can observe (annex C §2.4). TRAMA states the promise by class and says which level applied.
 - In the studies found, a condensed profile helped a model more than a bare timing, and the compiler's reason for a missed vectorisation turned failed attempts into successful ones (annex C §6).
 
-No surveyed project combines a derived graph interface, short input with elaborated text, a separate plan layer and inferred effects with pinned tools (annex A §6.2). The pieces exist separately; the integration is the risk.
+No surveyed project combines a derived graph interface, a derived effect row written into the text, a separate plan layer and inferred effects with pinned tools (annex A §6.2). The pieces exist separately; the integration is the risk.
 
 ## Decisions
 
@@ -133,7 +133,7 @@ A record is **accepted** (binding), a **working assumption** (built against, and
 |---|---|
 | What the language is | The source of truth of a repository, with no engine, translated by a command to a target the developer chooses; specified without reference to any target |
 | The pillars | The three above, read as above: the correction loop leads; the second pillar is two numbers; performance later |
-| Syntax | No language is the model. Each construct takes the best existing spelling, chosen by measurement (rule 4). For a first implementation: `let` and `var`; a return type on every named definition; no `try` marks in stored text; `x.f(a)` is a call |
+| Syntax | No language is the model. Each construct takes the best existing spelling, chosen by measurement (rule 4). For a first implementation, entered in one change ([T-012](../docs/tasks/T-012-the-decided-syntax.md)): `let` before every new name a statement introduces, unpacking included, and `var` for a variable, with `=` on a name never declared an error whose fix adds `let`; `fn` requires `->`, a function that returns nothing writes `-> ()`, and a `law` has none; no `try` in stored text, and a `try` written on input is accepted, means nothing and is dropped by the formatter until the census says whether to refuse it; `x.f(a)` is the field `f`, called, if the type of `x` has one, and otherwise `f(x, a)`, and it does not update `x`; three forms that read silently as something else are errors (`--`, an integer with a leading zero, an escape not on the list, which gains `\r`) |
 | Translation | [ADR-0018](adr/0018-one-notation-translated.md) accepted. Rust is the first target and the language the tools are written in ([ADR-0008](adr/0008-implementation-and-back-end.md)): what fits frontier models best, not what anyone already knows |
 | Updating in place | [ADR-0019](adr/0019-in-place-update-and-static-ownership.md) as a working assumption: `inout`, on the receiver only |
 | Meanings | Integer `/` is an error and division has named functions; reading an absent key panics, with `get_or` and `counts`; failures are inferred tags; a panic inside a law is a third outcome; text is indexed by Unicode scalar values with a fast path for ASCII; `Int` is a checked 64-bit integer |
@@ -141,7 +141,7 @@ A record is **accepted** (binding), a **working assumption** (built against, and
 | Tools | A code-first surface that ships with the language ([ADR-0020](adr/0020-a-code-first-tool-surface.md); the design is open). It is the main work of stage 1, after the parser (T-003) and the resolution of names (T-005): first the smallest surface (search, the card, reading a definition), measured before it grows. The ceiling of [annex K](../docs/research/annexes/K-The-ceiling-of-reading-less.md) (a median of 89% and 93%) says where the effort goes; it is a ceiling, not a promised saving |
 | Measuring | Loose first, strict later. One frontier model to start (Opus 5.5 at high effort, or Fable 5.2 at normal): today's frontier is next year's floor. Yardsticks: an easy language, a hard one, the two most popular others, and C for speed; start with Python and Rust. Problems come from outside the project. First measurements do not stop the project for failing to show a saving on small tasks |
 | Stopping | Three months without a favourable measurement on some pillar, or two reviews of the foundations each followed by a failed gate. A fallback in which the model writes another language and TRAMA is a layer over it is rejected |
-| Records | ADR-0001 to ADR-0007 are working assumptions; ADR-0003 is to be revised for the return type and the `try` marks. Three statuses, as above |
+| Records | ADR-0001 to ADR-0007 are working assumptions; ADR-0003 is revised to what remains of it, the derived effect row. Three statuses, as above |
 | Way of working | A Rust workspace; the checks in continuous integration; sessions push to branches and `main` changes by pull request; Apache-2.0, for the corpus too |
 | Scope | The host for tools stays a separate project. A short study of the cost of reading runs now; building for it comes with stage 2 |
 

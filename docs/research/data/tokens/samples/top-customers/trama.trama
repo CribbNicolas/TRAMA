@@ -1,4 +1,4 @@
-fn top(orders: [Order], n: Nat) =
+fn top(orders: [Order], n: Nat) -> [(CustomerId, Money)] =
   orders
   |> filter(.status == Paid)
   |> group_by(.customer)

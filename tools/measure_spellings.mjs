@@ -42,7 +42,7 @@ const constructs = {
     "Swift": "let n = try parse(s)",
     "Zig": "const n = try parse(s);",
     "Go": "n, err := parse(s)\nif err != nil {\n\treturn 0, err\n}",
-    "TRAMA today (the mark is derived)": "n = parse(s)",
+    "TRAMA today (no mark)": "let n = parse(s)",
   },
   "A record with two fields": {
     "Kotlin": "data class Point(val x: Int, val y: Int)",
@@ -51,7 +51,7 @@ const constructs = {
     "Rust": "struct Point { x: i64, y: i64 }",
     "Go": "type Point struct {\n\tx int\n\ty int\n}",
     "Python": "@dataclass\nclass Point:\n    x: int\n    y: int",
-    "TRAMA today": "type Point = (x: Int, y: Int)",
+    "TRAMA today": "type Point(x: Int, y: Int)",
   },
   "Bindings in a small function: words, single letters, or nothing": {
     "`let` and `var`": "fn total(xs: [Int]) -> Int {\n  var sum = 0\n  let limit = 100\n  for x in xs {\n    let y = x * 2\n    sum += y\n  }\n  sum\n}\n",

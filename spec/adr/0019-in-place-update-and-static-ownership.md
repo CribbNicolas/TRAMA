@@ -13,7 +13,7 @@ Date: 2026-12-14 · Status: working assumption · Decider: the creator · Based 
 
 ## Decision
 
-1. **A function can update its first parameter in place.** `fn deposit(var ledger: Ledger, account: Id, amount: Nat)`; the caller writes `ledger.deposit(account, amount)` and its variable holds the result afterwards. In stage 1 only the first parameter can be marked.
+1. **A function can update its first parameter in place.** `fn deposit(var ledger: Ledger, account: Id, amount: Nat) -> ()`; the caller writes `ledger.deposit(account, amount)` and its variable holds the result afterwards. In stage 1 only the first parameter can be marked.
 2. **What a failure leaves behind is stated, because "the same as binding the result back" is not true when the callee fails.** A function with an in-place parameter returns the state on every exit: if it fails after a partial update and the caller catches the failure, the caller sees the partial update, as in the languages that have this form. The other arguments are evaluated to values before the update begins, so `out.concat(out)` is defined and no rule of exclusivity has to be checked.
 3. **One definition, two ways to call it.** `place.f(a)` updates the place. `f(value, a)` is the ordinary call on a value: it returns the new value and, if it fails, nothing has changed. `xs = push(xs, x)` therefore keeps its meaning, and the formatter does not rewrite one form into the other.
 4. **Statements that update a path.** On a `var`, `ledger.balances[account] = amount` updates in place.
