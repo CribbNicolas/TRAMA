@@ -7,7 +7,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 ## Reading order
 
 1. This page: what each round asked and where each idea stands.
-2. The rounds in order, [1](round-1.md) to [8](round-8.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
+2. The rounds in order, [1](round-1.md) to [9](round-9.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
 3. Only if you want to check a number: [data](data/) holds what the models wrote and what the scripts read, and [tools](tools/) the scripts; "Reproducing" below has one line per round.
 
 ## Rounds
@@ -22,6 +22,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | [6](round-6.md) | What does it cost to send a whole definition for a small change? (data for ADR-0012 decision 4, not a new idea) | Under 8 lines a few tokens more than search and replace; above 16 lines two to seven times more, and most changes land there. Scoping the search text to one definition makes an ambiguous match about five times rarer |
 | [7](round-7.md) | Which habits of other languages does TRAMA's parser read today with another meaning? (data for T-011 and ADR-0015 decision 3, not a new idea) | The known list is nearly complete: 609 forms from five languages' own tables give three new silent ones, `x = --a`, `017` and escapes off TRAMA-01's list (`spec/cases` already uses `\r`) |
 | [8](round-8.md) | Do the Python, Rust and JavaScript columns of `spec/cases`, written from memory, hold when run? (data for `spec/cases`, not a new idea) | 31 of 37 cells hold; `trim`'s set differs in every donor but Rust and Go; Rust's total order puts the NaN of `0.0 / 0.0` first; rule (3) would accept `"+5"` |
+| [9](round-9.md) | Does each donor's nearest spelling give the order of evaluation TRAMA-02 §4.4 fixes? (data for the translator and J3 §7, not a new idea) | In Rust the compiler refuses every in-place spelling that would differ; the silent ones are a lazy `take` and `sort_by_key`, which the round-4 spike has. Go calls before it indexes; JavaScript and Go read an absent key as a value; six rules cost nothing |
 
 ## Ideas and where they stand
 
@@ -49,9 +50,13 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | An escape off TRAMA-01's list is an error; decide `\r` (evidence for item 15) | 7 | candidate |
 | Correct six donor cells of `spec/cases` and mark the columns as run | 8 | candidate |
 | List the 25 `White_Space` code points; add `trim` rows for U+0085 and U+001C | 8 | candidate |
-| The total order is not IEEE `totalOrder`: add a row with the NaN of `0.0 / 0.0` | 8 | candidate |
+| The total order is not IEEE `totalOrder`: add a row with the NaN of `0.0 / 0.0`; a translation makes every NaN one value before comparing (corrected after review) | 8 | candidate |
 | Rule (3) against the parsers: an exception in words, or accept `"+5"`, `".5"`, `"5."` | 8 | open question |
 | Rows for `split("a,", ",")` and the ends of `to_str`'s positional range | 8 | candidate |
+| Cases for a lazy `take` and a key on one element (G5, G6), and B3b's iteration count | 9 | candidate |
+| The translator's `sort_by` computes each key once, in index order (the round-4 spike does not) | 9 | candidate |
+| What a Go target must do for §4.4: a temporary for each index beside a call | 9 | candidate |
+| Measured donors as precedents for J3's T3013 and T3014 | 9 | record |
 | Naming outside methods: a joined path costs twice the tokens of the method name | 3 | open question |
 | A soft size limit per definition | 1 | candidate |
 | Single variant with a payload needs no leading `\|` | 2 | candidate |
@@ -76,6 +81,7 @@ sh research/claude/tools/r5_kit_diff.sh                                         
 # round 6: four commands per project, listed in data/round-6/README.md
 # round 7: four commands, listed in round-7.md; needs Python, Node with TypeScript, Go, a JDK, Rust and gcc
 research/claude/tools/r8_donors.sh                                               # round 8; needs Python, Node, Rust, Go, a JDK and gcc
+research/claude/tools/r9_order.sh                                                # round 9; needs Python, Node, Rust, Go, a JDK and gcc
 ```
 
 The round-2 samples are in [data/round-2](data/round-2/): the brief the models received, the tasks, and the 48 programs with each sample's own summary of its syntax. They are written in invented syntaxes, so they use the extension `.lang` and are not checked as TRAMA.

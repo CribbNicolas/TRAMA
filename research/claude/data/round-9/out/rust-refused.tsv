@@ -1,0 +1,5 @@
+a4.rs	error[E0502]: cannot borrow `out` as immutable because it is also borrowed as mutable
+b1.rs	error[E0502]: cannot borrow `out` as mutable because it is also borrowed as immutable
+b2.rs	error[E0502]: cannot borrow `m` as mutable because it is also borrowed as immutable
+i1.rs	error[E0594]: cannot assign to data in an index of `HashMap<&str, u64>`
+k1.rs	error[E0502]: cannot borrow `out` as mutable because it is also borrowed as immutable

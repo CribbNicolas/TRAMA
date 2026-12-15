@@ -1,0 +1,21 @@
+A1 xs[0] + head(xs) on [], failure caught	panic IndexError
+A2 len(xs) > 0 and xs[0] == 1 on []	False
+A3 add(fa(), fb())	fail BadA
+A4 out[len(out)] = boom(), Stop caught	[]
+A5 out[i], out[j] = out[j], 7 with i = j = 0	[7, 2]
+B1 rebinding: out = out + [x]	[1, 2, 1, 2]
+B1 in place: out.append(x)	'runs past 100 iterations'
+B2 a dict that gains keys while iterated	panic RuntimeError
+B2 over list(m.items())	2
+B3 for i in range(0, len(rest))	3
+B3b iterations of range(0, len(rest)) when the body shortens rest	4
+G5 [inv(x) for x in xs][:1]	[]
+G5 list(islice(map(inv, xs), 1))	[20]
+G6 sorted([0], key=key)	[]
+G6b key calls when sorting 5 elements	5
+I1 counts[w] += 1 on an absent key	panic KeyError
+I2 update keeps the place	['a', 'b']
+I3 len({'a': 1, 'a': 2})	1
+I5 len(range(5, 2))	0
+J2 updates before a caught failure	3
+K1 out.append(len(out)); out.extend(out)	[5, 1, 5, 1]

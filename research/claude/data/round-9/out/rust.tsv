@@ -1,0 +1,20 @@
+A1 xs[0] + head(xs)? on []	panic
+A2 xs.len() > 0 && xs[0] == 1 on []	false
+A3 add(fa()?, fb()?)	Err(BadA)
+A4 let n = out.len(); out[n] = boom()?	Err(Stop)
+A5 (out[i], out[j]) = (out[j], 7) with i = j = 0	[7, 2]
+B1 for x in out.clone() { out.push(x) }	[1, 2, 1, 2]
+B3 for i in 0..rest.len()	3
+B3b iterations of 0..rest.len() when the body shortens rest	4
+G5 iter().map(inv).take(1).collect::<Result<_, _>>()	Ok([20])
+G5 collect first, then take	Err(Zero)
+G6 sort_by_key(key) on [0]	[0]
+G6 sort_by_cached_key(key) on [0]	[0]
+G6 sort_by_key(key) on [0, 1]	panic
+G6b key calls when sorting 5 elements: sort_by_key	12
+G6b key calls when sorting 5 elements: sort_by_cached_key	5
+I2 HashMap: more than one key order among 50 fresh maps	true
+I3 HashMap::from([(a, 1), (a, 2)]).len()	1
+I5 (5..2).len()	0
+J2 updates before a caught failure	3
+K1 out.push(out.len()); out.extend(out.clone())	[5, 1, 5, 1]
