@@ -1,0 +1,12 @@
+{
+  "name": "trama-study-reading",
+  "private": true,
+  "description": "The scripts of T-007, the study of the ceiling of reading less. Not a package: it only pins what these scripts import, apart from the tools of the checks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "hyparquet": "1.35.1",
+    "hyparquet-compressors": "1.1.5",
+    "js-tiktoken": "1.0.21"
+  }
+}

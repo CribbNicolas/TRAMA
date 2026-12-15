@@ -17,3 +17,5 @@ Nothing else in this repository is copied from another project. The research ann
 `tools/count_tokens.mjs` and `tools/measure_tokens.mjs` load `js-tiktoken` and, optionally, `@anthropic-ai/tokenizer`. Both are installed on demand with `npm ci` in `tools/`, at the versions pinned in `tools/package-lock.json`, and are not distributed with this repository; each carries its own licence.
 
 `tools/check_repo.py` uses the Python package `jsonschema`, installed with `pip install -r tools/requirements.txt` at the version pinned there.
+
+The scripts of the reading study in `tools/studies/reading/` (task T-007) load `hyparquet` and `hyparquet-compressors` (which bring `fzstd` and `hysnappy`) and `js-tiktoken`, all under the MIT licence. They are installed with `npm ci` in that folder, at the versions pinned in its `package-lock.json`, apart from the tools of the checks. The trajectories they fetch, `nebius/SWE-rebench-leaderboard-trajectories` (CC BY 4.0), are downloaded into a directory outside the repository and are not distributed with it.
