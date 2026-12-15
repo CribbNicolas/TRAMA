@@ -7,7 +7,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 ## Reading order
 
 1. This page: what each round asked and where each idea stands.
-2. The rounds in order, [1](round-1.md) to [10](round-10.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
+2. The rounds in order, [1](round-1.md) to [11](round-11.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
 3. Only if you want to check a number: [data](data/) holds what the models wrote and what the scripts read, and [tools](tools/) the scripts; "Reproducing" below has one line per round.
 
 ## Rounds
@@ -23,7 +23,8 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | [7](round-7.md) | Which habits of other languages does TRAMA's parser read today with another meaning? (data for T-011 and ADR-0015 decision 3, not a new idea) | The known list is nearly complete: 609 forms from five languages' own tables give three new silent ones, `x = --a`, `017` and escapes off TRAMA-01's list (`spec/cases` already uses `\r`) |
 | [8](round-8.md) | Do the Python, Rust and JavaScript columns of `spec/cases`, written from memory, hold when run? (data for `spec/cases`, not a new idea) | 31 of 37 cells hold; `trim`'s set differs in every donor but Rust and Go; Rust's total order puts the NaN of `0.0 / 0.0` first; rule (3) would accept `"+5"` |
 | [9](round-9.md) | Does each donor's nearest spelling give the order of evaluation TRAMA-02 §4.4 fixes? (data for the translator and J3 §7, not a new idea) | In Rust the compiler refuses every in-place spelling that would differ; the silent ones are a lazy `take` and `sort_by_key`, which the round-4 spike has. Go calls before it indexes; JavaScript and Go read an absent key as a value; six rules cost nothing |
-| [10](round-10.md) | Which list entries of the prelude does a habit read another way, and do the laws notice? (data for T-004's `open` lines and `spec/cases`, not a new idea) | `sort_desc` on ties, `uniq`, `uniq_by`, `group_by` and `divmod` each split between common spellings. On `shop.top`, two readings change 999 and 337 of 2000 results and pass all four laws, so §7.1's top-k rewrite needs a tie case, not the laws. The string-order rows pass under UTF-16 order too |
+| [10](round-10.md) | Which list entries of the prelude does a habit read another way, and do the laws notice? (data for T-004's `open` lines and `spec/cases`, not a new idea) | `sort_desc` on ties, `uniq`, `uniq_by`, `group_by` and `divmod` each split between common spellings. On `shop.top`, three readings change 999, 864 and 337 of 2000 results and pass all four laws, so §7.1's top-k rewrite needs a tie case, not the laws. The string-order rows pass under UTF-16 order too |
+| [11](round-11.md) | Does ADR-0012's behaviour comparison see the changes on equal values that the laws miss? | Only if generated values start small: uniform values (proptest's default for `i64`) see none of the `shop.top` or `uniq` changes in 200 seeds, size-scaled values (QuickCheck's rule) see all within 68 inputs. One sentence in TRAMA-02 §6 decides it |
 
 ## Ideas and where they stand
 
@@ -58,11 +59,14 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | The translator's `sort_by` computes each key once, in index order (the round-4 spike does not) | 9 | folded into the case proposal (review) |
 | What a Go target must do for §4.4: a temporary for each index beside a call | 9 | parked until a second target is chosen (review) |
 | Measured donors as precedents for J3's T3013 and T3014 | 9 | record |
-| `sort_desc`: equal keys keep their input order | 10 | candidate |
-| A top-k rewrite (§7.1 class C) is checked by a case with a tie at the cut, not by the laws | 10 | candidate |
-| `uniq` and `uniq_by` keep the first; `group_by` groups every element of a key, not runs | 10 | candidate |
+| `sort_desc`: equal keys keep their input order (row with tied names against alphabetical order, after review) | 10 | candidate |
+| A top-k rewrite (§7.1 class C) is checked by a case with a tie at the cut, not by the laws | 10 | refined in round 11 (the row below) |
+| `uniq` and `uniq_by` keep the first; `group_by` groups every element of a key, not runs (already settled by its type) | 10 | candidate |
 | `divmod`: the floor pair, `Nat` only, or removed | 10 | open question |
 | A string-order row above U+FFFF (UTF-16 order passes the current rows) | 10 | candidate |
+| TRAMA-02 §6: generated values start small and grow, limits at a stated rate as well | 11 | candidate |
+| A generator self-test in the conformance corpus: two versions that differ only on equal values must be told apart | 11 | candidate |
+| §7.1 class C is checked by the behaviour comparison (ADR-0012), with the tie case as a corpus input | 10, 11 | candidate |
 | Naming outside methods: a joined path costs twice the tokens of the method name | 3 | open question |
 | A soft size limit per definition | 1 | candidate |
 | Single variant with a payload needs no leading `\|` | 2 | candidate |
@@ -89,6 +93,7 @@ sh research/claude/tools/r5_kit_diff.sh                                         
 research/claude/tools/r8_donors.sh                                               # round 8; needs Python, Node, Rust, Go, a JDK and gcc
 research/claude/tools/r9_order.sh                                                # round 9; needs Python, Node, Rust, Go, a JDK and gcc
 research/claude/tools/r10_names.sh                                               # round 10; needs Python, Node, Rust, Go and a JDK
+research/claude/tools/r11_collide.sh                                             # round 11; needs Python
 ```
 
 The round-2 samples are in [data/round-2](data/round-2/): the brief the models received, the tasks, and the 48 programs with each sample's own summary of its syntax. They are written in invented syntaxes, so they use the extension `.lang` and are not checked as TRAMA.

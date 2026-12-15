@@ -16,6 +16,11 @@ heapq.nlargest (a top-k selection)	top_is_bounded	2000 of 2000
 heapq.nlargest (a top-k selection)	top_is_sorted	2000 of 2000
 heapq.nlargest (a top-k selection)	top_ignores_unpaid	2000 of 2000
 heapq.nlargest (a top-k selection)	prefix (not in shop.trama): top(o, n) == take(top(o, n + 1), n)	2000 of 2000
+tie-break by key (round-4 Rust arm, top_words)	cases whose result differs from the stable reading	864
+tie-break by key (round-4 Rust arm, top_words)	top_is_bounded	2000 of 2000
+tie-break by key (round-4 Rust arm, top_words)	top_is_sorted	2000 of 2000
+tie-break by key (round-4 Rust arm, top_words)	top_ignores_unpaid	2000 of 2000
+tie-break by key (round-4 Rust arm, top_words)	prefix (not in shop.trama): top(o, n) == take(top(o, n + 1), n)	2000 of 2000
 Rust sort_by desc	cases whose result differs from the stable reading	0
 Rust sort_by desc	top_is_bounded	2000 of 2000
 Rust sort_by desc	top_is_sorted	2000 of 2000

@@ -1,0 +1,29 @@
+pair	generator	changes seen (of 200 seeds, 200 inputs each)	median and largest input index of the first difference
+shop.top: stable against reverse of ascending	wide: uniform over the type	0	-
+shop.top: stable against reverse of ascending	sized: small values, growing	200	16, 40
+shop.top: stable against reverse of ascending	sized with limits: 1 in 8 is a limit or wide	200	16, 42
+shop.top: stable against reverse of ascending	pool: sized, repeats an earlier value 1 in 4	200	12, 42
+shop.top: stable against tie-break by key	wide: uniform over the type	0	-
+shop.top: stable against tie-break by key	sized: small values, growing	200	22, 51
+shop.top: stable against tie-break by key	sized with limits: 1 in 8 is a limit or wide	200	22, 51
+shop.top: stable against tie-break by key	pool: sized, repeats an earlier value 1 in 4	200	16, 48
+shop.top: stable against ties in hash order	wide: uniform over the type	0	-
+shop.top: stable against ties in hash order	sized: small values, growing	200	22, 66
+shop.top: stable against ties in hash order	sized with limits: 1 in 8 is a limit or wide	200	23, 68
+shop.top: stable against ties in hash order	pool: sized, repeats an earlier value 1 in 4	200	16, 42
+uniq: first occurrence against adjacent only	wide: uniform over the type	0	-
+uniq: first occurrence against adjacent only	sized: small values, growing	200	8, 17
+uniq: first occurrence against adjacent only	sized with limits: 1 in 8 is a limit or wide	200	8, 19
+uniq: first occurrence against adjacent only	pool: sized, repeats an earlier value 1 in 4	200	7, 15
+uniq_by(ws, len): first against last	wide: uniform over the type	200	0, 6
+uniq_by(ws, len): first against last	sized: small values, growing	200	5, 13
+uniq_by(ws, len): first against last	sized with limits: 1 in 8 is a limit or wide	200	5, 13
+uniq_by(ws, len): first against last	pool: sized, repeats an earlier value 1 in 4	200	6, 15
+a count in a map: a key put again keeps its place against moves to the end	wide: uniform over the type	200	9, 63
+a count in a map: a key put again keeps its place against moves to the end	sized: small values, growing	200	14, 52
+a count in a map: a key put again keeps its place against moves to the end	sized with limits: 1 in 8 is a limit or wide	200	14, 52
+a count in a map: a key put again keeps its place against moves to the end	pool: sized, repeats an earlier value 1 in 4	200	8, 16
+divmod: floor against truncate (a control: needs no equal values)	wide: uniform over the type	200	1, 7
+divmod: floor against truncate (a control: needs no equal values)	sized: small values, growing	200	6, 17
+divmod: floor against truncate (a control: needs no equal values)	sized with limits: 1 in 8 is a limit or wide	200	5, 16
+divmod: floor against truncate (a control: needs no equal values)	pool: sized, repeats an earlier value 1 in 4	200	7, 22
