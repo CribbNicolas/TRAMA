@@ -33,7 +33,31 @@ The claim can be tested today, on trajectories of agents that others have publis
   - The draw is paired, a deviation from "fifty of each": 50 tasks from the 67, with one resolved run of each scaffold per task, so that the two agents are compared on the same tasks.
   - Set aside, after a survey checked at source: `SWE-bench/experiments` (mini-swe-agent and OpenHands on SWE-bench Verified; no licence at all; the cross-check the creator deferred); `nebius/SWE-agent-trajectories` and `nebius/SWE-rebench-openhands-trajectories` (CC BY 4.0, older models); `SWE-Gym/OpenHands-Sampled-Trajectories` (no licence on the data); `SWE-bench/SWE-smith-trajectories` (synthetic bugs, empty patches among resolved rows); a JetBrains collection whose steps were routed by a model that saw the gold patch.
 - **Step 3 is done.** The expectation is [docs/research/data/reading/expectation.md](../research/data/reading/expectation.md), with the creator's thresholds: below 25% by token-turns the surface is a side matter, above 50% it is the main work of stage 1.
-- **Questions left for the creator**, none of which blocks step 4:
+- **Step 5 is done.** `draw.mjs` draws as the expectation fixed: seed 7007, the generator mulberry32 written out in the script, 50 of the 67 tasks, paired. Two runs were replaced for a cut tool result, and one task for having no whole run left (MEASURED, `node tools/studies/reading/draw.mjs DIR`). The list is [docs/research/data/reading/draw.tsv](../research/data/reading/draw.tsv). `read.mjs` writes one row per run to [read.tsv](../research/data/reading/read.tsv); both files come out identical when run again.
+  - **Read** counts every tool result except `other`: views, searches, command output, mixed commands and what edits printed back. Edits count because swelike-py's editor prints part of the file back, and that text enters the context. `other` (submit, cd, echo, failed Reads, the scaffold's own errors) is 6,544 tokens over the 100 runs.
+  - Per run, as median, quartiles and range (MEASURED, `node tools/studies/reading/read.mjs DIR`; `o200k_base`):
+
+    | | Claude Code | swelike-py |
+    |---|---|---|
+    | Steps | 48 (34 to 63; 15 to 101) | 43 (31 to 70; 15 to 114) |
+    | Tokens read | 16,705 (11,533 to 23,086; 3,989 to 48,456) | 18,039 (12,304 to 26,327; 3,780 to 62,821) |
+    | Token-turns | 497,635 (250,609 to 787,972) | 448,600 (215,299 to 1,084,550) |
+    | Code viewed | 70.1% (58.0% to 76.5%) | 45.5% (36.8% to 54.7%) |
+    | Search results | 10.3% (6.4% to 17.2%) | 9.1% (5.7% to 13.0%) |
+    | Command output | 12.4% (8.8% to 16.3%) | 11.1% (7.0% to 16.4%) |
+    | Mixed commands | 2.3% (0.8% to 5.1%) | 6.5% (0.9% to 14.2%) |
+    | Printed back by edits | 1.3% (0.9% to 1.8%) | 18.8% (11.2% to 28.1%) |
+    | Read again (overlaps the rest) | 2.1% (0.8% to 3.6%) | 22.2% (12.5% to 26.6%) |
+
+  - Paired by task, Claude Code reads more than swelike-py in 21 of the 50 tasks, and the median of its read over swelike-py's is 0.84. Command output is larger than code viewed in 7 of the 100 runs (MEASURED, the same command).
+  - **Against the expectation**:
+    - Code viewed is the largest kind for both scaffolds, as expected. For Claude Code it is above the expected range of 45% to 65%; for swelike-py it is at its bottom.
+    - Search is at the bottom of its expected range of 10% to 20% (10.3% and 9.1%). Command output, about 12% for both, is below its expected 20% to 35%.
+    - Content read again is within the expected range for swelike-py, but near nothing for Claude Code. Claude Code tells the model, after an edit, that the file is already in its context.
+    - What swelike-py's editor prints back after each edit, a fifth of what it reads, was not foreseen.
+    - The expectation that Claude Code reads more in total was wrong.
+    - Of the two outcomes that would have surprised, command output above code viewed did not happen: its median is far below. The other, a ceiling below 50%, waits for step 6.
+- **Questions left for the creator**, none of which blocks step 6:
   1. The swelike-py run records no reasoning effort; that it ran at xhigh is read from its name. Enough, or should the pair be Claude Code at `effort-high` against swelike-py's default configuration (71 and 70 tasks; that pair was not counted together, and 61 tasks were resolved by all four configurations)?
   2. When public trajectories of Opus 5.5 appear, is the study rerun on them, or does it stand with Opus 4.8?
   3. DIRECTION.md still says the study of reading is to confirm the reviewer's reading. It stays until the result, unless the creator wants it changed now.
