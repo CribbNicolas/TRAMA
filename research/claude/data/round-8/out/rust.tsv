@@ -1,0 +1,113 @@
+div.7/2	3
+div.7%2	1
+div.-7%2	-1
+div.min%-1	panics
+div.min.wrapping_rem(-1)	0
+div.min.rem_euclid(-1)	panics
+div.min/-1	panics
+div.-7.div_euclid(2)	-4
+div.-7.rem_euclid(2)	1
+div.5.5%2.0	1.5
+flt.1.0/0.0	inf
+flt.[nan]==[nan]	false
+flt.min(nan,1.0)	1.0
+flt.max(nan,1.0)	1.0
+flt.min(0.0,-0.0)	"-0"
+flt.min(-0.0,0.0)	"0"
+flt.len(uniq([0.0,-0.0])) via to_bits	2
+flt.sum([]) to_str	"-0"
+flt.sum([]) fold 0.0	"0"
+ord.0.0/0.0 sign_negative	true
+ord.sort_by(total_cmp) [nan,1.0,-0.0,0.0]	"[NaN, -0.0, 0.0, 1.0]"
+ord.max_by(total_cmp) [nan,1.0]	Some(1.0)
+ord.max_by(total_cmp) [f64::NAN,1.0]	Some(NaN)
+rnd.round(2.5)	3.0
+rnd.round(-2.5)	-3.0
+rnd.round(0.5)	1.0
+rnd.round_ties_even(2.5)	2.0
+rnd.round(1e30) as i64	9223372036854775807
+rnd.round(nan) as i64	0
+rnd.round(inf) as i64	9223372036854775807
+rnd.to_int(2.7) as i64	2
+rnd.to_int(-2.7) as i64	-2
+rnd.to_float(2^53+1)	9007199254740992.0
+rnd.300 as u8	44
+rnd.u8::try_from(300)	true
+str.to_str(1.0)	"1"
+str.to_str(1.0) debug	"1.0"
+str.to_str(0.1+0.2)	"0.30000000000000004"
+str.to_str(1e21)	"1000000000000000000000"
+str.to_str(1e21) debug	"1e21"
+str.to_str(1e-7)	"0.0000001"
+str.to_str(1e-7) debug	"1e-7"
+str.to_str(1e15) debug	"1000000000000000.0"
+str.to_str(1e16) debug	"1e16"
+str.to_str(1e-5) debug	"1e-5"
+str.to_str(1e-4) debug	"0.0001"
+str.to_str(-0.0)	"-0"
+str.to_str(nan)	"NaN"
+str.to_str(inf)	"inf"
+pf.parse_float("1e5")	Ok(100000.0)
+pf.parse_float(".5")	Ok(0.5)
+pf.parse_float("5.")	Ok(5.0)
+pf.parse_float("+5")	Ok(5.0)
+pf.parse_float(" 5")	Err("err")
+pf.parse_float("1_0.0")	Err("err")
+pf.parse_float("1e999")	Ok(inf)
+pf.parse_float("inf")	Ok(inf)
+pf.parse_float("NaN")	Ok(NaN)
+pf.parse_float("infinity")	Ok(inf)
+pf.parse_float("INF")	Ok(inf)
+txt.len(ñ)	2
+txt.len(😀)	4
+txt.len(e+acute)	3
+txt.chars().count(e+acute)	2
+txt.slice(añb,0,2)	panics
+txt.find(añb,b)	Some(3)
+txt.slice(abc,2,1)	panics
+txt.slice(abc,1,99)	panics
+trm.trim(nbsp x nbsp)	"x"
+trm.trim(zwsp x)	"\u{200b}x\u{200b}"
+trm.trim(bom x)	"\u{feff}x\u{feff}"
+trm.trim(tab cr lf x)	"x"
+cas.lower(ÀÉ)	"àé"
+cas.upper(ß)	"SS"
+cas.lower(İ)	"i\u{307}"
+cas.lower(ΌΣΟΣ)	"όσος"
+cas.words( a  b\n)	["a", "b"]
+lin.lines("a\nb")	["a", "b"]
+lin.lines("a\nb\n")	["a", "b"]
+lin.lines("")	[]
+lin.lines("\n")	[""]
+lin.lines("a\n\nb")	["a", "", "b"]
+lin.lines("a\r\nb\r\n")	["a", "b"]
+lin.lines("a\rb")	["a\rb"]
+lin.lines("a\u{2028}b")	["a\u{2028}b"]
+lin.lines("a\u{85}b")	["a\u{85}b"]
+lin.lines("a\r")	["a\r"]
+lin.lines("a\r\n\r")	["a", "\r"]
+lin.split(a,,b|,)	["a", "", "b"]
+lin.split(|,)	[""]
+lin.split(a,|,)	["a", ""]
+lin.split(abc|)	["", "a", "b", "c", ""]
+pn.parse_nat("42") u64	Ok(42)
+pn.parse_nat("007") u64	Ok(7)
+pn.parse_nat("0") u64	Ok(0)
+pn.parse_nat("") u64	Err("err")
+pn.parse_nat("+5") u64	Ok(5)
+pn.parse_nat("-0") u64	Err("err")
+pn.parse_nat(" 5") u64	Err("err")
+pn.parse_nat("5 ") u64	Err("err")
+pn.parse_nat("1_000") u64	Err("err")
+pn.parse_nat("٣") u64	Err("err")
+pn.parse_nat("5.0") u64	Err("err")
+pn.parse_nat("0x1f") u64	Err("err")
+pn.parse_nat("18446744073709551615") u64	Ok(18446744073709551615)
+pn.parse_nat("18446744073709551616") u64	Err("err")
+pn.parse_int("-5") i64	Ok(-5)
+pn.parse_int("-0") i64	Ok(0)
+pn.parse_int("+5") i64	Ok(5)
+pn.parse_int("--5") i64	Err("err")
+pn.parse_int("- 5") i64	Err("err")
+pn.parse_int("-9223372036854775808") i64	Ok(-9223372036854775808)
+pn.parse_int("9223372036854775808") i64	Err("err")

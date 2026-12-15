@@ -32,7 +32,7 @@ The 24 operator rows with another reading and nothing dropped, read by hand:
 |---|---|---|---|
 | `//`, `//=` in four positions | a comment: `x = a // b` is `x = a` | floor division (Python) | known: TRAMA-01 §12 item 17, probe `c-01` |
 | `--` before an operand | `x = --a` is `x = -(-a)`, so `x = a` | decrement `a`, then assign (JavaScript, Java, C) | **new, silent** |
-| `--` between operands | `a - (-b)` | an error in JS, Java, C and Go; `a + b` in Python | no donor writes it with another meaning |
+| `--` between operands | `a - (-b)` | between operands on one line, an error in JS, Java, C and Go and `a + b` in Python; at the end of a line (`x = a--`, then a line that starts with an expression), a postfix decrement in JS, Java and C | **silent** at the end of a line: TRAMA joins the next line (corrected after review) |
 | `.` in four positions | field access, a chain continued on the next line | the same | same meaning |
 | `;` after a statement | ends it | the same | same meaning |
 | `<-` in four positions | `a < -b` | a channel send or receive (Go), only as a statement or a prefix | the Go forms are rejected or drop a value |
@@ -63,11 +63,11 @@ Each is a proposal for the document named; nothing outside this folder was chang
 
 | Proposal | Where | Status |
 |---|---|---|
-| Two adjacent `-` are one lexeme that is always an error, with two fixes: `a - 1` and an assignment for a decrement, `-(-a)` for a double negation. It also gives a pointed message for `x--`, `--x` and SQL's `--` comment | TRAMA-01 lexical table and §12 (as an item 14 form); a probe beside `c-01` | candidate |
-| An integer literal with a leading zero and another digit is an error, with the decimal value as the fix and the octal value named in the message | TRAMA-01 lexical table; a probe | candidate |
+| Two adjacent `-` are one lexeme that is always an error, with two fixes: `a - 1` and an assignment for a decrement, `-(-a)` for a double negation. Its message names the prefix and the postfix decrement, and it gives a pointed message for `--x` and SQL's `--` comment | TRAMA-01 lexical table and §12 (as an item 14 form); a probe beside `c-01`; before T-002 | candidate |
+| An integer literal that starts with `0` followed by a digit or by `_` is an error (`017` and `0_17` alike), with the decimal value as the fix and the octal value named in the message | TRAMA-01 lexical table; a probe | candidate |
 | An escape not on the list is an error with a fix (`\x41` and `A` become `\u{41}`); decide whether `\r` joins the list or `spec/cases` writes `\u{D}` | TRAMA-01 lexical table, `spec/cases/cases.trama`; the checker under item 15 | candidate |
-| Record for T-011: today's precedence groups every pair of binary operators as JavaScript does, and as Python does except after `!`; `!a == b` on `Bool` is the one form to probe | T-011's sheet for operators | data |
-| Keep the 36 forms that drop a value on T2007's list of fixes, with the donor's meaning named in the message (`x //= 2`, a line that starts with `[`, `ch <- v`) | TRAMA-02 §3, T2007; ADR-0015 decision 3 | candidate |
+| Record for T-011: today's precedence groups every pair of binary operators as JavaScript does, and as Python does except after `!`. The risk is narrow (a model that writes `!` already writes in a C-family habit), so a probe for `!a == b` waits for the census | T-011's sheet for operators | data |
+| ~~Keep the 36 forms that drop a value on T2007's list of fixes~~ (dropped after review: item 14 and ADR-0015 decision 3 already cover them; `screen.tsv` stays as the list the messages can start from) | | dropped |
 
 ## Reproducing
 
@@ -79,3 +79,12 @@ python3 tools/r7_screen.py > data/round-7/screen.tsv    # 609 mutants and their 
 python3 tools/r7_prec.py > data/round-7/precedence.tsv  # 195 expressions, TRAMA against Python and TypeScript
 sh tools/r7_hazards.sh > data/round-7/hazards.txt        # the hazards, run in the donors and in TRAMA's parser
 ```
+
+## Correction (after review)
+
+The [first judgement of this round](validation/round-7.md) reproduced every output and found two things to add, both checked again here with the reference parser:
+
+- **`--` at the end of a line is silent too.** `x = a--` followed by a line `b` is read as `x = a - (-b)`: TRAMA joins the next line, where JavaScript, Java and C read a postfix decrement and a new statement. The first proposal already covers it; its message should name the postfix decrement as well as the prefix one. The table of other readings now says so.
+- **A leading zero before `_` is the same hazard.** `0_17` is 17 in TRAMA and 15 in Java and Go (checked by the judgement), so the second proposal now covers a `0` followed by a digit or by `_`.
+
+The judgement also narrows the precedence record (a probe for `!a == b` can wait for the census) and drops the proposal about the 36 forms that drop a value, which TRAMA-01 §12 item 14 and ADR-0015 decision 3 already cover. The escapes go to item 15 as evidence, for the creator to decide.

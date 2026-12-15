@@ -1,0 +1,98 @@
+div.7/2	3
+div.-7%2	-1
+div.min%-1	0
+div.min/-1	-9223372036854775808
+div.floorMod(-7,2)	1
+flt.1.0/0.0	Infinity
+flt.List.of(nan).equals(List.of(nan))	true
+flt.min(nan,1.0)	NaN
+flt.min(0.0,-0.0)	-0.0
+flt.min(-0.0,0.0)	-0.0
+flt.len(uniq([0.0,-0.0])) HashSet<Double>	2
+ord.0.0/0.0 raw sign bit	true
+ord.Arrays.sort([nan,1.0,-0.0,0.0])	"[-0.0, 0.0, 1.0, NaN]"
+ord.Collections.max([nan,1.0])	NaN
+flt.Double.equals(0.0,-0.0)	false
+rnd.round(2.5)	3
+rnd.round(-2.5)	-2
+rnd.round(0.5)	1
+rnd.rint(2.5)	2.0
+rnd.round(1e30)	9223372036854775807
+rnd.round(nan)	0
+rnd.(long)2.7	2
+rnd.(byte)300 as unsigned	44
+str.toString(1.0)	"1.0"
+str.toString(0.1+0.2)	"0.30000000000000004"
+str.toString(1e21)	"1.0E21"
+str.toString(1e-7)	"1.0E-7"
+str.toString(1e6)	"1000000.0"
+str.toString(1e7)	"1.0E7"
+str.toString(1e-3)	"0.001"
+str.toString(1e-4)	"1.0E-4"
+str.toString(-0.0)	"-0.0"
+str.toString(nan)	"NaN"
+str.toString(inf)	"Infinity"
+pf.parseDouble("1e5")	100000.0
+pf.parseDouble(".5")	0.5
+pf.parseDouble("5.")	5.0
+pf.parseDouble("+5")	5.0
+pf.parseDouble(" 5")	5.0
+pf.parseDouble("1_0.0")	throws NumberFormatException
+pf.parseDouble("1e999")	Infinity
+pf.parseDouble("inf")	throws NumberFormatException
+pf.parseDouble("NaN")	NaN
+pf.parseDouble("Infinity")	Infinity
+pf.parseDouble("5d")	5.0
+txt.length(ñ)	1
+txt.length(😀)	2
+txt.length(e+acute)	2
+txt.substring(abc,2,1)	throws StringIndexOutOfBoundsException
+txt.substring(abc,1,99)	throws StringIndexOutOfBoundsException
+trm.trim(nbsp x nbsp)	"\u{A0}x\u{A0}"
+trm.strip(nbsp x nbsp)	"\u{A0}x\u{A0}"
+trm.strip(bom x)	"\u{FEFF}x\u{FEFF}"
+cas.toUpperCase(ß) ROOT	"SS"
+cas.toLowerCase(İ) ROOT	"i\u{307}"
+cas.toLowerCase(ΌΣΟΣ) ROOT	"\u{3CC}\u{3C3}\u{3BF}\u{3C2}"
+lin.lines("a\nb\n")	["a", "b"]
+lin.split("a\nb\n",\n)	["a", "b"]
+lin.lines("")	[]
+lin.split("",\n)	[""]
+lin.lines("a\r\nb\r\n")	["a", "b"]
+lin.split("a\r\nb\r\n",\n)	["a\r", "b\r"]
+lin.lines("a\rb")	["a", "b"]
+lin.split("a\rb",\n)	["a\rb"]
+lin.lines("aU+2028b")	["a\u{2028}b"]
+lin.split("aU+2028b",\n)	["a\u{2028}b"]
+lin.lines("aU+0085b")	["a\u{85}b"]
+lin.split("aU+0085b",\n)	["a\u{85}b"]
+lin.split(abc|)	["a", "b", "c"]
+lin.split(|,)	[""]
+lin.split(a,,b|,)	["a", "", "b"]
+lin.split(a,|,)	["a"]
+pn.parseUnsignedLong("42")	42
+pn.parseLong("42")	42
+pn.parseUnsignedLong("007")	7
+pn.parseLong("007")	7
+pn.parseUnsignedLong("")	throws NumberFormatException
+pn.parseLong("")	throws NumberFormatException
+pn.parseUnsignedLong("+5")	5
+pn.parseLong("+5")	5
+pn.parseUnsignedLong("-0")	throws NumberFormatException
+pn.parseLong("-0")	0
+pn.parseUnsignedLong(" 5")	throws NumberFormatException
+pn.parseLong(" 5")	throws NumberFormatException
+pn.parseUnsignedLong("5 ")	throws NumberFormatException
+pn.parseLong("5 ")	throws NumberFormatException
+pn.parseUnsignedLong("1_000")	throws NumberFormatException
+pn.parseLong("1_000")	throws NumberFormatException
+pn.parseUnsignedLong("٣")	3
+pn.parseLong("٣")	3
+pn.parseUnsignedLong("5.0")	throws NumberFormatException
+pn.parseLong("5.0")	throws NumberFormatException
+pn.parseUnsignedLong("0x1f")	throws NumberFormatException
+pn.parseLong("0x1f")	throws NumberFormatException
+pn.parseUnsignedLong("18446744073709551615")	-1
+pn.parseLong("18446744073709551615")	throws NumberFormatException
+pn.parseUnsignedLong("18446744073709551616")	throws NumberFormatException
+pn.parseLong("18446744073709551616")	throws NumberFormatException

@@ -7,7 +7,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 ## Reading order
 
 1. This page: what each round asked and where each idea stands.
-2. The rounds in order, [1](round-1.md) to [7](round-7.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
+2. The rounds in order, [1](round-1.md) to [8](round-8.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
 3. Only if you want to check a number: [data](data/) holds what the models wrote and what the scripts read, and [tools](tools/) the scripts; "Reproducing" below has one line per round.
 
 ## Rounds
@@ -21,6 +21,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | [5](round-5.md) | Does passing the hidden vectors mean solving the task? | Mostly: of the single-point mutants that change behaviour, the vectors fail nearly all; the few survivors name the missing vectors (three in the kit, five in the state exercises, one corrected after review). Six programs from one model agreed on all 4,071 inputs, so they cannot find unstated edges |
 | [6](round-6.md) | What does it cost to send a whole definition for a small change? (data for ADR-0012 decision 4, not a new idea) | Under 8 lines a few tokens more than search and replace; above 16 lines two to seven times more, and most changes land there. Scoping the search text to one definition makes an ambiguous match about five times rarer |
 | [7](round-7.md) | Which habits of other languages does TRAMA's parser read today with another meaning? (data for T-011 and ADR-0015 decision 3, not a new idea) | The known list is nearly complete: 609 forms from five languages' own tables give three new silent ones, `x = --a`, `017` and escapes off TRAMA-01's list (`spec/cases` already uses `\r`) |
+| [8](round-8.md) | Do the Python, Rust and JavaScript columns of `spec/cases`, written from memory, hold when run? (data for `spec/cases`, not a new idea) | 31 of 37 cells hold; `trim`'s set differs in every donor but Rust and Go; Rust's total order puts the NaN of `0.0 / 0.0` first; rule (3) would accept `"+5"` |
 
 ## Ideas and where they stand
 
@@ -44,8 +45,13 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | `replace` in stage 1 if stage 1 is measured on repositories | 6 | candidate |
 | Measure, weighted by change, the length of the definitions that change in repository-shaped tasks | 6 | candidate |
 | Two adjacent `-` are an error with two fixes (a decrement, a double negation) | 7 | candidate |
-| An integer literal with a leading zero is an error | 7 | candidate |
-| An escape off TRAMA-01's list is an error; decide `\r` | 7 | candidate |
+| An integer literal with a leading zero (also before `_`) is an error | 7 | candidate |
+| An escape off TRAMA-01's list is an error; decide `\r` (evidence for item 15) | 7 | candidate |
+| Correct six donor cells of `spec/cases` and mark the columns as run | 8 | candidate |
+| List the 25 `White_Space` code points; add `trim` rows for U+0085 and U+001C | 8 | candidate |
+| The total order is not IEEE `totalOrder`: add a row with the NaN of `0.0 / 0.0` | 8 | candidate |
+| Rule (3) against the parsers: an exception in words, or accept `"+5"`, `".5"`, `"5."` | 8 | open question |
+| Rows for `split("a,", ",")` and the ends of `to_str`'s positional range | 8 | candidate |
 | Naming outside methods: a joined path costs twice the tokens of the method name | 3 | open question |
 | A soft size limit per definition | 1 | candidate |
 | Single variant with a payload needs no leading `\|` | 2 | candidate |
@@ -69,6 +75,7 @@ python3 research/claude/tools/r4_userdef_py.py -v research/claude/data/round-4/s
 sh research/claude/tools/r5_kit_diff.sh                                            # round 5, needs Rust; more lines in round-5.md
 # round 6: four commands per project, listed in data/round-6/README.md
 # round 7: four commands, listed in round-7.md; needs Python, Node with TypeScript, Go, a JDK, Rust and gcc
+research/claude/tools/r8_donors.sh                                               # round 8; needs Python, Node, Rust, Go, a JDK and gcc
 ```
 
 The round-2 samples are in [data/round-2](data/round-2/): the brief the models received, the tasks, and the 48 programs with each sample's own summary of its syntax. They are written in invented syntaxes, so they use the extension `.lang` and are not checked as TRAMA.
