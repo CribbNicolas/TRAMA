@@ -1,0 +1,49 @@
+corpus	measure	value
+TRAMA, every function	functions	382
+TRAMA, every function	median definition tokens	26
+TRAMA, every function	definitions of 80 tokens or fewer	85.3%
+TRAMA, every function	their share of all definition tokens	56.6%
+TRAMA, every function	saved by doc and header in place of the definition	76.1%
+TRAMA, functions with laws	functions	17
+TRAMA, functions with laws	median definition tokens	66
+TRAMA, functions with laws	definitions of 80 tokens or fewer	70.6%
+TRAMA, functions with laws	their share of all definition tokens	56.0%
+TRAMA, functions with laws	saved by doc and header in place of the definition	59.9%
+TRAMA, functions with laws	card with law names: no smaller than the definition	5.9%
+TRAMA, functions with laws	card with law names: saved against the definition	44.6%
+TRAMA, functions with laws	card with law names, or the definition when smaller: saved	44.7%
+TRAMA, functions with laws	card with laws verbatim: no smaller than the definition	64.7%
+TRAMA, functions with laws	card with laws verbatim: saved against the definition	-23.7%
+TRAMA, functions with laws	card with laws verbatim, or the definition when smaller: saved	10.3%
+TRAMA, functions with laws	card with law names and example: no smaller than the definition	5.9%
+TRAMA, functions with laws	card with law names and example: saved against the definition	40.8%
+TRAMA, functions with laws	card with law names and example, or the definition when smaller: saved	40.9%
+TRAMA, spec/examples functions with laws	functions	5
+TRAMA, spec/examples functions with laws	median definition tokens	67
+TRAMA, spec/examples functions with laws	definitions of 80 tokens or fewer	60.0%
+TRAMA, spec/examples functions with laws	their share of all definition tokens	38.9%
+TRAMA, spec/examples functions with laws	saved by doc and header in place of the definition	62.7%
+TRAMA, spec/examples functions with laws	card with law names: no smaller than the definition	0.0%
+TRAMA, spec/examples functions with laws	card with law names: saved against the definition	48.4%
+TRAMA, spec/examples functions with laws	card with law names, or the definition when smaller: saved	48.4%
+TRAMA, spec/examples functions with laws	card with laws verbatim: no smaller than the definition	40.0%
+TRAMA, spec/examples functions with laws	card with laws verbatim: saved against the definition	-12.2%
+TRAMA, spec/examples functions with laws	card with laws verbatim, or the definition when smaller: saved	10.1%
+TRAMA, spec/examples functions with laws	card with law names and example: no smaller than the definition	0.0%
+TRAMA, spec/examples functions with laws	card with law names and example: saved against the definition	37.6%
+TRAMA, spec/examples functions with laws	card with law names and example, or the definition when smaller: saved	37.6%
+Python 3.13 standard library	functions	13001
+Python 3.13 standard library	median definition tokens	57
+Python 3.13 standard library	definitions of 80 tokens or fewer	61.9%
+Python 3.13 standard library	their share of all definition tokens	19.8%
+Python 3.13 standard library	with a docstring	40.7%
+Python 3.13 standard library	header and whole docstring no smaller than 80% of the definition	7.3%
+Python 3.13 standard library	saved by header and whole docstring in place of the definition	72.5%
+Python 3.13 standard library	saved by header and first docstring line	86.41%
+Python 3.13 standard library	saved by header and first docstring line, or the definition when smaller	86.41%
+Python 3.13 standard library	definitions above 80 tokens	38.1%
+Python 3.13 standard library	their share of all definition tokens (above 80)	80.2%
+Python 3.13 standard library	definitions above 200 tokens	15.0%
+Python 3.13 standard library	their share of all definition tokens (above 200)	54.7%
+Python 3.13 standard library	definitions above 500 tokens	3.3%
+Python 3.13 standard library	their share of all definition tokens (above 500)	23.7%
