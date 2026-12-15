@@ -11,7 +11,7 @@
 
 This is the instrument every later figure comes from, and its first use is on languages that already exist. One frontier model solves the tasks of T-008 in Python and in Rust, in a short loop of attempt and correction, and every call is recorded.
 
-Running the yardsticks before TRAMA has three uses. It gives the numbers TRAMA will be divided by. It tests the instrument where the answer is roughly known: a published study has the same kind of model spending 1.16 to 1.36 times the output tokens in Rust that it spends in Python, and solving nearly everything in both ([docs/eval](../eval/README.md), "What the evidence predicts"); an instrument that finds something very different is suspect before it is trusted on a new language. And it measures its own noise, which decides whether "only differences above a quarter are acted on" can be applied at this size at all.
+Running the yardsticks before TRAMA has three uses. It gives the numbers TRAMA will be divided by. It tests the instrument where the answer is roughly known: a published study has the same kind of model spending 1.16 to 1.36 times the output tokens in Rust that it spends in Python, and solving nearly everything in both ([docs/eval](../eval/README.md), "What the evidence predicts"); an instrument that finds something very different is suspect before it is trusted on a new language. And it measures how wide its own result is, which decides whether "only differences above a quarter are acted on" can be applied at this size at all.
 
 ## Decided by the creator: the calls go through Claude Code
 
@@ -80,17 +80,26 @@ From what Claude Code reports for every call, in the order of what leads the pro
 5. **`docs/eval/prompts/`**: the system text and the two user texts (first attempt, correction), the same for every language but for its name. They are short, they do not mention TRAMA, and they are part of the protocol: a run records their hash.
 6. **Candidates run in a box.** The runner executes model-written code only through `docker run --network none`, with a read-only root, a temporary working directory, limits on memory, processes and time, and an environment emptied of everything. The images are pinned by digest in `protocol.json`. There is no flag that turns this off.
 7. **Three refusals built into the runner.** It does not start if `ANTHROPIC_API_KEY` is set; if `docs/eval/runs/<run id>/expectation.md` is not in the last commit, unchanged; or if Docker is not there. It stops if the version of Claude Code changes during a run.
-8. **`tools/eval/summarise.py`**: from a run directory, `SUMMARY.md`: per language, the five measures; the ratio of Rust to Python per measure, as the geometric mean over tasks of the per-task ratio; the same ratio between samples of one language (see "The controls"); the floor; for the held-back set, totals only.
+8. **`tools/eval/summarise.py`**: from a run directory, `SUMMARY.md`: per language, the five measures; the ratio of Rust to Python per measure, as the geometric mean over tasks of the per-task ratio, **with its 95% interval and the number of tasks the spread asks for** (see "Reading the result"); the same ratio between samples of one language, as the run's own noise; the floor; for the held-back set, totals only.
 9. **`docs/eval/protocol.json`, completed**: the way of calling, the version of Claude Code, the model and effort (Opus 5.5 at high), attempts, samples, the bound on feedback, image digests, the ceiling on output tokens and the calls per sitting, the URLs of the documentation read.
 10. **The first run**, in `docs/eval/runs/<run id>/`: `expectation.md` committed before it; the calibration; `calls.jsonl` (one line per call: cell, attempt, the hash of what was sent, the raw object returned, the time taken); `verdicts.jsonl`; a copy of the protocol; `SUMMARY.md`.
 11. **A section in [docs/eval/README.md](../eval/README.md)** with the result, in the plain terms of the report below, tagged MEASURED and naming the run.
 
 ## The controls
 
-- **The known answer.** `expectation.md` states, before any call, what the published figures predict for the ratio of Rust to Python in tokens generated and for the solved rates, and what this run would have to show for the instrument to be doubted.
-- **A language against itself.** The ratio of sample 1 to sample 2 of Python, and of Rust, on tokens generated and on attempts. If either is outside 0.8 to 1.25, two samples do not support the creator's rule at this size; a third sample is then run (24 more cells) and the report says whether three do.
+- **The known answer.** `expectation.md` states, before any call, what the published figures predict for the ratio of Rust to Python in tokens generated and for the solved rates, and what this run would have to show for the instrument to be doubted. It also states **the range a true ratio of 1.3 gives at 44 cells**, found by running `summarise.py`'s analysis on simulated cells with that known ratio, as the census protocol does. [Round 13](../../research/claude/round-13.md) gives 0.90 to 1.86 when a correction falls on a cell at random, and 0.84 to 1.99 when it belongs to the task. A result inside that range is the instrument working, not a finding.
+- **A language against itself.** The ratio of sample 1 to sample 2 of Python, and of Rust, on tokens generated and on attempts. It is reported as the run's own noise, and it decides nothing. It cannot see the spread that blurs the ratio, which is how much the ratio changes from one task to another, and in round 4's programs that spread is more than four times the one between samples (round 13).
 - **The floor is flat.** The calibration is repeated at the end of the run; if the floor moved, something in the surroundings changed during it and the report says so.
 - **The scripted provider.** Fed the reference solutions, the runner reports every cell solved in one attempt; fed solutions with one line broken, it reports the corrections it was scripted to make. This runs in CI on every pull request and calls no model.
+
+## Reading the result
+
+Decided by the creator after [round 13](../../research/claude/round-13.md), which simulated this run from the pilot's figures and round 4's programs. It does not change the size or the ceiling of the run, only how its result is read.
+
+- **The ratio is reported with an interval**, made from the same cells at no extra call. The interval is the geometric mean over tasks of the per-task ratios, times or divided by the factor that Student's t with ten degrees of freedom gives for their spread.
+- **A difference of more than a quarter is acted on only when the interval lies wholly on one side of 1.**
+- **When the interval is wider than a quarter either side**, the report says that this size does not resolve the creator's rule. It also says how many tasks the spread asks for: twice the standard deviation of the per-task log ratios, over the logarithm of 1.25, squared.
+- **More is bought with tasks, not samples.** A third sample would cost 22 cells and leave the interval almost where it was; nine more tasks narrow it clearly (round 13). Tasks are scarce, though: T-008 found 20 in all. So the first run may measure the instrument more than the languages. When it does, its report says so in those words, and a larger run is the creator's to approve.
 
 ## Choices made here, and why
 
@@ -113,7 +122,7 @@ From what Claude Code reports for every call, in the order of what leads the pro
 - TRAMA in any form: T-010 adds the arm, its reference text and its judge.
 - An agent scaffold, tools, repositories: stage 1.
 - A second model, a second vendor, other effort settings: when a result is favourable, as the creator decided.
-- Intervals and tests of significance. At this size the rule is the quarter, and the control says whether even that holds.
+- Tests of significance beyond the interval of "Reading the result". This line first put intervals out of scope too; round 13 showed that the control between samples could not stand in for one.
 - Speed of the solutions.
 
 ## Steps
@@ -152,7 +161,7 @@ Asked by the creator what would be prudent, so as to learn something and move on
 | | Value | Why |
 |---|---|---|
 | Sets | the fixed set, 11 tasks | the held-back set is taken with T-010. T-008 found only two `state` tasks, so the set has 11, not 12 |
-| Samples | 2 | the least that lets a language be compared with itself; a third only if that control fails |
+| Samples | 2 | the least that lets a language be compared with itself; when more is needed, tasks are added before samples ("Reading the result") |
 | Cells | 44 | 11 tasks, 2 languages, 2 samples |
 | Calls expected | about 59 | 44 first attempts and a correction for one cell in three; at most 176 if every cell used its four attempts |
 | Output per first attempt | about 1,000 tokens | measured by the pilot, below |
@@ -180,7 +189,7 @@ The pilot's last line projected 12 tasks. With the 11 that T-008 fixed, the same
 What it settles and what it does not:
 
 - A call costs about a third of what this file first assumed (3,000 tokens), so the ceiling came down from 300,000 to 150,000 and the run fits in two short sittings.
-- **The first run is about seven times the pilot** in tokens generated. Whatever the pilot took from the plan's meter, the run takes about seven times that; if that is too much, the run is cut, fewer tasks before fewer samples.
+- **The first run is about seven times the pilot** in tokens generated. Whatever the pilot took from the plan's meter, the run takes about seven times that; if that is too much, the run is cut, fewer samples before fewer tasks, since the interval is made from tasks ("Reading the result").
 - Usage on a continued conversation is per call in this version, and the floor is 1,913 tokens and steady. The runner's calibration still checks both, since they belong to a version.
 - Rust took 1.32 times the output of Python on first attempts. That is inside the 1.16 to 1.36 of the published study, and it is two tasks and one sample: an anecdote that does not contradict the prior, and nothing more.
 
@@ -194,9 +203,9 @@ The two numbers in bold are the ones the runner enforces. Every other row is an 
 - **The model answers as an assistant inside a coding tool and not as asked**: it says it cannot run code, or asks a question. With the system text replaced and one turn allowed this should be rare. Such an answer has no code block, which is an attempt that failed; count them per language and report them.
 - **A session launched from inside another session of Claude Code behaves differently** from one launched from a plain shell. Run the calibration both ways once; if they differ, the run is launched from a plain shell.
 - **The instrument disagrees with the published figures.** Look first at what differs in the setup: this loop gives examples and corrections, the study's may not; the tasks are known to the models. Report the difference as a finding about the instrument; do not tune the prompts until the numbers agree.
-- **The control between samples fails**, even with the third sample. Then the first result of the project is that this many samples are too few, and the report says how many the spread asks for. That is a result, and the larger run it calls for is the creator's to approve.
+- **The interval is wider than a quarter either side.** Round 13 expects this at 44 cells: about 29 to 41 tasks, where there are 11. Then the first result of the project is that this run measures the instrument, and the report says how many tasks the spread asks for. That is a result, and the larger run it calls for is the creator's to approve.
 - **An answer with no code block, or two.** Take the last complete block; if there is none, that attempt failed and the feedback says so in one line.
 
 ## Report
 
-The second pull request says: the run id, the commit and the version of Claude Code; calls made and tokens generated against the ceiling; the floor at the start and at the end; the five measures per language and the ratios; each control and whether it held; cells thrown away and answers with no code; what the pilot projected against what the run took; the one sentence the creator can act on, or that there is none yet.
+The second pull request says: the run id, the commit and the version of Claude Code; calls made and tokens generated against the ceiling; the floor at the start and at the end; the five measures per language and the ratios, each with its interval, and whether that size resolves a quarter; each control and whether it held; cells thrown away and answers with no code; what the pilot projected against what the run took; the one sentence the creator can act on, or that there is none yet.

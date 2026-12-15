@@ -51,4 +51,9 @@ All MEASURED with Python 3.14.4.
   - The two reference solutions pass all four. Each puzzle was checked by trying every assignment, and has exactly one solution.
 - **Open, and no vector:** `yacht` with a category that is not one of the twelve. The two survivors that differ return 1 or -1 where the reference returns 0, and only on such names. The statement lists the categories and says nothing of any other.
 - **Agree:** the thirteen were read one by one. Each is the same program written differently: the weights negated, a looser bound for pruning, initial values overwritten before use, a slice that runs past the end.
-- **Held-back:** ten survivors differ from the reference. By the rule of this folder they are not read in a session that works on the language, so no vector was added there.
+- **Held-back:** ten survivors differ from the reference. By the rule of this folder they are not read in a session that works on the language, so no vector was added there. **They are resolved before T-010**, which is the first run to use this set. The work is done by a session the creator opens for it alone, which does not work on the language. Its brief is narrow:
+  - read only those survivors and their tasks' statements;
+  - add vectors under the same two conditions, where the statement decides and in a file of their own;
+  - report counts and nothing more.
+
+  The creator does not read them either, since he decides on the syntax and the prelude.

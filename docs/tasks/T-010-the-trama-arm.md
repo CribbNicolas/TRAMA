@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Stage | 0.5 |
-| Depends on | T-009 (the runner and the yardsticks' run), T-012 (the decided syntax), T-004 (the prelude as data) |
+| Depends on | T-009 (the runner and the yardsticks' run), T-012 (the decided syntax), T-004 (the prelude as data); the held-back set's surviving mutants resolved by a session of their own ([docs/eval/tasks](../eval/tasks/README.md), "Added vectors") |
 | Needs the creator | nothing more: the ceiling and the third set are under "The creator's answers"; the model, the machine and the way of calling are those of T-009 |
 | Size | medium: one session to build, one to run and report |
 
@@ -50,7 +50,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 3. **TRAMA in `tools/eval/drive.py`**: the verdict is `parses` or `rejected`, with the parser's line, column and message. No hidden verdict exists for this language; the driver says `not judged`.
 4. **`tools/eval/reached.py`**: from a run directory, the table of names reached for and the table of messages by construct. Until T-005 exists it reads the reference parser's tokens: a name followed by `(` and not preceded by `.`, or following `|>`. With T-005 merged it calls `trama names --unknown` instead and says which it used.
 5. **The check of meaning**: `docs/eval/meaning/items.json`, rewritten for the decided syntax and the decided meanings. Each item has a short program, the question, the expected answer **with the sentence of the specification that determines it**, and the answer habit gives. An item whose answer the specification does not determine is left out and listed for the creator. The model is given the reference and the program and asked for the value on the last line of its answer; the score is right, the habitual answer, or something else.
-6. **The run**: both sets, two samples (a third where T-009 found two were not enough), and, in the same sittings, **Python and Rust on the held-back set**, which T-009 left for this task. In `docs/eval/runs/<run id>/` with `expectation.md` committed first, with the runner of T-009, through Claude Code under the creator's plan. The calibration of T-009 is run first; if the version of Claude Code or the floor differs from the yardsticks' run, the first attempts of Python and Rust are run again in the same sitting, so that what is compared was measured under the same conditions.
+6. **The run**: both sets, two samples, read through an interval as T-009's "Reading the result" says (when the spread asks for more, tasks before samples), and, in the same sittings, **Python and Rust on the held-back set**, which T-009 left for this task. In `docs/eval/runs/<run id>/` with `expectation.md` committed first, with the runner of T-009, through Claude Code under the creator's plan. The calibration of T-009 is run first; if the version of Claude Code or the floor differs from the yardsticks' run, the first attempts of Python and Rust are run again in the same sitting, so that what is compared was measured under the same conditions.
 7. **`SUMMARY.md`** by `summarise.py`, extended: the measures above; for the held-back set, totals only, and its answers are not read by `reached.py`.
 8. **A section in [docs/eval/README.md](../eval/README.md)**, tagged MEASURED, and three lists handed on: to T-011, the constructs where attempts broke; to the prelude, the names reached for in at least three answers; to TRAMA-01 §12, any item the answers bear on.
 
