@@ -1,0 +1,11 @@
+{statement}
+
+Start from this {language} file and keep its signature:
+
+```{fence}
+{header}```
+
+Examples:
+{examples}
+{notes}
+Write the complete {language} file.

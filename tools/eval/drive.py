@@ -25,8 +25,10 @@ On a machine without a C linker, TRAMA_RUSTC_EXTRA adds flags after the protocol
 `--target x86_64-unknown-linux-musl -C linker=rust-lld` with that target installed. The protocol's
 flags are always given first and are not changed.
 
-It runs code it is given without a sandbox, so it is run only on the reference solutions until
-T-009 decides where untrusted code may run.
+It runs code it is given without a sandbox, so it is run only on the reference solutions. Code a
+model wrote runs only through tools/eval/box.py, which uses the same drivers inside a container
+(T-009). The drivers print, on stderr, the traceback of a crash and the value a wrong case got; the
+runner shows those to the model for the examples only, and drive.py never prints them.
 """
 
 import json
@@ -47,6 +49,7 @@ VERDICTS = ("ok", "wrong", "failed", "crashed")
 
 PY_DRIVER = '''import os
 import sys
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -112,6 +115,7 @@ def main():
     try:
         import solution as S
     except BaseException:
+        traceback.print_exc()
         print("crashed")
         return 1
     failure = getattr(S, "Failure", None)
@@ -122,12 +126,14 @@ def main():
         if failure is not None and isinstance(error, failure):
             print("ok" if expected is FAIL else "failed")
             return 0
+        traceback.print_exc()
         print("crashed")
         return 1
-    if expected is FAIL:
+    if expected is FAIL or not (same_any_order if ANY_ORDER else same)(actual, expected, RESULT):
+        print("got: " + repr(actual)[:500], file=sys.stderr)
         print("wrong")
     else:
-        print("ok" if (same_any_order if ANY_ORDER else same)(actual, expected, RESULT) else "wrong")
+        print("ok")
     return 0
 
 
@@ -175,6 +181,39 @@ impl<V: DriveSame> DriveSame for std::collections::HashMap<String, V> {{
         self.len() == other.len() && other.iter().all(|(k, b)| self.get(k).map_or(false, |a| a.drive_same(b, tol)))
     }}
 }}
+trait DriveShow {{
+    fn drive_show(&self) -> String;
+}}
+impl DriveShow for i64 {{
+    fn drive_show(&self) -> String {{ self.to_string() }}
+}}
+impl DriveShow for f64 {{
+    fn drive_show(&self) -> String {{ format!("{{:?}}", self) }}
+}}
+impl DriveShow for bool {{
+    fn drive_show(&self) -> String {{ self.to_string() }}
+}}
+impl DriveShow for String {{
+    fn drive_show(&self) -> String {{ format!("{{:?}}", self) }}
+}}
+impl<T: DriveShow> DriveShow for Vec<T> {{
+    fn drive_show(&self) -> String {{ format!("[{{}}]", self.iter().map(|x| x.drive_show()).collect::<Vec<_>>().join(", ")) }}
+}}
+impl<T: DriveShow> DriveShow for Option<T> {{
+    fn drive_show(&self) -> String {{ match self {{ Some(x) => format!("Some({{}})", x.drive_show()), None => "None".to_string() }} }}
+}}
+impl<V: DriveShow> DriveShow for std::collections::HashMap<String, V> {{
+    fn drive_show(&self) -> String {{
+        let mut pairs: Vec<String> = self.iter().map(|(k, v)| format!("{{:?}}: {{}}", k, v.drive_show())).collect();
+        pairs.sort();
+        format!("{{{{{{}}}}}}", pairs.join(", "))
+    }}
+}}
+#[allow(dead_code)]
+fn drive_got<T: DriveShow>(actual: &T) {{
+    let shown = actual.drive_show();
+    eprintln!("got: {{}}", shown.chars().take(500).collect::<String>());
+}}
 {tuples}
 {records}
 #[allow(dead_code)]
@@ -205,6 +244,10 @@ RS_TUPLES = "\n".join(
     "impl<{p}> DriveSame for ({t}) {{ fn drive_same(&self, other: &Self, tol: f64) -> bool {{ {body} }} }}".format(
         p=", ".join(f"T{i}: DriveSame" for i in range(n)), t="".join(f"T{i}, " for i in range(n)),
         body=" && ".join(f"self.{i}.drive_same(&other.{i}, tol)" for i in range(n)))
+    + "\nimpl<{p}> DriveShow for ({t}) {{ fn drive_show(&self) -> String {{ format!(\"({f})\", {a}) }} }}".format(
+        p=", ".join(f"T{i}: DriveShow" for i in range(n)), t="".join(f"T{i}, " for i in range(n)),
+        f=", ".join("{}" for _ in range(n)) + ("," if n == 1 else ""),
+        a=", ".join(f"self.{i}.drive_show()" for i in range(n)))
     for n in range(1, 5))
 
 
@@ -226,12 +269,13 @@ def with_added(task, task_path):
     return task
 
 
-def python_program(task):
+def python_program(task, cases=None):
+    """The driver of a Python candidate: every case of the task, or only `cases` when given."""
     function = task["function"]
     records = records_of(function)
     params = [(p["name"], parse_type(p["type"])) for p in function["params"]]
     calls, expected = [], []
-    for n, (_, case) in enumerate(cases_of(task)):
+    for n, (_, case) in enumerate(cases_of(task) if cases is None else cases):
         args = ", ".join(py_value(case["input"][name], tree, records, "S.") for name, tree in params)
         calls.append(f"    if n == {n}:\n        return S.{function['name']}({args})")
         expected.append("    FAIL," if "fails" in case else f"    {case['expected']!r},")
@@ -240,24 +284,30 @@ def python_program(task):
                             calls="\n".join(calls) + "\n    raise IndexError(n)", expected="\n".join(expected))
 
 
-def rust_program(task, solution_text):
+def rust_program(task, solution_text, cases=None):
+    """The candidate and its driver as one Rust file: every case of the task, or only `cases` when given.
+    A failing case prints the value it got on stderr."""
     function = task["function"]
     records = records_of(function)
     params = [(p["name"], parse_type(p["type"])) for p in function["params"]]
     result = parse_type(function["result"])
     compare = "drive_any_order(&actual, &expected, tol)" if task["compare"].get("any_order") else "actual.drive_same(&expected, tol)"
     arms = []
-    for n, (_, case) in enumerate(cases_of(task)):
+    for n, (_, case) in enumerate(cases_of(task) if cases is None else cases):
         call = f"{function['name']}(" + ", ".join(rs_value(case["input"][name], tree, records) for name, tree in params) + ")"
         if "fails" in case:
-            arm = f"match {call} {{ Ok(_) => \"wrong\", Err(_) => \"ok\" }}"
+            arm = f"match {call} {{ Ok(actual) => {{ drive_got(&actual); \"wrong\" }} Err(_) => \"ok\" }}"
         else:
-            check = f"let expected: {rs_type(result)} = {rs_value(case['expected'], result, records)}; if {compare} {{ \"ok\" }} else {{ \"wrong\" }}"
+            check = (f"let expected: {rs_type(result)} = {rs_value(case['expected'], result, records)}; "
+                     f"if {compare} {{ \"ok\" }} else {{ drive_got(&actual); \"wrong\" }}")
             arm = f"match {call} {{ Ok(actual) => {{ {check} }} Err(_) => \"failed\" }}" if function["fails"] else f"{{ let actual = {call}; {check} }}"
         arms.append(f"        {n} => {arm},")
     record_impls = "\n".join(
         f"impl DriveSame for {name} {{ fn drive_same(&self, other: &Self, tol: f64) -> bool {{ "
-        + (" && ".join(f"self.{field}.drive_same(&other.{field}, tol)" for field, _ in fields) or "true") + " } }"
+        + (" && ".join(f"self.{field}.drive_same(&other.{field}, tol)" for field, _ in fields) or "true") + " } }\n"
+        + f"impl DriveShow for {name} {{ fn drive_show(&self) -> String {{ "
+        + "format!(\"" + name + " {{ " + ", ".join(f"{field}: {{}}" for field, _ in fields) + " }}\""
+        + "".join(f", self.{field}.drive_show()" for field, _ in fields) + ") } }"
         for name, fields in records.items())
     tol = task["compare"].get("float_tolerance", 0.0)
     return solution_text + RS_DRIVER.format(tuples=RS_TUPLES, records=record_impls, tol=f"{float(tol)!r}_f64", arms="\n".join(arms))

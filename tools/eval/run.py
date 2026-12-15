@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""The runner of the coarse tests (T-009): cells played through a provider, recorded in a run directory.
+
+Usage:
+  python3 tools/eval/run.py calibrate RUN_ID [--end] [--provider P] [--out DIR]
+  python3 tools/eval/run.py cells RUN_ID [--set fixed] [--languages python rust] [--samples N]
+                                         [--calls N] [--accept-projection] [--provider P] [--out DIR]
+
+A run directory is docs/eval/runs/<RUN_ID>, or DIR. It holds:
+  run.json          the settings, the version called, the hashes of the prompts; a copy of the protocol
+  protocol.json     the protocol as it was when the run started
+  calibration.json  how usage is reported on a continued conversation, the floor, the context check;
+                    calibration-end.json is the same, taken at the end with --end
+  calls.jsonl       one line per call: cell, attempt, hash of what was sent, usage, the raw object
+  verdicts.jsonl    one line per cell played to its end
+  discarded.jsonl   the calls of cells that were interrupted, thrown away and started over
+  pilot.json        the projection made after the first cell of each language, and whether it was accepted
+
+`calibrate` makes four calls and refuses only when ANTHROPIC_API_KEY is set. `cells` refuses to start
+when ANTHROPIC_API_KEY is set, when docs/eval/runs/<RUN_ID>/expectation.md is not
+in the last commit or has changed since, or when Docker does not answer. It stops when the version
+called changes, at the limit of calls for this sitting, before the ceiling on output tokens would be
+passed, and after the first cell of each language until the projection is accepted. It never waits
+and retries: it stops and says where it is, and the next sitting goes on from there.
+
+The provider is `claude_code` (the default) or `scripted`, which replays the file named by the
+environment variable TRAMA_SCRIPT and is what the tests use.
+"""
+import argparse
+import hashlib
+import importlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import box  # noqa: E402
+import cell  # noqa: E402
+import drive  # noqa: E402
+
+PROTOCOL = drive.PROTOCOL
+STOP_FOR_YES = 3
+# Words that would show something of this machine or project reached the model (the context check).
+CONTEXT_MARKERS = ["TRAMA", "AGENTS.md", "CLAUDE.md", "held-back", "superpowers", "EXTREMELY_IMPORTANT"]
+
+
+def say(text: str):
+    print(text, flush=True)
+
+
+def fail(text: str, code: int = 1):
+    say(text)
+    sys.exit(code)
+
+
+def load_jsonl(path: Path) -> list:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def append_jsonl(path: Path, row: dict):
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+# Refusals
+
+def refusals(run_id: str):
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        fail("ANTHROPIC_API_KEY is set: Claude Code would bill the API and not the plan. Unset it for this shell.")
+    expectation = f"docs/eval/runs/{run_id}/expectation.md"
+    in_commit = subprocess.run(["git", "cat-file", "-e", f"HEAD:{expectation}"], cwd=ROOT, capture_output=True)
+    if in_commit.returncode != 0:
+        fail(f"{expectation} is not in the last commit: write the expectation and commit it before any call.")
+    changed = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", expectation], cwd=ROOT)
+    if changed.returncode != 0:
+        fail(f"{expectation} has changed since the last commit.")
+    if not box.docker_ready():
+        fail("Docker does not answer: model-written code runs only in the box.")
+
+
+def provider_of(name: str):
+    return importlib.import_module(f"providers.{name}")
+
+
+# Calibration
+
+def calibrate(args):
+    # The calibration makes calls but runs no code: of the runner's refusals, only the key applies.
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        fail("ANTHROPIC_API_KEY is set: Claude Code would bill the API and not the plan. Unset it for this shell.")
+    provider = provider_of(args.provider)
+    out = run_dir(args)
+    out.mkdir(parents=True, exist_ok=True)
+    line = "Reply with exactly these ten words: ok ok ok ok ok ok ok ok ok ok"
+    plain = "You answer in plain text."
+    model, effort = PROTOCOL["model"]["model"], PROTOCOL["model"]["effort"]
+    version = provider.version()
+
+    def one(prompt, state):
+        return provider.call(model, effort, plain, prompt, state, "per call")
+
+    a1, state = one(line, {"cell": "calibration/a"})
+    a2, _ = one(line, state)
+    b1, _ = one(line, {"cell": "calibration/b"})
+    question = ("List everything you were given before this message besides this sentence: files, instructions, "
+                "tools, names of projects. If there is nothing, answer: nothing.")
+    context, _ = one(question, {"cell": "calibration/context"})
+
+    def total_input(answer):
+        u = answer["usage"]
+        return u["input"] + u["cache_write"] + u["cache_read"]
+
+    ratio = a2["usage"]["output"] / max(a1["usage"]["output"], 1)
+    mode = "running total" if ratio >= 1.8 else "per call" if ratio <= 1.3 else "unclear"
+    floor_a, floor_b = total_input(a1), total_input(b1)
+    markers = [m for m in CONTEXT_MARKERS if m.lower() in context["text"].lower()]
+    result = {"version": version, "model": a1["model"], "usage_mode": mode,
+              "output_first_then_continued": [a1["usage"]["output"], a2["usage"]["output"]],
+              "floor": floor_a, "floor_again": floor_b, "floor_steady": floor_a == floor_b,
+              "context_answer": context["text"], "context_markers_found": markers,
+              "raw": {"a1": a1["raw"], "a2": a2["raw"], "b1": b1["raw"], "context": context["raw"]}}
+    name = "calibration-end.json" if args.end else "calibration.json"
+    (out / name).write_text(json.dumps(result, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    say(f"{version}: usage on a continued conversation is {mode.upper()}; floor {floor_a} and {floor_b}; "
+        f"context check: {'markers ' + ', '.join(markers) if markers else 'clean'}")
+    say(f"written to {out / name}")
+    return 0 if mode != "unclear" and not markers else 1
+
+
+# Cells
+
+def run_dir(args) -> Path:
+    return Path(args.out).resolve() if args.out else ROOT / "docs" / "eval" / "runs" / args.run_id
+
+
+def task_paths(which: str) -> list:
+    return sorted((ROOT / "docs" / "eval" / "tasks" / which).glob("*.json"))
+
+
+def plan_cells(paths: list, languages: list, samples: int) -> list:
+    """The cells in the order they are played: the first cell of each language first (the pilot),
+    then sample by sample, task by task, language by language."""
+    keys = [f"{p.stem}/{language}/{s}" for s in range(1, samples + 1) for p in paths for language in languages]
+    pilot = [f"{paths[0].stem}/{language}/1" for language in languages]
+    return pilot + [k for k in keys if k not in pilot]
+
+
+def throw_away_interrupted(out: Path, done: set) -> int:
+    """Moves the calls of cells that have no verdict to discarded.jsonl. Returns how many cells."""
+    calls = load_jsonl(out / "calls.jsonl")
+    keep = [c for c in calls if c["cell"] in done]
+    thrown = [c for c in calls if c["cell"] not in done]
+    if thrown:
+        for c in thrown:
+            append_jsonl(out / "discarded.jsonl", c)
+        (out / "calls.jsonl").write_text("".join(json.dumps(c, ensure_ascii=False, sort_keys=True) + "\n" for c in keep),
+                                         encoding="utf-8")
+    return len({c["cell"] for c in thrown})
+
+
+def projection(out: Path, cells_total: int) -> dict:
+    calls = load_jsonl(out / "calls.jsonl")
+    firsts = [c["usage"]["output"] for c in calls if c["attempt"] == 1]
+    later = [c["usage"]["output"] for c in calls if c["attempt"] > 1]
+    first = sum(firsts) / len(firsts)
+    correction = sum(later) / len(later) if later else 1.45 * first
+    verdicts = load_jsonl(out / "verdicts.jsonl")
+    rate = sum(v["attempts"] - 1 for v in verdicts) / len(verdicts) if any(v["attempts"] > 1 for v in verdicts) else 1 / 3
+    projected = round(cells_total * (first + rate * correction))
+    return {"cells": cells_total, "output_per_first_attempt": round(first), "output_per_correction": round(correction),
+            "corrections_per_cell": round(rate, 3), "projected_output_tokens": projected,
+            "ceiling": PROTOCOL["run"]["ceiling_output_tokens"]}
+
+
+def cells(args):
+    refusals(args.run_id)
+    provider = provider_of(args.provider)
+    out = run_dir(args)
+    out.mkdir(parents=True, exist_ok=True)
+    calibration_path = out / "calibration.json"
+    if not calibration_path.exists():
+        fail(f"no calibration in {out}: run `run.py calibrate {args.run_id}` first.")
+    calibration = json.loads(calibration_path.read_text(encoding="utf-8"))
+    if calibration["usage_mode"] == "unclear" or calibration["context_markers_found"]:
+        fail("the calibration did not pass (usage unclear, or something of the machine reached the model): read calibration.json.")
+    version = provider.version()
+    if version != calibration["version"]:
+        fail(f"the version called is {version!r}, the calibration was made with {calibration['version']!r}: calibrate again.")
+
+    settings = {"set": args.set, "languages": args.languages, "samples": args.samples,
+                "model": PROTOCOL["model"]["model"], "effort": PROTOCOL["model"]["effort"],
+                "attempts": PROTOCOL["loop"]["attempts"], "feedback": PROTOCOL["loop"]["feedback"],
+                "provider": args.provider, "version": version, "prompts": cell.prompt_hashes()}
+    run_json = out / "run.json"
+    if run_json.exists():
+        before = json.loads(run_json.read_text(encoding="utf-8"))
+        if before != settings:
+            changed = sorted(k for k in settings if before.get(k) != settings[k])
+            fail(f"this run was started with other settings ({', '.join(changed)}): a run is not changed half-way.")
+    else:
+        run_json.write_text(json.dumps(settings, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        (out / "protocol.json").write_text(json.dumps(PROTOCOL, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    settings["usage_mode"] = calibration["usage_mode"]
+
+    paths = task_paths(args.set)
+    tasks = {p.stem: drive.with_added(json.loads(p.read_text(encoding="utf-8")), p) for p in paths}
+    order = plan_cells(paths, args.languages, args.samples)
+    done = {v["cell"] for v in load_jsonl(out / "verdicts.jsonl")}
+    thrown = throw_away_interrupted(out, done)
+    if thrown:
+        say(f"{thrown} interrupted cell(s) thrown away; they start over.")
+
+    ceiling = PROTOCOL["run"]["ceiling_output_tokens"]
+    attempts = settings["attempts"]
+    budget = args.calls if args.calls is not None else PROTOCOL["run"]["calls_per_sitting"]
+    pilot_path = out / "pilot.json"
+    pilot_keys = order[:len(args.languages)]
+    made = 0
+
+    def spent() -> int:
+        return sum(c["usage"]["output"] for c in load_jsonl(out / "calls.jsonl") + load_jsonl(out / "discarded.jsonl"))
+
+    for key in order:
+        if key in done:
+            continue
+        if all(k in done for k in pilot_keys) and key not in pilot_keys:
+            pilot = json.loads(pilot_path.read_text(encoding="utf-8")) if pilot_path.exists() else None
+            if pilot is None:
+                pilot = projection(out, len(order))
+                pilot["accepted"] = False
+                pilot_path.write_text(json.dumps(pilot, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            if not pilot["accepted"]:
+                share = 100 * pilot["projected_output_tokens"] / ceiling
+                say(f"projection after the pilot: {pilot['projected_output_tokens']:,} output tokens for "
+                    f"{pilot['cells']} cells, {share:.0f}% of the ceiling of {ceiling:,}.")
+                if pilot["projected_output_tokens"] > ceiling:
+                    fail("the projection is above the ceiling: the run stops here, and the ceiling is the creator's to change.")
+                if not args.accept_projection:
+                    fail("stopped for a yes: run the same command with --accept-projection to go on.", STOP_FOR_YES)
+                pilot["accepted"] = True
+                pilot_path.write_text(json.dumps(pilot, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        if budget - made < attempts:
+            say(f"the limit of {budget} calls for this sitting is reached ({made} made); the next sitting goes on.")
+            break
+        calls_so_far = load_jsonl(out / "calls.jsonl")
+        largest = max([c["usage"]["output"] for c in calls_so_far], default=0)
+        if spent() + attempts * largest > ceiling:
+            say(f"the ceiling of {ceiling:,} output tokens would be passed ({spent():,} spent): the run stops.")
+            break
+        if provider.version() != version:
+            fail(f"the version called changed during the run (now {provider.version()!r}): the run stops.")
+        task_id, language, sample = key.split("/")
+
+        def record(attempt, sent, feedback, answer):
+            nonlocal made
+            made += 1
+            append_jsonl(out / "calls.jsonl", {"cell": key, "attempt": attempt, "sent_sha256": sha(sent),
+                                               "feedback": feedback, "usage": answer["usage"], "model": answer["model"],
+                                               "seconds": answer["seconds"], "version": version, "raw": answer["raw"]})
+
+        try:
+            verdict = cell.play(provider, key, tasks[task_id], language, settings, record)
+        except provider.ProviderError as error:
+            fail(f"a call failed in {key}: {error}. The cell will be thrown away and started over at the next sitting.")
+        verdict.update(cell=key, task=task_id, language=language, sample=int(sample))
+        append_jsonl(out / "verdicts.jsonl", verdict)
+        done.add(key)
+        if args.set != "held-back":  # the held-back set is reported as totals only
+            say(f"{key}: {'solved' if verdict['solved'] else 'not solved'} in {verdict['attempts']} attempt(s)")
+    left = [k for k in order if k not in done]
+    say(f"{len(done)} of {len(order)} cells done; {made} calls this sitting; {spent():,} output tokens spent of {ceiling:,}.")
+    return 0 if not left else 2
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    c = sub.add_parser("calibrate")
+    c.add_argument("run_id")
+    c.add_argument("--end", action="store_true")
+    r = sub.add_parser("cells")
+    r.add_argument("run_id")
+    r.add_argument("--set", default="fixed", choices=["fixed", "held-back"])
+    r.add_argument("--languages", nargs="+", default=["python", "rust"], choices=["python", "rust"])
+    r.add_argument("--samples", type=int, default=PROTOCOL["run"]["samples"])
+    r.add_argument("--calls", type=int, default=None)
+    r.add_argument("--accept-projection", action="store_true")
+    for p in (c, r):
+        p.add_argument("--provider", default="claude_code", choices=["claude_code", "scripted"])
+        p.add_argument("--out", default=None)
+    args = parser.parse_args(argv[1:])
+    return calibrate(args) if args.command == "calibrate" else cells(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -70,9 +70,10 @@ python3 tools/run_probes.py          # forms from other languages against the pa
 python3 tools/eval/check_tasks.py .  # every task file of the coarse tests is valid
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 cargo build --release && python3 tools/check_lexer.py   # the Rust lexer agrees with the reference
+python3 tools/eval/test_runner.py    # the runner of the coarse tests, with no model (needs Docker)
 ```
 
-The five Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, and `check_lexer.py`. The Rust release is pinned in `rust-toolchain.toml`.
+The five Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py` and `test_runner.py`. The Rust release is pinned in `rust-toolchain.toml`.
 
 Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` (need `npm ci` in `tools/`, which installs the pinned tokenizers).
 
