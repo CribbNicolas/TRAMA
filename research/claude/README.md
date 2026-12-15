@@ -18,7 +18,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | [2](round-2.md) | What do models write for TRAMA's meaning when shown no syntax? | Three samples converge, mostly on TRAMA's forms; four forms explain 36 of 46 parser stops; six proposals |
 | [3](round-3.md) | Can declarations of Rust crates be generated, and can rustc check them? | 196 of 269 functions of `regex` and `serde_json`, all accepted by rustc; seven compile and lose their meaning; three cases ADR-0019 must cover (two already answered in its record, see round 4) |
 | [4](round-4.md) | Can the census see the update form that ADR-0019 and its record defer to it? | Not with the pilot kit: 0 of 144 programs define a function that updates a parameter. On T-008's state exercises all 30 do, and a quarter of those functions also return a value |
-| [5](round-5.md) | Does passing the hidden vectors mean solving the task? | Mostly: single-point mutants fail the kit's vectors 98% of the time and exercism's state cases 96%; the survivors name seven missing vectors. Six programs from one model agreed on all 4,071 inputs, so they cannot find unstated edges |
+| [5](round-5.md) | Does passing the hidden vectors mean solving the task? | Mostly: of the single-point mutants that change behaviour, the vectors fail nearly all; the few survivors name the missing vectors (three in the kit, five in the state exercises, one corrected after review). Six programs from one model agreed on all 4,071 inputs, so they cannot find unstated edges |
 
 ## Ideas and where they stand
 
