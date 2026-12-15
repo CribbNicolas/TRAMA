@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 |
 | Depends on | T-008 (the tasks and the driver), T-001 |
-| Needs the creator | answered: see "Answered by the creator". One thing is left for him, a yes or a correction to the size of the first run |
+| Needs the creator | nothing more: his answers and the size of the first run are below |
 | Size | medium: one session to build, a second to run and report |
 
 ## Why
@@ -124,7 +124,7 @@ From what Claude Code reports for every call, in the order of what leads the pro
 4. Run the calibration once: four calls of one word each. These are the only real calls before the run, and the pull request says so.
 5. Write `summarise.py` and run it on a scripted run.
 6. First pull request: the runner, reviewed and merged with no cell run.
-7. Confirm with the creator the size of the first run, or take his correction.
+7. Read "The size of the first run": it is accepted. If the pilot inside the run projects more than the ceiling, stop and tell the creator.
 8. On a new branch, write `expectation.md` from the prior in docs/eval and commit it. Run the pilot; read its projection; continue in sittings.
 9. Commit the run directory, run `summarise.py`, write the section in docs/eval. Second pull request.
 
@@ -147,7 +147,7 @@ From what Claude Code reports for every call, in the order of what leads the pro
 
 ## The size of the first run
 
-Asked by the creator what would be prudent, so as to learn something and move on without a first run that is exhaustive for no reason, and without spending the capacity he iterates with. Proposed by the session and resized after his pilot; it stands unless he changes it.
+Asked by the creator what would be prudent, so as to learn something and move on without a first run that is exhaustive for no reason, and without spending the capacity he iterates with. Proposed by the session, resized after his pilot, and accepted by him as it stands; it is looked at again as the work advances.
 
 | | Value | Why |
 |---|---|---|
