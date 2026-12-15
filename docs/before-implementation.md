@@ -34,6 +34,33 @@ Nothing here is decided. An item leaves this page when its answer has been writt
 17. **How the work runs**: the layout for code and tests; whether the four checks run in continuous integration; what a session may commit and push without asking; the terms of the conformance corpus [13].
 18. **The first two weeks.** A reviewer wrote a plan of fourteen tasks, with what each produces and how it is checked, in `docs/review/_records/round-5/work/J4/PLAN.md`. Items 5 to 7 and 12 decide how much of it can start.
 
+## Where the discussion stands
+
+The creator has answered the agenda once. These answers are his; they are written into the specification, the records and the census protocol in one pass when the items still open are closed.
+
+| Item | Answer |
+|---|---|
+| 1 | Settled. The second pillar is read as two numbers: tokens generated (reasoning and output) per solved task, and cost under a price list with raw tokens next to it. Parity is expected on small tasks; the saving is looked for on programs of several hundred lines |
+| 2 | Direction given: what leads is the cost of the correction loop. Fewer input tokens between iterations, focused context, failures that are fast and cheap. Well-built error output and a syntax that is cheap to read come first; performance comes later |
+| 3 | Settled. 1.25 is an aspiration. Measurements are loose at first: iterating on the language will answer more than further analysis |
+| 4 | Settled as proposed: three months without a favourable measurement on some pillar, or two reviews of the foundations each followed by a failed gate; stopping the notation starts the fallback |
+| 5 | Settled. The census does not stop the project for failing to be a fifth cheaper. Loose on small tasks, predict for large ones; a gain everywhere is an aspiration |
+| 6 | Settled. One frontier model first: Opus 5.5 at high effort, or Fable 5.2 at normal. More models and effort levels once results are favourable. Today's frontier is next year's floor |
+| 7 | Settled. Problems from outside the project. Coarse tests first, for a clear indication; an extensive phase once there is a considerable implementation |
+| 8 | Settled in shape: several yardsticks, namely a language that is easy to write, a hard one, the two most popular that are neither, and C as the reference for speed. Start with two, the easy one and one popular one |
+| 9 | Open: the fallback was not clear and has been explained again |
+| 10 | Settled. Whatever fits frontier models best, not what the creator already knows; he will learn it if needed |
+| 11 | Settled: `inout`, on the receiver only |
+| 12 | Settled as proposed: integer `/` an error with named functions; an absent key panics, with `get_or` and `counts`; failures as inferred tags; a panic in a law is a third outcome; text indexed by Unicode scalar values with a fast path for ASCII; `Int` is a checked 64-bit integer |
+| 13 | `let` and `var` for a first implementation. Single-letter keywords (`L`, `V`, `C`) were raised as a later saving; measured, they save nothing: the same function is 50 tokens with either spelling in two tokenizers and 45 in a third, since `let` and `var` are one token each. The other parts of this item are not answered yet |
+| 14 | Settled: a large prelude in one data file |
+| 15 | Open: whether to study the cost of reading now or at a stage of implementation |
+| 16 | Settled: three statuses (accepted, working assumption, proposed) |
+| 17 | Settled: a Rust workspace, the checks in continuous integration, sessions push to branches, Apache-2.0 |
+| 18 | Settled |
+
+**Raised by the creator and not yet on the agenda: a code-first tool surface.** The language should come with a minimal package for moving around and editing programs, in the manner of a Code Mode: the model writes a short piece of code that finds, reads and changes definitions, in place of reading files to learn where to write. The four tools of TRAMA-03 (`trama_find`, `trama_view`, `trama_put`, `trama_run`) and the contract card raised in review are the nearest things already written; both were placed after the first stage, and this direction would bring them forward.
+
 ## What does not wait for any of this
 
 A parser that builds a tree, the pass over names with tests, the prelude as data, and the detectors of forms that parse and mean something else ([docs/eval/census](eval/census/README.md)).

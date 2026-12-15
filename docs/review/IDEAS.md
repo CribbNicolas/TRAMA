@@ -15,6 +15,11 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Choose by fit, never by habit or convenience | C | applied: review brief; ADR-0008 |
 | Stopping means reviewing the foundations; no complexity ahead of results | C | applied: docs/eval, TRAMA-00 |
 | TRAMA must stand without the creator's earlier language | C | applied |
+| What leads is the cost of the correction loop: failures that are fast and cheap, error output built for the model, little to read between iterations; performance later | C | direction given: docs/before-implementation.md |
+| A code-first tool surface that ships with the language: the model writes a short piece of code to find, read and change definitions, in place of reading files | C | candidate; nearest written forms are TRAMA-03 and the contract card |
+| Single-letter keywords `L`, `V`, `C` for `let`, `var`, `const` | C | measured: no saving in three tokenizers; `let` and `var` for the first implementation |
+| Several yardsticks: an easy language, a hard one, the two most popular others, C for speed; start with two | C | settled: docs/before-implementation.md |
+| One frontier model first, since today's frontier is next year's floor; coarse tests before extensive ones | C | settled: docs/before-implementation.md |
 
 ## 2. Syntax
 
