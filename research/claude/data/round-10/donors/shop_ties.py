@@ -38,6 +38,8 @@ READINGS = {
     "stable: equal totals keep input order": lambda g, n: sorted(g, key=lambda p: p[1], reverse=True)[:n],
     "reverse of an ascending stable sort": lambda g, n: sorted(g, key=lambda p: p[1])[::-1][:n],
     "heapq.nlargest (a top-k selection)": lambda g, n: heapq.nlargest(n, g, key=lambda p: p[1]),
+    # Added after review: the round-4 J2 Rust arm's habit for top_words and group_totals (ties by key, ascending).
+    "tie-break by key (round-4 Rust arm, top_words)": lambda g, n: sorted(g, key=lambda p: (-p[1], p[0]))[:n],
 }
 
 def laws(top, orders, n, top_paid_only, top_next):
