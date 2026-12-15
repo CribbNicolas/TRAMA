@@ -83,7 +83,7 @@ impl Token {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Comment {
     pub span: Span,
-    /// A comment that starts with `///`.
+    /// A comment that starts with exactly three slashes: `///`, but not `////`.
     pub doc: bool,
 }
 
@@ -225,7 +225,9 @@ impl<'a> Lexer<'a> {
         let end = self.text[pos..]
             .find('\n')
             .map_or(self.bytes.len(), |i| pos + i);
-        let doc = self.text[pos..end].starts_with("///");
+        // Exactly three slashes: four or more are a plain comment, as in Rust, often a separator.
+        let body = &self.text[pos..end];
+        let doc = body.starts_with("///") && !body.starts_with("////");
         self.out.comments.push(Comment {
             span: Span::new(pos, end),
             doc,
@@ -558,6 +560,17 @@ mod tests {
         assert_eq!(
             &text[comments[1].span.start..comments[1].span.end],
             "// note"
+        );
+    }
+
+    #[test]
+    fn four_slashes_or_more_are_a_plain_comment() {
+        // As in Rust, where the habit comes from: `////` is a separator, not documentation.
+        let doc = |text: &str| lex(text).comments.iter().map(|c| c.doc).collect::<Vec<_>>();
+        assert_eq!(doc("///\n/// x\n///x"), [true, true, true]);
+        assert_eq!(
+            doc("////\n//// section ////\n//////////"),
+            [false, false, false]
         );
     }
 
