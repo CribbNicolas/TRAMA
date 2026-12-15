@@ -1,0 +1,28 @@
+all	cases	2000
+all	top_of_empty holds under every reading	True
+all	cases with a tie at the cut (the n-th and the (n+1)-th total are equal)	431
+stable: equal totals keep input order	cases whose result differs from the stable reading	0
+stable: equal totals keep input order	top_is_bounded	2000 of 2000
+stable: equal totals keep input order	top_is_sorted	2000 of 2000
+stable: equal totals keep input order	top_ignores_unpaid	2000 of 2000
+stable: equal totals keep input order	prefix (not in shop.trama): top(o, n) == take(top(o, n + 1), n)	2000 of 2000
+reverse of an ascending stable sort	cases whose result differs from the stable reading	999
+reverse of an ascending stable sort	top_is_bounded	2000 of 2000
+reverse of an ascending stable sort	top_is_sorted	2000 of 2000
+reverse of an ascending stable sort	top_ignores_unpaid	2000 of 2000
+reverse of an ascending stable sort	prefix (not in shop.trama): top(o, n) == take(top(o, n + 1), n)	2000 of 2000
+heapq.nlargest (a top-k selection)	cases whose result differs from the stable reading	0
+heapq.nlargest (a top-k selection)	top_is_bounded	2000 of 2000
+heapq.nlargest (a top-k selection)	top_is_sorted	2000 of 2000
+heapq.nlargest (a top-k selection)	top_ignores_unpaid	2000 of 2000
+heapq.nlargest (a top-k selection)	prefix (not in shop.trama): top(o, n) == take(top(o, n + 1), n)	2000 of 2000
+Rust sort_by desc	cases whose result differs from the stable reading	0
+Rust sort_by desc	top_is_bounded	2000 of 2000
+Rust sort_by desc	top_is_sorted	2000 of 2000
+Rust sort_by desc	top_ignores_unpaid	2000 of 2000
+Rust sort_by desc	prefix (not in shop.trama): top(o, n) == take(top(o, n + 1), n)	2000 of 2000
+Rust select_nth_unstable_by	cases whose result differs from the stable reading	337
+Rust select_nth_unstable_by	top_is_bounded	2000 of 2000
+Rust select_nth_unstable_by	top_is_sorted	2000 of 2000
+Rust select_nth_unstable_by	top_ignores_unpaid	2000 of 2000
+Rust select_nth_unstable_by	prefix (not in shop.trama): top(o, n) == take(top(o, n + 1), n)	1978 of 2000

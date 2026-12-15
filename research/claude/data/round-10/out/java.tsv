@@ -1,0 +1,16 @@
+L1 group_by	Collectors.groupingBy	{a=[a1, a2], b=[b1]}
+L2 uniq	stream().distinct()	[3, 1, 2]
+L2 uniq	new ArrayList<>(new HashSet<>(xs))	[1, 2, 3]
+L3 uniq_by	Collectors.toMap(key, x -> x)	exception IllegalStateException
+L4 sort_desc	sort(comparing(v).reversed())	[b, a, c]
+L4 sort_desc	sort(comparing(v)), then Collections.reverse	[b, c, a]
+L5 sort_by stable	List.sort on 1000 pairs	true
+L6 sum, Int	LongStream.of(...).sum()	-9223372036854775808
+L6 sum, Int	Math.addExact	exception ArithmeticException
+N1 divmod(-7, 2)	(a / b, a % b)	(-3, -1)
+N1 divmod(-7, 2)	(Math.floorDiv, Math.floorMod)	(-4, 1)
+N1 divmod(7, -2)	(a / b, a % b)	(-3, 1)
+N1 divmod(7, -2)	(Math.floorDiv, Math.floorMod)	(-4, -1)
+N1 divmod(-7, -2)	(a / b, a % b)	(3, -1)
+N1 divmod(-7, -2)	(Math.floorDiv, Math.floorMod)	(3, -1)
+T1 sort by code point	Collections.sort (String.compareTo)	[U+1F600, U+FF61]
