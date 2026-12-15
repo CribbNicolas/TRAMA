@@ -59,7 +59,7 @@ Checked on `main` at `27b19f3` with Python 3.13.18, Node 22.23.5 and jsonschema 
 ## Out of scope
 
 - Building or testing Rust. T-002 adds its own job to the same workflow.
-- Checking that generated files are up to date. `SPELLINGS.md` has a header and a closing list written by hand around the table the script prints, so the committed file is not the script's output (MEASURED: `diff` of the two). Making tables regenerable belongs with the prelude data file (T-003), which has the same need.
+- Checking that generated files are up to date. `SPELLINGS.md` has a header and a closing list written by hand around the table the script prints, so the committed file is not the script's output (MEASURED: `diff` of the two). Making tables regenerable belongs with the prelude data file (T-004), which has the same need.
 - Changing what any check accepts, or making `run_probes.py` fail on a count.
 - Releases, formatting of Markdown, spelling checkers, coverage.
 
