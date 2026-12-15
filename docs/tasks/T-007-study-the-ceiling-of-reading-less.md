@@ -37,11 +37,40 @@ The claim can be tested today, on trajectories of agents that others have publis
   1. The swelike-py run records no reasoning effort; that it ran at xhigh is read from its name. Enough, or should the pair be Claude Code at `effort-high` against swelike-py's default configuration (71 and 70 tasks; that pair was not counted together, and 61 tasks were resolved by all four configurations)?
   2. When public trajectories of Opus 5.5 appear, is the study rerun on them, or does it stand with Opus 4.8?
   3. DIRECTION.md still says the study of reading is to confirm the reviewer's reading. It stays until the result, unless the creator wants it changed now.
-- **Notes for whoever takes step 4**: the task asks for a tokenizer pinned in T-001, which are the JavaScript packages. A Python script would need `tiktoken` at a pinned version with the same `o200k_base`, or the counting done in Node. Choose one and say so. The rows are large: one parquet file of the subset is read whole, not through the datasets server, whose row requests time out.
+- **Step 4 is done.** The scripts are in Node, because the tokenizer pinned in T-001 is the JavaScript one and `hyparquet` reads the parquet files without native code. What they import is pinned in `tools/studies/reading/package.json` and its lock, apart from the tools of the checks. For step 6, the definitions in Python files can be found with Python's own `ast` module, run with `python3 -I`, while the counting stays in Node.
+  - `fetch.mjs DIR` downloads the 37 parquet files of the subset at the pinned revision, about 500 MB, into a directory outside the repository; it refuses one inside. Each file is checked against the size and SHA-256 that the Hub lists for that revision. It then writes the pair's 770 runs to `DIR/pair.jsonl`. It reproduces the counts of step 2: 139 of 220, 311 of 550, and 67 tasks resolved by both (MEASURED).
+  - `events.mjs DIR --run ID` prints the table of events of one trajectory (step, steps after it, tool, kind, file, lines, tokens, tokens read again). `--survey` runs the rules over every run and prints the checks below. `events.test.mjs` holds 27 cases for the rules on shell commands; all pass.
+  - **A step** is one response of the model. It starts at the first event of the assistant after a tool result, so parallel calls share a step. Every check passes: in all 550 swelike-py runs the steps equal the model calls the scaffold reports, and in all 220 Claude Code runs the tool calls equal its `num_turns` minus one, per finished attempt (MEASURED, `--survey`). Claude Code's `num_turns` counts calls, not steps, so it cannot check the steps. Claude Code's `final_message` repeats its last message after the attempt ends and is not a step. swelike-py's `final_message` comes with its call to `submit` and is part of that step. A second attempt of Claude Code (5 of 220 runs) resumes the same session when a background command ends, and stays in the same trajectory.
+  - **Kinds**, for a shell command:
+    - Kinds come from the tool. For a shell command they come from its programs.
+    - A pipeline takes the kind of its first command, unless a later command is more than a filter.
+    - A compound command whose parts are of different kinds is `mixed`, reported apart instead of guessed.
+    - Silent file operations do not decide the kind: `rm`, `sed -i`, `tar`, or a redirect into a file.
+    - The output file of a background command is `run`, whether read with Read or with `tail`.
+    - What an edit prints back is `edit`. swelike-py's editor prints a window of up to 100 lines after each edit; Claude Code prints one line.
+  - **Kinds**, for swelike-py and for errors:
+    - swelike-py runs the `command` argument whatever the tool is called. The model sometimes calls tools that do not exist, such as `open` or `edit_file`; their commands are sorted like any other.
+    - A failed command of swelike-py is counted by the output its error quotes.
+    - Errors of the scaffold itself, and failed Reads, are `other`. One result in 770 runs has no call: swelike-py refusing several calls in one step. It is in a run that was not resolved.
+  - **Read again**: a line of a file counts as read again when the same text was already shown for that file. Lines are counted with multiplicity, so a line moved by an edit still counts, and a blank line counts again only as often as it was shown before.
+  - **Hand checks**: three trajectories, chosen to cover the rules rather than drawn. Each table was read beside the raw record, row by row: kind, file, lines, tokens read again and steps.
+    - The three: Claude Code's run 0 on `pypa__build-1027`; swelike-py's run `35ca7fd0-c57b-453d-8a66-693d03fc769c` on the same task; Claude Code's run 0 on `ultraplot__ultraplot-696`, which has parallel calls, two attempts, a monitor and output read from the background.
+    - They found seven faults, all fixed before this commit:
+      - `final_message` counted as a step;
+      - `num_turns` taken for steps;
+      - unpacking with `tar` counted as running;
+      - a failed Read counted as a view;
+      - `cd X && sed -n …` lost its file;
+      - background output read with `tail` counted as a view;
+      - the publisher's redaction `<home>` parsed as a redirect.
+    - A fourth look found nothing: swelike-py's windows (`goto`) and failed commands, in other runs.
+  - **What the table cannot see**, for the annex:
+    - Whether a context was compacted. No event records it, and token-turns assume nothing left the context.
+    - The built-in system prompts of Claude Code.
+    - How a `mixed` command's output divides between its parts. Over all 770 runs, resolved or not, `mixed` is 3.2% of the tokens of results for Claude Code and 7.9% for swelike-py (MEASURED, `--survey`). That is a check of the rules, not a figure of the study, which counts the drawn runs.
 - **Leads that were not used**:
   - SWE-Pruner's own trajectories (Sonnet 4.5 and GLM-4.6, mini-SWE-agent, the 500 instances) are on Google Drive, linked from the README of https://github.com/Ayanami1314/swe-pruner (code under MIT). No licence is stated for the trajectories; not downloaded.
   - ContextBench (arXiv [2602.05892](https://arxiv.org/abs/2602.05892)): gold contexts judged by annotators for 1,136 tasks, 512 in Python, drawn from SWE-bench Verified and three other sets, at https://huggingface.co/datasets/Contextbench/ContextBench (the card states no licence; code under Apache-2.0 at https://github.com/EuniAI/ContextBench). It publishes no trajectories. Its gold context could check the mechanical "needed" of this task, which stays the definition.
-- Public trajectories of coding agents exist: full records of what an agent read, ran and wrote on tasks whose correct change is known. Which collections are current, what their licences allow and what format they are in has not been checked by the project. That is the first step.
 - The project's rule for acting on a number: only differences above a quarter.
 
 ## The question, made exact
