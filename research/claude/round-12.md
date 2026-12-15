@@ -78,3 +78,12 @@ research/claude/tools/r12_cards.sh
 ```
 
 It needs Python 3 and Node with `research/claude/tools/node_modules` already installed. It reads the `.trama` files of the repository and the standard library of the Python that runs it. `versions.txt` records the versions, the library's path and the SHA-256 of the extracted definitions.
+
+## Correction (after review)
+
+The [judgement of round 12](validation/round-12.md) found one error and refined two proposals.
+
+- **Finding 1 compared the wrong things for a reader who needs the laws.** A law states a relation that the body does not state, so for that reader the alternative to the card is the definition plus its laws, not the definition alone. Against that baseline, the card with the laws verbatim always saves exactly the body: 50 of 208 tokens for `shop.top`. ~~A card built this way is mostly a second copy of the code, in another form.~~ What finding 1 measures is the price of the laws, not a fault of the card. What holds without any baseline is the conflict inside R5-DA: its field list and its 60-to-80 target cannot both hold for `shop.top` (158 tokens), its four-law review copies (163 to 170) or `settings.parse` (126).
+- **Proposal 1 (laws by name) waits on the ablation.** It contradicts "its laws as written" in TRAMA-00 and ADR-0020 and gives up what the laws say. It is a candidate until the ablation shows that names do as well; then the creator revises those sentences. A diagnostic for law names that are not statements (`l`, `u`, `mean_is_mean`) goes with it.
+- **Proposal 2 is reworded**: show the definition with the card's law lines when that is shorter than the card. As first written, it dropped the laws when it fired. With law names it fires once in 17 functions (`bucket`, 17 tokens against 16), so it is decided with proposal 1.
+- **Proposal 3 advances**, with one addition: each arm reports tokens shown against both baselines, the definition and the definition plus its laws.
