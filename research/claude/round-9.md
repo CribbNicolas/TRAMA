@@ -69,11 +69,21 @@ TRAMA-02 already says the translator emits the combinators as loops (§3, the pr
 
 | Proposal | Where | Status |
 |---|---|---|
-| Add G5 and G6 as cases, each with a failing function and a panicking one, so that a translator that emits an iterator chain or `sort_by_key` fails them: `[5, 0] \|> map(inv) \|> take(1)` fails with `Zero`; `sort_by([0], key)` fails; a key is called once per element | a new section of `spec/cases`, order of evaluation (or the translator's own tests) | candidate |
-| When the round-4 spike becomes the translator, `sort_by` and `sort_desc` compute each key once, in index order, before sorting | the translator (ADR-0018, ADR-0008) | candidate |
-| Record what a Go target must do for §4.4: a temporary for each index that shares an expression with a call; a copy of a map before `range` | TRAMA-02 §4.4 or ADR-0018, when a second target is chosen | candidate |
-| Cite the measured donors for T3013 (JavaScript `NaN`, Go 1) and T3014 (Go's compile-time refusal) | J3's proposals, when they enter `spec/cases` | record |
+| Add G5 and G6 as cases (G5's `inv` written with `div(100, x)`), each with a failing function and a panicking one, so that a translator that emits an iterator chain or `sort_by_key` fails them: `[5, 0] \|> map(inv) \|> take(1)` fails with `Zero`; `sort_by([0], key)` fails; a key is called once per element | a new section of `spec/cases`, order of evaluation (or the translator's own tests) | candidate |
+| When the round-4 spike becomes the translator, `sort_by` and `sort_desc` compute each key once, in index order, before sorting | folded into the first proposal (see the correction) | ~~candidate~~ |
+| Record what a Go target must do for §4.4: a temporary for each index that shares an expression with a call; a copy of a map before `range` | with the choice of a second target | parked |
+| Cite the measured donors for T3013 (JavaScript `NaN`, Go 1) and T3014 (Go's compile-time refusal) | goes with J3's proposals, when they enter `spec/cases` | record, not an item of its own |
 | Add B3b's count as a case, since B3's total cannot tell the readings apart | the same section of `spec/cases` | candidate |
+
+## Correction (after review)
+
+The [first judgement of this round](validation/round-9.md) reproduced every output byte for byte and checked the Go quotes and the spike at their source. It adds one correction and folds three proposals:
+
+- **G5 must be written with `div`.** J3's `inv` is `100 / x` on `Nat`, and `spec/cases` §1 proposes that `/` on integers be an error, with `div(a, b)` in its place. As a case, G5 is `div(100, x)`, or it would test integer `/` as well as the order. The first proposal now says so.
+- **The spike's `sort_by` is not a proposal of its own.** The spike is a raw review record and stays as it is; the G6 case is what catches its `sort_by` the day a translator is built from it. It is the reason G6 is needed, folded into the first proposal.
+- **The Go target is parked** until a second target is chosen (TRAMA-00 names one only as what "will prove the claim"), and **the donor citations for T3013 and T3014** travel with those proposals rather than standing alone.
+
+"A key is called once per element" needs a counter, so the judgement suggests it may fit the translator's own tests better than a law.
 
 ## Reproducing
 

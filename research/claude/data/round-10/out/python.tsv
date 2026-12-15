@@ -1,0 +1,19 @@
+L1 group_by	itertools.groupby	[('a', ['a1']), ('b', ['b1']), ('a', ['a2'])]
+L1 group_by	defaultdict loop	[('a', ['a1', 'a2']), ('b', ['b1'])]
+L2 uniq	list(set(xs))	[1, 2, 3]
+L2 uniq	list(dict.fromkeys(xs))	[3, 1, 2]
+L3 uniq_by	{key: x for x in xs}.values()	['ac', 'b']
+L3 uniq_by	seen-set loop	['ab', 'b']
+L4 sort_desc	sorted(key, reverse=True)	['b', 'a', 'c']
+L4 sort_desc	sorted(key)[::-1]	['b', 'c', 'a']
+L4 sort_desc	sorted(key=-p[1])	['b', 'a', 'c']
+L4 sort_desc |> take(2)	heapq.nlargest(2, key)	['b', 'a']
+L5 sort_by stable	sorted(key) on 1000 pairs	True
+L6 sum, Int	sum([2**63 - 1, 1])	9223372036854775808
+N1 divmod(-7, 2)	divmod	(-4, 1)
+N1 divmod(-7, 2)	(int(a / b), math.fmod)	(-3, -1)
+N1 divmod(7, -2)	divmod	(-4, -1)
+N1 divmod(7, -2)	(int(a / b), math.fmod)	(-3, 1)
+N1 divmod(-7, -2)	divmod	(3, -1)
+N1 divmod(-7, -2)	(int(a / b), math.fmod)	(3, -1)
+T1 sort by code point	sorted	['U+FF61', 'U+1F600']

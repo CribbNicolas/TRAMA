@@ -1,0 +1,22 @@
+L1 group_by	Object.groupBy	[["a",["a1","a2"]],["b",["b1"]]]
+L1 group_by	Map.groupBy	[["a",["a1","a2"]],["b",["b1"]]]
+L2 uniq	[...new Set(xs)]	[3,1,2]
+L2 uniq	filter((x, i) => xs.indexOf(x) === i)	[3,1,2]
+L3 uniq_by	new Map(xs.map(x => [key(x), x])).values()	["ac","b"]
+L3 uniq_by	filter with a seen set	["ab","b"]
+L4 sort_desc	sort((x, y) => y[1] - x[1])	["b","a","c"]
+L4 sort_desc	sort((x, y) => x[1] - y[1]).reverse()	["b","c","a"]
+L4 sort_desc	toSorted(...).toReversed()	["b","c","a"]
+L5 sort_by stable	sort on 1000 pairs	true
+L6 sum, Int	[2 ** 63 - 1, 1].reduce((a, b) => a + b)	"9223372036854776000"
+L6 sum, Int	BigInt	"9223372036854775808"
+L6 sum, Int	2 ** 53 + 1 as a Number	"9007199254740992"
+N1 divmod(-7, 2)	[Math.trunc(a / b), a % b]	[-3,-1]
+N1 divmod(-7, 2)	[Math.floor(a / b), a - b * Math.floor(a / b)]	[-4,1]
+N1 divmod(7, -2)	[Math.trunc(a / b), a % b]	[-3,1]
+N1 divmod(7, -2)	[Math.floor(a / b), a - b * Math.floor(a / b)]	[-4,-1]
+N1 divmod(-7, -2)	[Math.trunc(a / b), a % b]	[3,-1]
+N1 divmod(-7, -2)	[Math.floor(a / b), a - b * Math.floor(a / b)]	[3,-1]
+T1 sort by code point	sort()	["U+1F600","U+FF61"]
+T1 sort by code point	sort((a, b) => a < b ? -1 : 1)	["U+1F600","U+FF61"]
+T1 sort by code point	sort(localeCompare)	["U+FF61","U+1F600"]

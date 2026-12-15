@@ -1,0 +1,2 @@
+L6 sum, Int	iter().sum::<i64>()	panic
+L6 sum, Int	try_fold(checked_add)	None
