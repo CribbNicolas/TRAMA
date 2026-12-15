@@ -2,7 +2,7 @@
 // ownership, error plumbing, casts, iterator glue and boilerplate.
 // A regex heuristic: each match is tokenized alone, so totals are approximate.
 // Usage: node plumbing.mjs <directory of .rs files>
-// Needs: npm install js-tiktoken
+// Needs: npm install --prefix research/claude/tools
 import { getEncoding } from 'js-tiktoken';
 import fs from 'fs';
 import path from 'path';

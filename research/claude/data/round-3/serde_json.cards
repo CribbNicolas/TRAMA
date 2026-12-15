@@ -1,0 +1,140 @@
+/// serde_json::Error::classify
+tool serde_json.error_classify(self: Error) -> ErrorCategory ! {ext.serde_json}
+/// serde_json::Error::column
+tool serde_json.error_column(self: Error) -> Nat ! {ext.serde_json}
+/// serde_json::Error::is_data
+tool serde_json.error_is_data(self: Error) -> Bool ! {ext.serde_json}
+/// serde_json::Error::is_eof
+tool serde_json.error_is_eof(self: Error) -> Bool ! {ext.serde_json}
+/// serde_json::Error::is_io
+tool serde_json.error_is_io(self: Error) -> Bool ! {ext.serde_json}
+/// serde_json::Error::is_syntax
+tool serde_json.error_is_syntax(self: Error) -> Bool ! {ext.serde_json}
+/// serde_json::Error::line
+tool serde_json.error_line(self: Error) -> Nat ! {ext.serde_json}
+/// serde_json::from_slice
+tool serde_json.from_slice(v: [U8]) -> Bool ! {ext.serde_json, fail Error}
+/// serde_json::from_str
+tool serde_json.from_str(s: Str) -> Bool ! {ext.serde_json, fail Error}
+/// serde_json::from_value
+tool serde_json.from_value(value: Value) -> Bool ! {ext.serde_json, fail Error}
+/// serde_json::Map::append
+tool serde_json.map_append(inout self: Map[Str, Value], inout other: Map[Str, Value]) -> () ! {ext.serde_json}
+/// serde_json::Map::clear
+tool serde_json.map_clear(inout self: Map[Str, Value]) -> () ! {ext.serde_json}
+/// serde_json::Map::contains_key
+tool serde_json.map_contains_key(self: Map[Str, Value], key: Str) -> Bool ! {ext.serde_json}
+/// serde_json::Map::get
+tool serde_json.map_get(self: Map[Str, Value], key: Str) -> Option[Value] ! {ext.serde_json}
+/// serde_json::Map::get_key_value
+tool serde_json.map_get_key_value(self: Map[Str, Value], key: Str) -> Option[(Str, Value)] ! {ext.serde_json}
+/// serde_json::Map::get_mut
+tool serde_json.map_get_mut(inout self: Map[Str, Value], key: Str) -> Option[Value] ! {ext.serde_json}
+/// serde_json::Map::insert
+tool serde_json.map_insert(inout self: Map[Str, Value], k: Str, v: Value) -> Option[Value] ! {ext.serde_json}
+/// serde_json::Map::into_values
+tool serde_json.map_into_values(self: Map[Str, Value]) -> [Value] ! {ext.serde_json}
+/// serde_json::Map::is_empty
+tool serde_json.map_is_empty(self: Map[Str, Value]) -> Bool ! {ext.serde_json}
+/// serde_json::Map::iter
+tool serde_json.map_iter(self: Map[Str, Value]) -> [(Str, Value)] ! {ext.serde_json}
+/// serde_json::Map::iter_mut
+tool serde_json.map_iter_mut(inout self: Map[Str, Value]) -> [(Str, Value)] ! {ext.serde_json}
+/// serde_json::Map::keys
+tool serde_json.map_keys(self: Map[Str, Value]) -> [Str] ! {ext.serde_json}
+/// serde_json::Map::len
+tool serde_json.map_len(self: Map[Str, Value]) -> Nat ! {ext.serde_json}
+/// serde_json::Map::new
+tool serde_json.map_new() -> Map[Str, Value] ! {ext.serde_json}
+/// serde_json::Map::remove
+tool serde_json.map_remove(inout self: Map[Str, Value], key: Str) -> Option[Value] ! {ext.serde_json}
+/// serde_json::Map::remove_entry
+tool serde_json.map_remove_entry(inout self: Map[Str, Value], key: Str) -> Option[(Str, Value)] ! {ext.serde_json}
+/// serde_json::Map::sort_keys
+tool serde_json.map_sort_keys(inout self: Map[Str, Value]) -> () ! {ext.serde_json}
+/// serde_json::Map::values
+tool serde_json.map_values(self: Map[Str, Value]) -> [Value] ! {ext.serde_json}
+/// serde_json::Map::values_mut
+tool serde_json.map_values_mut(inout self: Map[Str, Value]) -> [Value] ! {ext.serde_json}
+/// serde_json::Map::with_capacity
+tool serde_json.map_with_capacity(capacity: Nat) -> Map[Str, Value] ! {ext.serde_json}
+/// serde_json::Number::as_f64
+tool serde_json.number_as_f64(self: Number) -> Option[Float] ! {ext.serde_json}
+/// serde_json::Number::as_i64
+tool serde_json.number_as_i64(self: Number) -> Option[Int] ! {ext.serde_json}
+/// serde_json::Number::as_u64
+tool serde_json.number_as_u64(self: Number) -> Option[U64] ! {ext.serde_json}
+/// serde_json::Number::from_f64
+tool serde_json.number_from_f64(f: Float) -> Option[Number] ! {ext.serde_json}
+/// serde_json::Number::is_f64
+tool serde_json.number_is_f64(self: Number) -> Bool ! {ext.serde_json}
+/// serde_json::Number::is_i64
+tool serde_json.number_is_i64(self: Number) -> Bool ! {ext.serde_json}
+/// serde_json::Number::is_u64
+tool serde_json.number_is_u64(self: Number) -> Bool ! {ext.serde_json}
+/// serde_json::to_string
+tool serde_json.to_string(value: Bool) -> Str ! {ext.serde_json, fail Error}
+/// serde_json::to_string_pretty
+tool serde_json.to_string_pretty(value: Bool) -> Str ! {ext.serde_json, fail Error}
+/// serde_json::to_value
+tool serde_json.to_value(value: Bool) -> Value ! {ext.serde_json, fail Error}
+/// serde_json::to_vec
+tool serde_json.to_vec(value: Bool) -> [U8] ! {ext.serde_json, fail Error}
+/// serde_json::to_vec_pretty
+tool serde_json.to_vec_pretty(value: Bool) -> [U8] ! {ext.serde_json, fail Error}
+/// serde_json::to_writer
+tool serde_json.to_writer(writer: [U8], value: Bool) -> () ! {ext.serde_json, fail Error}
+/// serde_json::to_writer_pretty
+tool serde_json.to_writer_pretty(writer: [U8], value: Bool) -> () ! {ext.serde_json, fail Error}
+/// serde_json::Value::as_array
+tool serde_json.value_as_array(self: Value) -> Option[[Value]] ! {ext.serde_json}
+/// serde_json::Value::as_array_mut
+tool serde_json.value_as_array_mut(inout self: Value) -> Option[[Value]] ! {ext.serde_json}
+/// serde_json::Value::as_bool
+tool serde_json.value_as_bool(self: Value) -> Option[Bool] ! {ext.serde_json}
+/// serde_json::Value::as_f64
+tool serde_json.value_as_f64(self: Value) -> Option[Float] ! {ext.serde_json}
+/// serde_json::Value::as_i64
+tool serde_json.value_as_i64(self: Value) -> Option[Int] ! {ext.serde_json}
+/// serde_json::Value::as_null
+tool serde_json.value_as_null(self: Value) -> Option[()] ! {ext.serde_json}
+/// serde_json::Value::as_number
+tool serde_json.value_as_number(self: Value) -> Option[Number] ! {ext.serde_json}
+/// serde_json::Value::as_object
+tool serde_json.value_as_object(self: Value) -> Option[Map[Str, Value]] ! {ext.serde_json}
+/// serde_json::Value::as_object_mut
+tool serde_json.value_as_object_mut(inout self: Value) -> Option[Map[Str, Value]] ! {ext.serde_json}
+/// serde_json::Value::as_str
+tool serde_json.value_as_str(self: Value) -> Option[Str] ! {ext.serde_json}
+/// serde_json::Value::as_u64
+tool serde_json.value_as_u64(self: Value) -> Option[U64] ! {ext.serde_json}
+/// serde_json::Value::get
+tool serde_json.value_get(self: Value, index: Str) -> Option[Value] ! {ext.serde_json}
+/// serde_json::Value::get_mut
+tool serde_json.value_get_mut(inout self: Value, index: Str) -> Option[Value] ! {ext.serde_json}
+/// serde_json::Value::is_array
+tool serde_json.value_is_array(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::is_boolean
+tool serde_json.value_is_boolean(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::is_f64
+tool serde_json.value_is_f64(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::is_i64
+tool serde_json.value_is_i64(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::is_null
+tool serde_json.value_is_null(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::is_number
+tool serde_json.value_is_number(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::is_object
+tool serde_json.value_is_object(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::is_string
+tool serde_json.value_is_string(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::is_u64
+tool serde_json.value_is_u64(self: Value) -> Bool ! {ext.serde_json}
+/// serde_json::Value::pointer
+tool serde_json.value_pointer(self: Value, pointer: Str) -> Option[Value] ! {ext.serde_json}
+/// serde_json::Value::pointer_mut
+tool serde_json.value_pointer_mut(inout self: Value, pointer: Str) -> Option[Value] ! {ext.serde_json}
+/// serde_json::Value::sort_all_objects
+tool serde_json.value_sort_all_objects(inout self: Value) -> () ! {ext.serde_json}
+/// serde_json::Value::take
+tool serde_json.value_take(inout self: Value) -> Value ! {ext.serde_json}

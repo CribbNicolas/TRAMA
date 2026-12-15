@@ -1,0 +1,9 @@
+{
+  "name": "trama-research-claude-tools",
+  "private": true,
+  "description": "Pins the tokenizer the scripts in this folder import, at the version tools/package.json pins (T-001). Install with: npm install --prefix research/claude/tools",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "js-tiktoken": "1.0.21"
+  }
+}
