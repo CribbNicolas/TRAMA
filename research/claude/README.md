@@ -1,8 +1,14 @@
 # Research by Claude
 
-This folder holds research done by Claude (Anthropic's model) at the creator's request: looking for ideas that improve TRAMA against its three pillars and that are not yet written in the repository or in the conversation it grew from. It proposes; it decides nothing. A finding enters the specification only through the usual route (TRAMA-00, an ADR, rule 4), and each idea is also listed in [docs/review/IDEAS.md](../../docs/review/IDEAS.md), section 16.
+This folder holds research done by Claude (Anthropic's model) at the creator's request: looking for ideas that improve TRAMA against its three pillars and that are not yet written in the repository or in the conversation it grew from. It proposes; it decides nothing. A finding enters the specification only through the usual route (TRAMA-00, an ADR, rule 4). The ideas of rounds 1 to 3 are also listed in [docs/review/IDEAS.md](../../docs/review/IDEAS.md), section 16; from round 4 on, everything stays in this folder, as the creator asked.
 
 Evidence is tagged as in the rest of the repository: VERIFIED (source read, link given), MEASURED (by a script in [tools](tools/), with its tokenizer named) or INFERRED. Each idea says whether it is Claude's own or comes from a source.
+
+## Reading order
+
+1. This page: what each round asked and where each idea stands.
+2. The rounds in order, [1](round-1.md) to [4](round-4.md). Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
+3. Only if you want to check a number: [data](data/) holds what the models wrote and what the scripts read, and [tools](tools/) the scripts; "Reproducing" below has one line per round.
 
 ## Rounds
 
@@ -10,7 +16,8 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 |---|---|---|
 | [1](round-1.md) | Where does a new language lose tokens, and what is not yet in the repository? | The cost of an unfamiliar language is in error recovery, not length; about 14% of model-written Rust is decidable by a translator; five ideas |
 | [2](round-2.md) | What do models write for TRAMA's meaning when shown no syntax? | Three samples converge, mostly on TRAMA's forms; four forms explain 36 of 46 parser stops; six proposals |
-| [3](round-3.md) | Can declarations of Rust crates be generated, and can rustc check them? | 196 of 269 functions of `regex` and `serde_json`, all accepted by rustc; seven compile and lose their meaning; three questions for ADR-0019 |
+| [3](round-3.md) | Can declarations of Rust crates be generated, and can rustc check them? | 196 of 269 functions of `regex` and `serde_json`, all accepted by rustc; seven compile and lose their meaning; three cases ADR-0019 must cover (two already answered in its record, see round 4) |
+| [4](round-4.md) | Can the census see the update form that ADR-0019 and its record defer to it? | Not with the pilot kit: 0 of 144 programs define a function that updates a parameter. On T-008's state exercises all 30 do, and a quarter of those functions also return a value |
 
 ## Ideas and where they stand
 
@@ -23,7 +30,9 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | Refuse a generated declaration whose result is a mutable borrow (rustc accepts it; writes are lost) | 3 | candidate |
 | Generic outside functions declared by instantiation; deserialization at `Json` by decision | 3 | candidate |
 | Owned record for a borrowing type that has only getters | 3 | candidate |
-| ADR-0019: update that returns something else, receiver-typed result that is not the new state, second mutable argument | 3 | open question |
+| ADR-0019: carry its record's answers (pair from the value call, no second updated argument) into the ADR | 3, 4 | candidate |
+| Phase A includes state tasks with operations, or it cannot measure `inout` or J3 §6 | 4 | candidate |
+| Count updating functions in three classes: returns nothing, can fail, returns a value | 4 | candidate |
 | Naming outside methods: a joined path costs twice the tokens of the method name | 3 | open question |
 | A soft size limit per definition | 1 | candidate |
 | Single variant with a payload needs no leading `\|` | 2 | candidate |
@@ -43,8 +52,11 @@ node research/claude/tools/zero_tokens.mjs                                      
 python3 research/claude/tools/zero_first_error.py                                  # round 2, parser stops
 sh research/claude/tools/round3.sh                                                 # round 3, needs Rust and crates.io
 node research/claude/tools/cardtok.mjs /tmp/tmp.XXXX/out regex serde_json          # round 3, token counts (folder printed by round3.sh)
+python3 research/claude/tools/r4_userdef_py.py -v research/claude/data/round-4/state/s1/py/*.py   # round 4, more lines in round-4.md
 ```
 
 The round-2 samples are in [data/round-2](data/round-2/): the brief the models received, the tasks, and the 48 programs with each sample's own summary of its syntax. They are written in invented syntaxes, so they use the extension `.lang` and are not checked as TRAMA.
 
 The round-3 cards are in [data/round-3](data/round-3/) with the extension `.cards`: they use `inout`, which the grammar does not have yet, so they are not checked as TRAMA either. [shimcheck](data/round-3/shimcheck/) is the Rust crate that holds the shims rustc accepted and the smoke test.
+
+The round-4 programs are in [data/round-4](data/round-4/), with the source and licence of the state tasks.
