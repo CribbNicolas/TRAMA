@@ -1,0 +1,254 @@
+type regex.BytesMatch(start: Nat, end: Nat, is_empty: Bool, len: Nat, as_bytes: [U8])
+type regex.Match(start: Nat, end: Nat, is_empty: Bool, len: Nat, as_str: Str)
+/// regex::bytes::CaptureLocations::get
+tool regex.bytes_capture_locations_get(self: BytesCaptureLocations, i: Nat) -> Option[(Nat, Nat)] ! {ext.regex}
+/// regex::bytes::CaptureLocations::len
+tool regex.bytes_capture_locations_len(self: BytesCaptureLocations) -> Nat ! {ext.regex}
+/// regex::bytes::Regex::as_str
+tool regex.bytes_regex_as_str(self: BytesRegex) -> Str ! {ext.regex}
+/// regex::bytes::RegexBuilder::build
+tool regex.bytes_regex_builder_build(self: BytesRegexBuilder) -> BytesRegex ! {ext.regex, fail Error}
+/// regex::bytes::RegexBuilder::case_insensitive
+tool regex.bytes_regex_builder_case_insensitive(inout self: BytesRegexBuilder, yes: Bool) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::crlf
+tool regex.bytes_regex_builder_crlf(inout self: BytesRegexBuilder, yes: Bool) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::dfa_size_limit
+tool regex.bytes_regex_builder_dfa_size_limit(inout self: BytesRegexBuilder, bytes: Nat) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::dot_matches_new_line
+tool regex.bytes_regex_builder_dot_matches_new_line(inout self: BytesRegexBuilder, yes: Bool) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::ignore_whitespace
+tool regex.bytes_regex_builder_ignore_whitespace(inout self: BytesRegexBuilder, yes: Bool) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::line_terminator
+tool regex.bytes_regex_builder_line_terminator(inout self: BytesRegexBuilder, byte: U8) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::multi_line
+tool regex.bytes_regex_builder_multi_line(inout self: BytesRegexBuilder, yes: Bool) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::nest_limit
+tool regex.bytes_regex_builder_nest_limit(inout self: BytesRegexBuilder, limit: U32) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::new
+tool regex.bytes_regex_builder_new(pattern: Str) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::octal
+tool regex.bytes_regex_builder_octal(inout self: BytesRegexBuilder, yes: Bool) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::size_limit
+tool regex.bytes_regex_builder_size_limit(inout self: BytesRegexBuilder, bytes: Nat) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::swap_greed
+tool regex.bytes_regex_builder_swap_greed(inout self: BytesRegexBuilder, yes: Bool) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::RegexBuilder::unicode
+tool regex.bytes_regex_builder_unicode(inout self: BytesRegexBuilder, yes: Bool) -> BytesRegexBuilder ! {ext.regex}
+/// regex::bytes::Regex::capture_locations
+tool regex.bytes_regex_capture_locations(self: BytesRegex) -> BytesCaptureLocations ! {ext.regex}
+/// regex::bytes::Regex::capture_names
+tool regex.bytes_regex_capture_names(self: BytesRegex) -> [Option[Str]] ! {ext.regex}
+/// regex::bytes::Regex::captures_len
+tool regex.bytes_regex_captures_len(self: BytesRegex) -> Nat ! {ext.regex}
+/// regex::bytes::Regex::captures_read
+tool regex.bytes_regex_captures_read(self: BytesRegex, inout locs: BytesCaptureLocations, haystack: [U8]) -> Option[BytesMatch] ! {ext.regex}
+/// regex::bytes::Regex::captures_read_at
+tool regex.bytes_regex_captures_read_at(self: BytesRegex, inout locs: BytesCaptureLocations, haystack: [U8], start: Nat) -> Option[BytesMatch] ! {ext.regex}
+/// regex::bytes::Regex::find
+tool regex.bytes_regex_find(self: BytesRegex, haystack: [U8]) -> Option[BytesMatch] ! {ext.regex}
+/// regex::bytes::Regex::find_at
+tool regex.bytes_regex_find_at(self: BytesRegex, haystack: [U8], start: Nat) -> Option[BytesMatch] ! {ext.regex}
+/// regex::bytes::Regex::find_iter
+tool regex.bytes_regex_find_iter(self: BytesRegex, haystack: [U8]) -> [BytesMatch] ! {ext.regex}
+/// regex::bytes::Regex::is_match
+tool regex.bytes_regex_is_match(self: BytesRegex, haystack: [U8]) -> Bool ! {ext.regex}
+/// regex::bytes::Regex::is_match_at
+tool regex.bytes_regex_is_match_at(self: BytesRegex, haystack: [U8], start: Nat) -> Bool ! {ext.regex}
+/// regex::bytes::Regex::new
+tool regex.bytes_regex_new(re: Str) -> BytesRegex ! {ext.regex, fail Error}
+/// regex::bytes::RegexSetBuilder::build
+tool regex.bytes_regex_set_builder_build(self: BytesRegexSetBuilder) -> BytesRegexSet ! {ext.regex, fail Error}
+/// regex::bytes::RegexSetBuilder::case_insensitive
+tool regex.bytes_regex_set_builder_case_insensitive(inout self: BytesRegexSetBuilder, yes: Bool) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::crlf
+tool regex.bytes_regex_set_builder_crlf(inout self: BytesRegexSetBuilder, yes: Bool) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::dfa_size_limit
+tool regex.bytes_regex_set_builder_dfa_size_limit(inout self: BytesRegexSetBuilder, bytes: Nat) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::dot_matches_new_line
+tool regex.bytes_regex_set_builder_dot_matches_new_line(inout self: BytesRegexSetBuilder, yes: Bool) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::ignore_whitespace
+tool regex.bytes_regex_set_builder_ignore_whitespace(inout self: BytesRegexSetBuilder, yes: Bool) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::line_terminator
+tool regex.bytes_regex_set_builder_line_terminator(inout self: BytesRegexSetBuilder, byte: U8) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::multi_line
+tool regex.bytes_regex_set_builder_multi_line(inout self: BytesRegexSetBuilder, yes: Bool) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::nest_limit
+tool regex.bytes_regex_set_builder_nest_limit(inout self: BytesRegexSetBuilder, limit: U32) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::new
+tool regex.bytes_regex_set_builder_new(patterns: [Str]) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::octal
+tool regex.bytes_regex_set_builder_octal(inout self: BytesRegexSetBuilder, yes: Bool) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::size_limit
+tool regex.bytes_regex_set_builder_size_limit(inout self: BytesRegexSetBuilder, bytes: Nat) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::swap_greed
+tool regex.bytes_regex_set_builder_swap_greed(inout self: BytesRegexSetBuilder, yes: Bool) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSetBuilder::unicode
+tool regex.bytes_regex_set_builder_unicode(inout self: BytesRegexSetBuilder, yes: Bool) -> BytesRegexSetBuilder ! {ext.regex}
+/// regex::bytes::RegexSet::empty
+tool regex.bytes_regex_set_empty() -> BytesRegexSet ! {ext.regex}
+/// regex::bytes::RegexSet::is_empty
+tool regex.bytes_regex_set_is_empty(self: BytesRegexSet) -> Bool ! {ext.regex}
+/// regex::bytes::RegexSet::is_match
+tool regex.bytes_regex_set_is_match(self: BytesRegexSet, haystack: [U8]) -> Bool ! {ext.regex}
+/// regex::bytes::RegexSet::is_match_at
+tool regex.bytes_regex_set_is_match_at(self: BytesRegexSet, haystack: [U8], start: Nat) -> Bool ! {ext.regex}
+/// regex::bytes::RegexSet::len
+tool regex.bytes_regex_set_len(self: BytesRegexSet) -> Nat ! {ext.regex}
+/// regex::bytes::RegexSet::matches
+tool regex.bytes_regex_set_matches(self: BytesRegexSet, haystack: [U8]) -> BytesSetMatches ! {ext.regex}
+/// regex::bytes::RegexSet::matches_at
+tool regex.bytes_regex_set_matches_at(self: BytesRegexSet, haystack: [U8], start: Nat) -> BytesSetMatches ! {ext.regex}
+/// regex::bytes::RegexSet::new
+tool regex.bytes_regex_set_new(exprs: [Str]) -> BytesRegexSet ! {ext.regex, fail Error}
+/// regex::bytes::RegexSet::patterns
+tool regex.bytes_regex_set_patterns(self: BytesRegexSet) -> [Str] ! {ext.regex}
+/// regex::bytes::Regex::shortest_match
+tool regex.bytes_regex_shortest_match(self: BytesRegex, haystack: [U8]) -> Option[Nat] ! {ext.regex}
+/// regex::bytes::Regex::shortest_match_at
+tool regex.bytes_regex_shortest_match_at(self: BytesRegex, haystack: [U8], start: Nat) -> Option[Nat] ! {ext.regex}
+/// regex::bytes::Regex::split
+tool regex.bytes_regex_split(self: BytesRegex, haystack: [U8]) -> [[U8]] ! {ext.regex}
+/// regex::bytes::Regex::splitn
+tool regex.bytes_regex_splitn(self: BytesRegex, haystack: [U8], limit: Nat) -> [[U8]] ! {ext.regex}
+/// regex::bytes::Regex::static_captures_len
+tool regex.bytes_regex_static_captures_len(self: BytesRegex) -> Option[Nat] ! {ext.regex}
+/// regex::bytes::SetMatches::iter
+tool regex.bytes_set_matches_iter(self: BytesSetMatches) -> [Nat] ! {ext.regex}
+/// regex::bytes::SetMatches::len
+tool regex.bytes_set_matches_len(self: BytesSetMatches) -> Nat ! {ext.regex}
+/// regex::bytes::SetMatches::matched
+tool regex.bytes_set_matches_matched(self: BytesSetMatches, index: Nat) -> Bool ! {ext.regex}
+/// regex::bytes::SetMatches::matched_all
+tool regex.bytes_set_matches_matched_all(self: BytesSetMatches) -> Bool ! {ext.regex}
+/// regex::bytes::SetMatches::matched_any
+tool regex.bytes_set_matches_matched_any(self: BytesSetMatches) -> Bool ! {ext.regex}
+/// regex::CaptureLocations::get
+tool regex.capture_locations_get(self: CaptureLocations, i: Nat) -> Option[(Nat, Nat)] ! {ext.regex}
+/// regex::CaptureLocations::len
+tool regex.capture_locations_len(self: CaptureLocations) -> Nat ! {ext.regex}
+/// regex::escape
+tool regex.escape(pattern: Str) -> Str ! {ext.regex}
+/// regex::Regex::as_str
+tool regex.regex_as_str(self: Regex) -> Str ! {ext.regex}
+/// regex::RegexBuilder::build
+tool regex.regex_builder_build(self: RegexBuilder) -> Regex ! {ext.regex, fail Error}
+/// regex::RegexBuilder::case_insensitive
+tool regex.regex_builder_case_insensitive(inout self: RegexBuilder, yes: Bool) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::crlf
+tool regex.regex_builder_crlf(inout self: RegexBuilder, yes: Bool) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::dfa_size_limit
+tool regex.regex_builder_dfa_size_limit(inout self: RegexBuilder, bytes: Nat) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::dot_matches_new_line
+tool regex.regex_builder_dot_matches_new_line(inout self: RegexBuilder, yes: Bool) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::ignore_whitespace
+tool regex.regex_builder_ignore_whitespace(inout self: RegexBuilder, yes: Bool) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::line_terminator
+tool regex.regex_builder_line_terminator(inout self: RegexBuilder, byte: U8) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::multi_line
+tool regex.regex_builder_multi_line(inout self: RegexBuilder, yes: Bool) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::nest_limit
+tool regex.regex_builder_nest_limit(inout self: RegexBuilder, limit: U32) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::new
+tool regex.regex_builder_new(pattern: Str) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::octal
+tool regex.regex_builder_octal(inout self: RegexBuilder, yes: Bool) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::size_limit
+tool regex.regex_builder_size_limit(inout self: RegexBuilder, bytes: Nat) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::swap_greed
+tool regex.regex_builder_swap_greed(inout self: RegexBuilder, yes: Bool) -> RegexBuilder ! {ext.regex}
+/// regex::RegexBuilder::unicode
+tool regex.regex_builder_unicode(inout self: RegexBuilder, yes: Bool) -> RegexBuilder ! {ext.regex}
+/// regex::Regex::capture_locations
+tool regex.regex_capture_locations(self: Regex) -> CaptureLocations ! {ext.regex}
+/// regex::Regex::capture_names
+tool regex.regex_capture_names(self: Regex) -> [Option[Str]] ! {ext.regex}
+/// regex::Regex::captures_len
+tool regex.regex_captures_len(self: Regex) -> Nat ! {ext.regex}
+/// regex::Regex::captures_read
+tool regex.regex_captures_read(self: Regex, inout locs: CaptureLocations, haystack: Str) -> Option[Match] ! {ext.regex}
+/// regex::Regex::captures_read_at
+tool regex.regex_captures_read_at(self: Regex, inout locs: CaptureLocations, haystack: Str, start: Nat) -> Option[Match] ! {ext.regex}
+/// regex::Regex::find
+tool regex.regex_find(self: Regex, haystack: Str) -> Option[Match] ! {ext.regex}
+/// regex::Regex::find_at
+tool regex.regex_find_at(self: Regex, haystack: Str, start: Nat) -> Option[Match] ! {ext.regex}
+/// regex::Regex::find_iter
+tool regex.regex_find_iter(self: Regex, haystack: Str) -> [Match] ! {ext.regex}
+/// regex::Regex::is_match
+tool regex.regex_is_match(self: Regex, haystack: Str) -> Bool ! {ext.regex}
+/// regex::Regex::is_match_at
+tool regex.regex_is_match_at(self: Regex, haystack: Str, start: Nat) -> Bool ! {ext.regex}
+/// regex::Regex::new
+tool regex.regex_new(re: Str) -> Regex ! {ext.regex, fail Error}
+/// regex::Regex::replace
+tool regex.regex_replace(self: Regex, haystack: Str, rep: Str) -> Str ! {ext.regex}
+/// regex::Regex::replace_all
+tool regex.regex_replace_all(self: Regex, haystack: Str, rep: Str) -> Str ! {ext.regex}
+/// regex::Regex::replacen
+tool regex.regex_replacen(self: Regex, haystack: Str, limit: Nat, rep: Str) -> Str ! {ext.regex}
+/// regex::RegexSetBuilder::build
+tool regex.regex_set_builder_build(self: RegexSetBuilder) -> RegexSet ! {ext.regex, fail Error}
+/// regex::RegexSetBuilder::case_insensitive
+tool regex.regex_set_builder_case_insensitive(inout self: RegexSetBuilder, yes: Bool) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::crlf
+tool regex.regex_set_builder_crlf(inout self: RegexSetBuilder, yes: Bool) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::dfa_size_limit
+tool regex.regex_set_builder_dfa_size_limit(inout self: RegexSetBuilder, bytes: Nat) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::dot_matches_new_line
+tool regex.regex_set_builder_dot_matches_new_line(inout self: RegexSetBuilder, yes: Bool) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::ignore_whitespace
+tool regex.regex_set_builder_ignore_whitespace(inout self: RegexSetBuilder, yes: Bool) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::line_terminator
+tool regex.regex_set_builder_line_terminator(inout self: RegexSetBuilder, byte: U8) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::multi_line
+tool regex.regex_set_builder_multi_line(inout self: RegexSetBuilder, yes: Bool) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::nest_limit
+tool regex.regex_set_builder_nest_limit(inout self: RegexSetBuilder, limit: U32) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::new
+tool regex.regex_set_builder_new(patterns: [Str]) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::octal
+tool regex.regex_set_builder_octal(inout self: RegexSetBuilder, yes: Bool) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::size_limit
+tool regex.regex_set_builder_size_limit(inout self: RegexSetBuilder, bytes: Nat) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::swap_greed
+tool regex.regex_set_builder_swap_greed(inout self: RegexSetBuilder, yes: Bool) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSetBuilder::unicode
+tool regex.regex_set_builder_unicode(inout self: RegexSetBuilder, yes: Bool) -> RegexSetBuilder ! {ext.regex}
+/// regex::RegexSet::empty
+tool regex.regex_set_empty() -> RegexSet ! {ext.regex}
+/// regex::RegexSet::is_empty
+tool regex.regex_set_is_empty(self: RegexSet) -> Bool ! {ext.regex}
+/// regex::RegexSet::is_match
+tool regex.regex_set_is_match(self: RegexSet, haystack: Str) -> Bool ! {ext.regex}
+/// regex::RegexSet::is_match_at
+tool regex.regex_set_is_match_at(self: RegexSet, haystack: Str, start: Nat) -> Bool ! {ext.regex}
+/// regex::RegexSet::len
+tool regex.regex_set_len(self: RegexSet) -> Nat ! {ext.regex}
+/// regex::RegexSet::matches
+tool regex.regex_set_matches(self: RegexSet, haystack: Str) -> SetMatches ! {ext.regex}
+/// regex::RegexSet::matches_at
+tool regex.regex_set_matches_at(self: RegexSet, haystack: Str, start: Nat) -> SetMatches ! {ext.regex}
+/// regex::RegexSet::new
+tool regex.regex_set_new(exprs: [Str]) -> RegexSet ! {ext.regex, fail Error}
+/// regex::RegexSet::patterns
+tool regex.regex_set_patterns(self: RegexSet) -> [Str] ! {ext.regex}
+/// regex::Regex::shortest_match
+tool regex.regex_shortest_match(self: Regex, haystack: Str) -> Option[Nat] ! {ext.regex}
+/// regex::Regex::shortest_match_at
+tool regex.regex_shortest_match_at(self: Regex, haystack: Str, start: Nat) -> Option[Nat] ! {ext.regex}
+/// regex::Regex::split
+tool regex.regex_split(self: Regex, haystack: Str) -> [Str] ! {ext.regex}
+/// regex::Regex::splitn
+tool regex.regex_splitn(self: Regex, haystack: Str, limit: Nat) -> [Str] ! {ext.regex}
+/// regex::Regex::static_captures_len
+tool regex.regex_static_captures_len(self: Regex) -> Option[Nat] ! {ext.regex}
+/// regex::SetMatches::iter
+tool regex.set_matches_iter(self: SetMatches) -> [Nat] ! {ext.regex}
+/// regex::SetMatches::len
+tool regex.set_matches_len(self: SetMatches) -> Nat ! {ext.regex}
+/// regex::SetMatches::matched
+tool regex.set_matches_matched(self: SetMatches, index: Nat) -> Bool ! {ext.regex}
+/// regex::SetMatches::matched_all
+tool regex.set_matches_matched_all(self: SetMatches) -> Bool ! {ext.regex}
+/// regex::SetMatches::matched_any
+tool regex.set_matches_matched_any(self: SetMatches) -> Bool ! {ext.regex}

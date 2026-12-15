@@ -288,7 +288,7 @@ The reports of every reviewer, the brief each received, the lenses of each round
 
 ## 16. From Claude's research
 
-Ideas from research Claude did at the creator's request, outside the review rounds. Full texts, scripts and data: [research/claude](../../research/claude/README.md). `CL1` is round 1 of that research.
+Ideas from research Claude did at the creator's request, outside the review rounds. Full texts, scripts and data: [research/claude](../../research/claude/README.md). `CL1` is round 1 of that research, `CL2` round 2 and `CL3` round 3.
 
 | Idea | From | Status |
 |---|---|---|
@@ -304,3 +304,9 @@ Ideas from research Claude did at the creator's request, outside the review roun
 | Record in the census how often the integer `/` diagnostic is repaired in one turn | CL2 | candidate |
 | `opt ?? default`, also `?? fail E` | CL2 | candidate |
 | The scripts in `research/claude/tools` import `js-tiktoken` from their own folder, so the tokenizers pinned in `tools/package-lock.json` (T-001) do not serve them; to rerun them, resolve the import from `tools/node_modules` or install the same version beside them | T-001 | noted; left as a record of the round |
+| Outside declarations generated from rustdoc JSON and checked by one compiled shim each: 196 of 269 functions of `regex` and `serde_json`, none refused by rustc | CL3 | prototype, for ADR-0021 |
+| A generated declaration whose result is a mutable borrow is refused, unless it is the receiver itself: its shim compiles and writes are lost | CL3 | candidate, for ADR-0021 |
+| Generic outside functions declared by instantiation, kept when rustc accepts them; where every candidate compiles (deserialization), the choice is a decision: `serde_json::Value` is `Json` | CL3 | candidate, for ADR-0021 |
+| An owned record for a borrowing outside type whose public methods are all getters through `&self` (`regex::Match`); other borrowing types by hand | CL3 | candidate, for ADR-0021 |
+| ADR-0019 meets real APIs: an update that also returns something else (`Map::insert`), a result of the receiver's type that is not the new state (`Value::take`), a second mutable argument (`Map::append`) | CL3 | open question, for ADR-0019 |
+| Naming outside methods: a name has one signature, so the Rust path is joined, at 2.2× the tokens of the method name in `regex` | CL3 | open question, for ADR-0021 |
