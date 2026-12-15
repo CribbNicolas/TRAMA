@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Provisional syntax checker for the TRAMA v0.1 grammar (spec/TRAMA-01-Grammar.md).
+"""Provisional syntax checker for the TRAMA grammar of spec/TRAMA-01-Grammar.md: v0.1 with the
+syntax the creator decided for a first implementation (T-012): `let`, a required return type on
+`fn`, and three lexical forms refused (`--`, a number with a leading zero, an unknown escape).
 
 It parses, and does not type-check, every `.trama` file in the repository and every
 fenced block tagged `trama` in the repository's Markdown files. Blocks tagged
@@ -17,7 +19,7 @@ import re
 import sys
 
 KEYWORDS = {
-    "fn", "type", "law", "plan", "tool", "var", "if", "else", "match", "for", "in",
+    "fn", "type", "law", "plan", "tool", "let", "var", "if", "else", "match", "for", "in",
     "while", "break", "continue", "return", "fail", "try", "catch", "with", "implies",
     "distinct", "true", "false",
 }
@@ -27,6 +29,7 @@ TOKEN_RE = re.compile(
     (?P<ws>[ \t\r]+)
   | (?P<nl>\n)
   | (?P<comment>//[^\n]*)
+  | (?P<dminus>--)
   | (?P<duration>\d[\d_]*(?:ms|min|s|h|d)(?![A-Za-z0-9_]))
   | (?P<float>\d[\d_]*\.\d[\d_]*(?:[eE][+-]?\d+)?)
   | (?P<int>\d[\d_]*)
@@ -40,6 +43,46 @@ TOKEN_RE = re.compile(
     re.X,
 )
 INT_RE = re.compile(r"\d[\d_]*")
+LEADING_ZERO_RE = re.compile(r"0[\d_]")
+ESCAPES = {'"', "\\", "n", "t", "r", "{", "}"}
+ESCAPE_LIST = '`\\"` `\\\\` `\\n` `\\t` `\\r` `\\{` `\\}` `\\u{XXXX}`'
+
+
+def check_number(text: str, line: int, col: int):
+    """An integer, float or duration may not start with `0` followed by a digit or `_` (T1014)."""
+    if LEADING_ZERO_RE.match(text):
+        digits = INT_RE.match(text).group()
+        decimal = str(int(digits.replace("_", "")))
+        octal = digits.replace("_", "")
+        octal = (f", or {int(octal, 8)} as the octal number some languages read"
+                 if set(octal) <= set("01234567") and int(octal, 8) != int(decimal) else "")
+        meaning = f"could mean {decimal}{octal}" if octal else f"reads as {decimal}"
+        raise SyntaxProblem(f"a number cannot start with `0` followed by a digit or `_`: `{digits}` {meaning}; "
+                            f"write `{decimal}`", line, col)
+
+
+def check_escapes(text: str, line: int, col: int):
+    """Every escape in a string is on the list of TRAMA-01 §2 (T1015)."""
+    i = 1
+    while i < len(text) - 1:
+        if text[i] != "\\":
+            i += 1
+            continue
+        nxt = text[i + 1]
+        if nxt == "u":
+            m = re.match(r"u\{[0-9A-Fa-f]{1,6}\}", text[i + 1 :])
+            if not m:
+                raise SyntaxProblem("`\\u` takes one to six hexadecimal digits in braces: `\\u{41}`", line, col + i)
+            i += 1 + len(m.group())
+            continue
+        if nxt not in ESCAPES:
+            fix = ""
+            hexa = re.match(r"x([0-9A-Fa-f]{2})", text[i + 1 :])
+            if hexa:
+                fix = f"; for this character write `\\u{{{hexa.group(1).upper()}}}`"
+            raise SyntaxProblem(f"unknown escape `\\{nxt}` in a string: the escapes are {ESCAPE_LIST}{fix}",
+                                line, col + i)
+        i += 2
 
 # A token that starts a line continues the previous expression only if it is one of these.
 CONTINUATION = {
@@ -84,10 +127,19 @@ def tokenize(src: str) -> list[Token]:
         if not m:
             raise SyntaxProblem(f"unexpected character `{src[pos]}`", line, pos - line_start + 1)
         kind, text = m.lastgroup, m.group()
+        col = pos - line_start + 1
+        if kind == "dminus":
+            raise SyntaxProblem("`--` is not an operator: TRAMA has no decrement, prefix or postfix, and `--` "
+                                "is not a comment as in SQL; write `x -= 1` or `x - 1`, or `-(-x)` for a "
+                                "double negation", line, col)
         if kind == "float" and tokens and tokens[-1].text == ".":
             # After a dot only an integer is read, so `pair.0.1` is two tuple indexes.
             text = INT_RE.match(src, pos).group()
             kind = "int"
+        if kind in ("int", "float", "duration") and not (tokens and tokens[-1].text == "."):
+            check_number(text, line, col)
+        if kind == "string":
+            check_escapes(text, line, col)
         end = pos + len(text)
         if kind == "nl":
             newline, line, line_start = True, line + 1, end
@@ -205,9 +257,12 @@ class Parser:
             self.effects()
             return
         if keyword == "fn":
-            if self.at("->"):
-                self.next()
-                self.type()
+            if not self.at("->"):
+                found = self.peek().text or "end of input"
+                self.fail(f"a `fn` needs its return type after the parameters, found `{found}`: write "
+                          f"`-> Type`, or `-> ()` when it returns nothing")
+            self.next()
+            self.type()
             if self.at("!"):
                 self.effects()
         if self.at("="):
@@ -430,7 +485,12 @@ class Parser:
 
     def statement(self):
         tok = self.peek()
-        if self.at("var"):
+        if self.at("let"):
+            self.next()
+            self.pattern()
+            self.expect("=")
+            self.expr()
+        elif self.at("var"):
             self.next()
             self.expect_kind("name", "a variable name")
             self.expect("=")
@@ -775,7 +835,10 @@ class Parser:
         while i < len(body):
             ch = body[i]
             if ch == "\\":
-                i += 2
+                if body[i + 1 : i + 3] == "u{":
+                    i = body.index("}", i) + 1
+                else:
+                    i += 2
                 continue
             if ch == "}":
                 self.fail("unescaped `}` in a string; write `\\}`", tok)

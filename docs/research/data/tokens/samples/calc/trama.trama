@@ -1,6 +1,6 @@
 type CalcError = | UnknownOp
 
-fn calc(a: Float, b: Float, op: Int) =
+fn calc(a: Float, b: Float, op: Int) -> Float =
   match op {
     0 => a + b
     1 => a - b

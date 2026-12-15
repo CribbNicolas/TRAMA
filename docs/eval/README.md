@@ -66,7 +66,7 @@ The census needs no translator. It needs more than a parser, and that is said he
 - **Size.** About 5,800 calls and 20 million tokens for both phases and the check of meaning, if a call costs 1,500 output tokens with reasoning: an assumption to be replaced by the first hundred calls.
 - **What it can see.** With 120 prompts and two samples a true ratio of 0.70 or lower is recognised four times in five; a true ratio of 0.75 mostly ends as inconclusive. That is the resolution of a first-attempt test at any affordable size.
 
-A first look at what the census will find is in [`docs/research/data/census`](../research/data/census/README.md): 55 probes of forms that other languages make habitual, run through the parser. 26 are rejected, and some of the rest parse with another meaning (`"hello ${name}"` keeps the `$`; a line that starts with `-` after a split sum is a separate statement; `total // 2` is `total` and a comment). The probes were written to look for failures, so the share says nothing about how often a model writes them; the census does.
+A first look at what the census will find is in [`docs/research/data/census`](../research/data/census/README.md): 58 probes of forms that other languages make habitual, run through the parser. 28 are rejected, and some of the rest parse with another meaning (`"hello ${name}"` keeps the `$`; a line that starts with `-` after a split sum is a separate statement; `total // 2` is `total` and a comment). The probes were written to look for failures, so the share says nothing about how often a model writes them; the census does.
 
 ## Stage 1: a futility look, then the comparison
 

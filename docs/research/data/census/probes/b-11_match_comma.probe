@@ -1,4 +1,4 @@
-fn area(s: Shape) = match s {
+fn area(s: Shape) -> Float = match s {
   Circle(radius: r) => 3.14 * r * r,
   Rect(a, b) => (b.x - a.x) * (b.y - a.y),
 }

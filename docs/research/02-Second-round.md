@@ -16,8 +16,8 @@ All counts are for the tokenizers named in annex D, none of which is the tokeniz
 |---|---|---|
 | NERD's published counts for two samples equal the number of words in each file; counted with line breaks they are higher | 32 and 55 published, 39 and 62 measured | annex D §3 |
 | Operators written as symbols and as words | one token each, in three tokenizers; three of NERD's words take two | annex D §4 |
-| TRAMA's short form against Python on two realistic tasks | 62 against 66, and 134 against 134 | annex D §5 |
-| The same code as the argument of a tool call | escaping adds 10% to 14% to TRAMA and 12% to 25% to Python | annex D §5 |
+| TRAMA's short form against Python on two realistic tasks, on the starting syntax | 62 against 66, and 134 against 134 (69 and 142 once the return type is written, as the creator later decided) | annex D §5 |
+| The same code as the argument of a tool call | escaping adds 10% to 14% to TRAMA (on the starting syntax) and 12% to 25% to Python | annex D §5 |
 | A `trama_put` answer as text against compact JSON | 30% to 41% fewer tokens | annex D §6 |
 | Eight records as a table against compact JSON | 18% fewer tokens | annex D §6 |
 | A tool pin inside an effect row | five tokens each time the row is read | annex D §8 |
@@ -29,7 +29,7 @@ Three changes followed at once and are already in the specification: results as 
 
 INFERRED from annex A §3.3, annex D and annexes F to H. In rising order of what they are worth:
 
-1. **The notation.** Counted the same way on both sides, a notation without punctuation or types is worth 7% to 22% against Python (annex D §3). TRAMA's short form is within a few tokens of Python on six small samples while carrying types. These are small terms: the format of an answer moves a few dozen tokens, and a turn costs thousands.
+1. **The notation.** Counted the same way on both sides, a notation without punctuation or types is worth 7% to 22% against Python (annex D §3). TRAMA's short form was within a few tokens of Python on six small samples while carrying types (on the starting syntax; 12% more once return types are written, annex D §5). These are small terms: the format of an answer moves a few dozen tokens, and a turn costs thousands.
 2. **What tools return.** Text for JSON and a table for records are worth 18% to 41% against compact JSON (annex D §6). Data that never reaches the model costs nothing: kept bindings ([ADR-0013](../../spec/adr/0013-runs-as-values.md)).
 3. **What the author does not have to write.** An expected value (15 tokens against 37 on the sample), a rule in place of every caller resent (29 tokens against about 69 per caller), concurrency that needs no syntax (14 tokens against 19 and 24) (MEASURED: `data/tokens/RESULTS.md`, proposals).
 4. **Turns, which nobody has measured for TRAMA.** Each failed attempt is paid in full, input included. In a language a model has not seen, 83.9% of failures are syntax borrowed from languages it has, and a reference of about 2,100 tokens repairs much of it (VERIFIED: Cheng et al., 2026). This is where [ADR-0015](../../spec/adr/0015-a-reader-fitted-to-its-authors.md) aims.

@@ -1,4 +1,4 @@
-fn port(text: Str) {
+fn port(text: Str) -> Nat {
   try {
     parse_nat(text)
   } catch {

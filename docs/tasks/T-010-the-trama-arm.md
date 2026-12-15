@@ -24,7 +24,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 
 - After T-009: a runner, a recorded run of Python and Rust on both sets of tasks with the same model, and the noise between samples measured.
 - After T-012 and T-004: a grammar with the decided syntax, a reference parser for it, and the prelude as a data file.
-- The only reference text for a model is the skill: 2,728 tokens (o200k_base), and it speaks of `trama_put`, of handles and of answers from tools that a plain conversation does not have.
+- The only reference text for a model is the skill: 2,827 tokens (o200k_base), and it speaks of `trama_put`, of handles and of answers from tools that a plain conversation does not have.
 - `kit/meaning/items.md`: twelve "what does this return" items written in review against the starting syntax. Three have no answer the specification determines, and the first two test a meaning the creator has since changed (integer `/`).
 - The prior, written before any run (docs/eval): in text, TRAMA cost 1.26 times Python on sixteen tasks and 0.80 times Rust; on a language first released in 2024, the best agent with documentation passed 67% of small tasks.
 

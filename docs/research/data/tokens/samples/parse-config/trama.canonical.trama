@@ -3,7 +3,7 @@ type ConfigError = MissingEquals(line: Nat) | EmptyKey(line: Nat)
 fn parse(text: Str) -> Map[Str, Str] ! {fail ConfigError} {
   var out = [:]
   for (i, raw) in enumerate(lines(text)) {
-    line = trim(raw)
+    let line = trim(raw)
     if line == "" || starts_with(line, "#") { continue }
     match split_once(line, "=") {
       None => fail MissingEquals(line: i + 1)

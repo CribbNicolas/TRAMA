@@ -41,6 +41,8 @@ Three forms that TRAMA's parser reads today, silently, with a meaning other than
 | An integer that starts with `0` followed by a digit or `_`: `017`, `0_17` | 17 | an error naming both values (17 and the octal 15), with the decimal as the fix |
 | An escape that is not on TRAMA-01's list: `\x41`, and `\r`, which `spec/cases` already uses | read as written | an error with a fix (`\u{41}`); `\r` either joins the list or `spec/cases` writes `\u{D}` |
 
+**Done in [T-012](T-012-the-decided-syntax.md)**, as one change with the decided syntax: the probes `c-02` to `c-04`; the three errors in TRAMA-01 §2 and §12 and in `tools/check_examples.py`, as T1013, T1014 and T1015 (TRAMA-03 §4.2), with `\r` on the list; T-002's "What exists today", since the Rust lexer does not exist yet; and the two lines for T-011. No sample used any of the three forms.
+
 What to do:
 
 1. A probe for each form in `docs/research/data/census/probes`, beside `c-01`. This needs no decision and is done first.

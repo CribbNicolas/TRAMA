@@ -59,38 +59,39 @@ Single lexemes, each counted after one space, as they appear inside code (MEASUR
 
 - **Operators written as symbols are single tokens** in all three tokenizers, including `===` and `=>`. The words that replace them cost the same, and three of them cost more (MEASURED). The thesis of §2 does not hold for these tokenizers.
 - **A small number after a space is two tokens in both OpenAI encodings** and one in the legacy Claude tokenizer; the number word is one everywhere (MEASURED). This is the one place where NERD's words save a token, and it depends on the tokenizer.
-- **The saving is punctuation and type annotations.** `fn add a b⏎ret a plus b` is 9 tokens, `def add(a, b):⏎    return a + b` is 11 and `fn add(a: Float, b: Float) = a + b` is 14: two tokens of delimiters separate NERD from Python, and the two annotations account for four of TRAMA's five extra tokens (MEASURED).
+- **The saving is punctuation and type annotations.** `fn add a b⏎ret a plus b` is 9 tokens, `def add(a, b):⏎    return a + b` is 11 and `fn add(a: Float, b: Float) -> Float = a + b` is 16: two tokens of delimiters separate NERD from Python, and the three annotations account for six of TRAMA's seven extra tokens (MEASURED).
 - What NERD removes to get there is what lets a compiler answer before running: parameter types, and delimiters that make the extent of a call independent of the arity of what is called (INFERRED).
 
 ## 5. Programs of realistic size
 
-NERD at this commit has no collections or string functions, so it cannot express these two; the comparison is between TRAMA and three mainstream languages (MEASURED; all versions are ours, in `data/tokens/samples/`).
+NERD at this commit has no collections or string functions, so it cannot express these two; the comparison is between TRAMA and three mainstream languages (MEASURED; all versions are ours, in `data/tokens/samples/`). "As written" is the text an agent sends in the syntax the creator decided: return types written, `let` before each new name, no `try`. "Canonical" adds the effect row.
 
-| Task | TRAMA short | TRAMA canonical | Python | TypeScript | Rust |
+| Task | TRAMA as written | TRAMA canonical | Python | TypeScript | Rust |
 |---|---:|---:|---:|---:|---:|
-| Top customers: filter, group, sum, sort, take | 62 | 69 | 66 | 104 | 122 |
-| Parse `key=value` text with two failure cases | 134 | 147 | 134 | 198 | 175 |
-| Four arithmetic functions | 59 | 67 | 47 | 76 | 88 |
-| FizzBuzz | 83 | 95 | 77 | 91 | 94 |
-| Factorial loop | 44 | 46 | 38 | 47 | 50 |
+| Top customers: filter, group, sum, sort, take | 69 | 69 | 66 | 104 | 122 |
+| Parse `key=value` text with two failure cases | 142 | 148 | 134 | 198 | 175 |
+| Four arithmetic functions | 67 | 67 | 47 | 76 | 88 |
+| FizzBuzz | 85 | 94 | 77 | 91 | 94 |
+| Factorial loop | 46 | 46 | 38 | 47 | 50 |
 
-- On the two larger tasks TRAMA's short form is level with untyped Python and takes 32% to 40% fewer tokens than typed TypeScript and 23% to 49% fewer than Rust, while carrying parameter types and failure types (MEASURED).
-- Over all six samples the short form totals 450 tokens against 429 for Python (4.9% more, first tokenizer), and on one of the larger tasks the direction changes with the tokenizer (62 against 66 in one, 72 against 71 in another). The Python samples carry no type annotations; with them Python grows (MEASURED for the totals; a reviewer's count for typed Python, not reproduced here).
+- On the two larger tasks TRAMA as written takes 5% and 6% more tokens than untyped Python (69 against 66, 142 against 134), 28% to 34% fewer than typed TypeScript and 19% to 43% fewer than Rust, while carrying parameter types, return types and failure types (MEASURED).
+- Over all six samples TRAMA as written totals 479 tokens against 429 for Python (11.7% more, first tokenizer). The Python samples carry no type annotations; with them Python grows (MEASURED for the totals; a reviewer's count for typed Python, not reproduced here).
+- **On the starting syntax**, in which the return type was left out and derived, the same six samples totalled 450 (4.9% more than Python), and the two larger tasks were level with Python (62 and 134), with the direction changing with the tokenizer on one of them. The creator's decision to require the return type costs those 29 tokens over six samples, and was taken knowing that it costs a few tokens per function (TRAMA-01 §12, item 23).
 - **A larger count by a reviewer, not produced by the scripts of this repository**: sixteen tasks written as first attempts in three languages total 2,613 tokens in TRAMA, 2,075 in Python with type hints and 3,249 in Rust (same tokenizer; files in `docs/review/_records/round-4/work/J2`). That is 1.26 times Python and 0.80 times Rust. Nine of the tasks needed library functions the provisional prelude lacks, and the reviewer estimates 2,107 with those and three changes of syntax. "Level with Python" above holds for the six samples only.
 - On functions of one line TRAMA costs more than Python, because the parameter annotations are a larger share of the text (MEASURED).
-- The canonical text, with the return type, the effect row and `try` written out, costs 5% to 14% more than the short form on these samples (MEASURED). That is what an agent saves by writing the short form, and what a reader pays for text that needs no tool.
+- The canonical text, which adds only the effect row, costs 0% to 11% more than the text as written on these samples, and nothing on a pure function (MEASURED). That is what an agent saves by leaving the row out, and what a reader pays for text that needs no tool.
 - One call to an MCP tool with one argument: 10 tokens as a typed TRAMA call, 15 as TypeScript in a Code Mode, 19 as a JSON tool call, and 27 in NERD, where the server's address and the arguments as an escaped JSON string are part of every call (MEASURED).
 
 **Inside a tool call.** A model does not send code to a tool as plain text. It sends a JSON string, in which every line break and every quote is escaped (MEASURED; `o200k_base`):
 
-| Task | TRAMA short | Python | TypeScript | Rust |
+| Task | TRAMA as written | Python | TypeScript | Rust |
 |---|---|---|---|---|
-| Top customers, plain → JSON string | 62 → 70 | 66 → 74 | 104 → 114 | 122 → 136 |
-| Parse `key=value`, plain → JSON string | 134 → 153 | 134 → 168 | 198 → 232 | 175 → 205 |
-| FizzBuzz, plain → JSON string | 83 → 91 | 77 → 95 | 91 → 107 | 94 → 124 |
+| Top customers, plain → JSON string | 69 → 77 | 66 → 74 | 104 → 114 | 122 → 136 |
+| Parse `key=value`, plain → JSON string | 142 → 161 | 134 → 168 | 198 → 232 | 175 → 205 |
+| FizzBuzz, plain → JSON string | 85 → 93 | 77 → 95 | 91 → 107 | 94 → 124 |
 
-- Escaping adds 10% to 14% to TRAMA's short form, 12% to 25% to Python, 10% to 18% to typed TypeScript and 11% to 32% to Rust (MEASURED). The samples with more lines pay more.
-- The tie with Python on the parsing task becomes 153 tokens against 168, and on the three tasks together TRAMA's short form takes 7% fewer tokens than Python once both are tool arguments (MEASURED: 314 against 337).
+- Escaping adds 9% to 13% to TRAMA, 12% to 25% to Python, 10% to 18% to typed TypeScript and 11% to 32% to Rust (MEASURED). The samples with more lines pay more.
+- On the parsing task TRAMA becomes 161 tokens against 168 for Python, and on the three tasks together TRAMA takes 2% fewer tokens than Python once both are tool arguments (MEASURED: 331 against 337). On the starting syntax it was 7% fewer (314 against 337).
 - How a provider generates and bills the arguments of a tool call is its own matter; this counts the JSON text (INFERRED).
 
 ## 6. What goes back to the model
@@ -123,7 +124,7 @@ The text takes 30% to 41% fewer tokens than compact JSON and 54% to 62% fewer th
 
 ## 7. What formatting costs in TRAMA
 
-The four canonical examples in `spec/examples`, with comments removed: 775 tokens. With all leading indentation removed: 747, which is 4% fewer. With blank lines removed as well: 746 (MEASURED; with the legacy Claude tokenizer indentation costs nothing and blank lines 2%).
+The four canonical examples in `spec/examples`, with comments removed: 780 tokens. With all leading indentation removed: 750, which is 4% fewer. With blank lines removed as well: 749 (MEASURED; with the legacy Claude tokenizer indentation costs nothing and blank lines 2%).
 
 The reason is in the tokenizers: in both OpenAI encodings a run of leading spaces is one token whatever its length, so indentation costs one token per indented line and nothing more for depth; the legacy Claude tokenizer charges nothing for it (MEASURED: `a⏎b` is 3 tokens and `a⏎    b` is 4 in both OpenAI encodings, 3 and 3 in the legacy Claude tokenizer).
 
@@ -133,7 +134,7 @@ Annex A §3.2 reports formatting at about a quarter of input tokens for brace la
 
 | What | Tokens, `o200k / cl100k / claude-legacy` | Note |
 |---|---|---|
-| Every keyword, including `law`, `plan`, `fail`, `try`, `implies`, `distinct` | 1 / 1 / 1 | |
+| Every keyword, including `let`, `law`, `plan`, `fail`, `try`, `implies`, `distinct` | 1 / 1 / 1 | |
 | `Bool` `Int` `Nat` `Float` `Str` `Map` `Set` `Option` `Json` `Duration` `Time` | 1 / 1 / 1 | |
 | `I8` … `U64`, `F32`, `F64` | 2 / 2 / 2 | The same as Rust's `f64` and `i64` |
 | `filter` `map` `take` `len` `sum` `sort` `enumerate` | 1 / 1 / 1 | |
@@ -144,8 +145,8 @@ Annex A §3.2 reports formatting at about a quarter of input tokens for brace la
 | `if c { a } else { b }` | 9 / 9 / 9 | |
 | `if c then a else b` | 6 / 6 / 6 | |
 | `c ? a : b`, and Python's `a if c else b` | 5 / 5 / 5 | |
-| `fn add(a: Float, b: Float) = a + b` | 14 / 14 / 15 | |
-| `fn add(a, b: Float) = a + b` | 12 / 12 / 13 | |
+| `fn add(a: Float, b: Float) -> Float = a + b` | 16 / 16 / 17 | |
+| `fn add(a, b: Float) -> Float = a + b` | 14 / 14 / 15 | |
 | `\|> filter(.status == Paid)` | 8 / 8 / 9 | |
 | `\|> filter(o => o.status == Paid)` | 10 / 10 / 13 | |
 
@@ -169,15 +170,15 @@ All MEASURED.
 
 1. **Do not replace symbols with words.** Operators are one token either way, and three of NERD's words are worse. Keep the symbols models already know (ADR-0002 stands).
 2. **Count line breaks, and say how you count.** Every number TRAMA publishes names its tokenizer and method and can be regenerated; `tools/measure_tokens.mjs` is that method.
-3. **The notation is not where the tokens are, against Python.** The short form is within 5% of untyped Python over six samples and a quarter to a half below Rust on the two larger ones. The measured gains are in what tools return: text instead of JSON (30% to 41%), and a table instead of JSON for records (18%). Both are now in TRAMA-03.
+3. **The notation is not where the tokens are, against Python.** TRAMA as written is 12% above untyped Python over six samples (5% on the starting syntax, which left return types out) and a fifth to two fifths below Rust on the two larger ones. The measured gains are in what tools return: text instead of JSON (30% to 41%), and a table instead of JSON for records (18%). Both are now in TRAMA-03.
 4. **Take pins out of effect rows.** A pin costs five tokens each time it is read, and the structural hash already ties a definition to the exact tool it uses. The row names scopes; the pin stays on the `tool` definition and in the approval request. Done in TRAMA-01, TRAMA-02 and TRAMA-03.
 5. **Do not build a projection without indentation.** It would save 4%: one token per indented line.
 6. **Measure every name in the prelude.** A name with an underscore costs two or three tokens and a single common word costs one. Listed as an open decision in TRAMA-01 §12.
 7. **A conditional value costs three tokens more with braces** than with `then`. Listed as an open decision in TRAMA-01 §12.
-8. **Parameter types are TRAMA's main cost on small functions, and they stay**: they are what makes inference local and lets a mistake be reported before anything runs.
+8. **Parameter and return types are TRAMA's main cost on small functions, and they stay**: they are what makes inference local and lets a mistake be reported before anything runs.
 9. **A model call belongs in the catalogue**, as a tool with its own effect scope, and not in the grammar.
 10. **Do not tune the language to one tokenizer.** The cost of `|>`, of a digit after a space and of an underscore differs between the three measured. Prefer lexemes that are one token in all of them.
-11. **Count code where it travels.** As a tool argument, code with fewer lines pays less for escaping, and TRAMA's short form moves from level with Python to below it. The evaluation should count the argument, not the plain text.
+11. **Count code where it travels.** As a tool argument, code with fewer lines pays less for escaping, and TRAMA moves from 7% above Python to 2% below it on the three tasks measured that way (296 against 277 plain, 331 against 337 as arguments). The evaluation should count the argument, not the plain text.
 
 ## Not verified
 

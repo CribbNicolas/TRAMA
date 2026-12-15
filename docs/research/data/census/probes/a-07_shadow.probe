@@ -1,4 +1,4 @@
-fn f(x: Int) {
+fn f(x: Int) -> Int {
   x = x + 1
   x
 }

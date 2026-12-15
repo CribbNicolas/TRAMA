@@ -13,25 +13,25 @@ law mod_has_sign_of_divisor(a: Int, b: Int) = b > 0 implies mod(a, b) >= 0 && mo
 
 // --- floats: equality and order ---
 law nan_is_not_equal() {
-  z = 0.0
-  nan = z / z
+  let z = 0.0
+  let nan = z / z
   nan != nan && !([nan] == [nan]) && same([nan], [nan])
 }
 law float_division_by_zero_is_inf() {
-  z = 0.0
+  let z = 0.0
   1.0 / z > 1.0e308 && is_nan(z / z)
 }
 law zeros_are_ordered() = to_str(min(0.0, -0.0)) == "-0.0" && to_str(min(-0.0, 0.0)) == "-0.0"
 law zeros_are_equal_and_not_same() = 0.0 == -0.0 && !same(0.0, -0.0)
 law zeros_are_two_keys() = len(uniq([0.0, -0.0])) == 2 && len([0.0: 1, -0.0: 2]) == 2
 law nan_sorts_last() {
-  z = 0.0
-  sorted = sort([z / z, 1.0, -0.0, 0.0])
+  let z = 0.0
+  let sorted = sort([z / z, 1.0, -0.0, 0.0])
   to_str(sorted[0]) == "-0.0" && sorted[2] == 1.0 && is_nan(sorted[3])
 }
 law min_max_with_nan() {
-  z = 0.0
-  nan = z / z
+  let z = 0.0
+  let nan = z / z
   min(nan, 1.0) == 1.0 && min(1.0, nan) == 1.0 && is_nan(max(nan, 1.0)) && is_nan(max(1.0, nan))
 }
 law empty_float_sum() = to_str(sum(drop([1.0], 1))) == "0.0"
@@ -48,15 +48,15 @@ law to_float_rounds_to_even() = to_str(to_float(9007199254740993)) == "900719925
 law float_text() = to_str(1.0) == "1.0" && to_str(-0.0) == "-0.0" && to_str(0.1 + 0.2) == "0.30000000000000004"
 law float_text_exponent() = to_str(1.0e21) == "1.0e21" && to_str(1.0e-7) == "1.0e-7" && to_str(1.0e15) == "1000000000000000.0"
 law float_text_not_finite() {
-  z = 0.0
+  let z = 0.0
   to_str(z / z) == "NaN" && to_str(1.0 / z) == "inf" && to_str(-1.0 / z) == "-inf"
 }
-law parse_float_accepts() = try (parse_float("1e5") == 100000.0 && parse_float("-0.5") == -0.5)
+law parse_float_accepts() = parse_float("1e5") == 100000.0 && parse_float("-0.5") == -0.5
 law parse_float_refuses() =
   is_fail(() => parse_float(".5")) && is_fail(() => parse_float("5.")) && is_fail(() => parse_float("+5"))
     && is_fail(() => parse_float("inf")) && is_fail(() => parse_float("NaN")) && is_fail(() => parse_float("1e999"))
     && is_fail(() => parse_float(" 5")) && is_fail(() => parse_float("1_0.0"))
-law float_round_trip(x: Float) = try parse_float(to_str(x)) == x
+law float_round_trip(x: Float) = parse_float(to_str(x)) == x
 
 // --- text indexes count scalar values ---
 law len_counts_scalars() = len("ñ") == 1 && len("😀") == 1 && len("añb") == 3 && len("") == 0
@@ -82,14 +82,14 @@ law split_keeps_empties() = split("a,,b", ",") == ["a", "", "b"] && split("", ",
 law lines_join(s: Str) = !contains(chars(s), "\r") && !ends_with(s, "\n") implies join(lines(s), "\n") == s || s == ""
 
 // --- parse_nat and parse_int ---
-law parse_nat_accepts() = try (parse_nat("42") == 42 && parse_nat("007") == 7 && parse_nat("0") == 0)
-law parse_nat_max() = try parse_nat("18446744073709551615") == 18446744073709551615
+law parse_nat_accepts() = parse_nat("42") == 42 && parse_nat("007") == 7 && parse_nat("0") == 0
+law parse_nat_max() = parse_nat("18446744073709551615") == 18446744073709551615
 law parse_nat_refuses() =
   is_fail(() => parse_nat("")) && is_fail(() => parse_nat("+5")) && is_fail(() => parse_nat("-0"))
     && is_fail(() => parse_nat(" 5")) && is_fail(() => parse_nat("5 ")) && is_fail(() => parse_nat("1_000"))
     && is_fail(() => parse_nat("٣")) && is_fail(() => parse_nat("5.0")) && is_fail(() => parse_nat("0x1f"))
     && is_fail(() => parse_nat("18446744073709551616"))
-law parse_int_cases() = try (parse_int("-5") == -5 && parse_int("-0") == 0) && is_fail(() => parse_int("+5"))
+law parse_int_cases() = parse_int("-5") == -5 && parse_int("-0") == 0 && is_fail(() => parse_int("+5"))
   && is_fail(() => parse_int("--5")) && is_fail(() => parse_int("- 5")) && is_fail(() => parse_int("9223372036854775808"))
-law parse_nat_round_trip(n: Nat) = try parse_nat(to_str(n)) == n
-law parse_int_round_trip(n: Int) = try parse_int(to_str(n)) == n
+law parse_nat_round_trip(n: Nat) = parse_nat(to_str(n)) == n
+law parse_int_round_trip(n: Int) = parse_int(to_str(n)) == n

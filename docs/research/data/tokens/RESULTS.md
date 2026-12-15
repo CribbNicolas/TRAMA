@@ -1,6 +1,6 @@
 # Token measurements
 
-Generated on 2026-12-14 by `node tools/measure_tokens.mjs` with js-tiktoken 1.0.21 (`o200k_base`, `cl100k_base`) and @anthropic-ai/tokenizer 0.0.4 (`claude-legacy`).
+Generated on 2026-12-15 by `node tools/measure_tokens.mjs` with js-tiktoken 1.0.21 (`o200k_base`, `cl100k_base`) and @anthropic-ai/tokenizer 0.0.4 (`claude-legacy`).
 
 Every count is for the tokenizer named in its column. `claude-legacy` is the tokenizer Anthropic published for earlier models and is not accurate for Claude 3 or later; it is here as a third opinion. No count in this file is a count for a current Claude model.
 
@@ -12,7 +12,7 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 |---|---:|---:|---:|---:|
 | NERD, as published | 100 | 39 | 39 | 42 |
 | TypeScript, as published by NERD (no types, one line each) | 147 | 52 | 52 | 59 |
-| TRAMA, short form | 139 | 59 | 59 | 63 |
+| TRAMA, as written | 175 | 67 | 67 | 71 |
 | TRAMA, canonical | 178 | 67 | 67 | 74 |
 | Python | 133 | 47 | 47 | 54 |
 | JavaScript | 158 | 56 | 56 | 70 |
@@ -26,7 +26,7 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 |---|---:|---:|---:|---:|
 | NERD, as published | 259 | 62 | 62 | 63 |
 | TypeScript, as published by NERD | 392 | 124 | 124 | 137 |
-| TRAMA, short form | 169 | 68 | 68 | 61 |
+| TRAMA, as written | 178 | 70 | 70 | 63 |
 | TRAMA, canonical | 197 | 76 | 76 | 69 |
 | Python | 199 | 67 | 66 | 59 |
 | Rust | 217 | 78 | 78 | 83 |
@@ -36,8 +36,8 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 | Variant | Characters | o200k_base | cl100k_base | claude-legacy |
 |---|---:|---:|---:|---:|
 | NERD, as published | 189 | 60 | 60 | 64 |
-| TRAMA, short form | 198 | 83 | 83 | 89 |
-| TRAMA, canonical | 246 | 95 | 95 | 103 |
+| TRAMA, as written | 204 | 85 | 85 | 91 |
+| TRAMA, canonical | 238 | 94 | 94 | 101 |
 | Python | 252 | 77 | 77 | 79 |
 | JavaScript | 242 | 88 | 88 | 95 |
 | TypeScript, typed | 256 | 91 | 91 | 98 |
@@ -48,7 +48,7 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 | Variant | Characters | o200k_base | cl100k_base | claude-legacy |
 |---|---:|---:|---:|---:|
 | NERD, as published | 104 | 32 | 32 | 30 |
-| TRAMA, short form | 109 | 44 | 44 | 38 |
+| TRAMA, as written | 116 | 46 | 46 | 40 |
 | TRAMA, canonical | 116 | 46 | 46 | 40 |
 | Python | 120 | 38 | 38 | 32 |
 | JavaScript | 129 | 44 | 44 | 45 |
@@ -59,7 +59,7 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 
 | Variant | Characters | o200k_base | cl100k_base | claude-legacy |
 |---|---:|---:|---:|---:|
-| TRAMA, short form | 173 | 62 | 62 | 72 |
+| TRAMA, as written | 198 | 69 | 68 | 79 |
 | TRAMA, canonical | 198 | 69 | 68 | 79 |
 | Python | 280 | 66 | 65 | 71 |
 | TypeScript, typed | 353 | 104 | 101 | 115 |
@@ -69,8 +69,8 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 
 | Variant | Characters | o200k_base | cl100k_base | claude-legacy |
 |---|---:|---:|---:|---:|
-| TRAMA, short form | 456 | 134 | 134 | 149 |
-| TRAMA, canonical | 494 | 147 | 147 | 162 |
+| TRAMA, as written | 477 | 142 | 142 | 157 |
+| TRAMA, canonical | 498 | 148 | 148 | 163 |
 | Python | 572 | 134 | 134 | 147 |
 | TypeScript, typed | 677 | 198 | 196 | 212 |
 | Rust | 695 | 175 | 174 | 198 |
@@ -122,15 +122,15 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 
 | Task | Variant | Lines | Plain text | JSON string | Added, first tokenizer |
 |---|---|---:|---|---|---:|
-| top-customers | TRAMA, short form | 7 | 62/62/72 | 70/70/81 | 13% |
+| top-customers | TRAMA, as written | 7 | 69/68/79 | 77/76/88 | 12% |
 | top-customers | Python | 9 | 66/65/71 | 74/72/81 | 12% |
 | top-customers | TypeScript, typed | 9 | 104/101/115 | 114/111/124 | 10% |
 | top-customers | Rust | 12 | 122/120/138 | 136/134/151 | 11% |
-| parse-config | TRAMA, short form | 17 | 134/134/149 | 153/153/170 | 14% |
+| parse-config | TRAMA, as written | 17 | 142/142/157 | 161/161/178 | 13% |
 | parse-config | Python | 23 | 134/134/147 | 168/163/184 | 25% |
 | parse-config | TypeScript, typed | 18 | 198/196/212 | 232/230/243 | 17% |
 | parse-config | Rust | 22 | 175/174/198 | 205/204/223 | 17% |
-| fizzbuzz | TRAMA, short form | 7 | 83/83/89 | 91/91/94 | 10% |
+| fizzbuzz | TRAMA, as written | 7 | 85/85/91 | 93/93/96 | 9% |
 | fizzbuzz | Python | 13 | 77/77/79 | 95/93/97 | 23% |
 | fizzbuzz | TypeScript, typed | 10 | 91/91/98 | 107/107/111 | 18% |
 | fizzbuzz | Rust | 17 | 94/94/107 | 124/124/129 | 32% |
@@ -139,9 +139,9 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 
 | Variant | Characters | o200k_base | cl100k_base | claude-legacy |
 |---|---:|---:|---:|---:|
-| spec/examples, comments removed | 2482 | 775 | 771 | 901 |
-| the same, leading indentation removed | 2368 | 747 | 740 | 901 |
-| the same, blank lines removed too | 2348 | 746 | 739 | 881 |
+| spec/examples, comments removed | 2506 | 780 | 776 | 907 |
+| the same, leading indentation removed | 2392 | 750 | 744 | 907 |
+| the same, blank lines removed too | 2372 | 749 | 743 | 887 |
 
 ### lexemes: a symbol and the word NERD uses for it, each after one space
 
@@ -192,7 +192,7 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 
 | Group | Lexemes |
 |---|---|
-| keywords | `fn` 1/1/1, `law` 1/1/1, `plan` 1/1/1, `tool` 1/1/1, `var` 1/1/1, `if` 1/1/1, `else` 1/1/1, `match` 1/1/1, `for` 1/1/1, `in` 1/1/1, `while` 1/1/1, `break` 1/1/1, `continue` 1/1/1, `return` 1/1/1, `fail` 1/1/1, `try` 1/1/1, `catch` 1/1/1, `with` 1/1/1, `implies` 1/1/1, `distinct` 1/1/1, `true` 1/1/1, `false` 1/1/1 |
+| keywords | `fn` 1/1/1, `law` 1/1/1, `plan` 1/1/1, `tool` 1/1/1, `let` 1/1/1, `var` 1/1/1, `if` 1/1/1, `else` 1/1/1, `match` 1/1/1, `for` 1/1/1, `in` 1/1/1, `while` 1/1/1, `break` 1/1/1, `continue` 1/1/1, `return` 1/1/1, `fail` 1/1/1, `try` 1/1/1, `catch` 1/1/1, `with` 1/1/1, `implies` 1/1/1, `distinct` 1/1/1, `true` 1/1/1, `false` 1/1/1 |
 | built-in types | `Bool` 1/1/1, `Int` 1/1/1, `Nat` 1/1/1, `Float` 1/1/1, `Str` 1/1/1, `Duration` 1/1/1, `Time` 1/1/1, `Map` 1/1/1, `Set` 1/1/1, `Option` 1/1/1, `Json` 1/1/1, `Some` 1/1/1, `None` 1/1/1 |
 | sized types | `I8` 2/2/2, `I16` 2/2/2, `I32` 2/2/2, `I64` 2/2/2, `U8` 2/2/2, `U16` 2/2/2, `U32` 2/2/2, `U64` 2/2/2, `F32` 2/2/2, `F64` 2/2/2 |
 | library names, one word | `filter` 1/1/1, `map` 1/1/1, `take` 1/1/1, `len` 1/1/1, `enumerate` 1/1/1, `sum` 1/1/1, `sort` 1/1/1, `range` 1/1/1, `trim` 1/1/1, `lines` 1/1/1, `get` 1/1/1, `has` 1/1/1 |
@@ -204,8 +204,8 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 
 | Construct | Notation | Tokens |
 |---|---|---|
-| a small function | `fn add(a: Float, b: Float) = a + b` | 14/14/15 |
-| a small function | `fn add(a, b: Float) = a + b` | 12/12/13 |
+| a small function | `fn add(a: Float, b: Float) -> Float = a + b` | 16/16/17 |
+| a small function | `fn add(a, b: Float) -> Float = a + b` | 14/14/15 |
 | a small function | `fn add a b⏎ret a plus b` | 9/9/9 |
 | a small function | `def add(a, b):⏎    return a + b` | 11/11/12 |
 | a small function | `function add(a: number, b: number): number {⏎  return a + b;⏎}` | 19/19/21 |
@@ -234,7 +234,7 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 |---|---|---|
 | an example law, value written by the author | `law shop.top_example() = top(shop.sample(), 2) == [(CustomerId("ana"), 120.0), (CustomerId("luz"), 80.5)]` | 37/36/38 |
 | an example law, value left to the tool | `law shop.top_example() = top(shop.sample(), 2) == ?` | 15/16/18 |
-| one read per element, TRAMA | `cs = issues \|> map(i => github.comments(repo, i.number))` | 14/14/19 |
+| one read per element, TRAMA | `let cs = issues \|> map(i => github.comments(repo, i.number))` | 15/15/20 |
 | one read per element, TypeScript | `const cs = await Promise.all(issues.map((i) => github.comments({ repo, number: i.number })));` | 24/24/28 |
 | one read per element, Python | `cs = await asyncio.gather(*(github.comments(repo, i.number) for i in issues))` | 19/19/22 |
 | a rewrite of every call | `{"op":"rewrite","from":"shop.top(?o, ?n)","to":"shop.top(?o, ?n, Desc)"}` | 29/28/31 |

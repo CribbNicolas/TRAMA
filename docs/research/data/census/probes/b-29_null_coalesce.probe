@@ -1,1 +1,1 @@
-fn port(c: Map[Str, Str]) = get(c, "port") ?? "8080"
+fn port(c: Map[Str, Str]) -> Str = get(c, "port") ?? "8080"

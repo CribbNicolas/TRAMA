@@ -12,7 +12,7 @@ In v0.1 a definition with a hole is never saved: the answer gives the type expec
 - **Search by type answers small holes fast.** Straight-line compositions of three to seven calls over hundreds of components are found in seconds, and one test usually separates the candidates. Lambdas are out of reach, and in one system 37% of type-correct results were judged interesting (annex F §7).
 - **Parallel work on separate pieces is not a reliable gain.** Agents that coordinate only through recorded interfaces and tests gained 28.2% in pass rate in one study; in another, parallel subagents added 1 to 5 points at up to 3.8 times the cost (annex F §5.4).
 
-One problem is specific to TRAMA: the return type and the effect row are derived from the body ([ADR-0003](0003-short-input-elaborated-canonical-text.md)), and a body with a hole has no derivable effects. Its callers' rows, and the policy check before a run ([ADR-0005](0005-inferred-effects-and-pinned-tools.md)), would be undefined.
+One problem is specific to TRAMA: the effect row is derived from the body ([ADR-0003](0003-short-input-elaborated-canonical-text.md)), and a body with a hole has no derivable effects. Its callers' rows, and the policy check before a run ([ADR-0005](0005-inferred-effects-and-pinned-tools.md)), would be undefined.
 
 ## Decision
 

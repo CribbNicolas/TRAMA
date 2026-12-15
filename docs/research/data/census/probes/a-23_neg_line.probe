@@ -1,4 +1,4 @@
-fn f(xs: [Int]) {
-  total = sum(xs)
+fn f(xs: [Int]) -> Int {
+  let total = sum(xs)
   -total
 }

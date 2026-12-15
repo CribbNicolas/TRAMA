@@ -4,14 +4,14 @@ A typed language for programs that AI agents write and people review. It lives i
 
 It is judged against three pillars: a model reaches a solution in less of its own time writing TRAMA than writing an existing language (thinking and writing; translating and compiling do not count), with significantly fewer tokens in and out, and the code that results is fast and of a high standard. What leads is the cost of the correction loop: the least input that is precise and readable, failures that are fast and cheap, answers built for a model. Nothing measured so far shows that the pillars are met; the first things built are the ones that can show it.
 
-**Status: stage 0, specification.** Nothing is implemented. The creator has decided what the language is, how the pillars are read, the first target and how work proceeds ([TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md)); each record says whether it is *accepted*, a *working assumption*, *proposed*, *open* or *parked*. What exists today is a grammar that parses its own examples, the semantics, the research behind them and five rounds of blind review. The syntax shown below is the starting point: the spelling of each construct is still to be chosen by measurement among those of existing languages.
+**Status: stage 0, specification.** Nothing is implemented. The creator has decided what the language is, how the pillars are read, the first target and how work proceeds ([TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md)); each record says whether it is *accepted*, a *working assumption*, *proposed*, *open* or *parked*. What exists today is a grammar that parses its own examples, the semantics, the research behind them and five rounds of blind review. The syntax shown below is the starting point with the creator's first decisions in it (`let`, a required return type, no `try` marks): the spelling of each construct is still to be chosen by measurement among those of existing languages.
 
 ## The idea in one example
 
-An agent writes the short form:
+An agent writes a definition and its law:
 
 ```trama
-fn shop.top(orders: [Order], n: Nat) =
+fn shop.top(orders: [Order], n: Nat) -> [(CustomerId, Money)] =
   orders
   |> filter(.status == Paid)
   |> group_by(.customer)
@@ -31,7 +31,7 @@ laws 1 ran, 0 cached
 all laws pass
 ```
 
-The text saved in Git is the elaborated one, with the derived return type written out. TRAMA is translated to an existing fast language, and the copies, the layout and the plumbing of failures are decided there, not by the author. From stage 4, tuning it further is a separate definition that cannot change what the function returns:
+The text saved in Git is what the agent wrote, with the effect row added when the function has effects; this one has none. TRAMA is translated to an existing fast language, and the copies, the layout and the plumbing of failures are decided there, not by the author. From stage 4, tuning it further is a separate definition that cannot change what the function returns:
 
 ```trama
 plan shop.top {
@@ -61,7 +61,7 @@ Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-S
 |---|---|---|
 | [0001](spec/adr/0001-canonical-text-and-derived-graph.md) | Canonical text in Git is the source of truth; agents work on a derived graph | working assumption |
 | [0002](spec/adr/0002-familiar-single-pass-syntax.md) | Familiar ASCII syntax that parses in one pass | working assumption |
-| [0003](spec/adr/0003-short-input-elaborated-canonical-text.md) | Short input; the formatter writes what the compiler derived | working assumption |
+| [0003](spec/adr/0003-short-input-elaborated-canonical-text.md) | A derived effect row, written by the formatter; the return type is the author's | working assumption |
 | [0004](spec/adr/0004-value-semantics-and-plans.md) | Value semantics, and plans that cannot change a result | working assumption |
 | [0005](spec/adr/0005-inferred-effects-and-pinned-tools.md) | Inferred effects, failure as an effect, external tools pinned by interface | working assumption |
 | [0006](spec/adr/0006-laws-as-part-of-the-program.md) | Laws are part of the program | working assumption |

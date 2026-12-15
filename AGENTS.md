@@ -50,7 +50,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 - **The specification comes first.** A change to grammar, semantics or tools starts in `spec/`; if it changes a decision, in an ADR. A change of grammar changes TRAMA-01, `tools/check_examples.py` and the examples together.
 - **Every example parses.** Blocks tagged `trama` and every `.trama` file go through `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. `spec/examples` is canonical text.
-- **The v0.1 texts lag the decisions.** TRAMA-01 to TRAMA-03, the tool definitions and the skill still describe the starting point; the decisions of TRAMA-00 and the accepted records win where they differ, and the texts are brought up to date as each stage needs them.
+- **The v0.1 texts lag some decisions.** TRAMA-01 to TRAMA-03, the tool definitions and the skill carry the decided syntax ([T-012](docs/tasks/T-012-the-decided-syntax.md)), but not yet every decided meaning, such as integer `/` (T-004). The decisions of TRAMA-00 and the accepted records win where they differ, and the texts are brought up to date as each stage needs them.
 - **Evidence is tagged.** VERIFIED (source fetched, URL given), MEASURED (by a script in `tools/`) or INFERRED. A number from a paper is read at its source before it enters an ADR. A count of tokens names its tokenizer.
 - **Other people's work is credited**: in the annex that uses it and in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) when a decision rests on it. Paraphrase; one short quotation per source at most.
 - **Safety is a floor**: no ambient effects, every effect visible in a type, bounded execution, the same result from the same inputs.

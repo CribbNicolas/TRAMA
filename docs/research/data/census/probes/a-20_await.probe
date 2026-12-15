@@ -1,4 +1,4 @@
-fn f() {
-  issues = await github.issues("acme/web", Open)
+fn f() -> Nat {
+  let issues = await github.issues("acme/web", Open)
   len(issues)
 }

@@ -32,7 +32,7 @@ Checked on `main` at `27b19f3`, by calling `check_examples.parse`.
 - Deep nesting ends it with Python's `RecursionError`, not with a syntax error: two thousand opening parentheses do it; a hundred parse.
 - With three definitions of which the second is wrong, it reports the second and never looks at the third.
 - `docs/eval/census/kit/census_names.py` (870 lines, no tests) carries a second parser that builds a tree, written in review. It can be read for ideas; it is not a reference for anything.
-- 66 samples and 55 probes exist; four `.trama` files in `spec/examples` and one in `spec/examples/stage3` are the canonical programs.
+- 66 samples and 58 probes exist; four `.trama` files in `spec/examples` and one in `spec/examples/stage3` are the canonical programs.
 
 ## What to deliver
 
@@ -48,7 +48,7 @@ Checked on `main` at `27b19f3`, by calling `check_examples.parse`.
    - **Nesting is bounded** at 256 levels, with a new code, T1002, "nesting deeper than the limit". The row is added to TRAMA-03 §4.2 in the same pull request.
 3. **`trama_core::print`**: a plain printer from a tree to text. One fixed layout, no choices, no line fitting. It is not the formatter; it exists so that item 6 can be checked, and it is what the formatter will grow from.
 4. **`trama parse`**: diagnostics in the shape of TRAMA-03 §4.1 and exit code 1 if there are any. `--tree` prints the tree as indented text, one node per line with its kind and span. `--print` prints the plain printer's output. `--batch` as in T-002.
-5. **`tools/check_parser.py`**, the sixth check: over the 66 samples, the 55 probes and 10,000 mutants, the parser and the reference agree on accept or reject, and on a reject the first diagnostic is at the same line and column.
+5. **`tools/check_parser.py`**, the sixth check: over the 66 samples, the 58 probes and 10,000 mutants, the parser and the reference agree on accept or reject, and on a reject the first diagnostic is at the same line and column.
    - Mutants are made with a fixed seed at the level of tokens, from the reference's token list of every sample and probe that parses: delete a token, duplicate one, swap two neighbours, replace one with a token drawn from another sample, move a line break to before or after a token. The text is rebuilt with the original spacing.
 6. **Nothing is lost**, checked by the same script: for every sample, probe and mutant that parses, the tokens of `print(parse(text))` equal the tokens of `text`, ignoring only `newline_before`, `;` and a comma before a closing bracket. And parsing the printed text gives a tree equal to the first, ids and spans aside.
 7. **Trees a person has read**: `crates/core/tests/trees/<name>.tree` for the five canonical programs, compared in `cargo test`. They are the only check that the tree means the right thing, so the pull request asks the reviewer to read one of them in full.
@@ -91,7 +91,7 @@ Checked on `main` at `27b19f3`, by calling `check_examples.parse`.
 
 ## Done when
 
-- `python3 tools/check_parser.py .` prints, for 66 samples, 55 probes and 10,000 mutants: 0 differences of verdict, 0 differences of position, 0 texts whose tokens changed through the printer, 0 trees that changed; under thirty seconds after the release build.
+- `python3 tools/check_parser.py .` prints, for 66 samples, 58 probes and 10,000 mutants: 0 differences of verdict, 0 differences of position, 0 texts whose tokens changed through the printer, 0 trees that changed; under thirty seconds after the release build.
 - `printf 'fn f() = 1\nfn g( = 2\nfn h( = 3\nfn k() = 4' | cargo run -q -- parse -` prints two diagnostics, at `2:7` and `3:7`, and `--tree` on the same text shows `f`, two holes and `k`.
 - A text of two thousand opening parentheses gives T1002 and exit code 1, in well under a second, and no crash.
 - `cargo test` includes the five trees and a test that feeds the parser the 10,000 random strings of T-002 without a panic.

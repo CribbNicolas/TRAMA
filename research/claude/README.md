@@ -48,9 +48,9 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | Threshold for `replace` in the reference: whole definition under about 8 lines, `replace` above about 16 | 6 | candidate |
 | `replace` in stage 1 if stage 1 is measured on repositories | 6 | candidate |
 | Measure, weighted by change, the length of the definitions that change in repository-shaped tasks | 6 | candidate |
-| Two adjacent `-` are an error with two fixes (a decrement, a double negation) | 7 | candidate |
-| An integer literal with a leading zero (also before `_`) is an error | 7 | candidate |
-| An escape off TRAMA-01's list is an error; decide `\r` (evidence for item 15) | 7 | candidate |
+| Two adjacent `-` are an error with two fixes (a decrement, a double negation) | 7 | decided by the creator; in the grammar as T1013 (T-012) |
+| An integer literal with a leading zero (also before `_`) is an error | 7 | decided by the creator; in the grammar as T1014 (T-012) |
+| An escape off TRAMA-01's list is an error; decide `\r` (evidence for item 15) | 7 | decided by the creator, `\r` joins the list; in the grammar as T1015 (T-012) |
 | Correct six donor cells of `spec/cases` and mark the columns as run | 8 | candidate |
 | List the 25 `White_Space` code points; add `trim` rows for U+0085 and U+001C | 8 | candidate |
 | The total order is not IEEE `totalOrder`: add a row with the NaN of `0.0 / 0.0`; a translation makes every NaN one value before comparing (corrected after review) | 8 | candidate |

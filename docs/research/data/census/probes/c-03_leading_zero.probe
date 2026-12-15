@@ -1,0 +1,5 @@
+fn mode() -> Int {
+  let owner = 017
+  let group = 0_17
+  owner + group
+}

@@ -1,0 +1,6 @@
+fn step(a: Int, b: Int) -> Int {
+  let x = --a
+  let y = a--
+    b
+  x + y
+}

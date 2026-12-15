@@ -1,4 +1,4 @@
-fn half(total: Int) {
-  h = total // 2
+fn half(total: Int) -> Int {
+  let h = total // 2
   h
 }

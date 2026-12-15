@@ -1,4 +1,4 @@
-// A script for `trama_run`. A script is not saved, so it is written in the short form.
+// A script for `trama_run`. A script is not saved, so its rows are never written out.
 // External tools come from the catalogue as `tool` definitions:
 //
 //   tool github.issues(repo: Str, state: IssueState) -> [Issue] ! {github.read, fail ToolError}
@@ -7,8 +7,8 @@
 // Before anything runs, the inferred type of the script already says what it can touch:
 //   Nat ! {github.read, slack.write, clock, fail ToolError}
 
-cutoff = now() - 30d
-stale = github.issues("acme/web", Open)
+let cutoff = now() - 30d
+let stale = github.issues("acme/web", Open)
   |> filter(.updated < cutoff)
   |> sort_by(.updated)
 

@@ -33,6 +33,20 @@ Checked on `main` at `27b19f3`.
 - **Texts a model loads**: the skill in `.agents/skills/trama-syntax` (copied to `.claude/skills`), `spec/mcp/server-instructions.txt` (3,352 of 4,096 characters allowed) and the tool descriptions in `spec/mcp/tools.json`.
 - **Figures that depend on the samples**: the tables of `docs/research/data/tokens`, made by `tools/measure_tokens.mjs` and `tools/measure_spellings.mjs`, and every sentence that quotes them.
 
+## What was done
+
+Done with [T-016](T-016-what-the-research-rounds-change.md)'s part A, as one change to the grammar. Run on the machine where this was written: Python 3.14.4, rustc 1.100.1.
+
+- **The decisions** are in TRAMA-00's "Syntax" row, in TRAMA-01 §2, §4, §6, §7, §10 and §12 (items 1, 2, 11, 14, 15, 21 and 23 open with what was decided), in TRAMA-02, in TRAMA-03 §4.2 and in ADR-0003, which keeps only the derived effect row. New codes: T1013 (`--`), T1014 (a leading zero), T1015 (an escape not on the list), T1016 (a `fn` without a return type), T2011 (`=` on a name never declared). T3010 now means a body that does not fit the written return type, and T4004 is kept so that the code is never reused, but is no longer produced.
+- **`tools/check_examples.py`** reserves `let`, parses `let pattern = expr`, requires `->` on `fn`, and refuses the three lexical forms with a message that names what was meant. It also no longer reads `\u{…}` in a string as an interpolation, a bug that §12 item 15 recorded.
+- **The samples** (MEASURED with the reference's tokens over the 64 that must parse): 54 `let`, and 2 more in the two `trama-invalid` blocks, which fail with the same messages as before, four columns later; 39 return types, each in [T-012-returns.md](T-012-returns.md); the 13 `try` marks removed. Every plain `=` that starts a statement now targets a `var` or a path rooted at a parameter: checked by a script over the reference's tokens and by reading.
+- **The probes** were brought to the decided syntax, by the creator's answer when 44 of them began to fail for the missing `->` before reaching their own form. 50 probes took a return type or `let` where neither is the form they test; `a-01` and `b-14`, which test exactly those, kept their text. Three probes were added (`c-02` to `c-04`). Of the 55 old probes one changed verdict: `b-01_let` now parses. Two kept their verdict with another message: `a-01_let` and `b-14_return_type_colon` now report the missing return type.
+- **The figures that moved** (o200k_base, `tools/measure_tokens.mjs`) are corrected in annex D, TRAMA-00, TRAMA-01 §12 item 10, ADR-0018 and the second round. Over the six samples TRAMA as written is 479 tokens against 429 for Python; on the starting syntax it was 450. The sizes of the texts a model loads were corrected in TRAMA-03, ADR-0007, ADR-0015 and T-010: skill 2,827 tokens, server instructions 894 tokens and 3,523 characters, tool definitions 1,258.
+- **Rulings** made on the way:
+  - The kit's meaning items were given return types and `let` because the checks parse them; nothing else in the kit changed.
+  - The token samples' "short form" became "as written", meaning the return type and `let`, with no `try`; "canonical" is that text plus the effect row.
+  - The record in `measure_spellings.mjs` was invalid TRAMA, and was corrected.
+
 ## What to deliver
 
 One pull request in which all of the following agree.

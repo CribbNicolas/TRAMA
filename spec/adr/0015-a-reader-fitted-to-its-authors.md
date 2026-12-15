@@ -12,7 +12,7 @@ Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: annex 
 - **Tolerance has a known failure.** RFC 9413 describes the hazards of applying the robustness principle too broadly, and its alternative is active maintenance: repair the specification and the implementations instead of tolerating a deviation in silence (Thomson and Schinazi, 2023). ADR-0002 already warns that syntax which looks familiar and behaves differently produces silent errors.
 - **Lexemes do not cost the same in every tokenizer.** Symbols for operators are one token in the three tokenizers measured; a name with an underscore is two or three; `|>` is one or two (annex D §4, §8).
 
-TRAMA's reference is about 2,700 tokens (TRAMA-03 §2), the size of the one that worked in the study above, and its canonical text is already produced by a formatter ([ADR-0003](0003-short-input-elaborated-canonical-text.md)).
+TRAMA's reference is about 2,800 tokens (TRAMA-03 §2), the size of the one that worked in the study above, and its canonical text is already produced by a formatter ([ADR-0003](0003-short-input-elaborated-canonical-text.md)).
 
 ## Decision
 

@@ -17,8 +17,8 @@ T3015 with two fixes. `//` and `%` are defined on `Nat` and the unsigned sizes, 
 
 | Case | Proposed | Py / Rs / JS | Why |
 |---|---|---|---|
-| `7 / 2` on `Nat` or `Int` | T3015: "`/` on integers: write `7 // 2` or `to_float(7) / to_float(2)`" | 3.5 / 3 / 3.5 | The largest silent habit clash in the language: two of three give a float. `mean = sum(xs) / len(xs)` is otherwise wrong and typed |
-| `7 // 2` on `Nat` | `3` | 3 / comment / comment | A model that writes `//` for a comment gets a syntax error at once; one that writes `//` for division under today's lexer gets `h = total` (probe c-01) |
+| `7 / 2` on `Nat` or `Int` | T3015: "`/` on integers: write `7 // 2` or `to_float(7) / to_float(2)`" | 3.5 / 3 / 3.5 | The largest silent habit clash in the language: two of three give a float. `let mean = sum(xs) / len(xs)` is otherwise wrong and typed |
+| `7 // 2` on `Nat` | `3` | 3 / comment / comment | A model that writes `//` for a comment gets a syntax error at once; one that writes `//` for division under today's lexer gets `let h = total` (probe c-01) |
 | `7 % 2` on `Nat` | `1` | 1 / 1 / 1 | No disagreement on unsigned |
 | `-7 % 2` on `Int` | T3015: "write `rem(-7, 2)` (-1) or `mod(-7, 2)` (1)" | 1 / -1 / -1 | The disagreement the specification names |
 | `div(-7, 2)`, `rem(-7, 2)` | `-3`, `-1` | | Truncation, named |
