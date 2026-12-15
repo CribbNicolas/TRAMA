@@ -1,0 +1,47 @@
+# Tasks
+
+The work of stages 0.5 and 1, cut into pieces that one session can finish and one person can review. Each task is a file here, written to be read cold: a session that has read [AGENTS.md](../../AGENTS.md) and [DIRECTION.md](../../DIRECTION.md) and then one task file should need nothing else to start.
+
+The list below is the order proposed and is the creator's to change. Where it and [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md) differ, TRAMA-00 wins.
+
+## The list
+
+A task without a link has its line here and no file yet; its file is written before anyone starts it.
+
+| # | Task | Stage | Depends on | Status |
+|---|---|---|---|---|
+| T-001 | [The checks in continuous integration](T-001-checks-in-continuous-integration.md) | 0 | — | ready |
+| T-002 | The Rust workspace and a parser that builds a tree, agreeing with `tools/check_examples.py` on every sample and probe | 1 | T-001 | to write |
+| T-003 | The prelude as one data file, from which the block in TRAMA-02 and the skill are generated | 0.5 | T-001 | to write |
+| T-004 | The pass over names: scopes, the rule on a name already visible, every name resolved against the prelude | 1 | T-002, T-003 | to write |
+| T-005 | Study: prior work for a code-first tool surface ([ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md)) | 0.5 | — | to write |
+| T-006 | Study: the ceiling of what reading less can save, from public agent trajectories | 0.5 | — | to write |
+| T-007 | The coarse tests: the task set from outside the project, the held-back set, the runner, how a run is recorded | 0.5 | needs the creator | to write |
+| T-008 | The spellings: the list of constructs, the candidates of each, the three tests in order | 0.5 | T-007 | to write |
+| T-009 | The decided syntax in the grammar, in one change: `let` and `var`, the return type, no `try` marks, `x.f(a)` | 0.5 | needs the creator, T-008 for the rest | to write |
+
+Statuses: **to write** (a line here, no file), **ready** (the file is complete and nothing blocks it), **needs the creator** (a decision is asked for in the file), **in progress**, **done**. A status changes in the same pull request as the work.
+
+## What a task file contains
+
+Every file has these parts, in this order, so that a reader knows where to look:
+
+1. **A header**: stage, what it depends on, what it needs from the creator, the size expected.
+2. **Why**: which pillar or decision it serves and what would be worse without it.
+3. **Read first**: the few documents the task rests on, and nothing else.
+4. **What exists today**: the facts the task starts from, each one checked when the file was written, with the command that checked it.
+5. **What to deliver**: the files and behaviour that exist at the end.
+6. **Choices made here, and why**: what the task settles so that the session does not have to, each with its reason and what was set aside.
+7. **Out of scope**: what a session will be tempted to do and should leave.
+8. **Steps**: an order that works. A session may change it and says so.
+9. **Done when**: checks anyone can run. A task is not done because its author says so.
+10. **Risks**: what may go wrong and what to do then.
+11. **Report**: what the pull request says at the end.
+
+## Rules for whoever does a task
+
+- One task, one branch, one pull request. `main` changes only by pull request.
+- The rules of [AGENTS.md](../../AGENTS.md) hold: the specification first, every example parses, evidence tagged, say what you ran.
+- A task settles its own choices and nothing else. If doing it shows that a decision of TRAMA-00 or an accepted record is wrong, stop and write that down for the creator; do not work around it.
+- If a fact under "What exists today" is no longer true, correct the file before building on it.
+- What a task finds and does not fix goes to [docs/review/IDEAS.md](../review/IDEAS.md) or becomes a line in the list above.

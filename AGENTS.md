@@ -43,7 +43,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 1. Run the checks below. All pass today.
 2. Read [docs/before-implementation.md](docs/before-implementation.md): what was settled with the creator and what an implementation plan still needs.
-3. Write the implementation plan for stages 0.5 and 1 with the creator, from the stage table of TRAMA-00.
+3. Take the next task that is ready from [docs/tasks](docs/tasks/README.md): the work of stages 0.5 and 1, one file per task, each written to be read cold. The list there is the implementation plan as far as it has been written with the creator.
 4. Work that waits for nothing: the Rust workspace with a parser that builds a tree and the pass over names, tested against `tools/check_examples.py`; the prelude as one data file; continuous integration for the checks; the two short studies (prior work for the tool surface, [ADR-0020](spec/adr/0020-a-code-first-tool-surface.md); the ceiling of what reading less can save).
 
 ## Rules
