@@ -97,6 +97,11 @@ Checked on `main` at `27b19f3` with Python 3.13.18, Node 22.23.5 and jsonschema 
 
 After the merge, one setting only he can change: in the repository's settings, protect `main` and require the status check `checks` before merging. Until then the gate informs and does not block.
 
+**Done, at his yes.** `main` is protected, with administrators included.
+- Required before merging: the status checks `checks` and `tasks` (T-008's reference solutions, about 35 seconds).
+- Not allowed: force pushes and deletion.
+- Branches need not be up to date with `main`.
+
 ## Report
 
 The pull request says: what was run and its output lines; the link to the green run and to the red one; the versions pinned; anything under "What exists today" that turned out different.

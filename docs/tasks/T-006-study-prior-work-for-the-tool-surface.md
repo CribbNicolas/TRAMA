@@ -9,7 +9,7 @@
 
 ## Why
 
-[ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md) is accepted in direction and open in design: the language ships with one tool through which an agent finds, reads and changes a program by writing a short expression, and the answers are built for a model. It is the first of the six things still open in [TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md), and stage 1 cannot be planned without it. The record lists the prior work to read and says that none of it has been read for this purpose. Designing the interface before reading it would be choosing by what comes to mind.
+[ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md) is accepted in direction and open in design: the language ships with one tool through which an agent finds, reads and changes a program by writing a short expression, and the answers are built for a model. It is the first of the five things still open in [TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md), and stage 1 cannot be planned without it. The record lists the prior work to read and says that none of it has been read for this purpose. Designing the interface before reading it would be choosing by what comes to mind.
 
 The study does not design the surface. It brings back what others built and measured, arranged by the questions the record leaves open, and ends with the alternatives for the creator.
 

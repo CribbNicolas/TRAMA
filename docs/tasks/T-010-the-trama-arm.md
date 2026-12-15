@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 |
 | Depends on | T-009 (the runner and the yardsticks' run), T-012 (the decided syntax), T-004 (the prelude as data) |
-| Needs the creator | a ceiling on output tokens for this run; the model, the machine and the way of calling are those of T-009 |
+| Needs the creator | nothing more: the ceiling and the third set are under "The creator's answers"; the model, the machine and the way of calling are those of T-009 |
 | Size | medium: one session to build, one to run and report |
 
 ## Why
@@ -52,6 +52,20 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 6. **The run**: both sets, two samples (a third where T-009 found two were not enough), and, in the same sittings, **Python and Rust on the held-back set**, which T-009 left for this task. In `docs/eval/runs/<run id>/` with `expectation.md` committed first, with the runner of T-009, through Claude Code under the creator's plan. The calibration of T-009 is run first; if the version of Claude Code or the floor differs from the yardsticks' run, the first attempts of Python and Rust are run again in the same sitting, so that what is compared was measured under the same conditions.
 7. **`SUMMARY.md`** by `summarise.py`, extended: the measures above; for the held-back set, totals only, and its answers are not read by `reached.py`.
 8. **A section in [docs/eval/README.md](../eval/README.md)**, tagged MEASURED, and three lists handed on: to T-011, the constructs where attempts broke; to the prelude, the names reached for in at least three answers; to TRAMA-01 §12, any item the answers bear on.
+
+## The creator's answers
+
+- **Ceiling: 250,000 output tokens, in sittings of 35 calls** as in T-009. His count, at the costs T-009's pilot measured:
+  - TRAMA on the 20 tasks with two samples is 40 cells;
+  - Python and Rust on the 9 held-back tasks with two samples are 36 more;
+  - TRAMA is assumed to need more corrections than the other two, since the model has never seen it. That gives about 150,000 tokens.
+
+  The TRAMA figure is an assumption, not a measurement. So the run starts with its own pilot, and it stops if the pilot projects more than the ceiling.
+- **A third, small set, for the form that updates its argument** (T-016 point 7): the five state exercises of research [round 4](../../research/claude/round-4.md), **in the TRAMA arm only**. It is 5 exercises and two samples, 10 cells.
+  - Python and Rust are not run again. Round 4 already has their programs in `research/claude/data/round-4/state`: 30 programs, three Opus 5.5 samples per exercise and language. Every one of them defines functions that update their argument.
+  - What is missing is what the model writes in TRAMA, where the form is not yet in the grammar. ADR-0019 waits for exactly that: whether the model reaches for the form, in which spelling, and how often the parser refuses it.
+  - The set is read by form, not by tokens, so samples from another run do no harm.
+  - It is reported apart from the fixed and held-back sets. The functions are counted in T-016's three classes: returns nothing, can fail, returns a value.
 
 ## Choices made here, and why
 

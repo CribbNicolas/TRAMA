@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 |
 | Depends on | T-001. It comes **before** T-010: the first measurement of TRAMA should not be taken on a syntax already known to be replaced |
-| Needs the creator | a yes or a correction to the six points under "Needs the creator", before any file is touched |
+| Needs the creator | nothing more: he answered the six points under "Needs the creator" |
 | Size | medium, and wide: one session, about seventy texts changed together, every one of them read by a person afterwards |
 
 ## Why
@@ -65,6 +65,16 @@ Each point has a proposal. A yes to all six is enough to start.
 4. **`try` on input.** The decision covers stored text. For input there are two ways: (a) it is still accepted, means nothing, and the formatter drops it; (b) it is refused with a message that failures propagate without a mark. Proposal: (a) for now. Models write `try` by habit from two languages they know well, and refusing it costs a correction each time for a word that changes nothing; the census counts how often it is written, and (b) can follow from that. Either way no example in the repository shows it.
 5. **What `x.f(a)` means.** Proposal: if the type of `x` has a field `f`, it is that field, called; otherwise it is the function `f` with `x` as its first argument, exactly as `f(x, a)`. It does not update `x`. The form that updates in place needs the mark on the first parameter, which ADR-0019 keeps out of the grammar until both forms are measured; this task does not add it.
 6. **Return types.** Required on `fn`. A `law` has none, because it always returns `Bool`. A function that returns nothing writes `-> ()`. Proposal: yes.
+
+**Answered by the creator: yes to all six, and (a) for point 4.**
+- On point 1, his reason: measuring a syntax already decided to change spends a run and teaches nothing.
+- On point 4, his reason: refusing `try` costs a correction each time for a word that changes nothing. The census says whether to move to (b).
+- **The three lexical changes of [T-016](T-016-what-the-research-rounds-change.md) part A go into this same change**, at his answer to T-016's points 1 and 2:
+  - `--` is one lexeme that is always an error;
+  - an integer with a leading zero is an error;
+  - an escape not on the list is an error, and `\r` joins the list.
+
+  That keeps the grammar to one change and the lexer of T-002 to one writing.
 
 ## Choices made here, and why
 

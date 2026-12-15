@@ -304,7 +304,7 @@ Ideas from research Claude did at the creator's request, outside the review roun
 | Record in the census how often the integer `/` diagnostic is repaired in one turn | CL2 | candidate |
 | `opt ?? default`, also `?? fail E` | CL2 | candidate |
 | Cross-check the ceiling of reading less (T-007) on a second collection and benchmark: SWE-bench Verified through `SWE-bench/experiments` (mini-swe-agent, OpenHands), which carries no licence | T-007 | deferred by the creator until the project is more solid |
-| Rerun T-007 on trajectories of the current frontier model (Opus 5.5) once they are public; the study uses Opus 4.8, the newest Opus with public trajectories | T-007 | candidate |
+| Rerun T-007 on trajectories of the current frontier model (Opus 5.5) once they are public; the study uses Opus 4.8, the newest Opus with public trajectories | T-007 | waits: the creator keeps Opus 4.8 until public trajectories of Opus 5.5 exist; the rerun cannot change the decision |
 | In T-007's `needed.py`, follow calls through `super()` and through class attributes; today they are missed, so needed is a little low and the ceiling a little high | T-007 | candidate |
 | Check T-007's mechanical "needed" against ContextBench's gold contexts, judged by annotators (512 Python tasks; its card states no licence) | T-007 | candidate |
 | Answers after an edit: in one scaffold a fifth of what the agent reads is the file printed back after an edit, and a fifth is text read again (annex K §4). Evidence for answering "unchanged" (ADR-0020, decision 3), for the design of the surface | T-007 | evidence, for T-006 and ADR-0020 |

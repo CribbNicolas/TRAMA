@@ -30,7 +30,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 ## What needs the creator
 
-[TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md) lists what he has decided and the six things still open. Ask before changing a pillar, a decision, an accepted record or a threshold. The grammar changes only by the method of rule 4 (a spelling chosen by measurement) and never one gap at a time.
+[TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md) lists what he has decided and the five things still open. Ask before changing a pillar, a decision, an accepted record or a threshold. The grammar changes only by the method of rule 4 (a spelling chosen by measurement) and never one gap at a time.
 
 ## What you may do without asking
 

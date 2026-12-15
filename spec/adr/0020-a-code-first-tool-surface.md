@@ -29,6 +29,12 @@ ask:    replace the body of shop.total with …; run its laws and those of its c
 answer: saved; 4 laws pass; shop.receipt changed its row: + clock
 ```
 
+**How much of stage 1** (decided by the creator, after [annex K](../../docs/research/annexes/K-The-ceiling-of-reading-less.md)):
+- The surface is the main work of stage 1.
+- It comes after the tree and the resolution of names, which its answers need.
+- The smallest surface comes first (search, the card, reading a definition), and it is measured before it grows.
+- Annex K's figure is a ceiling: it decides where the effort goes and promises no saving.
+
 ## Open
 
 - **The interface itself**: the names and types of what an expression can ask of the program; whether the four tools of TRAMA-03 become functions of it.
