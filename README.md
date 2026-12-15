@@ -105,7 +105,8 @@ tools/                checks that need no implementation
 1. [AGENTS.md](AGENTS.md): two pages on what this is, where it stands, what is decided and what to do next. Start there.
 2. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): the pillars, how the thesis can fail, the stages, and the decisions that are waiting with what each blocks.
 3. [The evaluation plan](docs/eval/README.md) and [the census](docs/eval/census/README.md), which is the next step.
-4. Everything else when a task needs it: [TRAMA-01](spec/TRAMA-01-Grammar.md) and [TRAMA-02](spec/TRAMA-02-Semantics.md) for the language, the [ADRs](spec/adr/) for why, [research](docs/research/00-README.md) for the evidence, [the review](docs/review/README.md) for what five rounds of blind reviewers found.
+4. [Before an implementation plan](docs/before-implementation.md): what still has to be discussed and decided.
+5. Everything else when a task needs it: [TRAMA-01](spec/TRAMA-01-Grammar.md) and [TRAMA-02](spec/TRAMA-02-Semantics.md) for the language, the [ADRs](spec/adr/) for why, [research](docs/research/00-README.md) for the evidence, [the review](docs/review/README.md) for what five rounds of blind reviewers found.
 
 ## Checks
 

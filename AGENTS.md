@@ -39,7 +39,7 @@ The table of [TRAMA-00, "Decisions the creator has to make"](spec/TRAMA-00-Princ
 
 1. Run the checks below. All pass today.
 2. Read [docs/eval/census/README.md](docs/eval/census/README.md): what exists (a pilot kit from review) and the seven things that do not.
-3. Put decisions 1, 2 and 8 of TRAMA-00 to the creator, with the proposals written there. The census cannot be run without 1 and 2; the evaluator cannot be finished without 8.
+3. Go through [docs/before-implementation.md](docs/before-implementation.md) with the creator: the agenda of what has to be settled before an implementation plan is written. The census cannot be run without decisions 1 and 2 of TRAMA-00; the evaluator cannot be finished without 8.
 4. Meanwhile, build the tree-building parser and the names pass with tests, starting from the prototype in the kit.
 
 ## Rules
