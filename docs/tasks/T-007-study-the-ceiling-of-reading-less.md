@@ -104,10 +104,19 @@ The claim can be tested today, on trajectories of agents that others have publis
     - The ceiling by token-turns is lower than the one by tokens, not higher, because of where needed is placed.
     - Claude Code's ceiling is 3 to 4 points below swelike-py's, not above. One visible reason: swelike-py's prompt forbids adding or changing tests (VERIFIED, its system prompt in the trajectories), while Claude Code's patches add them. The code they add names more of the repository: the median of referenced is 519 tokens against 108.
     - Read the number with the expectation's warning in mind: it bounds what a surface knowing the change in advance would save on reading, for Python repositories. It is not a saving TRAMA will bring.
-- **Questions left for the creator**, none of which blocks step 7:
-  1. The swelike-py run records no reasoning effort; that it ran at xhigh is read from its name. Enough, or should the pair be Claude Code at `effort-high` against swelike-py's default configuration (71 and 70 tasks; that pair was not counted together, and 61 tasks were resolved by all four configurations)?
-  2. When public trajectories of Opus 5.5 appear, is the study rerun on them, or does it stand with Opus 4.8?
-  3. DIRECTION.md still says the study of reading is to confirm the reviewer's reading. It stays until the result, unless the creator wants it changed now.
+- **Step 7 is done.** The report is [annex K](../research/annexes/K-The-ceiling-of-reading-less.md).
+  - The paragraph in [docs/eval](../eval/README.md) gives the result.
+  - [ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md), "Context", says what was measured.
+  - Row 5 of TRAMA-00's "Still open" table is marked answered. The decision it leads to stays the creator's.
+  - DIRECTION.md, AGENTS.md and before-implementation.md no longer call the study pending.
+  - `ceiling.mjs` also prints three things for the annex: the runs below the expectation's thresholds, the comparison paired by task, and how many changes touch a test file.
+  - From a fresh clone, `draw.mjs`, `read.mjs` and `ceiling.mjs` write the three tables byte for byte.
+- **The creator's answers**, after step 6. He asked for "whatever is most comfortable to scale".
+  - The pair stays as measured: Claude Code at xhigh against swelike-py named xhigh. Changing the pair is a change of `CONFIGS` and a rerun.
+  - The change measured against stays the agent's own patch. That works for any trajectory, with or without a reference patch.
+- **Questions left for the creator**:
+  1. When public trajectories of Opus 5.5 appear, is the study rerun on them, or does it stand with Opus 4.8? It is in [IDEAS](../review/IDEAS.md) as a candidate.
+  2. The decision the rule recommends: how much of stage 1 goes to the tool surface.
 - **Step 4 is done.** The scripts are in Node, because the tokenizer pinned in T-001 is the JavaScript one and `hyparquet` reads the parquet files without native code. What they import is pinned in `tools/studies/reading/package.json` and its lock, apart from the tools of the checks. For step 6, the definitions in Python files can be found with Python's own `ast` module, run with `python3 -I`, while the counting stays in Node.
   - `fetch.mjs DIR` downloads the 37 parquet files of the subset at the pinned revision, about 500 MB, into a directory outside the repository; it refuses one inside. Each file is checked against the size and SHA-256 that the Hub lists for that revision. It then writes the pair's 770 runs to `DIR/pair.jsonl`. It reproduces the counts of step 2: 139 of 220, 311 of 550, and 67 tasks resolved by both (MEASURED).
   - `events.mjs DIR --run ID` prints the table of events of one trajectory (step, steps after it, tool, kind, file, lines, tokens, tokens read again). `--survey` runs the rules over every run and prints the checks below. `events.test.mjs` holds 27 cases for the rules on shell commands; all pass.

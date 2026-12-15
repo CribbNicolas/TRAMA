@@ -153,5 +153,5 @@ A record is **accepted** (binding), a **working assumption** (built against, and
 | 2 | How a program uses a target's ecosystem ([ADR-0021](adr/0021-using-a-targets-ecosystem.md)); modules, the build command, how a failure at run time is reported in TRAMA's terms | Stage 2 |
 | 3 | The spelling of each construct, by the method of rule 4; the comment lexeme, by counting | The grammar after the first measurements |
 | 4 | The rest of the semantics a checker needs: inference of an empty collection typed by a later use; the tables of `spec/cases` | Stage 1 |
-| 5 | The ceiling of what reading less can save, from public agent trajectories | How much of the work goes to the tool surface |
+| 5 | The ceiling of what reading less can save, from public agent trajectories. **Answered** in [annex K](../docs/research/annexes/K-The-ceiling-of-reading-less.md): a median of 89% and 93% by token-turns for two scaffolds, so by the rule written before the study the surface would be the main work of stage 1. That decision stays open here | How much of the work goes to the tool surface |
 | 6 | ADR-0010 to ADR-0012 and ADR-0014 to ADR-0016 | Stage 2 and later |

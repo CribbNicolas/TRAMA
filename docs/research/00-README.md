@@ -14,13 +14,14 @@
 | [Annex G — Editing, reading and running code as an agent](annexes/G-Edits-context-and-code-actions.md) | Edit formats and their failures; codemods and migrations done with models; code as the action; state between calls; repository maps; prompt caching; incremental computation and replay; what a reviewer is given | Current |
 | [Annex H — Cost before running, other ecosystems, bootstrapping](annexes/H-Static-cost-targets-and-bootstrapping.md) | Static resource analysis; termination and totality; compilers with several targets and the component model; how a language unseen in training gets used; what made a notation universal | Current |
 | [Annex I — What models improve at and what they do not](annexes/I-What-models-improve-at-and-what-they-do-not.md) | Task horizons and prices; judgment without feedback, reliability per step, false success, invented names, weak tests, insecure code, unseen languages; what each says about a language | Current |
+| [Annex K — The ceiling of what reading less can save](annexes/K-The-ceiling-of-reading-less.md) | What two agents read on 100 public trajectories of Python tasks, by kind; what their changes needed; the ceilings by tokens and by token-turns; the hand checks; what the study cannot see | Current |
 | [References for annexes A to C](references-A-C.md) | Authors, year, title, venue and URL of every work those annexes cite, as each source states them | Current |
 | [Habit probes](data/census/README.md) | Fifty-five forms that other languages make habitual, and what the parser does with each: a seed for the census | Regenerated when the grammar changes |
 | [Token measurements](data/tokens/RESULTS.md) | The output of `tools/measure_tokens.mjs`, with the samples next to it | Regenerated when a sample changes |
 
 ## Conventions
 
-- The annexes mark every claim **VERIFIED** (the primary source was fetched in that session and its URL is given) or **INFERRED** (reasoning, secondary sources or prior knowledge). Annex D adds **MEASURED** for counts produced by `tools/measure_tokens.mjs`. Each annex ends with what could not be verified.
+- The annexes mark every claim **VERIFIED** (the primary source was fetched in that session and its URL is given) or **INFERRED** (reasoning, secondary sources or prior knowledge). Annexes D and K add **MEASURED** for counts produced by scripts in `tools/` (`tools/measure_tokens.mjs`; `tools/studies/reading/`). Each annex ends with what could not be verified.
 - Annexes A to C give sources inline; annexes E to H number them in a list at the end.
 - Figures were read from the fetched pages by an automated reader. **Check a number at its source before it enters an ADR.**
 - Annexes A to C were written before the v0.1 drafts of the specification. Where they name syntax or directives (`par: chunks`, `hash(presized)`, `layout: columns`), the specification is the authority.

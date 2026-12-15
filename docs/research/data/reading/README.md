@@ -23,7 +23,7 @@ Tokens are `o200k_base`, counted with `js-tiktoken` 1.0.21. The kinds and the ru
 
 ```sh
 cd tools/studies/reading && npm ci && cd ../../..
-node tools/studies/reading/fetch.mjs DIR          # the only step that uses the network; DIR outside the repository
+node tools/studies/reading/fetch.mjs DIR          # network: the trajectories; DIR outside the repository
 node tools/studies/reading/draw.mjs DIR --out docs/research/data/reading/draw.tsv
 node tools/studies/reading/read.mjs DIR --out docs/research/data/reading/read.tsv
 node tools/studies/reading/fetch_repos.mjs DIR    # network: the tasks and their repositories
@@ -32,4 +32,4 @@ node tools/studies/reading/ceiling.mjs DIR --out docs/research/data/reading/ceil
 
 `needed.py` runs under the `python3` on the path, with `-I`; the table here was made with Python 3.14.4, whose parser reads every file the changes touch.
 
-The last two print the figures that T-007 and its annex quote, and the files they write come out identical on every run.
+`draw.mjs`, `read.mjs` and `ceiling.mjs` print the figures that T-007 and [annex K](../../annexes/K-The-ceiling-of-reading-less.md) quote, and the files they write come out identical on every run.

@@ -12,7 +12,8 @@
 //   needed_token_turns  the code needed counted as shown at the first step, so once for every step
 //                       after it; the test output at the step of that last run
 //   ceiling_tokens = 1 - needed / read;  ceiling_token_turns = 1 - needed_token_turns / token_turns
-// It prints, per configuration, the median, quartiles and range of each, and what the rule of
+// It prints, per configuration, the median, quartiles and range of each and how many runs fall below
+// the expectation's thresholds; the two configurations paired by task; and what the rule of
 // docs/research/data/reading/expectation.md says of the medians by token-turns. Offline.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -129,8 +130,18 @@ function main() {
     console.log(`  ceiling, tokens      ${describe(mine.map((r) => Number(r.ceiling_tokens)), true)}`);
     console.log(`  ceiling, token-turns ${describe(mine.map((r) => Number(r.ceiling_token_turns)), true)}`);
     console.log(`  runs with a part of the change not read as Python: ${mine.filter((r) => r.unreadable).length}; needing more than they read: ${mine.filter((r) => r.needed > r.read).length}`);
+    const testFile = /(^|\/)(tests?|testing)\/|(^|\/)test_[^/]*\.py$|_test\.py$|(^|\/)conftest\.py$/;
+    const touchTests = drawn.filter(({ run }) => run.agent_config_id === config
+      && String(run.model_patch ?? "").split("\n").some((l) => l.startsWith("diff --git ") && testFile.test(l.split(" b/").at(-1)))).length;
+    console.log(`  runs whose change touches a test file: ${touchTests}`);
+    const below = (limit) => mine.filter((r) => Number(r.ceiling_token_turns) < limit).length;
+    console.log(`  runs whose ceiling by token-turns is below 25%: ${below(0.25)}; below 50%: ${below(0.5)}`);
     medians.push(quantile(mine.map((r) => Number(r.ceiling_token_turns)), 0.5));
   }
+  const byTask = new Map();
+  for (const r of rows) byTask.set(r.task, { ...byTask.get(r.task), [r.configuration]: Number(r.ceiling_token_turns) });
+  const pairs = [...byTask.values()].filter((p) => CONFIGS.every((c) => c in p));
+  console.log(`paired by task, the ceiling by token-turns of ${CONFIGS[0]} is lower in ${pairs.filter((p) => p[CONFIGS[0]] < p[CONFIGS[1]]).length} of ${pairs.length} tasks; median difference ${(100 * quantile(pairs.map((p) => p[CONFIGS[0]] - p[CONFIGS[1]]), 0.5)).toFixed(1)} points`);
   console.log(`the rule, on the medians by token-turns: ${verdict(...medians)}`);
   if (flagAt("--out") >= 0) {
     const out = args[flagAt("--out") + 1];

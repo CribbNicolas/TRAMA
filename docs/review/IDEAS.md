@@ -305,6 +305,10 @@ Ideas from research Claude did at the creator's request, outside the review roun
 | `opt ?? default`, also `?? fail E` | CL2 | candidate |
 | Cross-check the ceiling of reading less (T-007) on a second collection and benchmark: SWE-bench Verified through `SWE-bench/experiments` (mini-swe-agent, OpenHands), which carries no licence | T-007 | deferred by the creator until the project is more solid |
 | Rerun T-007 on trajectories of the current frontier model (Opus 5.5) once they are public; the study uses Opus 4.8, the newest Opus with public trajectories | T-007 | candidate |
+| In T-007's `needed.py`, follow calls through `super()` and through class attributes; today they are missed, so needed is a little low and the ceiling a little high | T-007 | candidate |
+| Check T-007's mechanical "needed" against ContextBench's gold contexts, judged by annotators (512 Python tasks; its card states no licence) | T-007 | candidate |
+| Answers after an edit: in one scaffold a fifth of what the agent reads is the file printed back after an edit, and a fifth is text read again (annex K §4). Evidence for answering "unchanged" (ADR-0020, decision 3), for the design of the surface | T-007 | evidence, for T-006 and ADR-0020 |
+| The lowest ceilings of reading less come from changes inside functions of thousands of tokens, where a definition as the unit saves little (annex K §5): one more reason for a soft size limit per definition | T-007 | evidence, for the CL1 idea above |
 | The scripts in `research/claude/tools` import `js-tiktoken` from their own folder, so the tokenizers pinned in `tools/package-lock.json` (T-001) do not serve them; to rerun them, resolve the import from `tools/node_modules` or install the same version beside them | T-001 | noted; left as a record of the round |
 | Outside declarations generated from rustdoc JSON and checked by one compiled shim each: 196 of 269 functions of `regex` and `serde_json`, none refused by rustc | CL3 | prototype, for ADR-0021 |
 | A generated declaration whose result is a mutable borrow is refused, unless it is the receiver itself: its shim compiles and writes are lost | CL3 | candidate, for ADR-0021 |
