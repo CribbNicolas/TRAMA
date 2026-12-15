@@ -10,10 +10,10 @@ TRAMA is licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE)). Th
 - Copied unmodified from https://github.com/Nerd-Lang/nerd-lang-core at commit `edeafd53c4282a322bfe882bab05e7890e4766fd`, to measure their token counts.
 - Copyright 2024-2026 The NERD Authors. Licensed under the Apache License, Version 2.0. NERD's `LICENSE` and `NOTICE` are in the same folder, and its [README](docs/research/data/tokens/third_party/nerd/README.md) says where each file comes from.
 
-**Tables derived from SWE-rebench trajectories** — `docs/research/data/reading/draw.tsv` and `read.tsv`
+**Tables derived from SWE-rebench trajectories** — `docs/research/data/reading/draw.tsv`, `read.tsv` and `ceiling.tsv`
 
-- Adapted from `nebius/SWE-rebench-leaderboard-trajectories` by Nebius, subset `python_spring2026`, revision `ed7fa382d5a6bbdd1524a0fde184f76fc88982e8` (https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-- Changed: no trajectory is copied. The tables name trajectories by their identifiers and give counts of tokens and steps computed from them by `tools/studies/reading/`. The folder's [README](docs/research/data/reading/README.md) says how.
+- Adapted from `nebius/SWE-rebench-leaderboard-trajectories` by Nebius, subset `python_spring2026`, revision `ed7fa382d5a6bbdd1524a0fde184f76fc88982e8` (https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories), and from `nebius/SWE-rebench-leaderboard` by Nebius, revision `34d5a58864acf91613740a09ec5d205228dcfa39` (https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard), both licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+- Changed: no trajectory, task or code of the tasks' repositories is copied. The tables name trajectories and tasks by their identifiers and give counts of tokens and steps computed from them by `tools/studies/reading/`. The folder's [README](docs/research/data/reading/README.md) says how.
 
 Nothing else in this repository is copied from another project. The research annexes describe other people's work in our own words, with at most one short quotation per source, and name every source.
 
@@ -23,4 +23,4 @@ Nothing else in this repository is copied from another project. The research ann
 
 `tools/check_repo.py` uses the Python package `jsonschema`, installed with `pip install -r tools/requirements.txt` at the version pinned there.
 
-The scripts of the reading study in `tools/studies/reading/` (task T-007) load `hyparquet` and `hyparquet-compressors` (which bring `fzstd` and `hysnappy`) and `js-tiktoken`, all under the MIT licence. They are installed with `npm ci` in that folder, at the versions pinned in its `package-lock.json`, apart from the tools of the checks. The trajectories they fetch, `nebius/SWE-rebench-leaderboard-trajectories` (CC BY 4.0), are downloaded into a directory outside the repository and are not distributed with it.
+The scripts of the reading study in `tools/studies/reading/` (task T-007) load `hyparquet` and `hyparquet-compressors` (which bring `fzstd` and `hysnappy`) and `js-tiktoken`, all under the MIT licence. They are installed with `npm ci` in that folder, at the versions pinned in its `package-lock.json`, apart from the tools of the checks. The trajectories and tasks they fetch (`nebius/SWE-rebench-leaderboard-trajectories` and `nebius/SWE-rebench-leaderboard`, CC BY 4.0), and the tasks' repositories fetched from GitHub, each under its own licence, are downloaded into a directory outside the repository and are not distributed with it. `needed.py` uses only Python's standard library.
