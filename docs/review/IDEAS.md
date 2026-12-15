@@ -303,6 +303,8 @@ Ideas from research Claude did at the creator's request, outside the review roun
 | An optional type on a local binding | CL2 | candidate |
 | Record in the census how often the integer `/` diagnostic is repaired in one turn | CL2 | candidate |
 | `opt ?? default`, also `?? fail E` | CL2 | candidate |
+| Cross-check the ceiling of reading less (T-007) on a second collection and benchmark: SWE-bench Verified through `SWE-bench/experiments` (mini-swe-agent, OpenHands), which carries no licence | T-007 | deferred by the creator until the project is more solid |
+| Rerun T-007 on trajectories of the current frontier model (Opus 5.5) once they are public; the study uses Opus 4.8, the newest Opus with public trajectories | T-007 | candidate |
 | The scripts in `research/claude/tools` import `js-tiktoken` from their own folder, so the tokenizers pinned in `tools/package-lock.json` (T-001) do not serve them; to rerun them, resolve the import from `tools/node_modules` or install the same version beside them | T-001 | noted; left as a record of the round |
 | Outside declarations generated from rustdoc JSON and checked by one compiled shim each: 196 of 269 functions of `regex` and `serde_json`, none refused by rustc | CL3 | prototype, for ADR-0021 |
 | A generated declaration whose result is a mutable borrow is refused, unless it is the receiver itself: its shim compiles and writes are lost | CL3 | candidate, for ADR-0021 |
