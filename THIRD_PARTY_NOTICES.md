@@ -14,6 +14,6 @@ Nothing else in this repository is copied from another project. The research ann
 
 ## Used by the tools, not included
 
-`tools/count_tokens.mjs` and `tools/measure_tokens.mjs` load `js-tiktoken` and, optionally, `@anthropic-ai/tokenizer`. Both are installed on demand with `npm install --no-save` and are not part of this repository; each carries its own licence.
+`tools/count_tokens.mjs` and `tools/measure_tokens.mjs` load `js-tiktoken` and, optionally, `@anthropic-ai/tokenizer`. Both are installed on demand with `npm ci` in `tools/`, at the versions pinned in `tools/package-lock.json`, and are not distributed with this repository; each carries its own licence.
 
-`tools/check_repo.py` uses the Python package `jsonschema`, installed with `pip`.
+`tools/check_repo.py` uses the Python package `jsonschema`, installed with `pip install -r tools/requirements.txt` at the version pinned there.

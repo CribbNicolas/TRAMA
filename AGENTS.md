@@ -63,12 +63,14 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 ```sh
 python3 tools/check_examples.py      # every example parses
-python3 tools/check_repo.py          # links, budgets, mirrored skills (needs: pip install jsonschema)
+python3 tools/check_repo.py          # links, budgets, mirrored skills (needs: pip install -r tools/requirements.txt)
 python3 tools/check_sections.py      # every "§n" reference exists
 python3 tools/run_probes.py          # forms from other languages against the parser
 ```
 
-Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` (need `npm install` of the tokenizer packages they import).
+The four run on every pull request and every push to `main` (`.github/workflows/checks.yml`).
+
+Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` (need `npm ci` in `tools/`, which installs the pinned tokenizers).
 
 ## Read on demand
 

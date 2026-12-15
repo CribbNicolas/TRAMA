@@ -1,6 +1,7 @@
 // Token estimates for the texts a model loads (TRAMA-03 section 2).
 //
-// Usage:  npm install --no-save js-tiktoken && node tools/count_tokens.mjs
+// Usage:  (cd tools && npm ci) && node tools/count_tokens.mjs
+//         npm ci installs the tokenizers at the versions pinned in tools/package-lock.json.
 //
 // The counts use the `o200k_base` encoding, which js-tiktoken bundles. They are estimates:
 // other tokenizers, Claude's included, give other numbers. Quote a count with its
