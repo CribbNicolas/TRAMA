@@ -36,8 +36,11 @@ jobs:
         run: python3 tools/eval/check_tasks.py .
 
   # The reference solutions of the task set solve every task, and one-line breaks of them are caught (T-008).
+  # The toolchains are those of docs/eval/protocol.json; check_tasks --toolchains fails if they differ,
+  # so a change of the protocol that is not made here too stops this job.
+  # Ubuntu 24.04, because setup-python has no build of Python 3.14.4 for Ubuntu 26.04.
   tasks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,13 +48,17 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.13"
+          python-version: "3.14.4"
       - name: install
         run: pip install -r tools/requirements.txt
-      - name: toolchains
-        run: python3 --version && rustc --version
+      - name: rust, at the protocol's version
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("docs/eval/protocol.json"))["rust"]["version"])')
+          rustup toolchain install "$version" --profile minimal
+          rustup default "$version"
+          python3 --version && rustc --version
       - name: solve and break
-        run: python3 tools/eval/check_tasks.py . --solve --break
+        run: python3 tools/eval/check_tasks.py . --toolchains --solve --break
 
   tokens:
     runs-on: ubuntu-latest

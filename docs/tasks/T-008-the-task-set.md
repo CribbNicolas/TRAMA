@@ -73,7 +73,7 @@ The source was approved by the creator. Everything below was run on the machine 
   - **A failure that was expected and comes is `ok`.** `failed` is the declared failure where a result was expected.
   - **Each case runs in a process of its own**, so that a crash or an endless loop costs one case.
   - Rust warnings are silenced (`-A warnings`) so that the output stays one line per case.
-  - On a machine without a C linker, `TRAMA_RUSTC_EXTRA` adds flags after the protocol's. This machine has none: here the Rust programs were built with `--target x86_64-unknown-linux-musl -C linker=rust-lld`. CI builds with the protocol's flags alone.
+  - On a machine without a C linker, `TRAMA_RUSTC_EXTRA` adds flags after the protocol's. This machine has none: here the Rust programs were built with `--target x86_64-unknown-linux-musl -C linker=rust-lld`. CI builds with the protocol's flags alone. Once a C linker was installed on that machine, `--solve --break` gave the same 40 and 40 with the protocol's flags alone. CI installs the protocol's Python and rustc, and `check_tasks.py --toolchains` fails if they differ from `protocol.json`.
   - The one-letter language name C cannot be checked by a pattern, since tables hold letters. It was checked by reading: it appears only as a letter of `scrabble-score`.
 - **Done when, as met**: twenty files where twenty-four were planned, for the reason `SELECTION.md` gives; `solved` 40 times, not 48.
 - **Elsewhere**:
