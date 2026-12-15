@@ -57,6 +57,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 - **Model-facing texts have budgets**, enforced by `tools/check_repo.py`. Skills are edited in `.agents/skills/` and copied to `.claude/skills/`.
 - **English everywhere.** Diagnostics have a stable code, a position, what was found and expected, and a fix when one exists.
 - **History lives in Git.** No dated logs in documents.
+- **The held-back tasks stay closed.** A session that works on the language does not open `docs/eval/tasks/held-back`; the runner reports that set as totals only.
 - **Choose by fit, never by habit**, and say what you ran before you claim it works.
 
 ## Checks
@@ -66,9 +67,10 @@ python3 tools/check_examples.py      # every example parses
 python3 tools/check_repo.py          # links, budgets, mirrored skills (needs: pip install -r tools/requirements.txt)
 python3 tools/check_sections.py      # every "§n" reference exists
 python3 tools/run_probes.py          # forms from other languages against the parser
+python3 tools/eval/check_tasks.py .  # every task file of the coarse tests is valid
 ```
 
-The four run on every pull request and every push to `main` (`.github/workflows/checks.yml`).
+The five run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`.
 
 Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` (need `npm ci` in `tools/`, which installs the pinned tokenizers).
 

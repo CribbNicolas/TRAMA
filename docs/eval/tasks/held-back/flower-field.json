@@ -1,0 +1,221 @@
+{
+  "id": "flower-field",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/flower-field",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "collections",
+  "prose": "Your task is to add flower counts to empty squares in a completed Flower Field garden.\nThe garden itself is a rectangle board composed of squares that are either empty (`' '`) or a flower (`'*'`).\n\nFor each empty square, count the number of flowers adjacent to it (horizontally, vertically, diagonally).\nIf the empty square has no adjacent flowers, leave it empty.\nOtherwise replace it with the count of adjacent flowers.\n\nFor example, you may receive a 5 x 4 board like this (empty spaces are represented here with the '·' character for display on screen):\n\n```text\n·*·*·\n··*··\n··*··\n·····\n```\n\nWhich your code should transform into this:\n\n```text\n1*3*1\n13*31\n·2*2·\n·111·\n```\n",
+  "prose_removed": [],
+  "function": {
+    "name": "annotate",
+    "params": [
+      {
+        "name": "garden",
+        "type": "list<str>"
+      }
+    ],
+    "result": "list<str>",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "no rows",
+      "input": {
+        "garden": []
+      },
+      "expected": []
+    },
+    {
+      "description": "no columns",
+      "input": {
+        "garden": [
+          ""
+        ]
+      },
+      "expected": [
+        ""
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "description": "no flowers",
+      "input": {
+        "garden": [
+          "   ",
+          "   ",
+          "   "
+        ]
+      },
+      "expected": [
+        "   ",
+        "   ",
+        "   "
+      ]
+    },
+    {
+      "description": "garden full of flowers",
+      "input": {
+        "garden": [
+          "***",
+          "***",
+          "***"
+        ]
+      },
+      "expected": [
+        "***",
+        "***",
+        "***"
+      ]
+    },
+    {
+      "description": "flower surrounded by spaces",
+      "input": {
+        "garden": [
+          "   ",
+          " * ",
+          "   "
+        ]
+      },
+      "expected": [
+        "111",
+        "1*1",
+        "111"
+      ]
+    },
+    {
+      "description": "space surrounded by flowers",
+      "input": {
+        "garden": [
+          "***",
+          "* *",
+          "***"
+        ]
+      },
+      "expected": [
+        "***",
+        "*8*",
+        "***"
+      ]
+    },
+    {
+      "description": "horizontal line",
+      "input": {
+        "garden": [
+          " * * "
+        ]
+      },
+      "expected": [
+        "1*2*1"
+      ]
+    },
+    {
+      "description": "horizontal line, flowers at edges",
+      "input": {
+        "garden": [
+          "*   *"
+        ]
+      },
+      "expected": [
+        "*1 1*"
+      ]
+    },
+    {
+      "description": "vertical line",
+      "input": {
+        "garden": [
+          " ",
+          "*",
+          " ",
+          "*",
+          " "
+        ]
+      },
+      "expected": [
+        "1",
+        "*",
+        "2",
+        "*",
+        "1"
+      ]
+    },
+    {
+      "description": "vertical line, flowers at edges",
+      "input": {
+        "garden": [
+          "*",
+          " ",
+          " ",
+          " ",
+          "*"
+        ]
+      },
+      "expected": [
+        "*",
+        "1",
+        " ",
+        "1",
+        "*"
+      ]
+    },
+    {
+      "description": "cross",
+      "input": {
+        "garden": [
+          "  *  ",
+          "  *  ",
+          "*****",
+          "  *  ",
+          "  *  "
+        ]
+      },
+      "expected": [
+        " 2*2 ",
+        "25*52",
+        "*****",
+        "25*52",
+        " 2*2 "
+      ]
+    },
+    {
+      "description": "large garden",
+      "input": {
+        "garden": [
+          " *  * ",
+          "  *   ",
+          "    * ",
+          "   * *",
+          " *  * ",
+          "      "
+        ]
+      },
+      "expected": [
+        "1*22*1",
+        "12*322",
+        " 123*2",
+        "112*4*",
+        "1*22*2",
+        "111111"
+      ]
+    },
+    {
+      "description": "multiple adjacent flowers",
+      "input": {
+        "garden": [
+          " ** "
+        ]
+      },
+      "expected": [
+        "1**1"
+      ]
+    }
+  ],
+  "left_out": []
+}

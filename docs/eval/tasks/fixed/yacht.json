@@ -1,0 +1,445 @@
+{
+  "id": "yacht",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/yacht",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "collections",
+  "prose": "Given five dice and a category, calculate the score of the dice for that category.\n\nYou'll always be presented with five dice.\nEach dice's value will be between one and six inclusively.\nThe dice may be unordered.\n\n## Scores in Yacht\n\n| Category        | Score                  | Description                              | Example             |\n| --------------- | ---------------------- | ---------------------------------------- | ------------------- |\n| Ones            | 1 × number of ones     | Any combination                          | 1 1 1 4 5 scores 3  |\n| Twos            | 2 × number of twos     | Any combination                          | 2 2 3 4 5 scores 4  |\n| Threes          | 3 × number of threes   | Any combination                          | 3 3 3 3 3 scores 15 |\n| Fours           | 4 × number of fours    | Any combination                          | 1 2 3 3 5 scores 0  |\n| Fives           | 5 × number of fives    | Any combination                          | 5 1 5 2 5 scores 15 |\n| Sixes           | 6 × number of sixes    | Any combination                          | 2 3 4 5 6 scores 6  |\n| Full House      | Total of the dice      | Three of one number and two of another   | 3 3 3 5 5 scores 19 |\n| Four of a Kind  | Total of the four dice | At least four dice showing the same face | 4 4 4 4 6 scores 16 |\n| Little Straight | 30 points              | 1-2-3-4-5                                | 1 2 3 4 5 scores 30 |\n| Big Straight    | 30 points              | 2-3-4-5-6                                | 2 3 4 5 6 scores 30 |\n| Choice          | Sum of the dice        | Any combination                          | 2 3 3 4 6 scores 18 |\n| Yacht           | 50 points              | All five dice showing the same face      | 4 4 4 4 4 scores 50 |\n\nIf the dice do **not** satisfy the requirements of a category, the score is zero.\nIf, for example, _Four Of A Kind_ is entered in the _Yacht_ category, zero points are scored.\nA _Yacht_ scores zero if entered in the _Full House_ category.\n",
+  "prose_removed": [
+    "~~~~exercism/note",
+    "~~~~"
+  ],
+  "function": {
+    "name": "score",
+    "params": [
+      {
+        "name": "dice",
+        "type": "list<int>"
+      },
+      {
+        "name": "category",
+        "type": "str"
+      }
+    ],
+    "result": "int",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "Yacht",
+      "input": {
+        "dice": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "category": "yacht"
+      },
+      "expected": 50
+    },
+    {
+      "description": "Not Yacht",
+      "input": {
+        "dice": [
+          1,
+          3,
+          3,
+          2,
+          5
+        ],
+        "category": "yacht"
+      },
+      "expected": 0
+    }
+  ],
+  "vectors": [
+    {
+      "description": "Ones",
+      "input": {
+        "dice": [
+          1,
+          1,
+          1,
+          3,
+          5
+        ],
+        "category": "ones"
+      },
+      "expected": 3
+    },
+    {
+      "description": "Ones, out of order",
+      "input": {
+        "dice": [
+          3,
+          1,
+          1,
+          5,
+          1
+        ],
+        "category": "ones"
+      },
+      "expected": 3
+    },
+    {
+      "description": "No ones",
+      "input": {
+        "dice": [
+          4,
+          3,
+          6,
+          5,
+          5
+        ],
+        "category": "ones"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Twos",
+      "input": {
+        "dice": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "category": "twos"
+      },
+      "expected": 2
+    },
+    {
+      "description": "Fours",
+      "input": {
+        "dice": [
+          1,
+          4,
+          1,
+          4,
+          1
+        ],
+        "category": "fours"
+      },
+      "expected": 8
+    },
+    {
+      "description": "Yacht counted as threes",
+      "input": {
+        "dice": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "category": "threes"
+      },
+      "expected": 15
+    },
+    {
+      "description": "Yacht of 3s counted as fives",
+      "input": {
+        "dice": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "category": "fives"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Fives",
+      "input": {
+        "dice": [
+          1,
+          5,
+          3,
+          5,
+          3
+        ],
+        "category": "fives"
+      },
+      "expected": 10
+    },
+    {
+      "description": "Sixes",
+      "input": {
+        "dice": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "category": "sixes"
+      },
+      "expected": 6
+    },
+    {
+      "description": "Full house two small, three big",
+      "input": {
+        "dice": [
+          2,
+          2,
+          4,
+          4,
+          4
+        ],
+        "category": "full house"
+      },
+      "expected": 16
+    },
+    {
+      "description": "Full house three small, two big",
+      "input": {
+        "dice": [
+          5,
+          3,
+          3,
+          5,
+          3
+        ],
+        "category": "full house"
+      },
+      "expected": 19
+    },
+    {
+      "description": "Two pair is not a full house",
+      "input": {
+        "dice": [
+          2,
+          2,
+          4,
+          4,
+          5
+        ],
+        "category": "full house"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Four of a kind is not a full house",
+      "input": {
+        "dice": [
+          1,
+          4,
+          4,
+          4,
+          4
+        ],
+        "category": "full house"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Yacht is not a full house",
+      "input": {
+        "dice": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "category": "full house"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Four of a Kind",
+      "input": {
+        "dice": [
+          6,
+          6,
+          4,
+          6,
+          6
+        ],
+        "category": "four of a kind"
+      },
+      "expected": 24
+    },
+    {
+      "description": "Yacht can be scored as Four of a Kind",
+      "input": {
+        "dice": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "category": "four of a kind"
+      },
+      "expected": 12
+    },
+    {
+      "description": "Full house is not Four of a Kind",
+      "input": {
+        "dice": [
+          3,
+          3,
+          3,
+          5,
+          5
+        ],
+        "category": "four of a kind"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Little Straight",
+      "input": {
+        "dice": [
+          3,
+          5,
+          4,
+          1,
+          2
+        ],
+        "category": "little straight"
+      },
+      "expected": 30
+    },
+    {
+      "description": "Little Straight as Big Straight",
+      "input": {
+        "dice": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "category": "big straight"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Four in order but not a little straight",
+      "input": {
+        "dice": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ],
+        "category": "little straight"
+      },
+      "expected": 0
+    },
+    {
+      "description": "No pairs but not a little straight",
+      "input": {
+        "dice": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "category": "little straight"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Minimum is 1, maximum is 5, but not a little straight",
+      "input": {
+        "dice": [
+          1,
+          1,
+          3,
+          4,
+          5
+        ],
+        "category": "little straight"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Big Straight",
+      "input": {
+        "dice": [
+          4,
+          6,
+          2,
+          5,
+          3
+        ],
+        "category": "big straight"
+      },
+      "expected": 30
+    },
+    {
+      "description": "Big Straight as little straight",
+      "input": {
+        "dice": [
+          6,
+          5,
+          4,
+          3,
+          2
+        ],
+        "category": "little straight"
+      },
+      "expected": 0
+    },
+    {
+      "description": "No pairs but not a big straight",
+      "input": {
+        "dice": [
+          6,
+          5,
+          4,
+          3,
+          1
+        ],
+        "category": "big straight"
+      },
+      "expected": 0
+    },
+    {
+      "description": "Choice",
+      "input": {
+        "dice": [
+          3,
+          3,
+          5,
+          6,
+          6
+        ],
+        "category": "choice"
+      },
+      "expected": 23
+    },
+    {
+      "description": "Yacht as choice",
+      "input": {
+        "dice": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "category": "choice"
+      },
+      "expected": 10
+    }
+  ],
+  "left_out": []
+}

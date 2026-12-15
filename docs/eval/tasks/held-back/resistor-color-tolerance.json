@@ -1,0 +1,246 @@
+{
+  "id": "resistor-color-tolerance",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/resistor-color-tolerance",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "numbers",
+  "prose": "In this exercise, you are going to create a helpful program so that you don't have to remember the values of the bands.\nThe program will take 1, 4, or 5 colors as input and output the correct value in ohms.\nThe color bands are encoded as follows:\n\n| Color  | Value |\n| ------ | ----- |\n| Black  | 0     |\n| Brown  | 1     |\n| Red    | 2     |\n| Orange | 3     |\n| Yellow | 4     |\n| Green  | 5     |\n| Blue   | 6     |\n| Violet | 7     |\n| Grey   | 8     |\n| White  | 9     |\n\nFor instance: orange-orange-brown translated to the main value `330`.\nIn this exercise you will need to add _tolerance_ to the mix.\nTolerance is the maximum amount that a value can be above or below the main value.\nFor example, if the last band is green, the maximum tolerance will be `±0.5%`.\n\nThe tolerance band will have one of these values:\n\n| Color  | Tolerance |\n| ------ | --------: |\n| Grey   |    ±0.05% |\n| Violet |    ±0.10% |\n| Blue   |    ±0.25% |\n| Green  |    ±0.50% |\n| Brown  |    ±1.00% |\n| Red    |    ±2.00% |\n| Gold   |    ±5.00% |\n| Silver |   ±10.00% |\n\nThe four-band resistor is built up like this:\n\n| Band_1  | Band_2  | Band_3     | Band_4    |\n| ------- | ------- | ---------- | --------- |\n| Value_1 | Value_2 | Multiplier | Tolerance |\n\nExamples:\n\n- orange-orange-brown-green would be `330` ohms with a `±0.5%` tolerance.\n- orange-orange-red-grey would be `3300` ohms with a `±0.05%` tolerance.\n\nThe difference between a four and five-band resistor is that the five-band resistor has an extra band to indicate a more precise value.\n\n| Band_1  | Band_2  | Band_3  | Band_4     | Band_5    |\n| ------- | ------- | ------- | ---------- | --------- |\n| Value_1 | Value_2 | Value_3 | Multiplier | Tolerance |\n\nExamples:\n\n- orange-orange-orange-black-green would be `333` ohms with a `±0.5%` tolerance.\n- orange-red-orange-blue-violet would be `323 million` ohms with a `±0.1%` tolerance.\n\nThere are also one band resistors.\nOne band resistors only have the color black with a value of 0.\n\nYour program should translate an input `list` of resistor band colors into a label:\n\n\"... ohms ±...%\"\n\nSo an input `list` of `[\"orange\", \"orange\", \"black\", \"green\"]` should return:\n\n\"33 ohms ±0.5%\"\n\nWhen there are thousands of ohms, we say \"kiloohms\".\nThat's similar to saying \"kilometer\" for 1000 meters, and \"kilograms\" for 1000 grams.\n\nSo an input `list` of `[\"orange\", \"orange\", \"orange\", \"grey\"]` should return:\n\n\"33 kiloohms ±0.05%\"\n\nWhen there are millions of ohms, we say \"megaohms\".\n\nSo an input `list` of `[\"orange\", \"orange\", \"blue\", \"red\"]` should return:\n\n\"33 megaohms ±2%\"\n",
+  "prose_removed": [
+    "In [`Resistor Color Trio`][resistor-color-trio-exercise] you decoded the first three color bands.",
+    "[resistor-color-trio-exercise]: https://exercism.org/tracks/python/exercises/resistor-color-trio"
+  ],
+  "function": {
+    "name": "label_decoder",
+    "params": [
+      {
+        "name": "colors",
+        "type": "list<str>"
+      }
+    ],
+    "result": "Label",
+    "fails": false,
+    "records": {
+      "Label": [
+        {
+          "name": "value",
+          "type": "float"
+        },
+        {
+          "name": "unit",
+          "type": "str"
+        },
+        {
+          "name": "tolerance",
+          "type": "option<str>"
+        }
+      ]
+    }
+  },
+  "compare": {
+    "float_tolerance": 1e-09
+  },
+  "examples": [
+    {
+      "description": "Orange, orange, black and red",
+      "input": {
+        "colors": [
+          "orange",
+          "orange",
+          "black",
+          "red"
+        ]
+      },
+      "expected": {
+        "value": 33.0,
+        "unit": "ohms",
+        "tolerance": "±2%"
+      }
+    },
+    {
+      "description": "Blue, grey, brown and violet",
+      "input": {
+        "colors": [
+          "blue",
+          "grey",
+          "brown",
+          "violet"
+        ]
+      },
+      "expected": {
+        "value": 680.0,
+        "unit": "ohms",
+        "tolerance": "±0.1%"
+      }
+    }
+  ],
+  "vectors": [
+    {
+      "description": "Red, black, red and green",
+      "input": {
+        "colors": [
+          "red",
+          "black",
+          "red",
+          "green"
+        ]
+      },
+      "expected": {
+        "value": 2.0,
+        "unit": "kiloohms",
+        "tolerance": "±0.5%"
+      }
+    },
+    {
+      "description": "Green, brown, orange and grey",
+      "input": {
+        "colors": [
+          "green",
+          "brown",
+          "orange",
+          "grey"
+        ]
+      },
+      "expected": {
+        "value": 51.0,
+        "unit": "kiloohms",
+        "tolerance": "±0.05%"
+      }
+    },
+    {
+      "description": "Only one band",
+      "input": {
+        "colors": [
+          "black"
+        ]
+      },
+      "expected": {
+        "value": 0.0,
+        "unit": "ohms",
+        "tolerance": null
+      }
+    },
+    {
+      "description": "Orange, orange, yellow, black and brown",
+      "input": {
+        "colors": [
+          "orange",
+          "orange",
+          "yellow",
+          "black",
+          "brown"
+        ]
+      },
+      "expected": {
+        "value": 334.0,
+        "unit": "ohms",
+        "tolerance": "±1%"
+      }
+    },
+    {
+      "description": "Red, green, yellow, yellow and brown",
+      "input": {
+        "colors": [
+          "red",
+          "green",
+          "yellow",
+          "yellow",
+          "brown"
+        ]
+      },
+      "expected": {
+        "value": 2.54,
+        "unit": "megaohms",
+        "tolerance": "±1%"
+      }
+    },
+    {
+      "description": "Blue, grey, white, brown and brown",
+      "input": {
+        "colors": [
+          "blue",
+          "grey",
+          "white",
+          "brown",
+          "brown"
+        ]
+      },
+      "expected": {
+        "value": 6.89,
+        "unit": "kiloohms",
+        "tolerance": "±1%"
+      }
+    },
+    {
+      "description": "Violet, orange, red and grey",
+      "input": {
+        "colors": [
+          "violet",
+          "orange",
+          "red",
+          "grey"
+        ]
+      },
+      "expected": {
+        "value": 7.3,
+        "unit": "kiloohms",
+        "tolerance": "±0.05%"
+      }
+    },
+    {
+      "description": "Brown, red, orange, green and blue",
+      "input": {
+        "colors": [
+          "brown",
+          "red",
+          "orange",
+          "green",
+          "blue"
+        ]
+      },
+      "expected": {
+        "value": 12.3,
+        "unit": "megaohms",
+        "tolerance": "±0.25%"
+      }
+    },
+    {
+      "description": "Brown, black, brown, yellow and violet",
+      "input": {
+        "colors": [
+          "brown",
+          "black",
+          "brown",
+          "yellow",
+          "violet"
+        ]
+      },
+      "expected": {
+        "value": 1.01,
+        "unit": "megaohms",
+        "tolerance": "±0.1%"
+      }
+    },
+    {
+      "description": "Brown, black, red and red",
+      "input": {
+        "colors": [
+          "brown",
+          "black",
+          "red",
+          "red"
+        ]
+      },
+      "expected": {
+        "value": 1.0,
+        "unit": "kiloohms",
+        "tolerance": "±2%"
+      }
+    }
+  ],
+  "left_out": []
+}

@@ -122,9 +122,10 @@ node tools/count_tokens.mjs         # token estimates of what a model loads (TRA
 node tools/measure_tokens.mjs       # the measurements of annex D, written to docs/research/data/tokens/RESULTS.md
 python3 tools/check_sections.py     # every "§n" reference names a section that exists
 python3 tools/run_probes.py         # what the parser does with forms that other languages make habitual
+python3 tools/eval/check_tasks.py . # the task set of the coarse tests is valid; add --solve --break to run its reference solutions (needs rustc)
 ```
 
-The four Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`).
+The five Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`.
 
 `check_examples.py` is a single-pass parser for the v0.1 grammar. It parses and does not type-check.
 

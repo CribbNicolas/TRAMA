@@ -74,8 +74,8 @@ TASKS = [
     },
 ]
 
-CELLS_IN_RUN = 48        # docs/tasks/T-009: 12 tasks, 2 languages, 2 samples
-CORRECTIONS_IN_RUN = 16  # one cell in three
+CELLS_IN_RUN = 44        # docs/tasks/T-009: 11 tasks, 2 languages, 2 samples
+CORRECTIONS_IN_RUN = 15  # one cell in three
 CEILING = 150_000        # output tokens
 
 

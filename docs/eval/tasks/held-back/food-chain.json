@@ -1,0 +1,234 @@
+{
+  "id": "food-chain",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/food-chain",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "text",
+  "prose": "Generate the lyrics of the song 'I Know an Old Lady Who Swallowed a Fly'.\n\nThis is a [cumulative song][cumulative-song] of unknown origin.\n\nThis is one of many common variants.\n\n```text\nI know an old lady who swallowed a fly.\nI don't know why she swallowed the fly. Perhaps she'll die.\n\nI know an old lady who swallowed a spider.\nIt wriggled and jiggled and tickled inside her.\nShe swallowed the spider to catch the fly.\nI don't know why she swallowed the fly. Perhaps she'll die.\n\nI know an old lady who swallowed a bird.\nHow absurd to swallow a bird!\nShe swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.\nShe swallowed the spider to catch the fly.\nI don't know why she swallowed the fly. Perhaps she'll die.\n\nI know an old lady who swallowed a cat.\nImagine that, to swallow a cat!\nShe swallowed the cat to catch the bird.\nShe swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.\nShe swallowed the spider to catch the fly.\nI don't know why she swallowed the fly. Perhaps she'll die.\n\nI know an old lady who swallowed a dog.\nWhat a hog, to swallow a dog!\nShe swallowed the dog to catch the cat.\nShe swallowed the cat to catch the bird.\nShe swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.\nShe swallowed the spider to catch the fly.\nI don't know why she swallowed the fly. Perhaps she'll die.\n\nI know an old lady who swallowed a goat.\nJust opened her throat and swallowed a goat!\nShe swallowed the goat to catch the dog.\nShe swallowed the dog to catch the cat.\nShe swallowed the cat to catch the bird.\nShe swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.\nShe swallowed the spider to catch the fly.\nI don't know why she swallowed the fly. Perhaps she'll die.\n\nI know an old lady who swallowed a cow.\nI don't know how she swallowed a cow!\nShe swallowed the cow to catch the goat.\nShe swallowed the goat to catch the dog.\nShe swallowed the dog to catch the cat.\nShe swallowed the cat to catch the bird.\nShe swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.\nShe swallowed the spider to catch the fly.\nI don't know why she swallowed the fly. Perhaps she'll die.\n\nI know an old lady who swallowed a horse.\nShe's dead, of course!\n```\n\n[cumulative-song]: https://en.wikipedia.org/wiki/Cumulative_song\n",
+  "prose_removed": [
+    "While you could copy/paste the lyrics, or read them from a file, this problem is much more interesting if you approach it algorithmically."
+  ],
+  "function": {
+    "name": "recite",
+    "params": [
+      {
+        "name": "start_verse",
+        "type": "int"
+      },
+      {
+        "name": "end_verse",
+        "type": "int"
+      }
+    ],
+    "result": "list<str>",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "fly",
+      "input": {
+        "start_verse": 1,
+        "end_verse": 1
+      },
+      "expected": [
+        "I know an old lady who swallowed a fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die."
+      ]
+    },
+    {
+      "description": "spider",
+      "input": {
+        "start_verse": 2,
+        "end_verse": 2
+      },
+      "expected": [
+        "I know an old lady who swallowed a spider.",
+        "It wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die."
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "description": "bird",
+      "input": {
+        "start_verse": 3,
+        "end_verse": 3
+      },
+      "expected": [
+        "I know an old lady who swallowed a bird.",
+        "How absurd to swallow a bird!",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die."
+      ]
+    },
+    {
+      "description": "cat",
+      "input": {
+        "start_verse": 4,
+        "end_verse": 4
+      },
+      "expected": [
+        "I know an old lady who swallowed a cat.",
+        "Imagine that, to swallow a cat!",
+        "She swallowed the cat to catch the bird.",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die."
+      ]
+    },
+    {
+      "description": "dog",
+      "input": {
+        "start_verse": 5,
+        "end_verse": 5
+      },
+      "expected": [
+        "I know an old lady who swallowed a dog.",
+        "What a hog, to swallow a dog!",
+        "She swallowed the dog to catch the cat.",
+        "She swallowed the cat to catch the bird.",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die."
+      ]
+    },
+    {
+      "description": "goat",
+      "input": {
+        "start_verse": 6,
+        "end_verse": 6
+      },
+      "expected": [
+        "I know an old lady who swallowed a goat.",
+        "Just opened her throat and swallowed a goat!",
+        "She swallowed the goat to catch the dog.",
+        "She swallowed the dog to catch the cat.",
+        "She swallowed the cat to catch the bird.",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die."
+      ]
+    },
+    {
+      "description": "cow",
+      "input": {
+        "start_verse": 7,
+        "end_verse": 7
+      },
+      "expected": [
+        "I know an old lady who swallowed a cow.",
+        "I don't know how she swallowed a cow!",
+        "She swallowed the cow to catch the goat.",
+        "She swallowed the goat to catch the dog.",
+        "She swallowed the dog to catch the cat.",
+        "She swallowed the cat to catch the bird.",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die."
+      ]
+    },
+    {
+      "description": "horse",
+      "input": {
+        "start_verse": 8,
+        "end_verse": 8
+      },
+      "expected": [
+        "I know an old lady who swallowed a horse.",
+        "She's dead, of course!"
+      ]
+    },
+    {
+      "description": "multiple verses",
+      "input": {
+        "start_verse": 1,
+        "end_verse": 3
+      },
+      "expected": [
+        "I know an old lady who swallowed a fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a spider.",
+        "It wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a bird.",
+        "How absurd to swallow a bird!",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die."
+      ]
+    },
+    {
+      "description": "full song",
+      "input": {
+        "start_verse": 1,
+        "end_verse": 8
+      },
+      "expected": [
+        "I know an old lady who swallowed a fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a spider.",
+        "It wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a bird.",
+        "How absurd to swallow a bird!",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a cat.",
+        "Imagine that, to swallow a cat!",
+        "She swallowed the cat to catch the bird.",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a dog.",
+        "What a hog, to swallow a dog!",
+        "She swallowed the dog to catch the cat.",
+        "She swallowed the cat to catch the bird.",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a goat.",
+        "Just opened her throat and swallowed a goat!",
+        "She swallowed the goat to catch the dog.",
+        "She swallowed the dog to catch the cat.",
+        "She swallowed the cat to catch the bird.",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a cow.",
+        "I don't know how she swallowed a cow!",
+        "She swallowed the cow to catch the goat.",
+        "She swallowed the goat to catch the dog.",
+        "She swallowed the dog to catch the cat.",
+        "She swallowed the cat to catch the bird.",
+        "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+        "She swallowed the spider to catch the fly.",
+        "I don't know why she swallowed the fly. Perhaps she'll die.",
+        "",
+        "I know an old lady who swallowed a horse.",
+        "She's dead, of course!"
+      ]
+    }
+  ],
+  "left_out": []
+}

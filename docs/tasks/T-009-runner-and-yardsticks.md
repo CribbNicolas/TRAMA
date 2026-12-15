@@ -33,7 +33,7 @@ What that holds for, so that no figure is read for more than it says:
 
 ## What exists today
 
-- After T-008: twenty-four tasks in two sets, a driver that judges a candidate file case by case without printing expected values, reference solutions in both languages, and a protocol file with the toolchains.
+- After T-008: twenty tasks in two sets (eleven fixed, nine held back; [SELECTION.md](../eval/tasks/SELECTION.md) says why not twelve and twelve), a driver that judges a candidate file case by case without printing expected values, reference solutions in both languages, and a protocol file with the toolchains.
 - No code that calls a model. No recorded run. No prompt texts for a plain conversation.
 - The creator's decisions that bind this task ([TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md), "Measuring"): one frontier model to start, Opus 5.5 at high effort or Fable 5.2 at normal; Python and Rust first; the expectation written before each run; only differences above a quarter acted on.
 - **A pilot that needs nothing built**: `tools/eval/pilot.py`. Twelve calls through Claude Code (four of calibration, then two small tasks in Python and Rust, a first attempt and one change each); it runs no code the model writes, so it needs no Docker. It prints what a call costs, whether usage on a continued conversation is per call or a running total, the floor, and the projection of the first run against its ceiling. The creator asked for it so that the size of the first run is decided on a measurement. It was tested against a stand-in for the command; it could not be run where this file was written, because Claude Code was not signed in there.
@@ -65,7 +65,7 @@ From what Claude Code reports for every call, in the order of what leads the pro
 | Solved | the hidden verdict |
 | Cost | Claude Code's own estimate, beside the tokens and never instead of them; under a plan it is what the same calls would have cost, not what was paid |
 
-**The first run is small on purpose**: the fixed set only, two languages, two samples. That is 48 cells, and about 65 calls if one cell in three needs a correction. See "The size of the first run".
+**The first run is small on purpose**: the fixed set only, two languages, two samples. That is 44 cells, and about 59 calls if one cell in three needs a correction. See "The size of the first run".
 
 ## What to deliver
 
@@ -151,15 +151,15 @@ Asked by the creator what would be prudent, so as to learn something and move on
 
 | | Value | Why |
 |---|---|---|
-| Sets | the fixed set, 12 tasks | the held-back set is taken with T-010 |
+| Sets | the fixed set, 11 tasks | the held-back set is taken with T-010. T-008 found only two `state` tasks, so the set has 11, not 12 |
 | Samples | 2 | the least that lets a language be compared with itself; a third only if that control fails |
-| Cells | 48 | 12 tasks, 2 languages, 2 samples |
-| Calls expected | about 64 | 48 first attempts and a correction for one cell in three; at most 192 if every cell used its four attempts |
+| Cells | 44 | 11 tasks, 2 languages, 2 samples |
+| Calls expected | about 59 | 44 first attempts and a correction for one cell in three; at most 176 if every cell used its four attempts |
 | Output per first attempt | about 1,000 tokens | measured by the pilot, below |
 | Output per correction | about 1,450 tokens | measured by the pilot: the file is sent again, with the change |
-| Output expected | about 73,000 tokens | 48 first attempts and 16 corrections at the measured cost |
-| Time in calls | about 12 minutes | 11 seconds a call |
-| **Ceiling on output tokens** | **150,000** | twice the projection, because two tasks and one sample fix a figure only within a factor of two. It leaves room for some seventy corrections where sixteen are expected |
+| Output expected | about 67,000 tokens | 44 first attempts and 15 corrections at the measured cost |
+| Time in calls | about 11 minutes | 11 seconds a call |
+| **Ceiling on output tokens** | **150,000** | twice the projection, because two tasks and one sample fix a figure only within a factor of two. It leaves room for some seventy corrections where fifteen are expected |
 | **Calls per sitting** | **35** | two sittings of about six minutes |
 
 **The pilot was run first**, by the creator on his machine, so that this size rests on a measurement. MEASURED by `tools/eval/pilot.py` (twelve calls; two small tasks; Python and Rust; a first attempt and one change each):
@@ -174,6 +174,8 @@ seconds per call: 11
 this pilot: 12 calls, 9922 output tokens on the tasks, client estimate $0.34
 projected first run of T-009: 64 calls, 72,648 output tokens = 24% of the ceiling of 300,000; about 12 minutes
 ```
+
+The pilot's last line projected 12 tasks. With the 11 that T-008 fixed, the same measured costs give about 59 calls and 67,000 output tokens, and `pilot.py` now projects 11.
 
 What it settles and what it does not:
 

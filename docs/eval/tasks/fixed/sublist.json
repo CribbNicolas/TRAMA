@@ -1,0 +1,329 @@
+{
+  "id": "sublist",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/sublist",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "collections",
+  "prose": "Given any two lists `A` and `B`, determine if:\n\n- List `A` is equal to list `B`; or\n- List `A` contains list `B` (`A` is a superlist of `B`); or\n- List `A` is contained by list `B` (`A` is a sublist of `B`); or\n- None of the above is true, thus lists `A` and `B` are unequal\n\nSpecifically, list `A` is equal to list `B` if both lists have the same values in the same order.\nList `A` is a superlist of `B` if `A` contains a contiguous sub-sequence of values equal to `B`.\nList `A` is a sublist of `B` if `B` contains a contiguous sub-sequence of values equal to `A`.\n\nExamples:\n\n- If `A = []` and `B = []` (both lists are empty), then `A` and `B` are equal\n- If `A = [1, 2, 3]` and `B = []`, then `A` is a superlist of `B`\n- If `A = []` and `B = [1, 2, 3]`, then `A` is a sublist of `B`\n- If `A = [1, 2, 3]` and `B = [1, 2, 3, 4, 5]`, then `A` is a sublist of `B`\n- If `A = [3, 4, 5]` and `B = [1, 2, 3, 4, 5]`, then `A` is a sublist of `B`\n- If `A = [3, 4]` and `B = [1, 2, 3, 4, 5]`, then `A` is a sublist of `B`\n- If `A = [1, 2, 3]` and `B = [1, 2, 3]`, then `A` and `B` are equal\n- If `A = [1, 2, 3, 4, 5]` and `B = [2, 3, 4]`, then `A` is a superlist of `B`\n- If `A = [1, 2, 4]` and `B = [1, 2, 3, 4, 5]`, then `A` and `B` are unequal\n- If `A = [1, 2, 3]` and `B = [1, 3, 2]`, then `A` and `B` are unequal\n",
+  "prose_removed": [],
+  "function": {
+    "name": "sublist",
+    "params": [
+      {
+        "name": "list_one",
+        "type": "list<int>"
+      },
+      {
+        "name": "list_two",
+        "type": "list<int>"
+      }
+    ],
+    "result": "str",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "empty lists",
+      "input": {
+        "list_one": [],
+        "list_two": []
+      },
+      "expected": "equal"
+    },
+    {
+      "description": "empty list within non empty list",
+      "input": {
+        "list_one": [],
+        "list_two": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": "sublist"
+    }
+  ],
+  "vectors": [
+    {
+      "description": "non empty list contains empty list",
+      "input": {
+        "list_one": [
+          1,
+          2,
+          3
+        ],
+        "list_two": []
+      },
+      "expected": "superlist"
+    },
+    {
+      "description": "list equals itself",
+      "input": {
+        "list_one": [
+          1,
+          2,
+          3
+        ],
+        "list_two": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": "equal"
+    },
+    {
+      "description": "different lists",
+      "input": {
+        "list_one": [
+          1,
+          2,
+          3
+        ],
+        "list_two": [
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": "unequal"
+    },
+    {
+      "description": "false start",
+      "input": {
+        "list_one": [
+          1,
+          2,
+          5
+        ],
+        "list_two": [
+          0,
+          1,
+          2,
+          3,
+          1,
+          2,
+          5,
+          6
+        ]
+      },
+      "expected": "sublist"
+    },
+    {
+      "description": "consecutive",
+      "input": {
+        "list_one": [
+          1,
+          1,
+          2
+        ],
+        "list_two": [
+          0,
+          1,
+          1,
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": "sublist"
+    },
+    {
+      "description": "sublist at start",
+      "input": {
+        "list_one": [
+          0,
+          1,
+          2
+        ],
+        "list_two": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": "sublist"
+    },
+    {
+      "description": "sublist in middle",
+      "input": {
+        "list_one": [
+          2,
+          3,
+          4
+        ],
+        "list_two": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": "sublist"
+    },
+    {
+      "description": "sublist at end",
+      "input": {
+        "list_one": [
+          3,
+          4,
+          5
+        ],
+        "list_two": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": "sublist"
+    },
+    {
+      "description": "at start of superlist",
+      "input": {
+        "list_one": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "list_two": [
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": "superlist"
+    },
+    {
+      "description": "in middle of superlist",
+      "input": {
+        "list_one": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "list_two": [
+          2,
+          3
+        ]
+      },
+      "expected": "superlist"
+    },
+    {
+      "description": "at end of superlist",
+      "input": {
+        "list_one": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "list_two": [
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": "superlist"
+    },
+    {
+      "description": "first list missing element from second list",
+      "input": {
+        "list_one": [
+          1,
+          3
+        ],
+        "list_two": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": "unequal"
+    },
+    {
+      "description": "second list missing element from first list",
+      "input": {
+        "list_one": [
+          1,
+          2,
+          3
+        ],
+        "list_two": [
+          1,
+          3
+        ]
+      },
+      "expected": "unequal"
+    },
+    {
+      "description": "first list missing additional digits from second list",
+      "input": {
+        "list_one": [
+          1,
+          2
+        ],
+        "list_two": [
+          1,
+          22
+        ]
+      },
+      "expected": "unequal"
+    },
+    {
+      "description": "order matters to a list",
+      "input": {
+        "list_one": [
+          1,
+          2,
+          3
+        ],
+        "list_two": [
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": "unequal"
+    },
+    {
+      "description": "same digits but different numbers",
+      "input": {
+        "list_one": [
+          1,
+          0,
+          1
+        ],
+        "list_two": [
+          10,
+          1
+        ]
+      },
+      "expected": "unequal"
+    }
+  ],
+  "left_out": []
+}

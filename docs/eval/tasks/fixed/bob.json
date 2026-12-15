@@ -1,0 +1,214 @@
+{
+  "id": "bob",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/bob",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "text",
+  "prose": "Your task is to determine what Bob will reply to someone when they say something to him or ask him a question.\n\nBob only ever answers one of five things:\n\n- **\"Sure.\"**\n  This is his response if you ask him a question, such as \"How are you?\"\n  The convention used for questions is that it ends with a question mark.\n- **\"Whoa, chill out!\"**\n  This is his answer if you YELL AT HIM.\n  The convention used for yelling is ALL CAPITAL LETTERS.\n- **\"Calm down, I know what I'm doing!\"**\n  This is what he says if you yell a question at him.\n- **\"Fine. Be that way!\"**\n  This is how he responds to silence.\n  The convention used for silence is nothing, or various combinations of whitespace characters.\n- **\"Whatever.\"**\n  This is what he answers to anything else.\n",
+  "prose_removed": [],
+  "function": {
+    "name": "response",
+    "params": [
+      {
+        "name": "hey_bob",
+        "type": "str"
+      }
+    ],
+    "result": "str",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "asking a question",
+      "input": {
+        "hey_bob": "Does this cryogenic chamber make me look fat?"
+      },
+      "expected": "Sure."
+    },
+    {
+      "description": "shouting",
+      "input": {
+        "hey_bob": "WATCH OUT!"
+      },
+      "expected": "Whoa, chill out!"
+    }
+  ],
+  "vectors": [
+    {
+      "description": "forceful question",
+      "input": {
+        "hey_bob": "WHAT'S GOING ON?"
+      },
+      "expected": "Calm down, I know what I'm doing!"
+    },
+    {
+      "description": "silence",
+      "input": {
+        "hey_bob": ""
+      },
+      "expected": "Fine. Be that way!"
+    },
+    {
+      "description": "stating something",
+      "input": {
+        "hey_bob": "Tom-ay-to, tom-aaaah-to."
+      },
+      "expected": "Whatever."
+    },
+    {
+      "description": "asking a numeric question",
+      "input": {
+        "hey_bob": "You are, what, like 15?"
+      },
+      "expected": "Sure."
+    },
+    {
+      "description": "asking gibberish",
+      "input": {
+        "hey_bob": "fffbbcbeab?"
+      },
+      "expected": "Sure."
+    },
+    {
+      "description": "question with no letters",
+      "input": {
+        "hey_bob": "4?"
+      },
+      "expected": "Sure."
+    },
+    {
+      "description": "non-letters with question",
+      "input": {
+        "hey_bob": ":) ?"
+      },
+      "expected": "Sure."
+    },
+    {
+      "description": "prattling on",
+      "input": {
+        "hey_bob": "Wait! Hang on. Are you going to be OK?"
+      },
+      "expected": "Sure."
+    },
+    {
+      "description": "ending with whitespace",
+      "input": {
+        "hey_bob": "Okay if like my  spacebar  quite a bit?   "
+      },
+      "expected": "Sure."
+    },
+    {
+      "description": "multiple line question",
+      "input": {
+        "hey_bob": "\nDoes this cryogenic chamber make\n me look fat?"
+      },
+      "expected": "Sure."
+    },
+    {
+      "description": "shouting gibberish",
+      "input": {
+        "hey_bob": "FCECDFCAAB"
+      },
+      "expected": "Whoa, chill out!"
+    },
+    {
+      "description": "shouting a statement containing a question mark",
+      "input": {
+        "hey_bob": "DO LIONS EAT PEOPLE? AHHHHH."
+      },
+      "expected": "Whoa, chill out!"
+    },
+    {
+      "description": "shouting numbers",
+      "input": {
+        "hey_bob": "1, 2, 3 GO!"
+      },
+      "expected": "Whoa, chill out!"
+    },
+    {
+      "description": "shouting with special characters",
+      "input": {
+        "hey_bob": "ZOMG THE %^*@#$(*^ ZOMBIES ARE COMING!!11!!1!"
+      },
+      "expected": "Whoa, chill out!"
+    },
+    {
+      "description": "shouting with no exclamation mark",
+      "input": {
+        "hey_bob": "I HATE THE DENTIST"
+      },
+      "expected": "Whoa, chill out!"
+    },
+    {
+      "description": "prolonged silence",
+      "input": {
+        "hey_bob": "          "
+      },
+      "expected": "Fine. Be that way!"
+    },
+    {
+      "description": "alternate silence",
+      "input": {
+        "hey_bob": "\t\t\t\t\t\t\t\t\t\t"
+      },
+      "expected": "Fine. Be that way!"
+    },
+    {
+      "description": "other whitespace",
+      "input": {
+        "hey_bob": "\n\r \t"
+      },
+      "expected": "Fine. Be that way!"
+    },
+    {
+      "description": "talking forcefully",
+      "input": {
+        "hey_bob": "Hi there!"
+      },
+      "expected": "Whatever."
+    },
+    {
+      "description": "using acronyms in regular speech",
+      "input": {
+        "hey_bob": "It's OK if you don't want to go work for NASA."
+      },
+      "expected": "Whatever."
+    },
+    {
+      "description": "no letters",
+      "input": {
+        "hey_bob": "1, 2, 3"
+      },
+      "expected": "Whatever."
+    },
+    {
+      "description": "statement containing question mark",
+      "input": {
+        "hey_bob": "Ending with ? means a question."
+      },
+      "expected": "Whatever."
+    },
+    {
+      "description": "starting with whitespace",
+      "input": {
+        "hey_bob": "         hmmmmmmm..."
+      },
+      "expected": "Whatever."
+    },
+    {
+      "description": "non-question ending with whitespace",
+      "input": {
+        "hey_bob": "This is a statement ending with whitespace      "
+      },
+      "expected": "Whatever."
+    }
+  ],
+  "left_out": []
+}

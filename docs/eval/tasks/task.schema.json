@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CribbNicolas/TRAMA/docs/eval/tasks/task.schema.json",
+  "title": "A task of the coarse tests (T-008)",
+  "description": "One exercise from outside the project, in a form no language owns. Types are neutral (see tools/eval/tasklib.py); tools/eval/check_tasks.py checks every value against its type, which this schema cannot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source", "family", "prose", "prose_removed", "function", "compare", "examples", "vectors", "left_out"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "commit", "path", "statement", "licence", "copyright"],
+      "properties": {
+        "repository": {"type": "string", "format": "uri"},
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "path": {"type": "string"},
+        "statement": {"enum": ["instructions.md", "description.md"]},
+        "licence": {"type": "string"},
+        "copyright": {"type": "string"}
+      }
+    },
+    "family": {"enum": ["state", "text", "numbers", "collections"]},
+    "prose": {"type": "string", "minLength": 1, "description": "The statement, with only whole sentences or blocks removed and nothing added"},
+    "prose_removed": {"type": "array", "items": {"type": "string"}, "description": "Each text removed from the statement, as it was"},
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "params", "result", "fails", "records"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "params": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "type"],
+            "properties": {"name": {"$ref": "#/$defs/name"}, "type": {"type": "string"}}
+          }
+        },
+        "result": {"type": "string"},
+        "fails": {"type": "boolean", "description": "Whether the function can fail with the declared failure"},
+        "records": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[A-Z][A-Za-z0-9]*$"},
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type"],
+              "properties": {"name": {"$ref": "#/$defs/name"}, "type": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "compare": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "float_tolerance": {"type": "number", "exclusiveMinimum": 0, "description": "Floats are equal when they differ by at most this much, relative to the larger, or absolutely below 1"},
+        "any_order": {"const": true, "description": "The result, a list, may come in any order"}
+      }
+    },
+    "examples": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}, "description": "The cases a model is shown"},
+    "vectors": {"type": "array", "minItems": 5, "items": {"$ref": "#/$defs/case"}, "description": "The cases never shown"},
+    "left_out": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "reason"],
+        "properties": {"description": {"type": "string"}, "reason": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"},
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "input"],
+      "properties": {
+        "description": {"type": "string"},
+        "input": {"type": "object"},
+        "expected": true,
+        "fails": {"type": "string", "description": "The source's message; a failure is expected, and the message is never compared"}
+      },
+      "oneOf": [{"required": ["expected"]}, {"required": ["fails"]}]
+    }
+  }
+}

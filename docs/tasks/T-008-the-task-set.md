@@ -31,6 +31,55 @@ It needs no model and no decision about TRAMA's syntax. It is the first piece of
 - **A pilot kit inside the project**: 24 prompts with 167 vectors in `docs/eval/census/kit/prompts.json`, with `gen_rust_harness.py` and `run_python.py`. Its author had not read the grammar, but he was a reviewer of this project, and nobody has checked the kit.
 - **No task set, no runner, no protocol file.** `python3` and `rustc` are the only toolchains the yardsticks need.
 
+## What was done
+
+The source was approved by the creator. Everything below was run on the machine where this was written: Python 3.14.4 and rustc 1.100.1.
+
+- **The source, confirmed** (MEASURED, `python3 -I tools/eval/list_tasks.py SOURCE`):
+  - the clone is at `81954f93026566a011560c8ae3a9a58f18c6b0fd`; its `LICENSE` is MIT, copyright Exercism;
+  - 152 exercises; 13 deprecated; 143 with data; 135 with data and not deprecated;
+  - 100 of the 135 ask for one function; 34 have a failure case; the median has 13 cases.
+- **The order of the walk was committed before any exercise was read.**
+- **The walk**: the whole table is in [SELECTION.md](../eval/tasks/SELECTION.md).
+  - Fixed, 11 tasks: `state` 2, `text` 3, `numbers` 3, `collections` 3.
+  - Held back, 9 tasks: `state` 0, and 3 in each other family.
+  - Only two exercises are a structure changed step by step that can be compared by one result.
+- **The tools** (`tools/eval/`):
+  - `list_tasks.py` lists and shuffles the eligible exercises.
+  - `build_tasks.py` writes the task files from the source. Every per-task decision is in its table; running it again writes the same files.
+  - `tasklib.py` holds the neutral types.
+  - `check_tasks.py`: the checks; `--solve`; `--break`.
+  - `render.py`: the headers.
+  - `drive.py`: the verdicts.
+- **Results**:
+  - `check_tasks.py .` validates 20 files.
+  - `--solve` prints `solved` 40 times, in 12 seconds.
+  - `--break` gives each reference solution one added line that returns the plainest value of the result type. All 40 broken copies build and are reported `not solved`, each with `wrong` cases.
+  - The driver's other verdicts were also exercised:
+    - `failed`: the declared failure returned everywhere;
+    - `crashed`: another exception, and a panic;
+    - the time limit: an endless loop, `crashed` after ten seconds per case.
+- **Decisions taken during the work**, each with what it costs if wrong:
+  - **Cases replaced by a later case (`reimplements`) are not counted.** Keeping them gives two expected values for one call. 81 exercises are eligible, not 83. If wrong, two exercises were left out of the walk.
+  - **Two exclusion reasons were made precise during the walk**, at the first exercise each met, and applied to all. They are "no result of its own" (the checks sit inside the operations) and "code to refactor" (the statement asks to rewrite code each track supplies). If wrong, `ledger` would have been a fixed `text` task.
+  - **Two passes**, chosen by the creator when the fixed set could not reach twelve.
+  - **A case whose numbers do not fit 64 bits is left out, not the exercise.** It applies to two cases of `armstrong-numbers`, tagged `big-integer` by the source, and the task file lists them. If wrong, the exercise should have been passed over.
+  - **The statement is the exercise's `description.md` when there is no `instructions.md`** (10 of the 20). Only whole sentences or blocks are removed, each kept in `prose_removed`. In `resistor-color-tolerance` the statement describes a text label while the data has a record; it is kept as written, as "Risks" asks, and the examples show the shape.
+  - **Names**:
+    - parameters and record fields take the source's names in snake_case;
+    - an absent optional field is `null`;
+    - `int` is a signed 64-bit integer;
+    - records are named in PascalCase.
+  - **A failure that was expected and comes is `ok`.** `failed` is the declared failure where a result was expected.
+  - **Each case runs in a process of its own**, so that a crash or an endless loop costs one case.
+  - Rust warnings are silenced (`-A warnings`) so that the output stays one line per case.
+  - On a machine without a C linker, `TRAMA_RUSTC_EXTRA` adds flags after the protocol's. This machine has none: here the Rust programs were built with `--target x86_64-unknown-linux-musl -C linker=rust-lld`. CI builds with the protocol's flags alone.
+  - The one-letter language name C cannot be checked by a pattern, since tables hold letters. It was checked by reading: it appears only as a letter of `scrabble-score`.
+- **Done when, as met**: twenty files where twenty-four were planned, for the reason `SELECTION.md` gives; `solved` 40 times, not 48.
+- **Elsewhere**:
+  - T-009's size of the first run is brought to 11 tasks: 44 cells, about 59 calls. `pilot.py`'s projection is updated to match.
+  - The credits, the protocol file, the rule in AGENTS.md and the CI job `tasks` are added.
+
 ## What to deliver
 
 1. **`docs/eval/tasks/SELECTION.md`**: the rule below, the commit of the source, and the whole walk as a table: every exercise looked at, in order, with its family, and `fixed`, `held back` or the reason it was passed over.

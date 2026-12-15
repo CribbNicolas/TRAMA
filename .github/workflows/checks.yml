@@ -32,6 +32,26 @@ jobs:
         run: python3 tools/check_sections.py .
       - name: run_probes
         run: python3 tools/run_probes.py .
+      - name: check_tasks
+        run: python3 tools/eval/check_tasks.py .
+
+  # The reference solutions of the task set solve every task, and one-line breaks of them are caught (T-008).
+  tasks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: install
+        run: pip install -r tools/requirements.txt
+      - name: toolchains
+        run: python3 --version && rustc --version
+      - name: solve and break
+        run: python3 tools/eval/check_tasks.py . --solve --break
 
   tokens:
     runs-on: ubuntu-latest
