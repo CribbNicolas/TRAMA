@@ -140,3 +140,14 @@ All three parsers fail with one prelude type, which §3 uses and never declares:
 | `parse_int("-5")`, `("-0")`, `("+5")`, `("--5")`, `("- 5")` | `-5`, `0`, fail, fail, fail | | `-?[0-9]+` |
 | `parse_int("-9223372036854775808")`, `("9223372036854775808")` | the minimum, fail | | |
 | `parse_nat(to_str(n)) == n` for every `n: Nat` | law | | |
+
+## 9. A `let` pattern must always match (TRAMA-01 §6, decided by the creator)
+
+A pattern that can fail to match would need a meaning for the case where it does not: a panic, or a failure. Leaving it out keeps every accepted program defined. The comfortable form for taking a value out of an `Option` is still item 22 of TRAMA-01 §12, to be chosen by measurement. The verdicts of the donors were MEASURED with rustc 1.100.1, Python 3.14.4 and Node 24.23.0.
+
+| Case | Proposed | Py / Rs / JS | Why |
+|---|---|---|---|
+| `let (q, r) = divmod(17, 5)` | `q` is `3`, `r` is `2` | | A tuple always matches |
+| `let Point(x: a, y: b) = p`, with `type Point(x: Int, y: Int)` | binds `a` and `b` | | A record has one constructor |
+| `let Some(a) = g()`, with `g() -> Option[Nat]` | T3012: "a `let` pattern must always match: write `match g() { Some(a) => … None => … }`" | — / E0005 / — | Rust refuses it at compile time. Python and JavaScript have no `Option`; their nearest form, unpacking a sequence of the wrong length, is a `ValueError` at run time in Python and an `undefined` bound in silence in JavaScript |
+| `let (a, 0) = pair` | T3012 | | A literal in the pattern can fail |

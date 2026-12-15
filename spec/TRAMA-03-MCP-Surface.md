@@ -21,7 +21,7 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 |---|---|---|
 | Definitions of the four tools | At start, or on demand if the client defers tools | 1,258 tokens |
 | Server instructions | At start | 894 tokens, 3,523 characters |
-| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,827 tokens, with the provisional prelude (about 500 of them) |
+| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,849 tokens, with the provisional prelude (about 500 of them) |
 
 Measured on 2026-12-15 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
 
@@ -260,6 +260,7 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | T3009 | A leading-dot lambda where a value was expected |
 | T3010 | The body does not fit the written return type |
 | T3011 | An empty list or map whose element type nothing determines |
+| T3012 | A `let` pattern that can fail to match; the fix rewrites it as a `match` |
 | T3020 | Typed hole: expected type and candidates. Level `hole` |
 | T4001 | An effect outside the written row |
 | T4002 | An effect denied by the policy |

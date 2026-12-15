@@ -20,10 +20,10 @@ Every `fn` that had no return type before [T-012](T-012-the-decided-syntax.md), 
 | kit M4 | `m4` | `Nat` | **Kept as the item needs it**: the item depends on the literal 3 taking `Nat` from `len`, and `Int` would change what it asks |
 | kit M5 | `m5` | `[Str]` | It returns the keys, which are `Str` |
 | kit M6, M7 | `m6`, `m7` | `Int` | `b[0]` of a list of `Int`; `f(1)` with `f = x => x + n` on `Int` |
-| kit M8 | `m8` | `Option[Nat]` | `find` gives `Option[Nat]` in `spec/cases` (`find("añb", "b") == Some(2)`). Less sure: the prelude's signature is not fixed |
+| kit M8 | `m8` | `Option[Nat]` | The prelude block of TRAMA-02 §3 writes `find(s, sub) -> Option[Nat]`, and `spec/cases` agrees (`find("añb", "b") == Some(2)`) |
 | kit M9 | `m9a`, `m9b` | `Int` | A sum of `Int` literals; the loop adds `Int` |
 | kit M10 | `small` | `Int` | It returns `x`, an `Int` |
-| kit M10 | `m10` | `[Int]` | A list of `Int` through two `map`s; the `catch` gives `[]`. Less sure: `10 / x` on `Int` is an error once integer `/` is, which T-012 leaves to T-004 |
+| kit M10 | `m10` | `[Int]` | A list of `Int` through two `map`s; the `catch` gives `[]`. When T-004 makes integer `/` an error, the body changes (to `div`) and the type does not; T-004 has a line for it |
 | kit M11 | `m11` | `[Int]` | `range(1, 3)` |
 | kit M12 | `m12`, `m12_main` | `Int` | `h` is `total`, an `Int`; the item is about `//`, unchanged |
 | `docs/research/data/tokens/samples/calc/trama.trama` | `calc` | `Float` | From its canonical twin, without the row |
@@ -36,4 +36,4 @@ Every `fn` that had no return type before [T-012](T-012-the-decided-syntax.md), 
 
 Counted: TRAMA-01 1, README 1, the skill 6 and its copy 6, the kit 16, the token samples 9: 39.
 
-The types the author was least sure of are `m8`, `m10` and `dedupe`, for the reasons given in their rows.
+The author marked `m8`, `m10` and `dedupe` as the least sure. The creator confirmed all three: `m8` is the prelude's own signature; `m10` keeps its type when its body changes; `dedupe` is an example whose author sets the type, and `[User]` is the only reasonable one for that name.

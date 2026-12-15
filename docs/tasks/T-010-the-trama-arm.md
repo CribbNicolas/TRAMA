@@ -24,7 +24,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 
 - After T-009: a runner, a recorded run of Python and Rust on both sets of tasks with the same model, and the noise between samples measured.
 - After T-012 and T-004: a grammar with the decided syntax, a reference parser for it, and the prelude as a data file.
-- The only reference text for a model is the skill: 2,827 tokens (o200k_base), and it speaks of `trama_put`, of handles and of answers from tools that a plain conversation does not have.
+- The only reference text for a model is the skill: 2,849 tokens (o200k_base), and it speaks of `trama_put`, of handles and of answers from tools that a plain conversation does not have.
 - `kit/meaning/items.md`: twelve "what does this return" items written in review against the starting syntax. Three have no answer the specification determines, and the first two test a meaning the creator has since changed (integer `/`).
 - The prior, written before any run (docs/eval): in text, TRAMA cost 1.26 times Python on sixteen tasks and 0.80 times Rust; on a language first released in 2024, the best agent with documentation passed 67% of small tasks.
 
@@ -39,6 +39,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 | Names reached for | every name called in an answer that is neither in the prelude nor defined in the answer, with the number of answers it appears in |
 | Where attempts break | the parser's messages, grouped by the construct being read |
 | What models believe a program means | the check of meaning, below |
+| What the required return type costs | the first attempts refused with T1016, and the attempts spent until the type is written |
 
 **Not measured: whether an answer is correct.** No ratio in the report compares "solved" across languages, and tokens are compared on first attempts only, because TRAMA's loop ends when a text parses and the others' when the examples pass.
 
@@ -114,5 +115,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 - **An answer mixes prose and several code blocks.** The rule of T-009 applies: the last complete block.
 
 ## Report
+
+**The creator's question for this task.** The required return type moved TRAMA from 4.9% to 11.7% above untyped Python on six small samples ([annex D](../research/annexes/D-NERD-and-token-measurements.md) §5; TRAMA-01 §12, item 23). It pays for itself if requiring it lowers the attempts until a program parses and its names resolve. This run measures the cost side: how often a first attempt leaves the type out, and what that costs in attempts. The benefit needs the same tasks with the type optional, an arm this task does not run. The report says which side it measured, and what a second arm would take.
 
 The second pull request says: the share of first attempts that parse, with the spread between samples; attempts until parsing; the ratio of first-attempt tokens against each yardstick and the reference's input cost; the top of both tables; the check of meaning as right, habitual and other; the items that could not be admitted; the expectation against the result.
