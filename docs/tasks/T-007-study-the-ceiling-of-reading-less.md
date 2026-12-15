@@ -57,7 +57,54 @@ The claim can be tested today, on trajectories of agents that others have publis
     - What swelike-py's editor prints back after each edit, a fifth of what it reads, was not foreseen.
     - The expectation that Claude Code reads more in total was wrong.
     - Of the two outcomes that would have surprised, command output above code viewed did not happen: its median is far below. The other, a ceiling below 50%, waits for step 6.
-- **Questions left for the creator**, none of which blocks step 6:
+- **Step 6 is done.** Three scripts compute needed and the ceilings; the table is [ceiling.tsv](../research/data/reading/ceiling.tsv). Running them again writes it identically.
+  - `fetch_repos.mjs DIR` fetches the tasks of `nebius/SWE-rebench-leaderboard` (CC BY 4.0, revision `34d5a58864acf91613740a09ec5d205228dcfa39`, checked by SHA-256). It then fetches each drawn task's repository from GitHub at its base commit, one commit without history: 2.4 GB for the 50 tasks.
+  - `needed.py REPO PATCH` lists what was needed, with Python's own `ast` (run with `python3 -I`; Python 3.14.4 here).
+  - `ceiling.mjs DIR` counts its tokens and computes the ceilings; `--run ID` prints one run item by item.
+  - **"The final change"** is the agent's own patch (`model_patch`): the change that trajectory made. The reference patch of the task is not used.
+  - **The rules of needed**, as `needed.py` states them:
+    - **Edited**: the full text of the innermost function that a removed line or an insertion falls in, with the signatures of the functions and classes around it. Nested classes and functions count as definitions.
+    - **Edited, outside functions**: a change inside a class but outside its methods needs the class's signature and the lines removed. A change at the top of a module needs the lines removed.
+    - **Added code** is written, not read. It needs the signature of the existing class it lands in.
+    - **Referenced**: the signature and docstring of every definition of the starting code named by an edited function or by the code added (outside functions, only on the lines added). Names are resolved through the same module, the repository's imports, module aliases, `import *` and `self.`/`cls.` methods, up to three hops.
+    - **Callers**: the signature of every function that calls, by name, an edited function whose signature changed. A constructor's callers are found by its class's name; other special methods have none. Callers inside an edited function are already counted.
+    - **Other files**: in a file that is not Python, the lines removed.
+    - **Tests**: the agent's last test run, cut to its failures, or to its summary line when nothing failed. A run sent to the background is followed to the output the agent last read.
+  - **Token-turns of needed**: the code needed is counted as shown at the first step, where an ideal surface that knows the change would show it. It is therefore sent once for every later step. The test output counts at the step of that last run. This placement gives the lowest ceiling by token-turns that the definition allows, and is why that ceiling comes out below the one by tokens.
+  - **Hand checks**: three runs, each list read beside the agent's patch and the starting code, definition by definition. The question was the task's: is every edited definition in needed, and is anything there that should not be?
+    - The three: Claude Code's run 1 on `pypa__build-1027`; swelike-py's `c7f33ea6-6628-41c4-882f-62a3b64798db` on `tobymao__sqlglot-7187` (nested classes); Claude Code's run 1 on `pgmpy__pgmpy-3137` (a signature changed, so callers count, and a test run sent to the background).
+    - The extremes of the table were also read: `apache__iceberg-python-3295`, `oemof__tespy-921`, `youssofal__mtplx-21`, `stanfordnlp__dspy-9478_interface`, `pandas-dev__pandas-64796`.
+    - Faults found and fixed before this commit:
+      - A change that only added code needed nothing, so references from added code and the signature of the class it lands in were added to the rules.
+      - Nested classes counted whole: 22,674 tokens for one sqlglot method.
+      - A nested function counted as its outer one: 10,468 tokens of a FastAPI factory.
+      - An insertion after a blank line was missed.
+      - Every line of an added block was placed by its own indentation, so a new method's body fell inside the method before it.
+      - The test output's last line was not its summary.
+      - Test output sent to the background was not followed.
+      - Names re-exported through a package, a module alias or `import *` were not resolved.
+      - One added entry in a large literal at module level pulled in the references of the whole literal: 53 classes in dspy.
+      - A caller inside an edited function was counted twice, and so was a decorated class's signature.
+    - Left as limits of the rules, for the annex: calls through `super()` and class attributes are not followed, so needed is lower and the ceiling higher. Docstrings of large libraries dominate some runs: `date_range` of pandas is 2,477 tokens.
+  - **Result** (MEASURED, `node tools/studies/reading/ceiling.mjs DIR`; `o200k_base`; per run, median, quartiles and range):
+
+    | | Claude Code | swelike-py |
+    |---|---|---|
+    | Needed, tokens | 1,653 (489 to 2,481; 139 to 7,177) | 719 (343 to 1,812; 32 to 7,149) |
+    | of which edited | 721 | 454 |
+    | of which referenced | 519 | 108 |
+    | of which test output | 12 | 13 |
+    | Ceiling by tokens read once | 92.9% (84.7% to 96.0%; 52.4% to 99.0%) | 95.9% (91.2% to 97.6%; 65.4% to 99.8%) |
+    | Ceiling by token-turns | 89.1% (77.4% to 94.5%; 33.6% to 98.5%) | 93.2% (87.1% to 96.2%; 47.8% to 99.8%) |
+
+    No run needed more than it read, and every change was read as Python.
+  - **The rule of the expectation**: the median ceiling by token-turns is above 50% for both scaffolds. The expectation's rule therefore recommends that the tool surface be the main work of stage 1. The decision is the creator's.
+  - **Against the expectation**:
+    - Both ceilings are higher than the 80% and 85% expected.
+    - The ceiling by token-turns is lower than the one by tokens, not higher, because of where needed is placed.
+    - Claude Code's ceiling is 3 to 4 points below swelike-py's, not above. One visible reason: swelike-py's prompt forbids adding or changing tests (VERIFIED, its system prompt in the trajectories), while Claude Code's patches add them. The code they add names more of the repository: the median of referenced is 519 tokens against 108.
+    - Read the number with the expectation's warning in mind: it bounds what a surface knowing the change in advance would save on reading, for Python repositories. It is not a saving TRAMA will bring.
+- **Questions left for the creator**, none of which blocks step 7:
   1. The swelike-py run records no reasoning effort; that it ran at xhigh is read from its name. Enough, or should the pair be Claude Code at `effort-high` against swelike-py's default configuration (71 and 70 tasks; that pair was not counted together, and 61 tasks were resolved by all four configurations)?
   2. When public trajectories of Opus 5.5 appear, is the study rerun on them, or does it stand with Opus 4.8?
   3. DIRECTION.md still says the study of reading is to confirm the reviewer's reading. It stays until the result, unless the creator wants it changed now.
