@@ -11,7 +11,7 @@
 
 The direction of the project rests on a claim nobody here has measured: that in a repository most of what an agent spends goes on reading, and much of what it reads it did not need ([DIRECTION.md](../../DIRECTION.md); [ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md), "Context", where the supporting study is marked as not read at its source). If that is true, a surface that answers with signatures instead of files is where the gain is, and it deserves a large share of stage 1. If it is false, no surface can save what was never wasted, and the work belongs elsewhere.
 
-The claim can be tested today, on trajectories of agents that others have published, without a line of TRAMA. The study gives a ceiling: what an ideal surface would have saved on work that was actually done. It is the fifth of the things still open in [TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md), and it decides "how much of the work goes to the tool surface".
+The claim can be tested today, on trajectories of agents that others have published, without a line of TRAMA. The study gives a ceiling: what an ideal surface would have saved on work that was actually done. It was the fifth of the things still open in [TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md), and it decides "how much of the work goes to the tool surface". The creator has since decided it; his answer is under "What was done".
 
 ## Read first
 
@@ -114,9 +114,15 @@ The claim can be tested today, on trajectories of agents that others have publis
 - **The creator's answers**, after step 6. He asked for "whatever is most comfortable to scale".
   - The pair stays as measured: Claude Code at xhigh against swelike-py named xhigh. Changing the pair is a change of `CONFIGS` and a rerun.
   - The change measured against stays the agent's own patch. That works for any trajectory, with or without a reference patch.
-- **Questions left for the creator**:
-  1. When public trajectories of Opus 5.5 appear, is the study rerun on them, or does it stand with Opus 4.8? It is in [IDEAS](../review/IDEAS.md) as a candidate.
+- **Questions left for the creator, and his answers**:
+  1. When public trajectories of Opus 5.5 appear, is the study rerun on them, or does it stand with Opus 4.8?
+     - **It stands with Opus 4.8, and it is rerun when public trajectories of Opus 5.5 exist.**
+     - His reason: a result of 89% and 93% will not cross the threshold of 50% by a change of model, so the rerun cannot change the decision.
   2. The decision the rule recommends: how much of stage 1 goes to the tool surface.
+     - **The main work of stage 1, with two limits.** It is recorded in [TRAMA-00, "Decided by the creator"](../../spec/TRAMA-00-Principles-and-Scope.md) and in [ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md).
+     - **The figure is a ceiling, not a saving.** It says where to put the effort; it promises no number.
+     - **The surface cannot come first.** It answers questions about definitions and names, so it needs the tree (T-003) and the resolution of names (T-005). Then the smallest surface (search, show the card, read a definition) is measured before it grows.
+     - His reason for it: code viewed is the largest part of what is read (70% and 45% by scaffold), and command output about an eighth, so the surface aims at the large part.
 - **Step 4 is done.** The scripts are in Node, because the tokenizer pinned in T-001 is the JavaScript one and `hyparquet` reads the parquet files without native code. What they import is pinned in `tools/studies/reading/package.json` and its lock, apart from the tools of the checks. For step 6, the definitions in Python files can be found with Python's own `ast` module, run with `python3 -I`, while the counting stays in Node.
   - `fetch.mjs DIR` downloads the 37 parquet files of the subset at the pinned revision, about 500 MB, into a directory outside the repository; it refuses one inside. Each file is checked against the size and SHA-256 that the Hub lists for that revision. It then writes the pair's 770 runs to `DIR/pair.jsonl`. It reproduces the counts of step 2: 139 of 220, 311 of 550, and 67 tasks resolved by both (MEASURED).
   - `events.mjs DIR --run ID` prints the table of events of one trajectory (step, steps after it, tool, kind, file, lines, tokens, tokens read again). `--survey` runs the rules over every run and prints the checks below. `events.test.mjs` holds 27 cases for the rules on shell commands; all pass.

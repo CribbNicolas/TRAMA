@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 |
 | Depends on | T-001 |
-| Needs the creator | a yes to four provisional names for integer division (see "Needs the creator") |
+| Needs the creator | nothing more: he answered (see "Needs the creator") |
 | Size | small to medium: one session |
 
 ## Why
@@ -50,6 +50,10 @@ Checked on `main` at `27b19f3`.
 ## Needs the creator
 
 **Provisional names for integer division.** The decision says division "has named functions" and does not name them. Proposal: `div(a, b)` and `rem(a, b)` truncate towards zero; `floor_div(a, b)` and `mod(a, b)` round down; `divmod` stays and says in its entry which pair it returns. These are the names proposed in review; like every name in the prelude they stand until the census shows what models write. A yes is enough.
+
+**Answered by the creator:**
+- Yes to `div`, `rem`, `floor_div` and `mod` as proposed.
+- **`divmod` is not as this proposal says.** He decided it on `Nat` only, for now. The floor pair, `(floor_div(a, b), mod(a, b))`, is noted as the option if it is later opened to negative numbers. The decision and its data are in [round 10](../../research/claude/round-10.md), finding 3 and its decision. The entry says this, and not "which pair it returns".
 
 ## Choices made here, and why
 

@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 and 1 (parts A to D); parts E and F are notes placed where later stages will find them |
 | Depends on | nothing to start. Each part says what it does if the task it touches is already done, in progress or not started |
-| Needs the creator | a yes or a correction to the seven points under "Needs the creator"; a yes to all is enough |
+| Needs the creator | nothing more: he answered all seven points (see "Needs the creator") |
 | Size | medium, and wide: one session for parts A to D, a short one for E and F |
 
 ## Why
@@ -123,6 +123,17 @@ For this task, "parked" means one line in the document named, pointing at the ro
 5. **Part D**: yes to the four sentences, or his wording.
 6. **Rule (3) of `spec/cases` against the parsers** (round 8): keep the stated grammar and refuse `"+5"`, `".5"` and `"5."`, which every donor accepts, or accept them. Either keeps the round-trip law. Proposal: keep the grammar; a narrow rule is easier to state and to translate.
 7. **A third, small set for the update form** (part B, point 3): the five state exercises of round 4, read apart from the fixed and held-back sets. Proposal: yes, when T-010 is built, since ADR-0019 is a working assumption that only this can test; it adds about thirty cells per language.
+
+**Answered by the creator:**
+1. Yes to the three forms becoming errors, as one change. `\r` joins the list of escapes.
+2. Together with T-012, before T-002's lexer, so that the lexer is written once. T-012's file says so.
+3. Yes: added vectors in a separate file, each with its reason, reported apart from the source's.
+4. Yes to the rows and `open` lines of part C as listed.
+   - **His condition**: the pull request lists every row and every `open` line it wrote, each on its own, so that any one can be refused later without stopping the work.
+   - Point 6 of part C (`divmod`) was written into T-004 when his answers were recorded.
+5. Yes to the four sentences of part D as written. The same condition applies: the pull request lists each sentence it wrote, each on its own.
+6. Keep the stated grammar, and refuse `"+5"`, `".5"` and `"5."`.
+7. Yes to the third set, **in the TRAMA arm only**: five exercises, two samples, ten cells. Python and Rust are not run again; round 4's 30 programs are their side. The reasons and how it is read are in [T-010](T-010-the-trama-arm.md), "The creator's answers".
 
 ## Choices made here, and why
 
