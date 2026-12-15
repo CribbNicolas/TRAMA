@@ -1,0 +1,17 @@
+# Syntax chosen (zero/c)
+- Function: `fn name(a: int, b: str) -> R { ... }` (last expression is the result; `return e` exits early) or one-liner `fn f(x: int) -> int = x + 1`. Default params: `initial: int = 0`.
+- Return type: `-> T` after params; omitted means unit `()`. Types: `int float str bool bytes`, `[T]` list, `{K: V}` map, `set[T]`, `(A, B)` tuple, `T?` option.
+- Bindings: `let x = e` immutable, `var x = e` mutable; optional annotation `var m: {str: int} = {}`. Assignment `x = e`, `x += e`, `xs[i] = e`, `m[k] = e`, `r.f = e` (var or in-place only).
+- In-place parameter: `fn put(mut c: Lru, ...)`; caller marks it too: `put(mut c, k, v)`, `push(mut xs, x)`.
+- Record: `type Sale = {region: str, amount: int}`; literal `{region: "n", amount: 3}`; field `s.region`; copy-update `{s with amount: 4}`.
+- Sum type: `type Tok = Ident(str) | Num(int) | LParen`.
+- Match: `match e { Some((a, b)) if a > 0 => ..., None => ..., _ => ... }`; arms separated by newlines; patterns: variants, tuples, literals, `a | b`, guards `if`. Must be exhaustive. `if c { a } else { b }` is an expression.
+- Lambda: `x => x + 1`, `(a, b) => a + b`, block body `p => { let d = ...; d * d }`.
+- Pipeline: `x |> f(a)` means `f(x, a)`; no methods. Tuple fields `t.0`, `t.1`; destructuring `let (a, b) = t`.
+- Failing: `fail ErrValue` (an expression of type never; errors are ordinary sum-type values).
+- Propagation: automatic (calling a failing function propagates). Catch: `e catch err => fallback` or `e catch { Underflow => 0, other => fail Wrap(other) }`.
+- Optionals: `Some(x)`, `None`; `opt ?? default` (default may be `fail E`); `get(m, k) -> V?`, `m[k]` fails if missing.
+- Loops: `for x in xs {}`, `for (i, x) in enumerate(xs) {}`, `for i in 0..n {}` (exclusive), `0..=n` (inclusive), `while c {}`, `break`, `continue`.
+- Literals: list `[1, 2]`, map `{"a": 1}`, empty map `{}`, set `set([1, 2])`, tuple `(1, "a")`, slice `xs[i..j]`. `;` optional statement separator.
+- Laws: `law name(x: [int], n: int) = bool_expr` (or `= { ...block ending in bool }`); compiler generates inputs and tests.
+- Comments: `-- text`.

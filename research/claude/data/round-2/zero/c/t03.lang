@@ -1,0 +1,12 @@
+fn merge(intervals: [(int, int)]) -> [(int, int)] {
+  var out: [(int, int)] = []
+  for (s, e) in sort_by(intervals, p => p.0) {
+    match last(out) {
+      Some((ls, le)) if s <= le => out[len(out) - 1] = (ls, max(le, e))
+      _ => push(mut out, (s, e))
+    }
+  }
+  out
+}
+
+law merge_idempotent(xs: [(int, int)]) = merge(merge(xs)) == merge(xs)

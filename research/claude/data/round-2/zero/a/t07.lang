@@ -1,0 +1,24 @@
+type LedgerError = Exists(str) | NoAccount(str) | Insufficient(str, int, int) | NegativeAmount(int)
+type Ledger = { accounts: {str: int} }
+
+fn ledger() -> Ledger = Ledger { accounts: {:} }
+
+fn open(mut l: Ledger, name: str, initial: int = 0) {
+  if l.accounts.has(name) { fail Exists(name) }
+  l.accounts[name] = initial
+}
+
+fn balance(l: Ledger, name: str) -> int = l.accounts.get(name) ?? fail NoAccount(name)
+
+// all checks and arithmetic happen before any write, so a failure changes nothing
+fn transfer(mut l: Ledger, from: str, to: str, amount: int) {
+  if amount < 0 { fail NegativeAmount(amount) }
+  let a = l.balance(from)
+  let b = l.balance(to)
+  if amount > a { fail Insufficient(from, a, amount) }
+  if from == to { return }
+  let na = a - amount
+  let nb = b + amount
+  l.accounts[from] = na
+  l.accounts[to] = nb
+}

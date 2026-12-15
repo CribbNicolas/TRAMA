@@ -1,0 +1,34 @@
+type Ledger = {accounts: {str: int}}
+type LedgerError = Exists(str) | NoAccount(str) | Insufficient(str, int) | NegativeAmount(int)
+
+fn ledger_new() -> Ledger = {accounts: {}}
+
+fn open(mut l: Ledger, name: str, initial: int = 0) {
+  if has(l.accounts, name) { fail Exists(name) }
+  l.accounts[name] = initial
+}
+
+fn balance(l: Ledger, name: str) -> int =
+  get(l.accounts, name) ?? fail NoAccount(name)
+
+fn transfer(mut l: Ledger, from: str, to: str, amount: int) {
+  if amount < 0 { fail NegativeAmount(amount) }
+  let fb = balance(l, from)
+  let tb = balance(l, to)
+  if fb < amount { fail Insufficient(from, fb) }
+  if from == to { return }
+  -- compute everything that can fail before mutating
+  let nf = fb - amount
+  let nt = tb + amount
+  l.accounts[from] = nf
+  l.accounts[to] = nt
+}
+
+law transfer_conserves(a: int, b: int, x: int) = {
+  var l = ledger_new()
+  open(mut l, "a", abs(a) % 1000)
+  open(mut l, "b", abs(b) % 1000)
+  let before = balance(l, "a") + balance(l, "b")
+  transfer(mut l, "a", "b", x) catch _ => ()
+  balance(l, "a") + balance(l, "b") == before
+}

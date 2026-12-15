@@ -1,0 +1,13 @@
+fn merge(intervals: [(int, int)]) -> [(int, int)] {
+  var out: [(int, int)] = []
+  for (s, e) in intervals.sort_by(|(s, _)| s) {
+    match out.last() {
+      Some((ls, le)) if s <= le => out[out.len() - 1] = (ls, max(le, e))
+      _ => out.push((s, e))
+    }
+  }
+  out
+}
+
+law merge_example = merge([(5, 6), (1, 3), (2, 4), (6, 9)]) == [(1, 4), (5, 9)]
+law merge_idempotent(xs: [(int, int)]) = merge(merge(xs)) == merge(xs)

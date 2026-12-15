@@ -1,0 +1,31 @@
+type Tok = Ident(str) | Num(int) | LParen | RParen | Op(str)
+type LexErr = BadChar(str, int) | BadNum(str)
+
+fn tokenize(source: str) -> [Tok] {
+  let cs = source.chars()
+  var out = []
+  var i = 0
+  while i < cs.len() {
+    let c = cs[i]
+    let j = i
+    if c.is_space() {
+      i += 1
+    } else if c.is_letter() {
+      while i < cs.len() && cs[i].is_alnum() { i += 1 }
+      out.push(Ident(cs[j..i].join("")))
+    } else if c.is_digit() {
+      while i < cs.len() && cs[i].is_digit() { i += 1 }
+      let s = cs[j..i].join("")
+      out.push(Num(parse_int(s) ?? fail BadNum(s)))
+    } else {
+      out.push(match c {
+        "(" => LParen,
+        ")" => RParen,
+        "+" | "-" | "*" | "/" | "=" => Op(c),
+        _ => fail BadChar(c, i),
+      })
+      i += 1
+    }
+  }
+  out
+}

@@ -1,0 +1,7 @@
+type Sale = { region: str, amount: int }
+
+fn totals(sales: [Sale]) -> [(str, int)] {
+  var t: {str: int} = {:}
+  for s in sales { t[s.region] = (t.get(s.region) ?? 0) + s.amount }
+  t.pairs().sort_by_desc(|(_, v)| v)
+}

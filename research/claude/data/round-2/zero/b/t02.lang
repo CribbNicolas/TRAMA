@@ -1,0 +1,17 @@
+type ParseErr = NoEquals(int) | EmptyKey(int)
+
+fn parse_pairs(text: str) -> {str: str} {
+  var out = {:}
+  for (i, line) in text.lines().enumerate() {
+    if line.trim() == "" { continue }
+    match line.split_once("=") {
+      None => fail NoEquals(i + 1),
+      Some((k, v)) => {
+        let key = k.trim()
+        if key == "" { fail EmptyKey(i + 1) }
+        out[key] = v.trim()
+      },
+    }
+  }
+  out
+}

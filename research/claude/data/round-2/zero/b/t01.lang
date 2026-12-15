@@ -1,0 +1,5 @@
+fn top_words(text: str, n: int) -> [(str, int)] {
+  var counts = {:}
+  for w in text.words() { counts[w] = (counts.get(w) ?? 0) + 1 }
+  counts.pairs().sort_by_desc(p => p.1).take(n)   // stable: ties keep first appearance
+}

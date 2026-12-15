@@ -1,0 +1,19 @@
+type PairError = MissingEq(int) | EmptyKey(int)
+
+fn parse_pairs(text: str) -> {str: str} {
+  var out: {str: str} = {:}
+  for (i, line) in text.lines().enumerate() {
+    if line.trim() == "" { continue }
+    match line.split_once("=") {
+      None => fail MissingEq(i + 1)
+      Some((k, v)) => {
+        let key = k.trim()
+        if key == "" { fail EmptyKey(i + 1) }
+        out[key] = v.trim()
+      }
+    }
+  }
+  out
+}
+
+law parse_pairs_example = parse_pairs("a=1\n\n b = x=y \n") == {"a": "1", "b": "x=y"}

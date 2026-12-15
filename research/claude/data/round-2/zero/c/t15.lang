@@ -1,0 +1,6 @@
+fn nearest(points: [(float, float)], target: (float, float), k: int) -> [(float, float)] {
+  let (tx, ty) = target
+  points
+    |> sort_by(p => { let dx = p.0 - tx; let dy = p.1 - ty; dx * dx + dy * dy })
+    |> take(max(k, 0))
+}

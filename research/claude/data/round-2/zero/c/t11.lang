@@ -1,0 +1,20 @@
+fn primes(n: int) -> [int] {
+  if n < 2 { return [] }
+  var sieve = repeat(true, n + 1)
+  var out: [int] = []
+  for i in 2..=n {
+    if sieve[i] {
+      push(mut out, i)
+      if i <= n / i {
+        var j = i * i
+        while j <= n { sieve[j] = false; j += i }
+      }
+    }
+  }
+  out
+}
+
+law primes_sorted(n: int) = {
+  let ps = primes(n % 2000)
+  ps == sort(ps)
+}

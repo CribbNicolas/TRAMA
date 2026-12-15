@@ -1,0 +1,4 @@
+fn nearest(points: [(float, float)], target: (float, float), k: int) -> [(float, float)] {
+  let (tx, ty) = target
+  points.sort_by(p => sq(p.0 - tx) + sq(p.1 - ty)).take(k)
+}

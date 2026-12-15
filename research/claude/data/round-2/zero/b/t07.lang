@@ -1,0 +1,22 @@
+type Ledger = {bal: {str: int}}
+type LedgerErr = Exists(str) | NoAccount(str) | Insufficient(str) | BadAmount(int)
+
+fn ledger() -> Ledger = Ledger{bal: {:}}
+
+fn open(mut l: Ledger, name: str, initial: int = 0) {
+  if l.bal.has(name) { fail Exists(name) }
+  l.bal[name] = initial
+}
+
+fn balance(l: Ledger, name: str) -> int = l.bal.get(name) ?? fail NoAccount(name)
+
+fn transfer(mut l: Ledger, from: str, to: str, amount: int) {
+  let fb = l.balance(from)
+  let tb = l.balance(to)
+  if amount < 0 { fail BadAmount(amount) }
+  if from == to { return }
+  if fb < amount { fail Insufficient(from) }
+  let nt = tb + amount        // compute everything before mutating
+  l.bal[from] = fb - amount
+  l.bal[to] = nt
+}

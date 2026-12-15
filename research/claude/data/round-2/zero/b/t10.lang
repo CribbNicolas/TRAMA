@@ -1,0 +1,15 @@
+type DimErr = BadSize(str)
+
+fn matmul(a: [int], b: [int], n: int, m: int, p: int) -> [int] {
+  if n < 0 || m < 0 || p < 0 { fail BadSize("negative") }
+  if a.len() != n * m { fail BadSize("a") }
+  if b.len() != m * p { fail BadSize("b") }
+  var c = repeat(0, n * p)
+  for i in 0..n {
+    for k in 0..m {
+      let x = a[i * m + k]
+      for j in 0..p { c[i * p + j] += x * b[k * p + j] }
+    }
+  }
+  c
+}

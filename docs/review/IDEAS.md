@@ -285,3 +285,21 @@ Every idea that a review round produced, whether or not it was taken, so that no
 ## 15. Where the full texts are
 
 The reports of every reviewer, the brief each received, the lenses of each round, the triage ledger and the reviewers' working files are in [`_records`](_records/), unedited: a slice of a core with two front ends, a cost model, simulations of a repository, sixteen tasks written in three languages. The reviewers' copy of the repository leaves this whole folder out.
+
+## 16. From Claude's research
+
+Ideas from research Claude did at the creator's request, outside the review rounds. Full texts, scripts and data: [research/claude](../../research/claude/README.md). `CL1` is round 1 of that research.
+
+| Idea | From | Status |
+|---|---|---|
+| A streaming check: the harness parses tool input as it streams and stops generation at the first error the tolerant reader cannot absorb; the model continues from the valid prefix | CL1 | candidate |
+| Pillar 1 weighed by decode: output, reasoning and turns set the time; input size serves pillar 2; generous answers pay when they save a turn | CL1 | candidate |
+| Schelling-point spellings: what independent models, from several vendors, write for TRAMA's meaning with no syntax | CL1 | candidate; single-vendor pilot in CL2 |
+| Outside crates from rustdoc JSON: a generated declaration per item, a conservative effect per crate, a shim per declaration so rustc checks the signature | CL1 | candidate, for ADR-0021 |
+| A soft size limit per definition, so an edit and a streaming check stay short | CL1 | candidate |
+| Score the census on total tokens per solved task, repairs included: against Python, length alone cannot win (TRAMA 1.26× Python; about 14% of Rust is decidable by a translator) | CL1 | candidate, for docs/eval |
+| A single variant with a payload needs no leading `\|`: `type E = V(T)` cannot be an alias | CL2 | candidate |
+| The tolerant reader accepts brace records, `mut` for `inout`, `a..b` for `range`, lowercase type names | CL2 | candidate |
+| An optional type on a local binding | CL2 | candidate |
+| Record in the census how often the integer `/` diagnostic is repaired in one turn | CL2 | candidate |
+| `opt ?? default`, also `?? fail E` | CL2 | candidate |

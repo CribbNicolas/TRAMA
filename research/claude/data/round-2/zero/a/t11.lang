@@ -1,0 +1,16 @@
+fn primes(n: int) -> [int] {
+  if n < 2 { return [] }
+  var is = [true; n + 1]
+  var out: [int] = []
+  for i in 2..=n {
+    if is[i] {
+      out.push(i)
+      var j = i * i
+      while j <= n { is[j] = false; j += i }
+    }
+  }
+  out
+}
+
+law primes_30 = primes(30) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+law primes_1 = primes(1) == []

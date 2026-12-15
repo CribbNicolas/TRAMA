@@ -1,0 +1,10 @@
+fn top_words(text: str, n: int) -> [(str, int)] {
+  var counts: {str: int} = {}
+  for w in split_ws(text) {
+    counts[w] = get_or(counts, w, 0) + 1
+  }
+  -- maps keep insertion order and sort_by is stable: ties go to first appearance
+  counts |> entries |> sort_by(e => -e.1) |> take(n)
+}
+
+law top_words_bounded(text: str, n: int) = len(top_words(text, n)) <= max(n, 0)
