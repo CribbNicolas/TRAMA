@@ -1,8 +1,8 @@
 # Summary of run `scripted`
 
 - Set: fixed; languages: python, rust; samples: 2.
-- Called: scripted 1 (scripted); model claude-opus-5-5 at effort high; models reported: scripted.
-- Cells: 44 done, 0 thrown away; calls: 88 kept, 0 thrown away.
+- Called: scripted 1 (scripted); model claude-opus-5-5 at effort high; models reported: claude-opus-5-5.
+- Cells: 44 done, 0 thrown away; calls: 88 kept, 0 thrown away, of which 0 failed (0 with no usage known).
 - Output tokens: 13,636 of the ceiling of 150,000.
 
 ## Per language
@@ -23,10 +23,10 @@ The geometric mean over tasks of the per-task ratio, with its 95% interval (Stud
 
 | Measure | Tasks | Ratio | 95% interval | Reading |
 |---|---:|---:|---|---|
-| Attempts to pass the examples | 11 | 1.00 | 1.00 to 1.00 | no difference above a quarter |
-| What a correction adds (input tokens) | 11 | 1.13 | 0.98 to 1.30 | no difference above a quarter |
+| Attempts to pass the examples | 11 | 1.00 | 1.00 to 1.00 | no difference above a quarter: the interval lies within a quarter of 1 |
+| What a correction adds (input tokens) | 11 | 1.13 | 0.98 to 1.30 | neither: the interval reaches past a quarter, and does not lie on one side of 1 |
 | Tokens generated per cell | 11 | 1.16 | 0.92 to 1.45 | this size does not resolve a quarter; the spread asks for about 12 tasks |
-| Cost per cell, Claude Code's estimate (USD) | 11 | 1.13 | 0.99 to 1.28 | no difference above a quarter |
+| Cost per cell, Claude Code's estimate (USD) | 11 | 1.13 | 0.99 to 1.28 | neither: the interval reaches past a quarter, and does not lie on one side of 1 |
 | Solved, share of cells | – | – | – | Python 1.00, Rust 1.00 |
 
 ## The run's own noise: sample 1 over sample 2
@@ -58,7 +58,7 @@ Reported as a description; it decides nothing (T-009, "The controls").
 
 ## Floor and pilot
 
-- calibration.json: usage per call; floor 122 then 122; context check clean.
-- calibration-end.json: usage per call; floor 122 then 122; context check clean.
+- calibration.json: scripted 1; usage per call, cost per call; floor 127 then 127; context check clean.
+- calibration-end.json: scripted 1; usage per call, cost per call; floor 127 then 127; context check clean.
 - The floor is flat: yes.
 - Pilot: projected 29,892 output tokens for 44 cells; the run took 13,636 for 44.

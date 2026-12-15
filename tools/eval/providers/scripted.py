@@ -2,6 +2,9 @@
 
 The script is JSON:
   {"version": "...", "version_after": {"calls": N, "version": "..."},   (optional: a change of version)
+   "running_total": true,                    (optional: usage and cost reported as Claude Code reports
+                                              cost, as the conversation's running total)
+   "model_after": {"calls": N, "model": "..."},                         (optional: a change of model)
    "cells": {"<task>/<language>/<sample>": ["answer 1", "answer 2", ...],
              "calibration/<name>": [...]}}
 
@@ -12,12 +15,16 @@ it read from cache but the new part; the output is a quarter of the answer's cha
 import json
 import os
 
+from providers import per_call
+
 FLOOR = 100
 _calls = 0
 
 
 class ProviderError(Exception):
-    pass
+    def __init__(self, message, usage=None, raw=None):
+        super().__init__(message)
+        self.usage, self.raw = usage, raw
 
 
 def _script():
@@ -32,7 +39,7 @@ def version() -> str:
     return script["version"]
 
 
-def call(model, effort, system, prompt, state, usage_mode="per call"):
+def call(model, effort, system, prompt, state, usage_mode="per call", cost_mode="running total"):
     global _calls
     script = _script()
     state = {"turn": 0, "seen": len(system) // 4 + FLOOR} | dict(state)
@@ -45,9 +52,16 @@ def call(model, effort, system, prompt, state, usage_mode="per call"):
     new = len(prompt) // 4
     usage = {"input": new, "cache_write": 0, "cache_read": state["seen"], "output": len(text) // 4,
              "cost_usd": round((new + state["seen"]) * 1e-6 + len(text) // 4 * 1e-5, 6)}
+    reported = dict(usage)
+    if script.get("running_total") and state.get("total"):
+        reported = {k: round(usage[k] + state["total"][k], 6) for k in usage}
     state.update(turn=state["turn"] + 1, seen=state["seen"] + new + len(text) // 4)
-    raw = {"result": text, "usage": usage, "scripted": True}
-    return {"text": text, "usage": usage, "model": "scripted", "seconds": 0.0, "raw": raw}, state
+    usage = per_call(reported, state, usage_mode, cost_mode)
+    state["total"] = reported
+    raw = {"result": text, "usage": reported, "scripted": True}
+    change = script.get("model_after")
+    name = change["model"] if change and _calls > change["calls"] else model
+    return {"text": text, "usage": usage, "model": name, "seconds": 0.0, "raw": raw}, state
 
 
 def make(root, which: str, languages: list, samples: int) -> dict:
@@ -61,8 +75,8 @@ def make(root, which: str, languages: list, samples: int) -> dict:
 
     fence = {"python": "python", "rust": "rust"}
     ext = {"python": "py", "rust": "rs"}
-    cells = {"calibration/a": ["ok ok ok ok ok ok ok ok ok ok"] * 2, "calibration/b": ["ok ok ok ok ok ok ok ok ok ok"],
-             "calibration/context": ["nothing"]}
+    numbers = " ".join(str(n) for n in range(1, 401))
+    cells = {"calibration/a": [numbers, "ok"], "calibration/b": [numbers], "calibration/context": ["nothing"]}
     for path in sorted((Path(root) / "docs" / "eval" / "tasks" / which).glob("*.json")):
         task = json.loads(path.read_text(encoding="utf-8"))
         for language in languages:

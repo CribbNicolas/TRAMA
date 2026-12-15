@@ -36,7 +36,9 @@ What that holds for, so that no figure is read for more than it says:
 - **The runner is built** (steps 1 to 3, 5 and 6). It calls no model in its tests.
   - `tools/eval/run.py` has the commands `calibrate` and `cells`. It uses `tools/eval/cell.py` for one cell, `tools/eval/box.py` for the box, `tools/eval/providers/` for `claude_code` and `scripted`, and `tools/eval/summarise.py`.
   - The prompts are in `docs/eval/prompts/`, and the box, model, loop and size of a run are in `protocol.json`.
-  - `tools/eval/test_runner.py` checks, in the CI job `runner`, every item of "Done when" that needs no model.
+  - Inside the box, a program called the reporter runs the candidate and prints what came back. The box holds no expected value: the verdict is given outside it, by `drive.py`, which works the same way since. A candidate that prints a verdict, writes to the box's output or rewrites the reporter can only change the values reported, and never sees the ones they are compared with.
+  - A wrong example is shown with the value it got, as each language's tests show it (`repr` in Python, `{:?}` in Rust). A Rust candidate's own `fn main` is renamed, since the reporter brings one.
+  - `tools/eval/test_runner.py` checks, in the CI job `runner`, every item of "Done when" that needs no model. It also checks the provider `claude_code` against a stand-in for `claude`.
   - What is left is the creator's machine: the calibration (step 4), the expectation and the run (steps 7 to 9).
 - After T-008: twenty tasks in two sets (eleven fixed, nine held back; [SELECTION.md](../eval/tasks/SELECTION.md) says why not twelve and twelve), a driver that judges a candidate file case by case without printing expected values, reference solutions in both languages, and a protocol file with the toolchains.
 - No code that calls a model. No recorded run. No prompt texts for a plain conversation.
@@ -47,7 +49,8 @@ What that holds for, so that no figure is read for more than it says:
   - **`--safe-mode`** starts with every customisation of the machine left out: CLAUDE.md, skills, installed plugins, hooks, MCP servers, custom commands and agents. The login, the model and the built-in parts work as usual. `claude_code` uses it, so that nothing of the user's own setup reaches the model.
   - **The pages do not say** whether CLAUDE.md, memory, hooks and plugins still load under `-p` with `--system-prompt` and without that flag.
   - `--tools ""` removes the built-in tools, but not tools from servers; `--strict-mcp-config` leaves those out.
-  - `total_cost_usd` under `--resume` is the conversation's running total. The pages say nothing of `usage`, so the calibration still settles it.
+  - `total_cost_usd` under `--resume` is the conversation's running total. The pages say nothing of `usage`. The calibration settles both by trial: a long answer, then a one-word answer that continues it. A figure of the second call alone is well below the first's, and a running total cannot be.
+  - `--max-turns` is no longer listed in `claude --help`. The runner still passes it, as the pilot did; if the installed version refused it, the calibration's first call would fail.
   - `--resume` finds a session by its id from any directory.
 - About Claude Code, VERIFIED at `code.claude.com/docs/en/headless` and `code.claude.com/docs/en/cli-reference` when this file was written (version 2.1.347 was the one at hand):
   - `claude -p` runs one prompt without a terminal; `--output-format json` returns one object with the answer in `result`, the session's id, usage, and `total_cost_usd` with a breakdown per model. The cost is an estimate made by the client. **When a conversation is continued, the cost reported is the total of the whole conversation**, earlier calls included.

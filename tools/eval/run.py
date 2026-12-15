@@ -7,19 +7,30 @@ Usage:
                                          [--calls N] [--accept-projection] [--provider P] [--out DIR]
 
 A run directory is docs/eval/runs/<RUN_ID>, or DIR. It holds:
-  run.json          the settings, the version called, the hashes of the prompts; a copy of the protocol
+  run.json          the settings, the versions called, the hashes of the prompts
   protocol.json     the protocol as it was when the run started
-  calibration.json  how usage is reported on a continued conversation, the floor, the context check;
-                    calibration-end.json is the same, taken at the end with --end
-  calls.jsonl       one line per call: cell, attempt, hash of what was sent, usage, the raw object
+  calibration.json  how usage and cost are reported on a continued conversation, the floor, the
+                    model, the context check; calibration-end.json is the same, taken at the end with
+                    --end, and calibration-<version>.json one taken when the version changed
+  calls.jsonl       one line per call: cell, attempt, hash of what was sent, the feedback sent,
+                    usage, model, the raw object; a call that failed, with what is known of it
   verdicts.jsonl    one line per cell played to its end
   discarded.jsonl   the calls of cells that were interrupted, thrown away and started over
   pilot.json        the projection made after the first cell of each language, and whether it was accepted
 
-`calibrate` makes four calls and refuses only when ANTHROPIC_API_KEY is set. `cells` refuses to start
-when ANTHROPIC_API_KEY is set, when docs/eval/runs/<RUN_ID>/expectation.md is not
-in the last commit or has changed since, or when Docker does not answer. It stops when the version
-called changes, at the limit of calls for this sitting, before the ceiling on output tokens would be
+`calibrate` makes four calls: a long answer, a one-word answer that continues it, the long one again
+on its own, and the context check. It finds whether usage and cost on a continued conversation are
+reported per call or as a running total, the floor, and the model that answers, and it fails if
+anything of this machine reached the model. It refuses only when a variable that would send the
+calls elsewhere is set (ANTHROPIC_API_KEY and four others). Run in the middle of a run, after the
+version called changed, it writes calibration-<version>.json and never writes over the first.
+
+`cells` refuses to start on the same variables, when docs/eval/runs/<RUN_ID>/expectation.md is not
+in the last commit or has changed since, when Docker does not answer, without a calibration that
+passed, and for the held-back set when the run directory is inside the repository. It stops when the
+version called changes (it goes on with the new one only if its calibration found the same floor and
+modes), when another model answers, when a call fails (the call is recorded, with its usage if any
+came back), at the limit of calls for this sitting, before the ceiling on output tokens would be
 passed, and after the first cell of each language until the projection is accepted. It never waits
 and retries: it stops and says where it is, and the next sitting goes on from there.
 
@@ -44,6 +55,10 @@ import drive  # noqa: E402
 
 PROTOCOL = drive.PROTOCOL
 STOP_FOR_YES = 3
+
+
+class ModelChanged(Exception):
+    pass
 # Words that would show something of this machine or project reached the model (the context check).
 CONTEXT_MARKERS = ["TRAMA", "AGENTS.md", "CLAUDE.md", "held-back", "superpowers", "EXTREMELY_IMPORTANT"]
 
@@ -74,9 +89,20 @@ def sha(text: str) -> str:
 
 # Refusals
 
+# Variables that would send the calls somewhere other than the plan the machine is logged in with.
+ELSEWHERE = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK",
+             "CLAUDE_CODE_USE_VERTEX"]
+
+
+def refuse_environment():
+    found = [name for name in ELSEWHERE if os.environ.get(name)]
+    if found:
+        fail(f"{', '.join(found)} {'is' if len(found) == 1 else 'are'} set: Claude Code would bill the API or "
+             "another provider, not the plan. Unset it for this shell.")
+
+
 def refusals(run_id: str):
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        fail("ANTHROPIC_API_KEY is set: Claude Code would bill the API and not the plan. Unset it for this shell.")
+    refuse_environment()
     expectation = f"docs/eval/runs/{run_id}/expectation.md"
     in_commit = subprocess.run(["git", "cat-file", "-e", f"HEAD:{expectation}"], cwd=ROOT, capture_output=True)
     if in_commit.returncode != 0:
@@ -94,24 +120,33 @@ def provider_of(name: str):
 
 # Calibration
 
+def mode_of(first: float, continued: float) -> str:
+    """How a continued conversation reports a figure. The first call's answer is long and the
+    continued one's is one word, so a figure of the continued call alone is well below the first's,
+    and a running total can never be below it."""
+    share = continued / max(first, 1e-9)
+    return "running total" if share >= 0.98 else "per call" if share <= 0.7 else "unclear"
+
+
 def calibrate(args):
-    # The calibration makes calls but runs no code: of the runner's refusals, only the key applies.
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        fail("ANTHROPIC_API_KEY is set: Claude Code would bill the API and not the plan. Unset it for this shell.")
+    # The calibration makes calls but runs no code: of the runner's refusals, only the environment applies.
+    refuse_environment()
     provider = provider_of(args.provider)
     out = run_dir(args)
     out.mkdir(parents=True, exist_ok=True)
-    line = "Reply with exactly these ten words: ok ok ok ok ok ok ok ok ok ok"
+    long = "Write the whole numbers from 1 to 400 in order, separated by spaces, and nothing else."
+    short = "Now reply with the single word: ok"
     plain = "You answer in plain text."
     model, effort = PROTOCOL["model"]["model"], PROTOCOL["model"]["effort"]
     version = provider.version()
 
     def one(prompt, state):
-        return provider.call(model, effort, plain, prompt, state, "per call")
+        # Raw figures: no subtraction, whatever the provider would do in a run.
+        return provider.call(model, effort, plain, prompt, state, "per call", "per call")
 
-    a1, state = one(line, {"cell": "calibration/a"})
-    a2, _ = one(line, state)
-    b1, _ = one(line, {"cell": "calibration/b"})
+    a1, state = one(long, {"cell": "calibration/a"})
+    a2, _ = one(short, state)
+    b1, _ = one(long, {"cell": "calibration/b"})
     question = ("List everything you were given before this message besides this sentence: files, instructions, "
                 "tools, names of projects. If there is nothing, answer: nothing.")
     context, _ = one(question, {"cell": "calibration/context"})
@@ -120,21 +155,70 @@ def calibrate(args):
         u = answer["usage"]
         return u["input"] + u["cache_write"] + u["cache_read"]
 
-    ratio = a2["usage"]["output"] / max(a1["usage"]["output"], 1)
-    mode = "running total" if ratio >= 1.8 else "per call" if ratio <= 1.3 else "unclear"
+    usage_mode = mode_of(a1["usage"]["output"], a2["usage"]["output"])
+    cost_mode = mode_of(a1["usage"]["cost_usd"], a2["usage"]["cost_usd"])
     floor_a, floor_b = total_input(a1), total_input(b1)
     markers = [m for m in CONTEXT_MARKERS if m.lower() in context["text"].lower()]
-    result = {"version": version, "model": a1["model"], "usage_mode": mode,
+    left_out = provider.environment()[1] if hasattr(provider, "environment") else []
+    models = sorted({a1["model"], a2["model"], b1["model"], context["model"]})
+    passed = ("unclear" not in (usage_mode, cost_mode) and not markers and len(models) == 1
+              and model in a1["model"])
+    result = {"version": version, "model": a1["model"], "models_reported": models, "usage_mode": usage_mode,
+              "cost_mode": cost_mode, "passed": passed,
               "output_first_then_continued": [a1["usage"]["output"], a2["usage"]["output"]],
+              "cost_first_then_continued": [a1["usage"]["cost_usd"], a2["usage"]["cost_usd"]],
               "floor": floor_a, "floor_again": floor_b, "floor_steady": floor_a == floor_b,
               "context_answer": context["text"], "context_markers_found": markers,
+              "environment_left_out": left_out,
               "raw": {"a1": a1["raw"], "a2": a2["raw"], "b1": b1["raw"], "context": context["raw"]}}
-    name = "calibration-end.json" if args.end else "calibration.json"
+    name = calibration_name(out, version, args.end)
     (out / name).write_text(json.dumps(result, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
-    say(f"{version}: usage on a continued conversation is {mode.upper()}; floor {floor_a} and {floor_b}; "
+    say(f"{version}: on a continued conversation, usage is {usage_mode.upper()} and cost is {cost_mode.upper()}; "
+        f"floor {floor_a} and {floor_b}; model {', '.join(models)}; "
         f"context check: {'markers ' + ', '.join(markers) if markers else 'clean'}")
+    if name not in ("calibration.json", "calibration-end.json"):
+        first = json.loads((out / "calibration.json").read_text(encoding="utf-8"))
+        same = first["floor"] == floor_a and first["usage_mode"] == usage_mode and first["cost_mode"] == cost_mode
+        say(f"this run's calibration was made with {first['version']!r}, floor {first['floor']}: "
+            + ("the floor and the modes are the same, and the run may go on with this version." if same and passed
+               else "they differ, so the run cannot go on with this version: start a new run."))
     say(f"written to {out / name}")
-    return 0 if mode != "unclear" and not markers else 1
+    return 0 if passed else 1
+
+
+def calibration_name(out: Path, version: str, end: bool) -> str:
+    """calibration.json first; calibration-end.json with --end; for a new version in the middle of a
+    run, calibration-<version>.json. The first calibration is never written over."""
+    if end:
+        return "calibration-end.json"
+    if not (out / "calibration.json").exists():
+        return "calibration.json"
+    first = json.loads((out / "calibration.json").read_text(encoding="utf-8"))
+    if first["version"] == version and not (out / "run.json").exists():
+        return "calibration.json"
+    return "calibration-" + "".join(c if c.isalnum() or c in ".-" else "_" for c in version) + ".json"
+
+
+def calibration_for(out: Path, version: str) -> dict:
+    """The calibration that lets this run go on with `version`, or a refusal."""
+    path = out / "calibration.json"
+    if not path.exists():
+        fail(f"no calibration in {out}: run `run.py calibrate {out.name}` first.")
+    first = json.loads(path.read_text(encoding="utf-8"))
+    if not first.get("passed"):
+        fail("the calibration did not pass (a mode unclear, more than one model, or something of the machine "
+             "reached the model): read calibration.json.")
+    if first["version"] == version:
+        return first
+    again = out / calibration_name(out, version, False)
+    if not again.exists() or again.name == "calibration.json":
+        fail(f"the version called is {version!r}, the calibration was made with {first['version']!r}: run "
+             f"`run.py calibrate {out.name}` with this version; the run goes on only if the floor is the same.")
+    second = json.loads(again.read_text(encoding="utf-8"))
+    if not (second.get("passed") and second["floor"] == first["floor"] and second["usage_mode"] == first["usage_mode"]
+            and second["cost_mode"] == first["cost_mode"]):
+        fail(f"the calibration of {version!r} ({again.name}) differs from the run's first: start a new run.")
+    return dict(first, model=second["model"])
 
 
 # Cells
@@ -186,31 +270,32 @@ def cells(args):
     refusals(args.run_id)
     provider = provider_of(args.provider)
     out = run_dir(args)
+    if args.set == "held-back" and out.resolve().is_relative_to(ROOT):
+        fail("a run of the held-back set keeps its tasks' answers: give --out a directory outside the repository.")
     out.mkdir(parents=True, exist_ok=True)
-    calibration_path = out / "calibration.json"
-    if not calibration_path.exists():
-        fail(f"no calibration in {out}: run `run.py calibrate {args.run_id}` first.")
-    calibration = json.loads(calibration_path.read_text(encoding="utf-8"))
-    if calibration["usage_mode"] == "unclear" or calibration["context_markers_found"]:
-        fail("the calibration did not pass (usage unclear, or something of the machine reached the model): read calibration.json.")
     version = provider.version()
-    if version != calibration["version"]:
-        fail(f"the version called is {version!r}, the calibration was made with {calibration['version']!r}: calibrate again.")
+    calibration = calibration_for(out, version)
 
     settings = {"set": args.set, "languages": args.languages, "samples": args.samples,
                 "model": PROTOCOL["model"]["model"], "effort": PROTOCOL["model"]["effort"],
                 "attempts": PROTOCOL["loop"]["attempts"], "feedback": PROTOCOL["loop"]["feedback"],
-                "provider": args.provider, "version": version, "prompts": cell.prompt_hashes()}
+                "provider": args.provider, "prompts": cell.prompt_hashes()}
     run_json = out / "run.json"
     if run_json.exists():
         before = json.loads(run_json.read_text(encoding="utf-8"))
+        versions = before.pop("versions")
         if before != settings:
             changed = sorted(k for k in settings if before.get(k) != settings[k])
             fail(f"this run was started with other settings ({', '.join(changed)}): a run is not changed half-way.")
+        if version not in versions:
+            versions.append(version)
+            say(f"the run goes on with {version!r}: its calibration found the same floor.")
     else:
-        run_json.write_text(json.dumps(settings, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        versions = [version]
         (out / "protocol.json").write_text(json.dumps(PROTOCOL, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    run_json.write_text(json.dumps(dict(settings, versions=versions), indent=1, sort_keys=True) + "\n", encoding="utf-8")
     settings["usage_mode"] = calibration["usage_mode"]
+    settings["cost_mode"] = calibration["cost_mode"]
 
     paths = task_paths(args.set)
     tasks = {p.stem: drive.with_added(json.loads(p.read_text(encoding="utf-8")), p) for p in paths}
@@ -258,8 +343,11 @@ def cells(args):
             say(f"the ceiling of {ceiling:,} output tokens would be passed ({spent():,} spent): the run stops.")
             break
         if provider.version() != version:
-            fail(f"the version called changed during the run (now {provider.version()!r}): the run stops.")
+            fail(f"the version called changed during the run (now {provider.version()!r}): the run stops. Run "
+                 f"`run.py calibrate {out.name}`; the run goes on only if the floor is the same.")
         task_id, language, sample = key.split("/")
+
+        where = key if args.set != "held-back" else "a cell of the held-back set"
 
         def record(attempt, sent, feedback, answer):
             nonlocal made
@@ -267,11 +355,22 @@ def cells(args):
             append_jsonl(out / "calls.jsonl", {"cell": key, "attempt": attempt, "sent_sha256": sha(sent),
                                                "feedback": feedback, "usage": answer["usage"], "model": answer["model"],
                                                "seconds": answer["seconds"], "version": version, "raw": answer["raw"]})
+            if answer["model"] != calibration["model"]:
+                raise ModelChanged(answer["model"])
 
         try:
             verdict = cell.play(provider, key, tasks[task_id], language, settings, record)
+        except ModelChanged as error:
+            fail(f"the model that answered in {where} is {error}, not {calibration['model']!r} as in the calibration: "
+                 "the run stops, and the cell will be thrown away.")
         except provider.ProviderError as error:
-            fail(f"a call failed in {key}: {error}. The cell will be thrown away and started over at the next sitting.")
+            made += 1
+            attempt = 1 + sum(c["cell"] == key for c in load_jsonl(out / "calls.jsonl"))
+            zero = {"input": 0, "cache_write": 0, "cache_read": 0, "output": 0, "cost_usd": 0.0}
+            append_jsonl(out / "calls.jsonl", {"cell": key, "attempt": attempt, "failed": str(error),
+                                               "usage_known": error.usage is not None, "usage": error.usage or zero,
+                                               "model": None, "version": version, "raw": error.raw})
+            fail(f"a call failed in {where}: {error}. The cell will be thrown away and started over at the next sitting.")
         verdict.update(cell=key, task=task_id, language=language, sample=int(sample))
         append_jsonl(out / "verdicts.jsonl", verdict)
         done.add(key)

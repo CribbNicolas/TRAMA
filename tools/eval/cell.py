@@ -114,14 +114,11 @@ def feedback(result: dict, language: str) -> str:
         return "The file does not build:\n" + result["build_output"].strip()
     lines, seen = ["Running the examples gave:"], {}
     for n, case in enumerate(result["cases"], 1):
-        verdict, err = case["verdict"], case["stderr"].strip()
-        got = ""
-        if err.startswith("got: "):
-            got, err = err.split("\n", 1)[0][5:], ""
+        verdict, err, got = case["verdict"], case["stderr"].strip(), case.get("got")
         if verdict == "ok":
             lines.append(f"example {n}: ok")
         elif verdict == "wrong":
-            lines.append(f"example {n}: wrong, got {got}" if got else f"example {n}: wrong")
+            lines.append(f"example {n}: wrong, got {got}" if got is not None else f"example {n}: wrong")
         elif verdict == "failed":
             lines.append(f"example {n}: failed: the declared failure came where a result was expected")
         else:
@@ -146,7 +143,8 @@ def play(provider, key: str, task: dict, language: str, settings: dict, record_c
     examples = drive.cases_of(task)[:len(task["examples"])]
     state, code, attempts, no_code, passed, sent_feedback = {"cell": key}, None, 0, 0, False, None
     for attempt in range(1, settings["attempts"] + 1):
-        answer, state = provider.call(settings["model"], settings["effort"], system, prompt, state, settings["usage_mode"])
+        answer, state = provider.call(settings["model"], settings["effort"], system, prompt, state,
+                                      settings["usage_mode"], settings["cost_mode"])
         attempts = attempt
         record_call(attempt, system + "\n\n" + prompt, sent_feedback, answer)
         code = extract_code(answer["text"])

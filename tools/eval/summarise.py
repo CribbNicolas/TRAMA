@@ -30,13 +30,16 @@ QUARTER = math.log(1.25)
 T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
         11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093,
         20: 2.086, 21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060, 26: 2.056, 27: 2.052, 28: 2.048,
-        29: 2.045, 30: 2.042}
+        29: 2.045, 30: 2.042, 31: 2.040, 32: 2.037, 33: 2.035, 34: 2.032, 35: 2.030, 36: 2.028, 37: 2.026,
+        38: 2.024, 39: 2.023, 40: 2.021, 45: 2.014, 50: 2.009, 60: 2.000, 80: 1.990, 100: 1.984, 120: 1.980,
+        1000: 1.962}
 MEASURES = [("attempts", "Attempts to pass the examples"), ("correction", "What a correction adds (input tokens)"),
             ("generated", "Tokens generated per cell"), ("cost", "Cost per cell, Claude Code's estimate (USD)")]
 
 
 def t975(df: int) -> float:
-    return T975.get(df, 2.021 if df <= 40 else 2.000 if df <= 60 else 1.980 if df <= 120 else 1.960)
+    """Student's t at 97.5%. Between two rows of the table, the row below is taken: the larger t."""
+    return T975[max(k for k in T975 if k <= df)] if df < 1000 else 1.960
 
 
 def load(path: Path) -> list:
@@ -86,8 +89,10 @@ def ratio(per_task: dict) -> dict:
         reading = "a difference above a quarter, with the interval on one side of 1"
     elif not resolves:
         reading = f"this size does not resolve a quarter; the spread asks for about {needed} tasks"
+    elif low >= 0.8 and high <= 1.25:
+        reading = "no difference above a quarter: the interval lies within a quarter of 1"
     else:
-        reading = "no difference above a quarter"
+        reading = "neither: the interval reaches past a quarter, and does not lie on one side of 1"
     return {"n": n, "ratio": math.exp(mean), "low": low, "high": high, "sd": sd, "resolves": resolves,
             "needed": needed, "reading": reading}
 
@@ -126,10 +131,11 @@ def summary(run: Path) -> str:
     ceiling = protocol["run"]["ceiling_output_tokens"]
     lines = [f"# Summary of run `{run.name}`", "",
              f"- Set: {settings['set']}; languages: {', '.join(settings['languages'])}; samples: {settings['samples']}.",
-             f"- Called: {settings['version']} ({settings['provider']}); model {settings['model']} at effort {settings['effort']};"
-             f" models reported: {', '.join(sorted({c['model'] for c in calls})) or '–'}.",
+             f"- Called: {', '.join(settings['versions'])} ({settings['provider']}); model {settings['model']} at effort "
+             f"{settings['effort']}; models reported: {', '.join(sorted({c['model'] for c in calls})) or '–'}.",
              f"- Cells: {len(verdicts)} done, {len({c['cell'] for c in discarded})} thrown away; "
-             f"calls: {len(calls)} kept, {len(discarded)} thrown away.",
+             f"calls: {len(calls)} kept, {len(discarded)} thrown away, of which {sum('failed' in c for c in discarded)} "
+             f"failed ({sum('failed' in c and not c['usage_known'] for c in discarded)} with no usage known).",
              f"- Output tokens: {spent:,} of the ceiling of {ceiling:,}.", ""]
 
     lines += ["## Per language", "", "| Measure | " + " | ".join(languages) + " |", "|---|" + "---:|" * len(languages)]
@@ -191,11 +197,13 @@ def summary(run: Path) -> str:
         lines.append("")
 
     lines += ["## Floor and pilot", ""]
-    for name in ("calibration.json", "calibration-end.json"):
+    names = ["calibration.json"] + sorted(p.name for p in run.glob("calibration-*.json") if p.name != "calibration-end.json")
+    for name in names + ["calibration-end.json"]:
         path = run / name
         if path.exists():
             cal = json.loads(path.read_text(encoding="utf-8"))
-            lines.append(f"- {name}: usage {cal['usage_mode']}; floor {cal['floor']} then {cal['floor_again']}; "
+            lines.append(f"- {name}: {cal['version']}; usage {cal['usage_mode']}, cost {cal['cost_mode']}; "
+                         f"floor {cal['floor']} then {cal['floor_again']}; "
                          f"context check {'markers ' + ', '.join(cal['context_markers_found']) if cal['context_markers_found'] else 'clean'}.")
         else:
             lines.append(f"- {name}: not taken.")

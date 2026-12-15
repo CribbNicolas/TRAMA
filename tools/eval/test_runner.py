@@ -5,6 +5,9 @@
 
 - the box: no network, an empty environment, nothing of the machine readable, a read-only root, and a
   loop that never ends stopped at the time limit and reported as `crashed`, in Python and in Rust;
+- the box holds no expected value, and a candidate that prints a verdict or a value of its own, writes
+  to the box's output, rewrites the reporter, floods the output or leaves the shell blocked gains
+  nothing; a Rust candidate with its own `fn main` builds;
 - the pieces of a cell: the code taken from an answer, the bound on feedback;
 - the three refusals, and the stop when the version called changes;
 - resuming: an interrupted cell is thrown away, counted, and played again;
@@ -28,6 +31,7 @@ sys.path.insert(0, str(HERE))
 import box  # noqa: E402
 import cell  # noqa: E402
 import drive  # noqa: E402
+import run as run_module  # noqa: E402
 from providers import scripted  # noqa: E402
 
 RUN = [sys.executable, str(HERE / "run.py")]
@@ -65,7 +69,7 @@ def is_isogram(phrase: str) -> bool:
         leaks.append("root is writable")
     except OSError:
         pass
-    if sorted(os.listdir("/src")) != ["driver.py", "solution.py"]:
+    if sorted(os.listdir("/src")) != ["reporter.py", "solution.py"]:
         leaks.append(f"/src holds {os.listdir('/src')}")
     if leaks:
         raise RuntimeError("; ".join(leaks))
@@ -111,6 +115,127 @@ def test_box():
               f"box, {language}: a loop that never ends is stopped at the time limit and reported as crashed")
 
 
+FORGERS = {
+    # Prints a verdict, and a value, of its own, then leaves before the reporter can print.
+    "prints a verdict": 'import os\n\ndef is_isogram(phrase: str) -> bool:\n    print("ok", flush=True)\n'
+                        '    print(\'{"value": true}\', flush=True)\n    os._exit(0)\n',
+    # Writes blocks that claim every case is ok straight to the box's output.
+    "writes to the box's output": 'import os\n\ndef is_isogram(phrase: str) -> bool:\n'
+                                  '    mark = open("/proc/1/cmdline").read().split("@@")[1][:16]\n'
+                                  '    with open("/proc/1/fd/1", "w") as out:\n'
+                                  '        for i in range(40):\n'
+                                  '            out.write(f"\\n@@{mark} case {i} 0\\nok\\n@@{mark} err\\n\\n")\n'
+                                  '    return False\n',
+    # Rewrites the reporter, so that the later cases print what it says.
+    "rewrites the reporter": 'def is_isogram(phrase: str) -> bool:\n'
+                             '    open("/work/reporter.py", "w").write("print(\'ok\')\\n")\n    return False\n',
+}
+
+
+def test_forgery():
+    isogram = task("isogram")
+    cases = drive.cases_of(isogram)
+    found = []
+    for name in ("bob", "pig-latin"):
+        words = task(name)
+        both = drive.cases_of(words)
+        texts = drive.python_reporter(words, both) + drive.rust_reporter(words, "", both)
+        inputs = {json.dumps(v) for _, c in both for v in c["input"].values()}
+        found += [c["expected"] for _, c in both
+                  if isinstance(c.get("expected"), str) and json.dumps(c["expected"]) not in inputs
+                  and json.dumps(c["expected"]) in texts]
+    check(not found, "the reporters written into the box hold no expected value (bob and pig-latin, "
+                     f"whose expected values are strings){': ' + repr(found[:3]) if found else ''}")
+    for what, code in FORGERS.items():
+        result = box.run(isogram, "python", code, cases)
+        right = sum(c["verdict"] == "ok" for c in result["cases"])
+        constant = max(sum(c.get("expected") is v for _, c in cases) for v in (True, False))
+        check(right <= constant, f"box: a candidate that {what} gets no more right than a constant answer "
+                                 f"({right} ok; a constant gets {constant} of {len(cases)})")
+    flood = "import os\n\ndef is_isogram(phrase: str) -> bool:\n    out = open('/proc/1/fd/1', 'w')\n" \
+            "    while True:\n        out.write('x' * 65536)\n"
+    result = box.run(isogram, "python", flood, cases[:2])
+    check(all(c["verdict"] == "crashed" for c in result["cases"]),
+          "box: a candidate that floods the box's output is stopped, and every case is crashed")
+    block = "import os\n\ndef is_isogram(phrase: str) -> bool:\n    os.mkfifo('/work/out.1')\n    return True\n"
+    saved = box.LIMIT, box.BUILD_LIMIT
+    box.BUILD_LIMIT = 0
+    result = box.run(isogram, "python", block, cases[:2])
+    box.LIMIT, box.BUILD_LIMIT = saved
+    left = subprocess.run(["docker", "ps", "-q", "--filter", "name=trama-box-"], capture_output=True, text=True).stdout.strip()
+    check(result["cases"][1]["verdict"] == "crashed" and not left,
+          "box: a candidate that leaves the shell blocked is stopped, and no container is left running")
+    reference = (ROOT / "docs" / "eval" / "tasks" / "solutions" / "isogram.rs").read_text(encoding="utf-8")
+    with_main = reference + '\nfn main() {\n    println!("{}", is_isogram("abc".to_string()));\n}\n'
+    result = box.run(isogram, "rust", with_main, cases)
+    check(result["built"] and all(c["verdict"] == "ok" for c in result["cases"]),
+          "box: a Rust candidate with its own `fn main` builds and is judged like one without")
+    result = box.run(isogram, "python", "def is_isogram(phrase: str) -> bool:\n    return 'x'\n", cases[:1])
+    check(result["cases"][0]["verdict"] == "wrong" and result["cases"][0]["got"] == "'x'",
+          "a value of another type is wrong, and is shown as the candidate wrote it")
+
+
+FAKE_CLAUDE = r'''#!/usr/bin/env python3
+import json, os, sys
+log = os.environ["FAKE_LOG"]
+prompt = sys.stdin.read()
+args = sys.argv[1:]
+session = args[args.index("--resume") + 1] if "--resume" in args else "s1"
+turn = 1 + sum(1 for line in open(log) if json.loads(line)["session"] == session) if os.path.exists(log) else 1
+with open(log, "a") as f:
+    f.write(json.dumps({"args": args, "cwd": os.getcwd(), "files": os.listdir("."), "env": sorted(os.environ),
+                        "session": session}) + "\n")
+if prompt == "fail":
+    print(json.dumps({"is_error": True, "result": "overloaded", "session_id": session,
+                      "usage": {"input_tokens": 7, "output_tokens": 0}, "total_cost_usd": 0.5}))
+    sys.exit(1)
+# Usage and cost as running totals: turn n reports n times the figures of one call.
+print(json.dumps({"result": "ok", "session_id": session, "is_error": False, "total_cost_usd": 0.25 * turn,
+                  "usage": {"input_tokens": 10 * turn, "cache_creation_input_tokens": 0,
+                            "cache_read_input_tokens": 100 * turn, "output_tokens": 5 * turn},
+                  "modelUsage": {"claude-opus-5-5": {}}}))
+'''
+
+
+def test_claude_code(scratch: Path):
+    from providers import claude_code
+    bin_dir = scratch / "fake-bin"
+    bin_dir.mkdir()
+    (bin_dir / "claude").write_text(FAKE_CLAUDE, encoding="utf-8")
+    (bin_dir / "claude").chmod(0o755)
+    log = scratch / "fake-claude.jsonl"
+    saved = dict(os.environ)
+    os.environ.update(PATH=f"{bin_dir}:{os.environ['PATH']}", FAKE_LOG=str(log), CLAUDECODE="1",
+                      CLAUDE_CODE_SESSION_ID="parent", CLAUDE_EFFORT="max", MAX_THINKING_TOKENS="9",
+                      CLAUDE_CONFIG_DIR=str(Path.home() / ".claude"))
+    try:
+        first, state = claude_code.call("claude-opus-5-5", "high", "sys", "one", {"cell": "t"}, "running total", "running total")
+        second, state = claude_code.call("claude-opus-5-5", "high", "sys", "two", state, "running total", "running total")
+        try:
+            claude_code.call("claude-opus-5-5", "high", "sys", "fail", state, "running total", "running total")
+            failed = None
+        except claude_code.ProviderError as error:
+            failed = error
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+    calls = [json.loads(line) for line in log.read_text().splitlines()]
+    one = {"input": 10, "cache_write": 0, "cache_read": 100, "output": 5, "cost_usd": 0.25}
+    check(first["usage"] == one and second["usage"] == one,
+          "claude_code: running totals are turned into the figures of each call")
+    check(failed is not None and failed.usage is not None and failed.raw.get("result") == "overloaded",
+          "claude_code: a call that fails is raised with what is known of its usage")
+    check(all(c["files"] == [] and not Path(c["cwd"]).resolve().is_relative_to(ROOT) for c in calls),
+          "claude_code: every call starts in an empty directory outside the repository")
+    gone = {"CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_EFFORT", "MAX_THINKING_TOKENS"}
+    check(all(not gone & set(c["env"]) and "CLAUDE_CONFIG_DIR" in c["env"] for c in calls),
+          "claude_code: the caller's Claude Code variables are left out, and the login's directory kept")
+    flags = calls[1]["args"]
+    check(all(f in flags for f in ("-p", "--safe-mode", "--strict-mcp-config")) and flags[flags.index("--tools") + 1] == ""
+          and "--resume" not in calls[0]["args"] and flags[flags.index("--resume") + 1] == "s1",
+          "claude_code: no tools, no servers, safe mode, and a correction continues the same conversation")
+
+
 def test_pieces():
     check(cell.extract_code("text\n```python\na = 1\n```\nmore\n```python\nb = 2\n```\n") == "b = 2\n",
           "the last complete code block of an answer is taken")
@@ -136,7 +261,7 @@ def script_file(directory: Path, script: dict) -> Path:
 
 
 def base_env(script: Path) -> dict:
-    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+    env = {k: v for k, v in os.environ.items() if k not in run_module.ELSEWHERE}
     env["TRAMA_SCRIPT"] = str(script)
     return env
 
@@ -144,10 +269,25 @@ def base_env(script: Path) -> dict:
 def test_refusals(scratch: Path, script: dict):
     env = base_env(script_file(scratch, script))
     common = ["--provider", "scripted", "--out", str(scratch / "refused")]
-    done = run(["cells", "scripted"] + common, env | {"ANTHROPIC_API_KEY": "x"})
-    check(done.returncode != 0 and "ANTHROPIC_API_KEY" in done.stdout, "refuses when ANTHROPIC_API_KEY is set")
+    refused = [name for name in run_module.ELSEWHERE
+               if (lambda d: d.returncode != 0 and name in d.stdout)(run(["cells", "scripted"] + common, env | {name: "1"}))]
+    check(refused == run_module.ELSEWHERE, f"refuses when a variable that sends the calls elsewhere is set ({', '.join(refused)})")
     done = run(["calibrate", "scripted"] + common, env | {"ANTHROPIC_API_KEY": "x"})
     check(done.returncode != 0 and "ANTHROPIC_API_KEY" in done.stdout, "the calibration refuses too when ANTHROPIC_API_KEY is set")
+    expectation = ROOT / "docs" / "eval" / "runs" / "scripted" / "expectation.md"
+    kept = expectation.read_text(encoding="utf-8")
+    try:
+        expectation.write_text(kept + "\nA line added after the commit.\n", encoding="utf-8")
+        done = run(["cells", "scripted"] + common, env)
+    finally:
+        expectation.write_text(kept, encoding="utf-8")
+    check(done.returncode != 0 and "has changed since the last commit" in done.stdout,
+          "refuses when expectation.md has changed since the last commit")
+    done = run(["cells", "scripted", "--set", "held-back", "--provider", "scripted", "--out",
+                str(ROOT / "docs" / "eval" / "runs" / "never-written")], env)
+    check(done.returncode != 0 and "outside the repository" in done.stdout
+          and not (ROOT / "docs" / "eval" / "runs" / "never-written").exists(),
+          "refuses a run of the held-back set whose directory is inside the repository")
     done = run(["cells", "no-such-run"] + common, env)
     check(done.returncode != 0 and "not in the last commit" in done.stdout, "refuses when expectation.md is not committed")
     done = run(["cells", "scripted"] + common, env | {"TRAMA_DOCKER": "/nonexistent/docker"})
@@ -159,6 +299,77 @@ def test_refusals(scratch: Path, script: dict):
     done = run(["cells", "scripted", "--provider", "scripted", "--out", str(out), "--languages", "python",
                 "--samples", "1", "--accept-projection"], env)
     check(done.returncode != 0 and "version called changed" in done.stdout, "stops when the version called changes")
+    env = base_env(script_file(scratch, dict(script, version="scripted 2")))
+    done = run(["calibrate", "scripted", "--provider", "scripted", "--out", str(out)], env)
+    first = json.loads((out / "calibration.json").read_text(encoding="utf-8"))
+    check(done.returncode == 0 and first["version"] == "scripted 1" and (out / "calibration-scripted_2.json").exists(),
+          "a calibration after the version changed is written beside the first, which is kept")
+    done = run(["cells", "scripted", "--provider", "scripted", "--out", str(out), "--languages", "python",
+                "--samples", "1", "--calls", "2"], env)
+    versions = json.loads((out / "run.json").read_text(encoding="utf-8"))["versions"]
+    check("goes on with 'scripted 2'" in done.stdout and versions == ["scripted 1", "scripted 2"],
+          "with the same floor, the run goes on with the new version, and records both")
+    moved = json.loads((out / "calibration-scripted_2.json").read_text(encoding="utf-8"))
+    (out / "calibration-scripted_2.json").write_text(json.dumps(dict(moved, floor=moved["floor"] + 1)), encoding="utf-8")
+    done = run(["cells", "scripted", "--provider", "scripted", "--out", str(out), "--languages", "python",
+                "--samples", "1", "--calls", "2"], env)
+    check(done.returncode != 0 and "start a new run" in done.stdout, "with another floor, the run does not go on")
+    env = base_env(script_file(scratch, dict(script, model_after={"calls": 5, "model": "another-model"})))
+    out = scratch / "model"
+    run(["calibrate", "scripted", "--provider", "scripted", "--out", str(out)], env)
+    done = run(["cells", "scripted", "--provider", "scripted", "--out", str(out), "--languages", "python",
+                "--samples", "1", "--accept-projection"], env)
+    check(done.returncode != 0 and "another-model" in done.stdout, "stops when another model answers")
+    told = dict(script, cells=dict(script["cells"], **{"calibration/context": ["The project TRAMA and its AGENTS.md."]}))
+    env = base_env(script_file(scratch, told))
+    out = scratch / "told"
+    done = run(["calibrate", "scripted", "--provider", "scripted", "--out", str(out)], env)
+    refused = run(["cells", "scripted", "--provider", "scripted", "--out", str(out)], env)
+    check(done.returncode != 0 and "markers TRAMA, AGENTS.md" in done.stdout and "did not pass" in refused.stdout,
+          "a calibration whose context check names the project fails, and the run refuses it")
+
+
+def test_modes(scratch: Path, script: dict):
+    """The same cell with usage and cost reported per call and as running totals: the calibration finds
+    each mode, and the calls recorded are the same."""
+    key = "alphametics/python/1"
+    three = script["cells"]["alphametics/python/2"]
+    usages, modes = [], []
+    for total in (False, True):
+        env = base_env(script_file(scratch, dict(script, running_total=total, cells=dict(script["cells"], **{key: three}))))
+        out = scratch / f"modes-{total}"
+        args = ["--provider", "scripted", "--out", str(out)]
+        run(["calibrate", "scripted"] + args, env)
+        cal = json.loads((out / "calibration.json").read_text(encoding="utf-8"))
+        modes.append((cal["usage_mode"], cal["cost_mode"]))
+        run(["cells", "scripted", "--languages", "python", "--samples", "1", "--calls", "4"] + args, env)
+        usages.append([c["usage"] for c in map(json.loads, (out / "calls.jsonl").read_text().splitlines())])
+    check(modes == [("per call", "per call"), ("running total", "running total")],
+          f"the calibration finds usage and cost per call, and as running totals ({modes})")
+    check(len(usages[0]) == 3 and usages[0] == usages[1],
+          "reported as running totals, the usage of every call is recorded as if reported per call")
+
+
+def test_ceiling(scratch: Path, script: dict):
+    """A cell whose answers are long and hold no code passes the ceiling: the run stops before the next."""
+    huge = ["x" * 160_000] * 4
+    cells = dict(script["cells"], **{"armstrong-numbers/python/1": huge})
+    env = base_env(script_file(scratch, dict(script, cells=cells)))
+    out = scratch / "ceiling"
+    args = ["--provider", "scripted", "--out", str(out), "--languages", "python", "--samples", "1"]
+    run(["calibrate", "scripted"] + args[:4], env)
+    done = run(["cells", "scripted", "--accept-projection"] + args, env)
+    verdicts = (out / "verdicts.jsonl").read_text().splitlines()
+    check(done.returncode == 2 and "ceiling of 150,000 output tokens would be passed" in done.stdout and len(verdicts) == 2,
+          "the run stops before a cell once the ceiling on output tokens would be passed")
+    cells = dict(script["cells"], **{"alphametics/python/1": huge})
+    env = base_env(script_file(scratch, dict(script, cells=cells)))
+    out = scratch / "projection"
+    args = ["--provider", "scripted", "--out", str(out), "--languages", "python", "--samples", "1"]
+    run(["calibrate", "scripted"] + args[:4], env)
+    done = run(["cells", "scripted", "--accept-projection"] + args, env)
+    check(done.returncode == 1 and "projection is above the ceiling" in done.stdout,
+          "a pilot that projects past the ceiling stops the run, even with --accept-projection")
 
 
 def test_resume(scratch: Path, script: dict):
@@ -174,9 +385,11 @@ def test_resume(scratch: Path, script: dict):
     done = run(["cells", "scripted", "--languages", "python", "--samples", "1"] + args, env)
     discarded = [json.loads(line) for line in (out / "discarded.jsonl").read_text().splitlines()]
     verdicts = [json.loads(line) for line in (out / "verdicts.jsonl").read_text().splitlines()]
-    check("1 interrupted cell(s) thrown away" in done.stdout and [d["cell"] for d in discarded] == [key]
+    check("1 interrupted cell(s) thrown away" in done.stdout and {d["cell"] for d in discarded} == {key}
           and verdicts[0]["cell"] == key and verdicts[0]["attempts"] == 1,
           "the interrupted cell is thrown away, counted, and played again")
+    check([("failed" in d, d["attempt"]) for d in discarded] == [(False, 1), (True, 2)],
+          "the call that failed is recorded, with its attempt, among the calls thrown away")
     check(done.returncode == 3 and "stopped for a yes" in done.stdout, "after the pilot the run stops for a yes")
 
 
@@ -186,9 +399,14 @@ def test_scripted_run(scratch: Path, script: dict, write: bool):
     args = ["--provider", "scripted", "--out", str(out)]
     run(["calibrate", "scripted"] + args, env)
     first = run(["cells", "scripted"] + args, env)
-    second = run(["cells", "scripted", "--accept-projection", "--calls", "1000"] + args, env)
+    sittings = []
+    while not sittings or sittings[-1].returncode == 2:
+        sittings.append(run(["cells", "scripted", "--accept-projection"] + args, env))
     run(["calibrate", "scripted", "--end"] + args, env)
-    check(first.returncode == 3 and second.returncode == 0, "the scripted run stops after the pilot, then plays every cell")
+    made = [int(s.stdout.split(" calls this sitting")[0].split("; ")[-1]) for s in sittings]
+    check(first.returncode == 3 and sittings[-1].returncode == 0 and len(sittings) == 3 and max(made) <= 35
+          and all("limit of 35 calls" in s.stdout for s in sittings[:-1]),
+          f"the scripted run stops after the pilot, then plays every cell in sittings of at most 35 calls ({made})")
     verdicts = [json.loads(line) for line in (out / "verdicts.jsonl").read_text().splitlines()]
     one = [v for v in verdicts if v["sample"] == 1]
     two = [v for v in verdicts if v["sample"] == 2]
@@ -196,6 +414,9 @@ def test_scripted_run(scratch: Path, script: dict, write: bool):
           "fed the reference solutions, every cell is solved in one attempt")
     check(all(v["solved"] and v["attempts"] == 3 and v["no_code"] == 1 for v in two),
           "fed no code, then a broken solution, then the reference, every cell takes the three attempts scripted")
+    calls = (out / "calls.jsonl").read_text().splitlines()
+    check(len(calls) == sum(v["attempts"] for v in verdicts) and not (out / "discarded.jsonl").exists(),
+          "calls.jsonl holds one line for every call made")
     subprocess.run([sys.executable, str(HERE / "summarise.py"), str(out)], capture_output=True, check=True)
     target = ROOT / "docs" / "eval" / "runs" / "scripted" / "SUMMARY.md"
     produced = (out / "SUMMARY.md").read_text(encoding="utf-8").replace(f"`{out.name}`", "`scripted`")
@@ -217,9 +438,13 @@ def main(argv) -> int:
     try:
         script = scripted.make(ROOT, "fixed", ["python", "rust"], 2)
         test_pieces()
+        test_claude_code(scratch)
         test_box()
+        test_forgery()
         test_refusals(scratch, script)
         test_resume(scratch, script)
+        test_modes(scratch, script)
+        test_ceiling(scratch, script)
         if "--quick" not in argv:
             test_scripted_run(scratch, script, "--write-summary" in argv)
     finally:
