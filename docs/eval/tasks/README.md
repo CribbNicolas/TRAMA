@@ -8,6 +8,7 @@ Made by [T-008](../../tasks/T-008-the-task-set.md). Every figure of the coarse t
 | `fixed/` | The eleven tasks the language is measured on, version after version |
 | `held-back/` | Nine tasks kept apart so that the language is not shaped to the fixed set. **A session that works on the language does not open this folder**; the runner reports this set as totals only |
 | `solutions/` | One reference solution per task in Python and in Rust; `--solve` proves the vectors with them |
+| `added/` | Vectors added to a fixed task where mutants of its reference found a gap the statement decides (below); [added.schema.json](added.schema.json) is their form |
 | [task.schema.json](task.schema.json) | The form of a task file |
 | [LICENSE-exercism](LICENSE-exercism) | The licence of the source (MIT) |
 
@@ -22,6 +23,32 @@ A task file holds:
 python3 tools/eval/build_tasks.py SOURCE            # writes the task files from a clone of the source at the pinned commit
 python3 tools/eval/check_tasks.py .                 # every task file is valid
 python3 tools/eval/check_tasks.py . --solve --break # the reference solutions solve every task; one-line breaks are caught
+python3 tools/eval/check_tasks.py . --mutants       # by hand: wrong programs the vectors accept (held-back: totals only)
 python3 tools/eval/render.py TASK python|rust       # the header a solution starts from
 python3 tools/eval/drive.py TASK python|rust FILE   # one verdict per case, then solved or not solved
 ```
+
+## Added vectors
+
+A task's vectors are the source's and are never edited. Mutants of the reference solutions (`--mutants`, T-016 part B) show where they accept a wrong program. The creator decided what such a gap allows:
+
+- **A vector is added only where the statement decides the answer**, in `added/<id>.json`, each with the sentence that decides it and the mutant it refuses. It runs after the source's cases. It is reported apart: `drive.py` prints `added: K of N ok`, and the verdict `solved` is judged on the source's cases alone.
+- **Where the statement is silent, nothing is invented.** The edge is written below as open, and no vector uses it.
+- **Vectors are added before the first run of T-009**, so the yardsticks are measured against the ruler the later runs use.
+
+What the first pass found:
+
+| Set | Mutants | Fail a case | Survive, refused by an added vector | Survive, and differ on an input | Survive, and agree |
+|---|---:|---:|---:|---:|---:|
+| fixed | 268 | 247 | 6 | 2 | 13 |
+| held-back | 397 | 371 | 0 | 10 | 16 |
+
+All MEASURED with Python 3.14.4.
+
+- **Added:** four vectors, in two tasks.
+  - `alphametics` gains three: a solution that needs the largest digits, which catches a bound that prunes too early; a one-letter word equal to zero; and a two-letter word whose first letter could take a zero.
+  - `pig-latin` gains one: a word of consonants only, which catches a scan that reads past the end of the word.
+  - The two reference solutions pass all four. Each puzzle was checked by trying every assignment, and has exactly one solution.
+- **Open, and no vector:** `yacht` with a category that is not one of the twelve. The two survivors that differ return 1 or -1 where the reference returns 0, and only on such names. The statement lists the categories and says nothing of any other.
+- **Agree:** the thirteen were read one by one. Each is the same program written differently: the weights negated, a looser bound for pruning, initial values overwritten before use, a slice that runs past the end.
+- **Held-back:** ten survivors differ from the reference. By the rule of this folder they are not read in a session that works on the language, so no vector was added there.

@@ -1,0 +1,44 @@
+{
+  "task": "alphametics",
+  "vectors": [
+    {
+      "description": "a solution that uses the largest digits the remaining letters can take",
+      "input": {
+        "puzzle": "U + RRU == RUR"
+      },
+      "expected": {
+        "R": 8,
+        "U": 9
+      },
+      "reason": "The statement asks for the correct solution, with each letter a different digit and no leading zero in a multi-digit number. 9 + 889 = 898 is the only one, found by trying every assignment.",
+      "catches": "a bound that prunes one step too early: `abs(total) > reach[i]` written as `>=`, or the reach of no letters taken as -1 instead of 0; both give null"
+    },
+    {
+      "description": "a word of one letter whose digit is zero",
+      "input": {
+        "puzzle": "QEP + PQM + M == PPPP"
+      },
+      "expected": {
+        "E": 2,
+        "M": 0,
+        "P": 1,
+        "Q": 9
+      },
+      "reason": "The statement forbids a zero only as \"the leading digit of a multi-digit number\", so the one-letter word M may be 0. 921 + 190 + 0 = 1111 is the only solution, found by trying every assignment.",
+      "catches": "a zero refused for every first letter, the words of one letter included: `len(w) > 1` written as `>= 1` or `> 0`; both give null"
+    },
+    {
+      "description": "a two-letter word whose first letter could take a zero",
+      "input": {
+        "puzzle": "NK + KS + SNS == SSK"
+      },
+      "expected": {
+        "K": 2,
+        "N": 1,
+        "S": 5
+      },
+      "reason": "The statement forbids a zero as \"the leading digit of a multi-digit number\", and NK has two digits. 12 + 25 + 515 = 552 is the only solution, found by trying every assignment; with N as 0 the sum 04 + 45 + 505 = 554 also holds, but NK would start with a zero.",
+      "catches": "a zero refused only to words of three letters or more: `len(w) > 1` written as `> 2`; it gives N as 0"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CribbNicolas/TRAMA/docs/eval/tasks/added.schema.json",
+  "title": "Vectors added to a task of the coarse tests (T-016, part B)",
+  "description": "Vectors that close a gap a mutant of the reference solution found, where the task's statement decides the answer. They are kept apart from the source's, run after them and reported apart; the verdict `solved` is judged on the source's cases alone. tools/eval/check_tasks.py checks each value against the task's types.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task", "vectors"],
+  "properties": {
+    "task": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "input", "reason", "catches"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1},
+          "input": {"type": "object"},
+          "expected": true,
+          "fails": {"type": "string", "description": "A failure is expected; the message is never compared"},
+          "reason": {"type": "string", "minLength": 1, "description": "The sentence of the statement that decides the answer, and how"},
+          "catches": {"type": "string", "minLength": 1, "description": "The mutant of the reference that every source case accepts and this vector refuses"}
+        },
+        "oneOf": [{"required": ["expected"]}, {"required": ["fails"]}]
+      }
+    }
+  }
+}

@@ -5,12 +5,17 @@ Usage:  python3 tools/eval/drive.py TASK_FILE python|rust SOLUTION_FILE [--verbo
 It writes a program that calls the task's function on one case, compares the result inside the
 program, and prints a verdict. It runs that program once per case, in a temporary directory, under
 the time limit of docs/eval/protocol.json. It prints one line per case, then `solved` or
-`not solved`:
+`not solved`, which is judged on the source's cases alone:
 
   ok       the result is the expected one; or a failure was expected and the declared failure came
   wrong    the result differs; or a failure was expected and a result came
   failed   the declared failure came where a result was expected
   crashed  anything else: another exception, a panic, the time limit, a program that does not build
+
+If docs/eval/tasks/added/<id>.json exists, its vectors run after the source's, labelled `added 1`
+and so on, and a line `added: K of N ok` comes before the verdict. They are reported apart and never
+change it (T-016, part B): they close gaps that mutants of the reference found, where the task's
+statement decides the answer.
 
 It never prints an expected value, because its output is what a model is shown when a run is
 repaired (T-009). With --verbose a Rust program that does not build prints the compiler's errors,
@@ -203,9 +208,22 @@ RS_TUPLES = "\n".join(
     for n in range(1, 5))
 
 
-def cases_of(task):
+def source_cases(task):
     return [(f"example {i + 1}", c) for i, c in enumerate(task["examples"])] + \
            [(f"vector {i + 1}", c) for i, c in enumerate(task["vectors"])]
+
+
+def cases_of(task):
+    """The source's cases, then any added vectors (attached by `with_added`)."""
+    return source_cases(task) + [(f"added {i + 1}", c) for i, c in enumerate(task.get("added", []))]
+
+
+def with_added(task, task_path):
+    """The task, with the vectors of docs/eval/tasks/added/<id>.json attached when that file exists."""
+    added = Path(task_path).resolve().parents[1] / "added" / f"{Path(task_path).stem}.json"
+    if added.exists():
+        task = dict(task, added=json.loads(added.read_text(encoding="utf-8"))["vectors"])
+    return task
 
 
 def python_program(task):
@@ -263,7 +281,7 @@ def main(argv):
     if len(args) != 3 or args[1] not in ("python", "rust"):
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2
-    task = json.loads(Path(args[0]).read_text(encoding="utf-8"))
+    task = with_added(json.loads(Path(args[0]).read_text(encoding="utf-8")), args[0])
     language, solution = args[1], Path(args[2])
     cases = cases_of(task)
     workdir = Path(tempfile.mkdtemp(prefix="trama-drive-"))
@@ -288,7 +306,10 @@ def main(argv):
         shutil.rmtree(workdir, ignore_errors=True)
     for (label, _), verdict in zip(cases, verdicts):
         print(f"{label}: {verdict}")
-    solved = all(v == "ok" for v in verdicts)
+    source = len(source_cases(task))
+    if len(cases) > source:
+        print(f"added: {sum(v == 'ok' for v in verdicts[source:])} of {len(cases) - source} ok")
+    solved = all(v == "ok" for v in verdicts[:source])
     print("solved" if solved else "not solved")
     return 0 if solved else 1
 
