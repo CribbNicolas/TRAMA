@@ -10,6 +10,11 @@ TRAMA is licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE)). Th
 - Copied unmodified from https://github.com/Nerd-Lang/nerd-lang-core at commit `edeafd53c4282a322bfe882bab05e7890e4766fd`, to measure their token counts.
 - Copyright 2024-2026 The NERD Authors. Licensed under the Apache License, Version 2.0. NERD's `LICENSE` and `NOTICE` are in the same folder, and its [README](docs/research/data/tokens/third_party/nerd/README.md) says where each file comes from.
 
+**Tables derived from SWE-rebench trajectories** — `docs/research/data/reading/draw.tsv` and `read.tsv`
+
+- Adapted from `nebius/SWE-rebench-leaderboard-trajectories` by Nebius, subset `python_spring2026`, revision `ed7fa382d5a6bbdd1524a0fde184f76fc88982e8` (https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+- Changed: no trajectory is copied. The tables name trajectories by their identifiers and give counts of tokens and steps computed from them by `tools/studies/reading/`. The folder's [README](docs/research/data/reading/README.md) says how.
+
 Nothing else in this repository is copied from another project. The research annexes describe other people's work in our own words, with at most one short quotation per source, and name every source.
 
 ## Used by the tools, not included
