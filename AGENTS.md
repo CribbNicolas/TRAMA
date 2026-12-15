@@ -44,7 +44,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 1. Run the checks below. All pass today.
 2. Read [docs/before-implementation.md](docs/before-implementation.md): what was settled with the creator and what an implementation plan still needs.
 3. Take the next task that is ready from [docs/tasks](docs/tasks/README.md): the work of stages 0.5 and 1, one file per task, each written to be read cold. The list there is the implementation plan as far as it has been written with the creator.
-4. Work that waits for nothing: the Rust workspace with a parser that builds a tree and the pass over names, tested against `tools/check_examples.py`; the prelude as one data file; continuous integration for the checks; the short study of prior work for the tool surface ([ADR-0020](spec/adr/0020-a-code-first-tool-surface.md)). The ceiling of what reading less can save is measured: [annex K](docs/research/annexes/K-The-ceiling-of-reading-less.md).
+4. Work that waits for nothing: on the Rust workspace and its lexer (`crates/`, T-002), a parser that builds a tree and the pass over names, tested against `tools/check_examples.py`; the prelude as one data file; continuous integration for the checks; the short study of prior work for the tool surface ([ADR-0020](spec/adr/0020-a-code-first-tool-surface.md)). The ceiling of what reading less can save is measured: [annex K](docs/research/annexes/K-The-ceiling-of-reading-less.md).
 
 ## Rules
 
@@ -68,9 +68,11 @@ python3 tools/check_repo.py          # links, budgets, mirrored skills (needs: p
 python3 tools/check_sections.py      # every "§n" reference exists
 python3 tools/run_probes.py          # forms from other languages against the parser
 python3 tools/eval/check_tasks.py .  # every task file of the coarse tests is valid
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cargo build --release && python3 tools/check_lexer.py   # the Rust lexer agrees with the reference
 ```
 
-The five run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`.
+The five run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, and `check_lexer.py`. The Rust release is pinned in `rust-toolchain.toml`.
 
 Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` (need `npm ci` in `tools/`, which installs the pinned tokenizers).
 

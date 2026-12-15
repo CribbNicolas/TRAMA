@@ -37,7 +37,8 @@ jobs:
 
   # The reference solutions of the task set solve every task, and one-line breaks of them are caught (T-008).
   # The toolchains are those of docs/eval/protocol.json; check_tasks --toolchains fails if they differ,
-  # so a change of the protocol that is not made here too stops this job.
+  # so a change of the protocol that is not made here too stops this job. Inside the repository
+  # rust-toolchain.toml wins over `rustup default`, so a protocol that moves without it stops this job too.
   # Ubuntu 24.04, because setup-python has no build of Python 3.14.4 for Ubuntu 26.04.
   tasks:
     runs-on: ubuntu-24.04
@@ -59,6 +60,36 @@ jobs:
           python3 --version && rustc --version
       - name: solve and break
         run: python3 tools/eval/check_tasks.py . --toolchains --solve --break
+
+  # The Rust workspace (T-002). The toolchain is the one rust-toolchain.toml pins, with its components and
+  # the WebAssembly target; the core is built for that target so that a dependency on the machine is
+  # caught the day it is added (ADR-0008). check_lexer compares the lexer with the reference.
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: toolchain, from rust-toolchain.toml
+        run: |
+          rustup toolchain install
+          rustc --version && cargo --version && rustup target list --installed
+      - name: fmt
+        run: cargo fmt --check
+      - name: clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: test
+        run: cargo test --locked
+      - name: core for WebAssembly
+        run: cargo build --locked -p trama_core --target wasm32-unknown-unknown
+      - name: release build
+        run: cargo build --locked --release
+      - name: check_lexer
+        run: python3 tools/check_lexer.py .
 
   tokens:
     runs-on: ubuntu-latest
