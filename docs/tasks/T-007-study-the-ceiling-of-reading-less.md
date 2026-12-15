@@ -21,7 +21,14 @@ The claim can be tested today, on trajectories of agents that others have publis
 
 ## What exists today
 
-- No measurement of reading in this repository. One sentence in ADR-0020 reports a reviewer's reading of a study of trajectories; the review records under `docs/review/_records` say which.
+- No measurement of reading in this repository.
+- **Step 1 is done.** The reviewer's source (`docs/review/_records/round-5/DA.md`, F5) is Wang et al., *SWE-Pruner: Self-Adaptive Context Pruning for Coding Agents*, arXiv [2601.16746](https://arxiv.org/abs/2601.16746), read at source in its v4 (7 May 2026, CC BY 4.0). VERIFIED in the body:
+  - Fig. 2: mini-SWE-agent with Claude Sonnet 4.5 on SWE-bench Verified; actions classed as read, execute or edit; reads take 76.1% of tokens, execute 12.1%, edit 11.8%. Appendix A, Fig. 5: GLM-4.6, reads 67.5%. A read is "file and directory inspection operations such as cat, grep, and head"; no full list, and appendix D classes `sed` as editing although the case studies use `sed -n` to read. The paper does not say whether the share is of input, output or all tokens, how many instances it covers, or whether it is the run of Table 1.
+  - Table 1 (500 instances, mini-SWE-agent, average per instance): Sonnet 4.5, 51.0 rounds, 0.911M tokens, 70.6% solved; GLM-4.6, 49.3 rounds, 0.791M, 55.4%. With the pruner, tokens fall 23.1% and 38.3%, with success up 1.4 and 1.2 points; that is pruning together with a changed prompt, end to end, not a measure of what reads return. Appendix E, Fig. 7 gives other reductions (39.2% and 43.6%) that the paper does not reconcile with Table 1.
+  - ADR-0020's sentence now says what was read. The reviewer's figures matched, except that the 76.1% is in Fig. 2, not Table 1.
+- **Leads for step 2**, found and not yet chosen:
+  - SWE-Pruner's own trajectories (Sonnet 4.5 and GLM-4.6, mini-SWE-agent, the 500 instances) are on Google Drive, linked from the README of https://github.com/Ayanami1314/swe-pruner (code under MIT). No licence is stated for the trajectories; not downloaded.
+  - ContextBench (arXiv [2602.05892](https://arxiv.org/abs/2602.05892)): gold contexts judged by annotators for 1,136 tasks, 512 in Python, drawn from SWE-bench Verified and three other sets, at https://huggingface.co/datasets/Contextbench/ContextBench (the card states no licence; code under Apache-2.0 at https://github.com/EuniAI/ContextBench). It publishes no trajectories. Its gold context could check the mechanical "needed" of this task, which stays the definition.
 - Public trajectories of coding agents exist: full records of what an agent read, ran and wrote on tasks whose correct change is known. Which collections are current, what their licences allow and what format they are in has not been checked by the project. That is the first step.
 - The project's rule for acting on a number: only differences above a quarter.
 

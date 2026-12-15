@@ -4,7 +4,7 @@ Date: 2026-12-14 · Status: accepted in direction by the creator; the design is 
 
 ## Context
 
-- **The gain is in the input.** What leads the project is the cost of the correction loop: what is added to an agent's context at each iteration, and how many iterations there are. In a repository most of what an agent spends is spent reading (a reviewer's reading of a study of trajectories, not yet read at source here).
+- **The gain is in the input.** What leads the project is the cost of the correction loop: what is added to an agent's context at each iteration, and how many iterations there are. In a repository most of what an agent spends is spent reading: with mini-SWE-agent on SWE-bench Verified, operations that inspect files and directories took 76.1% of tokens for Claude Sonnet 4.5 and 67.5% for GLM-4.6 (Wang et al., *SWE-Pruner*, arXiv 2601.16746 v4, Fig. 2 and appendix A; VERIFIED, read at source in [T-007](../../docs/tasks/T-007-study-the-ceiling-of-reading-less.md)). The paper does not say whether it counts input, output or all tokens. How much of that reading was needed for the change is what T-007 measures.
 - **Reading files to learn where to write is the expensive way.** An agent that opens files receives whole bodies it does not need, again and again.
 - **A round trip costs more than almost anything it fetches**: each turn sends the conversation again (round 3 of review).
 - **Code Modes showed the alternative for external tools**: the model writes a short piece of code against a typed interface, and only the result comes back (annex B §1).
