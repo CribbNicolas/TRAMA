@@ -12,7 +12,7 @@ A task without a link has its line here and no file yet; its file is written bef
 |---|---|---|---|---|
 | T-001 | [The checks in continuous integration](T-001-checks-in-continuous-integration.md) | 0 | — | ready |
 | T-002 | [The Rust workspace and the lexer](T-002-rust-workspace-and-lexer.md), compared token by token with the reference | 1 | T-001 | ready |
-| T-003 | The tree and the parser, agreeing with `tools/check_examples.py` on every sample, probe and mutant | 1 | T-002 | to write |
+| T-003 | [The tree and the parser](T-003-tree-and-parser.md), agreeing with `tools/check_examples.py` on every sample, probe and mutant, and a printer that proves the tree lost nothing | 1 | T-002 | ready |
 | T-004 | The prelude as one data file, from which the block in TRAMA-02 and the skill are generated | 0.5 | T-001 | to write |
 | T-005 | The pass over names: scopes, the rule on a name already visible, every name resolved against the prelude | 1 | T-003, T-004 | to write |
 | T-006 | Study: prior work for a code-first tool surface ([ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md)) | 0.5 | — | to write |
