@@ -29,6 +29,8 @@ Checked on `main` at `27b19f3` with Python 3.13.18, Node 22.23.5 and jsonschema 
   | `python3 tools/check_sections.py .` | `section references checked: 663 unresolved: 0` |
   | `python3 tools/run_probes.py .` | `55 probes, 26 rejected, 29 parse` |
 
+  At `6c41436`, when the task was merged, the second and third read `452 relative links checked, 0 problems` and `section references checked: 736 unresolved: 0`: the task files, `research/claude` and `tools/eval` added since carry links and references of their own. The other figures were unchanged.
+
 - Each takes the repository root as an optional argument. The first three exit with 1 on a problem. `run_probes.py` always exits with 0: it reports which habitual forms the grammar rejects and judges nothing, so it can fail only by crashing.
 - `check_repo.py` imports `jsonschema` and reports a problem when it is missing. No file in the repository names the version.
 - Three scripts count tokens: `count_tokens.mjs`, `measure_tokens.mjs`, `measure_spellings.mjs`. They import `js-tiktoken` and `@anthropic-ai/tokenizer`. There is no `package.json` and no lock file: the versions behind the figures already in the repository (js-tiktoken 1.0.21, @anthropic-ai/tokenizer 0.0.4) are written down nowhere. `node tools/count_tokens.mjs` prints 1,265 tokens for the tool definitions, 841 for the server instructions and 2,728 for the syntax skill.

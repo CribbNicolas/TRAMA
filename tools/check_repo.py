@@ -7,7 +7,7 @@
 - .agents/skills and .claude/skills hold the same files.
 - Relative links in Markdown files point at files that exist.
 
-Usage: python3 tools/check_repo.py [repo_root]      (needs: pip install jsonschema)
+Usage: python3 tools/check_repo.py [repo_root]      (needs: pip install -r tools/requirements.txt)
 Token estimates are a separate script: tools/count_tokens.mjs.
 Exit code: 0 if every check passes, 1 otherwise.
 """
@@ -42,7 +42,7 @@ def check_tools(root: pathlib.Path):
     try:
         import jsonschema
     except ImportError:
-        problem("jsonschema is not installed (pip install jsonschema)")
+        problem("jsonschema is not installed (pip install -r tools/requirements.txt)")
         return None
     path = root / "spec/mcp/tools.json"
     tools = json.loads(path.read_text(encoding="utf-8"))["tools"]

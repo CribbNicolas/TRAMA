@@ -303,3 +303,4 @@ Ideas from research Claude did at the creator's request, outside the review roun
 | An optional type on a local binding | CL2 | candidate |
 | Record in the census how often the integer `/` diagnostic is repaired in one turn | CL2 | candidate |
 | `opt ?? default`, also `?? fail E` | CL2 | candidate |
+| The scripts in `research/claude/tools` import `js-tiktoken` from their own folder, so the tokenizers pinned in `tools/package-lock.json` (T-001) do not serve them; to rerun them, resolve the import from `tools/node_modules` or install the same version beside them | T-001 | noted; left as a record of the round |

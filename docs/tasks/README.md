@@ -10,7 +10,7 @@ A task without a link has its line here and no file yet; its file is written bef
 
 | # | Task | Stage | Depends on | Status |
 |---|---|---|---|---|
-| T-001 | [The checks in continuous integration](T-001-checks-in-continuous-integration.md) | 0 | — | ready |
+| T-001 | [The checks in continuous integration](T-001-checks-in-continuous-integration.md) | 0 | — | done |
 | T-002 | [The Rust workspace and the lexer](T-002-rust-workspace-and-lexer.md), compared token by token with the reference | 1 | T-001 | ready |
 | T-003 | [The tree and the parser](T-003-tree-and-parser.md), agreeing with `tools/check_examples.py` on every sample, probe and mutant, and a printer that proves the tree lost nothing | 1 | T-002 | ready |
 | T-004 | [The prelude as one data file](T-004-the-prelude-as-one-data-file.md), from which the block in TRAMA-02 and the skill are generated | 0.5 | T-001; four names from the creator | needs the creator |
