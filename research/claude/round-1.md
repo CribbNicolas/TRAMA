@@ -47,7 +47,7 @@ Pillars: 1 and 2 on failing attempts. Cheap test: run saved first attempts throu
 
 Origin: numbers from a source; the application to the pillars is Claude's. The repository measures pillar 1 on reasoning tokens, output tokens and calls; this gives their weights.
 
-Wang et al. (2025, [arXiv 2512.01644](https://arxiv.org/abs/2512.01644)) measured 0.061 ms per token of prefill against 45 ms per token of decode on Qwen2.5-32B, about 700 times apart. VERIFIED for that setup; frontier APIs publish no such ratio. INFERRED consequences: pillar 1 is set by output, reasoning and turns, and input size barely moves it; input matters for pillar 2 (cost); a tool answer or diagnostic can be generous if it saves a turn or a rewrite. Risk: prefill grows faster than linearly on long contexts; TRAMA's cards are small.
+Wang et al. (2025, [arXiv 2512.01644](https://arxiv.org/abs/2512.01644)) measured 0.061 ms per token of prefill against 45 ms per token of decode on Qwen2.5-32B, about 700 times apart. VERIFIED for that setup; frontier APIs publish no such ratio. *Corrected after review: the two figures come from different experiments of that paper (the first is the slope of a fit over prefill-only runs, the second the latency per token of an end-to-end chat workload in its Table 4, not labelled decode-only), so the ratio does not hold as stated; see [the judgement of round 1](validation/round-1.md) and "Correction" below.* INFERRED consequences: pillar 1 is set by output, reasoning and turns, and input size barely moves it; input matters for pillar 2 (cost); a tool answer or diagnostic can be generous if it saves a turn or a rewrite. Risk: prefill grows faster than linearly on long contexts; TRAMA's cards are small.
 
 ### Idea 3: Schelling-point spellings
 
@@ -78,3 +78,7 @@ Origin: Claude, on top of cards per definition (R5-DA). If the definition is the
 - **Pillar 2 against Python** (above): score total tokens per solved task.
 - **Donor spelling**: the repository takes Rust's spelling where meanings coincide (R4-DA); agents prototype in Python. Where the two differ for one meaning, a census arm with Python's spelling would settle it.
 - **One model or three**: the census uses one frontier model; a gate across vendors is a separate decision and should say which applies when.
+
+## Correction (after review)
+
+The 700× ratio between prefill and decode, attributed to Wang et al. (arXiv 2512.01644), divides two numbers from two different experiments: 0.0612 ms is the slope of a linear fit over prefill-only runs (§4.2.3), and 45.12 ms is the latency per token of a chat workload (64 tokens in, 128 out) on one GPU in Table 4, which the paper does not label decode-only. Found by the [first judgement of this round](validation/round-1.md) and checked again at the source (HTML full text, 2026-12-15). The time model this ratio supported is already how docs/eval measures model time, so nothing else in the repository rests on it.

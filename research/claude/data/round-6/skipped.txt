@@ -1,0 +1,5 @@
+requests {"merge_or_root": 0, "parse_error": 0, "hunk_outside_function": 958, "new_function": 54, "files": 653, "commits": 400}
+flask {"merge_or_root": 0, "parse_error": 0, "hunk_outside_function": 1004, "new_function": 169, "files": 880, "commits": 400}
+click {"merge_or_root": 0, "parse_error": 0, "hunk_outside_function": 1045, "new_function": 196, "files": 926, "commits": 400}
+attrs {"merge_or_root": 0, "parse_error": 0, "hunk_outside_function": 1196, "new_function": 109, "files": 910, "commits": 400}
+httpx {"merge_or_root": 0, "parse_error": 0, "hunk_outside_function": 1215, "new_function": 234, "files": 1119, "commits": 400}

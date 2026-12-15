@@ -1,0 +1,65 @@
+(left out: 772 changes in 5 commits over 10 functions)
+== requests: 385 function changes in 229 commits
+  lines q1/med/q3 13/24/45; tokens whole 122/210/393; search/replace 31/46/86; scoped 28/43/73; no context 25/40/68
+  sums: whole 114373, search/replace 27729 (whole/sr 4.12); scoped/sr 0.86; no context/sr 0.79
+  whole <= search/replace in 44 of 385; median whole/sr 3.98
+  without docstrings: whole 84/155/326; sum 90393 (nodoc/sr 3.26); median nodoc/sr 2.88; nodoc <= sr in 72
+   1-8   lines:    48, whole<=sr    11, median whole/sr 1.58, median extra tokens of whole 16
+   9-16  lines:    72, whole<=sr    23, median whole/sr 1.90, median extra tokens of whole 48
+  17-32  lines:   116, whole<=sr     9, median whole/sr 3.83, median extra tokens of whole 136
+  33-    lines:   149, whole<=sr     1, median whole/sr 10.47, median extra tokens of whole 418
+  hunks 514: pure insertions 80; replaced text not unique in the file 55, not unique in the function 9
+(left out: 1041 changes in 26 commits over 10 functions)
+== flask: 700 function changes in 269 commits
+  lines q1/med/q3 12/23/43; tokens whole 96/187/324; search/replace 31/52/102; scoped 29/48/91; no context 26/46/84
+  sums: whole 201894, search/replace 64732 (whole/sr 3.12); scoped/sr 0.95; no context/sr 0.88
+  whole <= search/replace in 113 of 700; median whole/sr 2.71
+  without docstrings: whole 60/124/244; sum 147002 (nodoc/sr 2.27); median nodoc/sr 1.94; nodoc <= sr in 196
+   1-8   lines:   133, whole<=sr    59, median whole/sr 1.15, median extra tokens of whole 5
+   9-16  lines:   127, whole<=sr    21, median whole/sr 2.00, median extra tokens of whole 46
+  17-32  lines:   197, whole<=sr    21, median whole/sr 2.78, median extra tokens of whole 112
+  33-    lines:   243, whole<=sr    12, median whole/sr 7.35, median extra tokens of whole 330
+  hunks 1179: pure insertions 182; replaced text not unique in the file 95, not unique in the function 34
+(left out: 980 changes in 27 commits over 10 functions)
+== click: 742 function changes in 301 commits
+  lines q1/med/q3 13/27/56; tokens whole 115/234/484; search/replace 34/66/133; scoped 29/56/125; no context 28/51/112
+  sums: whole 277281, search/replace 93758 (whole/sr 2.96); scoped/sr 0.93; no context/sr 0.86
+  whole <= search/replace in 112 of 742; median whole/sr 2.97
+  without docstrings: whole 84/168/394; sum 230418 (nodoc/sr 2.46); median nodoc/sr 2.23; nodoc <= sr in 153
+   1-8   lines:   100, whole<=sr    43, median whole/sr 1.15, median extra tokens of whole 4
+   9-16  lines:   138, whole<=sr    35, median whole/sr 1.67, median extra tokens of whole 42
+  17-32  lines:   174, whole<=sr    14, median whole/sr 2.44, median extra tokens of whole 99
+  33-    lines:   330, whole<=sr    20, median whole/sr 5.89, median extra tokens of whole 404
+  hunks 1386: pure insertions 276; replaced text not unique in the file 156, not unique in the function 25
+(left out: 831 changes in 29 commits over 10 functions)
+== attrs: 512 function changes in 217 commits
+  lines q1/med/q3 15/29/73; tokens whole 100/194/569; search/replace 32/58/114; scoped 27/47/98; no context 23/42/89
+  sums: whole 298976, search/replace 57162 (whole/sr 5.23); scoped/sr 0.90; no context/sr 0.81
+  whole <= search/replace in 62 of 512; median whole/sr 3.28
+  without docstrings: whole 70/149/398; sum 164741 (nodoc/sr 2.88); median nodoc/sr 2.38; nodoc <= sr in 128
+   1-8   lines:    56, whole<=sr    28, median whole/sr 1.00, median extra tokens of whole 0
+   9-16  lines:   102, whole<=sr    13, median whole/sr 2.02, median extra tokens of whole 40
+  17-32  lines:   113, whole<=sr    15, median whole/sr 2.37, median extra tokens of whole 90
+  33-    lines:   241, whole<=sr     6, median whole/sr 8.92, median extra tokens of whole 474
+  hunks 886: pure insertions 218; replaced text not unique in the file 105, not unique in the function 19
+(left out: 1975 changes in 59 commits over 10 functions)
+== httpx: 736 function changes in 254 commits
+  lines q1/med/q3 10/18/35; tokens whole 86/152/253; search/replace 31/58/117; scoped 25/43/82; no context 23/38/73
+  sums: whole 159772, search/replace 75257 (whole/sr 2.12); scoped/sr 0.69; no context/sr 0.62
+  whole <= search/replace in 160 of 736; median whole/sr 2.02
+  without docstrings: whole 74/143/220; sum 148791 (nodoc/sr 1.98); median nodoc/sr 1.88; nodoc <= sr in 182
+   1-8   lines:   151, whole<=sr    52, median whole/sr 1.29, median extra tokens of whole 10
+   9-16  lines:   188, whole<=sr    41, median whole/sr 1.95, median extra tokens of whole 45
+  17-32  lines:   192, whole<=sr    42, median whole/sr 2.16, median extra tokens of whole 83
+  33-    lines:   205, whole<=sr    25, median whole/sr 4.12, median extra tokens of whole 280
+  hunks 1096: pure insertions 220; replaced text not unique in the file 206, not unique in the function 26
+== pooled: 3075 function changes in 1270 commits
+  lines q1/med/q3 12/24/47; tokens whole 99/188/375; search/replace 32/56/113; scoped 28/47/95; no context 25/43/84
+  sums: whole 1052296, search/replace 318638 (whole/sr 3.30); scoped/sr 0.86; no context/sr 0.79
+  whole <= search/replace in 491 of 3075; median whole/sr 2.73
+  without docstrings: whole 74/144/306; sum 781345 (nodoc/sr 2.45); median nodoc/sr 2.14; nodoc <= sr in 731
+   1-8   lines:   488, whole<=sr   193, median whole/sr 1.23, median extra tokens of whole 7
+   9-16  lines:   627, whole<=sr   133, median whole/sr 1.97, median extra tokens of whole 45
+  17-32  lines:   792, whole<=sr   101, median whole/sr 2.64, median extra tokens of whole 106
+  33-    lines:  1168, whole<=sr    64, median whole/sr 7.15, median extra tokens of whole 362
+  hunks 5061: pure insertions 976; replaced text not unique in the file 617, not unique in the function 113
