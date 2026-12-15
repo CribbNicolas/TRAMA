@@ -115,15 +115,16 @@ tools/                checks that need no implementation
 
 ```sh
 python3 tools/check_examples.py     # every `trama` block and example parses; `trama-invalid` blocks fail
-pip install jsonschema
+pip install -r tools/requirements.txt
 python3 tools/check_repo.py         # tool definitions, client limits, skill mirror, links
-npm install --no-save js-tiktoken
+(cd tools && npm ci)                # the tokenizers, at pinned versions
 node tools/count_tokens.mjs         # token estimates of what a model loads (TRAMA-03 §2)
-npm install --no-save @anthropic-ai/tokenizer
 node tools/measure_tokens.mjs       # the measurements of annex D, written to docs/research/data/tokens/RESULTS.md
 python3 tools/check_sections.py     # every "§n" reference names a section that exists
 python3 tools/run_probes.py         # what the parser does with forms that other languages make habitual
 ```
+
+The four Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`).
 
 `check_examples.py` is a single-pass parser for the v0.1 grammar. It parses and does not type-check.
 

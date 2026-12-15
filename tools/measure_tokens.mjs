@@ -1,6 +1,6 @@
 // Token measurements behind docs/research/annexes/D-NERD-and-token-measurements.md.
 //
-// Usage:  npm install --no-save js-tiktoken @anthropic-ai/tokenizer
+// Usage:  (cd tools && npm ci)      the tokenizers, at the versions pinned in tools/package-lock.json
 //         node tools/measure_tokens.mjs
 //
 // It counts the same programs written in several languages, the same data in several

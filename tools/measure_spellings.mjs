@@ -1,6 +1,6 @@
 // Token cost of one construct in the spelling of several languages.
 // Usage: node tools/measure_spellings.mjs > docs/research/data/tokens/SPELLINGS.md
-// Needs: npm install --no-save js-tiktoken @anthropic-ai/tokenizer
+// Needs: (cd tools && npm ci), which installs the tokenizers pinned in tools/package-lock.json
 // None of the three tokenizers is that of a current model; they are estimates.
 import { getEncoding } from "js-tiktoken";
 import { countTokens } from "@anthropic-ai/tokenizer";

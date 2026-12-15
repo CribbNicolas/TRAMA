@@ -1,0 +1,10 @@
+{
+  "name": "trama-tools",
+  "private": true,
+  "description": "Token counters for the texts of TRAMA. Not a package: it only pins the tokenizers the scripts in this folder import.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anthropic-ai/tokenizer": "0.0.4",
+    "js-tiktoken": "1.0.21"
+  }
+}
