@@ -37,7 +37,7 @@ What that holds for, so that no figure is read for more than it says:
 - No code that calls a model. No recorded run. No prompt texts for a plain conversation.
 - The creator's decisions that bind this task ([TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md), "Measuring"): one frontier model to start, Opus 5.5 at high effort or Fable 5.2 at normal; Python and Rust first; the expectation written before each run; only differences above a quarter acted on.
 - **A pilot that needs nothing built**: `tools/eval/pilot.py`. Twelve calls through Claude Code (four of calibration, then two small tasks in Python and Rust, a first attempt and one change each); it runs no code the model writes, so it needs no Docker. It prints what a call costs, whether usage on a continued conversation is per call or a running total, the floor, and the projection of the first run against its ceiling. The creator asked for it so that the size of the first run is decided on a measurement. It was tested against a stand-in for the command; it could not be run where this file was written, because Claude Code was not signed in there.
-- What a call costs in tokens at those settings is not known until that pilot is run. The figure in the plan (1,500 output tokens with reasoning) is an assumption its own text says must be replaced by the first calls.
+- What a call costs at those settings, as the pilot measured it on the creator's machine: about 1,000 output tokens for a first attempt and 1,450 for a correction, 11 seconds a call, a floor of 1,913 input tokens (see "The size of the first run"). The plan's figure of 1,500 output tokens per call was an assumption and is replaced by these.
 - About Claude Code, VERIFIED at `code.claude.com/docs/en/headless` and `code.claude.com/docs/en/cli-reference` when this file was written (version 2.1.347 was the one at hand):
   - `claude -p` runs one prompt without a terminal; `--output-format json` returns one object with the answer in `result`, the session's id, usage, and `total_cost_usd` with a breakdown per model. The cost is an estimate made by the client. **When a conversation is continued, the cost reported is the total of the whole conversation**, earlier calls included.
   - `--resume <session id>` continues a given conversation, from any directory.
@@ -147,22 +147,40 @@ From what Claude Code reports for every call, in the order of what leads the pro
 
 ## The size of the first run
 
-Asked by the creator what would be prudent, so as to learn something and move on without a first run that is exhaustive for no reason. Proposed by the session; it stands unless he changes it.
+Asked by the creator what would be prudent, so as to learn something and move on without a first run that is exhaustive for no reason, and without spending the capacity he iterates with. Proposed by the session and resized after his pilot; it stands unless he changes it.
 
 | | Value | Why |
 |---|---|---|
 | Sets | the fixed set, 12 tasks | the held-back set is taken with T-010 |
 | Samples | 2 | the least that lets a language be compared with itself; a third only if that control fails |
 | Cells | 48 | 12 tasks, 2 languages, 2 samples |
-| Calls expected | about 65 | 48 first attempts and a correction for one cell in three; at most 192 if every cell used its four attempts |
-| Output per call, assumed | 3,000 tokens | twice the plan's assumption of 1,500, because the effort is high; **replaced by the pilot** |
-| Output expected | about 200,000 tokens | 65 calls at the assumed cost |
-| **Ceiling on output tokens** | **300,000** | one and a half times the expectation: room for more corrections than assumed, and a stop if a call costs twice what was thought |
-| **Calls per sitting** | **25** | the run takes three sittings; each is small beside a session of ordinary work on the same plan |
+| Calls expected | about 64 | 48 first attempts and a correction for one cell in three; at most 192 if every cell used its four attempts |
+| Output per first attempt | about 1,000 tokens | measured by the pilot, below |
+| Output per correction | about 1,450 tokens | measured by the pilot: the file is sent again, with the change |
+| Output expected | about 73,000 tokens | 48 first attempts and 16 corrections at the measured cost |
+| Time in calls | about 12 minutes | 11 seconds a call |
+| **Ceiling on output tokens** | **150,000** | twice the projection, because two tasks and one sample fix a figure only within a factor of two. It leaves room for some seventy corrections where sixteen are expected |
+| **Calls per sitting** | **35** | two sittings of about six minutes |
 
-What it buys: the ratio of Rust to Python on tokens generated and on attempts over twelve tasks, the size of a correction in each language, the floor, and whether two samples are enough for the rule of the quarter. What it does not buy: anything per family of task (three tasks each is an anecdote), or a difference smaller than a quarter.
+**The pilot was run first**, by the creator on his machine, so that this size rests on a measurement. MEASURED by `tools/eval/pilot.py` (twelve calls; two small tasks; Python and Rust; a first attempt and one change each):
 
-**Before any of this, the pilot**: `python3 tools/eval/pilot.py` on the creator's machine, with a look at the plan's own meter before and after. Its projection replaces the assumed rows of this table, and the creator sets the ceiling and the calls per sitting from it; if a run of this size would cost him his capacity to iterate, it is cut (fewer tasks before fewer samples).
+```text
+2.1.347 (Claude Code) · model opus · effort high
+usage on a continued conversation is reported as: PER CALL  (output 22 then 22)
+floor (input of a one-line call): 1913 and 1913 tokens
+output per first attempt: 1030 tokens (Python 888, Rust 1172)
+output per change in the same conversation: 1450 tokens
+seconds per call: 11
+this pilot: 12 calls, 9922 output tokens on the tasks, client estimate $0.34
+projected first run of T-009: 64 calls, 72,648 output tokens = 24% of the ceiling of 300,000; about 12 minutes
+```
+
+What it settles and what it does not:
+
+- A call costs about a third of what this file first assumed (3,000 tokens), so the ceiling came down from 300,000 to 150,000 and the run fits in two short sittings.
+- **The first run is about seven times the pilot** in tokens generated. Whatever the pilot took from the plan's meter, the run takes about seven times that; if that is too much, the run is cut, fewer tasks before fewer samples.
+- Usage on a continued conversation is per call in this version, and the floor is 1,913 tokens and steady. The runner's calibration still checks both, since they belong to a version.
+- Rust took 1.32 times the output of Python on first attempts. That is inside the 1.16 to 1.36 of the published study, and it is two tasks and one sample: an anecdote that does not contradict the prior, and nothing more.
 
 The two numbers in bold are the ones the runner enforces. Every other row is an expectation and is corrected by the pilot: after its two cells the runner prints the projection, and the creator sees a real figure before the rest is spent.
 
