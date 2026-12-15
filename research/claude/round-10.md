@@ -70,6 +70,7 @@ For the creator, each a yes or no. They are worded as rows of `spec/cases` or `o
 2. **A class C top-k rewrite is valid when it returns what `sort_desc |> take(n)` returns, ties included,** and it is checked by a case with a tie at the cut, not by the laws of the program it rewrites. For `shop.top` the case is `top([order(1, "y", 5, Paid), order(2, "x", 5, Paid)], 1) == [("y", 5)]` (corrected after review) (written with the example's own types when the example is next revised).
 3. **`uniq` keeps the first occurrence, in input order; `uniq_by` keeps the first element of each key; `group_by` puts every element of a key in one group, keys in order of first appearance, elements in input order.** Three rows, the inputs of L1 to L3.
 4. **`divmod`: the floor pair, or `Nat` only, or removed.** The three options with the table above; the creator chooses.
+   **Decided by the creator (2026-12-15):** `Nat` only for now. The floor pair, `(floor_div(a, b), mod(a, b))`, is noted as the option to take if `divmod` is later opened to negative numbers. Nothing in `spec/` is edited here; T-004's entry would say this.
 5. **A string-order row above U+FFFF**, as in finding 4.
 6. ~~**For the translator's notes (not the specification): `sum` with `checked_add`.**~~ Dropped after review: it goes against §4.4, see below.
 
