@@ -11,7 +11,7 @@
 
 The fourth rule of [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md) is what the creator called a merge of the best syntax: no language is the model, and for each construct the candidates are the ways existing languages write it, chosen by measurement of three things **in this order**: that it cannot silently mean something else; how reliably models write and read it; what it costs in tokens.
 
-Two of those need no model and no key: whether a spelling means something else in a language models write daily, and what it costs. This task does those two for every construct, so that the expensive test (models writing and reading, T-014 and T-015) is run only on candidates that survived, and only where the survivors differ. It is the difference between testing sixty spellings with a model and testing fifteen.
+Two of those need no model: whether a spelling means something else in a language models write daily, and what it costs. This task does those two for every construct, so that the expensive test (models writing and reading, T-014 and T-015) is run only on candidates that survived, and only where the survivors differ. It is the difference between testing sixty spellings with a model and testing fifteen.
 
 ## Read first
 
