@@ -24,4 +24,4 @@ No other disagreement was found. The comparison ran over the 66 samples, the 58 
 | `a\rb` | a lone `\r` is whitespace | "line breaks are `\n` (the formatter normalises `\r\n`)" |
 | `a b` with U+00A0, `a\fb` | T1001: only space, tab and `\r` are whitespace | "whitespace" is not listed |
 | a text that starts with U+FEFF | T1001 at `1:1` | "UTF-8 without BOM", with no code for a BOM |
-| `////x` | a comment. The Rust lexer marks it as documentation, since it starts with `///` | "`// line` and `/// documentation`" |
+| `//// section ////` | a comment. The reference keeps no comments, so it says nothing of documentation. The Rust lexer, by the creator's decision, takes only exactly three slashes as documentation: four or more are a plain comment, as in Rust, where they are used as separators and would otherwise end up attached to the definition below | "`// line` and `/// documentation`" |
