@@ -24,7 +24,7 @@ A language that lives in a repository as its source of truth, optimised for an A
 ## Two studies that can run now, with nothing built
 
 - **Prior work for the tool surface**: code written against tool interfaces, interfaces built for agents, language servers, query languages over code, environments in which code is browsed by definition.
-- **The ceiling of reading less**: on public trajectories of agents, how much of what was read was not needed for the change.
+- **The ceiling of reading less**: on public trajectories of agents, how much of what was read was not needed for the change. Done: [annex K](research/annexes/K-The-ceiling-of-reading-less.md).
 
 ## What does not wait for the plan
 
