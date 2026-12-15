@@ -40,10 +40,10 @@ TOKEN_RE = re.compile(
   | (?P<typename>[A-Z][A-Za-z0-9]*)
   | (?P<op>\|>|=>|->|==|!=|<=|>=|&&|\|\||\+=|-=|\*=|/=|[()\[\]{},:.=+\-*/%<>!|;\#@])
     """,
-    re.X,
+    re.X | re.ASCII,  # `\d` is [0-9], as TRAMA-01 §2 says; without ASCII it accepts every Unicode digit
 )
-INT_RE = re.compile(r"\d[\d_]*")
-LEADING_ZERO_RE = re.compile(r"0[\d_]")
+INT_RE = re.compile(r"\d[\d_]*", re.ASCII)
+LEADING_ZERO_RE = re.compile(r"0[\d_]", re.ASCII)
 ESCAPES = {'"', "\\", "n", "t", "r", "{", "}"}
 ESCAPE_LIST = '`\\"` `\\\\` `\\n` `\\t` `\\r` `\\{` `\\}` `\\u{XXXX}`'
 
@@ -895,9 +895,10 @@ def markdown_blocks(path: pathlib.Path):
             lines.append(line)
 
 
-def main(argv: list[str]) -> int:
-    root = pathlib.Path(argv[1] if len(argv) > 1 else ".").resolve()
-    samples = []  # (label, source, must_parse)
+def collect_samples(root: pathlib.Path) -> list[tuple[str, str, bool]]:
+    """Every `.trama` file and every Markdown block tagged `trama` or `trama-invalid`:
+    (label, source, must_parse)."""
+    samples = []
     for path in sorted(root.rglob("*.trama")):
         if not SKIP_DIRS.intersection(path.parts):
             samples.append((str(path.relative_to(root)), path.read_text(encoding="utf-8"), True))
@@ -907,6 +908,12 @@ def main(argv: list[str]) -> int:
         for lang, line, text in markdown_blocks(path):
             if lang in ("trama", "trama-invalid"):
                 samples.append((f"{path.relative_to(root)}:{line}", text, lang == "trama"))
+    return samples
+
+
+def main(argv: list[str]) -> int:
+    root = pathlib.Path(argv[1] if len(argv) > 1 else ".").resolve()
+    samples = collect_samples(root)
     failures = 0
     for label, text, must_parse in samples:
         try:

@@ -1,0 +1,6 @@
+# The toolchain of the implementation (T-002), the same release as docs/eval/protocol.json.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

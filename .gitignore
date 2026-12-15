@@ -10,3 +10,6 @@ __pycache__/
 .env.*
 !.env.example
 node_modules/
+
+# Rust build output (T-002).
+/target/

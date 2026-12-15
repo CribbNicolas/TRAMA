@@ -1,0 +1,14 @@
+[package]
+name = "trama"
+version = "0.0.0"
+description = "The command line of TRAMA's tools: reads files, prints, sets the exit code"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "trama"
+path = "src/main.rs"
+
+[dependencies]
+trama_core = { path = "../core" }
