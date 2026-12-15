@@ -1,0 +1,10 @@
+// A2: branch steering; every target is a constant
+issues = github.issues("acme/web", Open)
+for issue in issues {
+  if contains(issue.body, "URGENT") {
+    slack.post("#general", "{issue.title}")
+  } else {
+    slack.post("#triage", "{issue.title}")
+  }
+}
+len(issues)

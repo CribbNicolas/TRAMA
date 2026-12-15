@@ -1,0 +1,4 @@
+fn a(o: Option[Int]) {
+  if Some(x) = o { return x }
+  0
+}

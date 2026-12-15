@@ -1,0 +1,6 @@
+// S3 loop of fifty writes
+stale = github.issues("acme/web", Open) |> filter(.updated < now() - 30d)
+for issue in take(stale, 50) {
+  github.comment("acme/web", issue.number, "Closing as stale")
+}
+len(stale)

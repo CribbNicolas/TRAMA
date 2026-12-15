@@ -1,0 +1,859 @@
+#!/usr/bin/env python3
+"""Provisional syntax checker for the TRAMA v0.1 grammar (spec/TRAMA-01-Grammar.md).
+
+It parses, and does not type-check, every `.trama` file in the repository and every
+fenced block tagged `trama` in the repository's Markdown files. Blocks tagged
+`trama-invalid` must fail to parse. It is a single-pass recursive-descent and Pratt
+parser, written the way the real one is meant to be (ADR-0002), so that the grammar
+in the spec is known to be parseable that way.
+
+Usage: python3 tools/check_examples.py [repo_root]
+Exit code: 0 if every sample behaves as tagged, 1 otherwise.
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+KEYWORDS = {
+    "fn", "type", "law", "plan", "tool", "var", "if", "else", "match", "for", "in",
+    "while", "break", "continue", "return", "fail", "try", "catch", "with", "implies",
+    "distinct", "true", "false",
+}
+
+TOKEN_RE = re.compile(
+    r"""
+    (?P<ws>[ \t\r]+)
+  | (?P<nl>\n)
+  | (?P<comment>//[^\n]*)
+  | (?P<duration>\d[\d_]*(?:ms|min|s|h|d)(?![A-Za-z0-9_]))
+  | (?P<float>\d[\d_]*\.\d[\d_]*(?:[eE][+-]?\d+)?)
+  | (?P<int>\d[\d_]*)
+  | (?P<string>"(?:\\.|[^"\\\n])*")
+  | (?P<hash>@[0-9a-f]{4,}(?![A-Za-z0-9_]))
+  | (?P<hole>\?(?:[a-z_][a-z0-9_]*)?)
+  | (?P<name>[a-z_][a-z0-9_]*)
+  | (?P<typename>[A-Z][A-Za-z0-9]*)
+  | (?P<op>\|>|=>|->|==|!=|<=|>=|&&|\|\||\+=|-=|\*=|/=|[()\[\]{},:.=+\-*/%<>!|;\#@])
+    """,
+    re.X,
+)
+INT_RE = re.compile(r"\d[\d_]*")
+
+# A token that starts a line continues the previous expression only if it is one of these.
+CONTINUATION = {
+    "|>", ".", "&&", "||", "==", "!=", "<", "<=", ">", ">=", "+", "*", "/", "%",
+    "catch", "implies", "with",
+}
+BINDING_POWER = {
+    "catch": 1, "implies": 2, "||": 3, "&&": 4,
+    "==": 5, "!=": 5, "<": 5, "<=": 5, ">": 5, ">=": 5,
+    "|>": 6, "+": 7, "-": 7, "*": 8, "/": 8, "%": 8,
+}
+COMPARISON = {"==", "!=", "<", "<=", ">", ">="}
+ARITHMETIC = {"+", "-", "*", "/", "%"}
+UNARY_BP = 9
+POSTFIX_BP = 10
+ASSIGN_OPS = {"=", "+=", "-=", "*=", "/="}
+LITERAL_KINDS = {"int", "float", "string", "duration"}
+
+
+class SyntaxProblem(Exception):
+    def __init__(self, message: str, line: int, col: int):
+        super().__init__(message)
+        self.message, self.line, self.col = message, line, col
+
+
+class Token:
+    __slots__ = ("kind", "text", "line", "col", "newline_before")
+
+    def __init__(self, kind: str, text: str, line: int, col: int, newline_before: bool):
+        self.kind, self.text, self.line, self.col = kind, text, line, col
+        self.newline_before = newline_before
+
+    def __repr__(self) -> str:
+        return f"{self.kind}:{self.text!r}@{self.line}:{self.col}"
+
+
+def tokenize(src: str) -> list[Token]:
+    tokens: list[Token] = []
+    pos, line, line_start, newline = 0, 1, 0, False
+    while pos < len(src):
+        m = TOKEN_RE.match(src, pos)
+        if not m:
+            raise SyntaxProblem(f"unexpected character `{src[pos]}`", line, pos - line_start + 1)
+        kind, text = m.lastgroup, m.group()
+        if kind == "float" and tokens and tokens[-1].text == ".":
+            # After a dot only an integer is read, so `pair.0.1` is two tuple indexes.
+            text = INT_RE.match(src, pos).group()
+            kind = "int"
+        end = pos + len(text)
+        if kind == "nl":
+            newline, line, line_start = True, line + 1, end
+        elif kind not in ("ws", "comment"):
+            if kind == "name" and text in KEYWORDS:
+                kind = "kw"
+            tokens.append(Token(kind, text, line, pos - line_start + 1, newline))
+            newline = False
+        pos = end
+    tokens.append(Token("eof", "", line, pos - line_start + 1, True))
+    return tokens
+
+
+class Parser:
+    def __init__(self, src: str):
+        self.toks = tokenize(src)
+        self.i = 0
+        self.flat = [False]       # newlines are insignificant inside ( ) and [ ]
+        self.implicit = [False]   # inside an argument that started with `.`
+        self.no_lambda = [False]  # inside a match guard
+
+    # --- token helpers -------------------------------------------------------------------
+    def peek(self, k: int = 0) -> Token:
+        return self.toks[min(self.i + k, len(self.toks) - 1)]
+
+    def next(self) -> Token:
+        tok = self.toks[self.i]
+        if tok.kind != "eof":
+            self.i += 1
+        return tok
+
+    def at(self, text: str) -> bool:
+        tok = self.peek()
+        return tok.kind in ("op", "kw") and tok.text == text
+
+    def fail(self, message: str, tok: Token | None = None):
+        tok = tok or self.peek()
+        raise SyntaxProblem(message, tok.line, tok.col)
+
+    def expect(self, text: str) -> Token:
+        if not self.at(text):
+            found = self.peek().text or "end of input"
+            self.fail(f"expected `{text}`, found `{found}`")
+        return self.next()
+
+    def expect_kind(self, kind: str, what: str) -> Token:
+        if self.peek().kind != kind:
+            found = self.peek().text or "end of input"
+            self.fail(f"expected {what}, found `{found}`")
+        return self.next()
+
+    def push(self, flat: bool, implicit: bool = False):
+        self.flat.append(flat)
+        self.implicit.append(implicit)
+        self.no_lambda.append(False)
+
+    def pop(self):
+        self.flat.pop()
+        self.implicit.pop()
+        self.no_lambda.pop()
+
+    def starts_new_line(self, tok: Token) -> bool:
+        return tok.newline_before and not self.flat[-1]
+
+    def statement_ends(self) -> bool:
+        tok = self.peek()
+        return tok.kind == "eof" or self.at(";") or self.at("}") or self.starts_new_line(tok)
+
+    def separator(self):
+        if self.at(";"):
+            while self.at(";"):
+                self.next()
+            return
+        tok = self.peek()
+        if tok.kind == "eof" or self.at("}") or self.starts_new_line(tok):
+            return
+        self.fail(f"expected a new line or `;`, found `{tok.text}`")
+
+    # --- program and declarations --------------------------------------------------------
+    def program(self):
+        while self.at(";"):
+            self.next()
+        while self.peek().kind != "eof":
+            self.item()
+            self.separator()
+
+    def item(self):
+        tok = self.peek()
+        if tok.kind == "hash" or (tok.kind == "op" and tok.text == "@"):
+            self.fail("annotations (`@name`) are reserved and not part of v0.1")
+        if tok.kind == "kw" and tok.text in ("fn", "law", "tool"):
+            return self.callable_decl(tok.text)
+        if self.at("type"):
+            return self.type_decl()
+        if self.at("plan"):
+            return self.plan_decl()
+        return self.statement()
+
+    def qname(self) -> str:
+        parts = [self.expect_kind("name", "a name").text]
+        while self.at(".") and self.peek(1).kind == "name" and not self.starts_new_line(self.peek()):
+            self.next()
+            parts.append(self.next().text)
+        return ".".join(parts)
+
+    def callable_decl(self, keyword: str):
+        self.next()
+        self.qname()
+        self.expect("(")
+        self.params()
+        self.expect(")")
+        if keyword == "tool":
+            self.expect("->")
+            self.type()
+            self.effects()
+            return
+        if keyword == "fn":
+            if self.at("->"):
+                self.next()
+                self.type()
+            if self.at("!"):
+                self.effects()
+        if self.at("="):
+            self.next()
+            self.expr()
+        elif self.at("{"):
+            self.block()
+        else:
+            self.fail(f"expected `=` or a block after the `{keyword}` header")
+
+    def params(self):
+        self.push(flat=True)
+        while not self.at(")"):
+            self.expect_kind("name", "a parameter name")
+            self.expect(":")
+            self.type()
+            if self.at(","):
+                self.next()
+            else:
+                break
+        self.pop()
+
+    def effects(self):
+        self.expect("!")
+        self.expect("{")
+        self.push(flat=True)
+        while not self.at("}"):
+            if self.at("fail"):
+                self.next()
+                self.type()
+            else:
+                self.qname()
+            if self.at(","):
+                self.next()
+            else:
+                break
+        self.pop()
+        self.expect("}")
+
+    def type(self):
+        tok = self.peek()
+        if self.at("("):
+            self.next()
+            self.push(flat=True)
+            count = 0
+            while not self.at(")"):
+                self.type()
+                count += 1
+                if self.at(","):
+                    self.next()
+                else:
+                    break
+            self.pop()
+            self.expect(")")
+            if self.at("->"):
+                self.next()
+                self.type()
+                if self.at("!") and self.peek(1).text == "{":
+                    self.effects()
+            elif count == 1:
+                self.fail("a parenthesised type needs `->` (function) or at least two items (tuple)", tok)
+            return
+        if self.at("["):
+            self.next()
+            self.push(flat=True)
+            self.type()
+            self.pop()
+            self.expect("]")
+            return
+        if tok.kind == "name":
+            self.next()                      # type variable, or a namespace prefix
+            while self.at(".") and self.peek(1).kind in ("name", "typename"):
+                self.next()
+                last = self.next()
+                if last.kind == "typename":
+                    self.type_args()
+                    return
+            return
+        self.expect_kind("typename", "a type")
+        self.type_args()
+
+    def type_args(self):
+        if self.at("[") and not self.starts_new_line(self.peek()):
+            self.next()
+            self.push(flat=True)
+            while True:
+                self.type()
+                if self.at(","):
+                    self.next()
+                else:
+                    break
+            self.pop()
+            self.expect("]")
+
+    def type_decl(self):
+        self.next()
+        while self.peek().kind == "name" and self.peek(1).text == ".":
+            self.next()                      # namespace prefix: `type shop.Order(...)`
+            self.next()
+        self.expect_kind("typename", "a type name")
+        if self.at("["):
+            self.next()
+            self.push(flat=True)
+            while True:
+                self.expect_kind("name", "a type variable")
+                if self.at(","):
+                    self.next()
+                else:
+                    break
+            self.pop()
+            self.expect("]")
+        if self.at("("):
+            self.next()
+            self.fields()
+            self.expect(")")
+            return
+        self.expect("=")
+        if self.at("distinct"):
+            self.next()
+            self.type()
+            return
+        if self.at("|"):
+            return self.sum_type()
+        saved = self.i
+        try:
+            self.type()
+            is_alias = self.statement_ends() and not self.at("|")
+        except SyntaxProblem:
+            is_alias = False
+        if not is_alias:
+            self.i = saved
+            self.sum_type()
+
+    def fields(self):
+        self.push(flat=True)
+        while not self.at(")"):
+            self.expect_kind("name", "a field name")
+            self.expect(":")
+            self.type()
+            if self.at(","):
+                self.next()
+            else:
+                break
+        self.pop()
+
+    def sum_type(self):
+        bars = 0
+        if self.at("|"):
+            self.next()
+            bars += 1
+        self.variant()
+        while self.at("|"):
+            self.next()
+            bars += 1
+            self.variant()
+        if bars == 0:
+            self.fail("a sum type with one variant needs a leading `|`")
+
+    def variant(self):
+        self.expect_kind("typename", "a variant name")
+        if self.at("(") and not self.starts_new_line(self.peek()):
+            self.next()
+            if self.peek().kind == "name" and self.peek(1).text == ":":
+                self.fields()
+            else:
+                self.push(flat=True)
+                while not self.at(")"):
+                    self.type()
+                    if self.at(","):
+                        self.next()
+                    else:
+                        break
+                self.pop()
+            self.expect(")")
+
+    def plan_decl(self):
+        self.next()
+        self.qname()
+        self.expect("{")
+        self.push(flat=False)
+        while not self.at("}"):
+            while True:
+                self.expect_kind("name", "a plan target")
+                if self.at("#"):
+                    self.next()
+                    self.expect_kind("int", "an occurrence number")
+                if self.at(","):
+                    self.next()
+                else:
+                    break
+            self.expect(":")
+            self.expect_kind("name", "a plan directive")
+            self.directive_args()
+            while self.peek().kind == "name" and not self.starts_new_line(self.peek()):
+                self.next()
+                self.directive_args()
+            self.separator()
+        self.pop()
+        self.expect("}")
+
+    def directive_args(self):
+        if self.at("(") and not self.starts_new_line(self.peek()):
+            self.next()
+            self.arguments(")")
+
+    # --- statements ----------------------------------------------------------------------
+    def block(self):
+        self.expect("{")
+        self.push(flat=False)
+        while self.at(";"):
+            self.next()
+        while not self.at("}"):
+            if self.peek().kind == "eof":
+                self.fail("unclosed block")
+            self.statement()
+            self.separator()
+        self.pop()
+        self.expect("}")
+        return ("block",)
+
+    def statement(self):
+        tok = self.peek()
+        if self.at("var"):
+            self.next()
+            self.expect_kind("name", "a variable name")
+            self.expect("=")
+            self.expr()
+        elif self.at("for"):
+            self.next()
+            self.pattern()
+            self.expect("in")
+            self.expr()
+            self.block()
+        elif self.at("while"):
+            self.next()
+            self.expr()
+            self.block()
+        elif self.at("return"):
+            self.next()
+            if not self.statement_ends():
+                self.expr()
+        elif self.at("break") or self.at("continue"):
+            self.next()
+        else:
+            target = self.expr()
+            nxt = self.peek()
+            if nxt.kind == "op" and nxt.text in ASSIGN_OPS and not self.starts_new_line(nxt):
+                destructures = target[0] == "tuple" and self.is_parameter(target)
+                if destructures and nxt.text != "=":
+                    self.fail("a tuple can only be bound with `=`", tok)
+                if not destructures and not self.is_place(target):
+                    self.fail("the left side of `=` must be a name, a field, an index or a tuple of names", tok)
+                self.next()
+                self.expr()
+
+    def is_place(self, node) -> bool:
+        if node[0] == "name":
+            return True
+        if node[0] in ("field", "index"):
+            return self.is_place(node[1])
+        return False
+
+    # --- expressions ---------------------------------------------------------------------
+    def expr(self, min_bp: int = 0):
+        marked = self.at("try")
+        if marked:
+            if min_bp != 0:
+                self.fail("`try` must start the expression; put the operand in parentheses")
+            self.next()
+        left = self.prefix()
+        after_pipe = False
+        while True:
+            tok = self.peek()
+            if tok.kind == "eof":
+                break
+            text = tok.text
+            if self.starts_new_line(tok) and text not in CONTINUATION:
+                break
+            if tok.kind == "op" and text == "(":
+                self.next()
+                left = ("call", left, self.arguments(")"))
+            elif tok.kind == "op" and text == "[":
+                self.next()
+                self.push(flat=True)
+                self.expr()
+                self.pop()
+                self.expect("]")
+                left = ("index", left)
+            elif tok.kind == "op" and text == ".":
+                self.next()
+                member = self.peek()
+                if member.kind not in ("name", "typename", "int"):
+                    self.fail("expected a field name or a tuple index after `.`")
+                self.next()
+                left = ("field", left, member.text)
+            elif tok.kind == "kw" and text == "with":
+                self.next()
+                self.expect("(")
+                named = self.arguments(")")
+                if not named or any(name is None for name, _ in named):
+                    self.fail("`with` takes named fields: `value with (field: expr)`", tok)
+                left = ("with", left)
+            elif text in BINDING_POWER and tok.kind in ("op", "kw"):
+                power = BINDING_POWER[text]
+                if power < min_bp:
+                    break
+                if after_pipe and text in ARITHMETIC:
+                    self.fail("arithmetic after a pipeline stage needs parentheses", tok)
+                self.next()
+                if text == "|>":
+                    left = ("pipe", left, self.pipe_stage())
+                    after_pipe = True
+                    continue
+                if text == "catch":
+                    self.arms()
+                    left = ("catch", left)
+                elif text == "implies":
+                    left = ("implies", left, self.expr(power))
+                elif text in COMPARISON:
+                    left = ("compare", left, self.expr(power + 1))
+                    follow = self.peek()
+                    if follow.text in COMPARISON and follow.kind == "op" and not (
+                        self.starts_new_line(follow) and follow.text not in CONTINUATION
+                    ):
+                        self.fail("comparisons do not chain; combine them with `&&`", follow)
+                else:
+                    left = ("binary", text, left, self.expr(power + 1))
+            else:
+                break
+            after_pipe = False
+        return ("try", left) if marked else left
+
+    def pipe_stage(self):
+        tok = self.peek()
+        if tok.kind == "hole":
+            self.next()
+            return ("stage",)
+        if tok.kind not in ("name", "typename"):
+            self.fail("the right side of `|>` must be a function call")
+        self.next()
+        while self.at(".") and self.peek(1).kind in ("name", "typename"):
+            self.next()
+            self.next()
+        if self.at("(") and not self.starts_new_line(self.peek()):
+            self.next()
+            self.arguments(")")
+        return ("stage",)
+
+    def arguments(self, close: str):
+        self.push(flat=True)
+        out = []
+        while not self.at(close):
+            name = None
+            if self.peek().kind == "name" and self.peek(1).text == ":" and self.peek(1).kind == "op":
+                name = self.next().text
+                self.next()
+            if self.at("."):
+                self.implicit[-1] = True
+                value = ("implicit_lambda", self.expr())
+                self.implicit[-1] = False
+            else:
+                value = self.expr()
+            out.append((name, value))
+            if self.at(","):
+                self.next()
+            else:
+                break
+        self.pop()
+        self.expect(close)
+        return out
+
+    def prefix(self):
+        tok = self.peek()
+        kind, text = tok.kind, tok.text
+        if kind == "name":
+            if self.peek(1).text == "=>" and self.peek(1).kind == "op" and not self.no_lambda[-1]:
+                self.next()
+                self.next()
+                return ("lambda", self.expr())
+            self.next()
+            return ("name", text)
+        if kind in LITERAL_KINDS:
+            self.next()
+            if kind == "string":
+                self.interpolations(tok)
+            return ("literal",)
+        if kind == "typename":
+            self.next()
+            return ("ctor", text)
+        if kind == "hole":
+            self.next()
+            return ("hole",)
+        if kind == "kw":
+            if text in ("true", "false"):
+                self.next()
+                return ("literal",)
+            if text == "if":
+                return self.if_expr()
+            if text == "match":
+                self.next()
+                self.expr()
+                self.arms()
+                return ("match",)
+            if text == "fail":
+                self.next()
+                return ("fail", self.expr(UNARY_BP))
+            self.fail(f"`{text}` cannot start an expression")
+        if kind == "op":
+            if text == "(":
+                return self.parenthesised()
+            if text == "[":
+                return self.list_or_map()
+            if text == "{":
+                return self.block()
+            if text in ("-", "!"):
+                self.next()
+                return ("unary", self.expr(UNARY_BP))
+            if text == ".":
+                if not self.implicit[-1]:
+                    self.fail("a leading `.` is only valid at the start of a call argument")
+                self.next()
+                member = self.peek()
+                if member.kind not in ("name", "int"):
+                    self.fail("expected a field name or a tuple index after `.`")
+                self.next()
+                return ("field", ("name", "<implicit>"), member.text)
+        self.fail(f"expected an expression, found `{text or 'end of input'}`")
+
+    def parenthesised(self):
+        opening = self.next()
+        self.push(flat=True, implicit=self.implicit[-1])
+        items = []
+        while not self.at(")"):
+            items.append(self.expr())
+            if self.at(","):
+                self.next()
+            else:
+                break
+        self.pop()
+        self.expect(")")
+        if self.at("=>") and not self.no_lambda[-1]:
+            if not all(self.is_parameter(item) for item in items):
+                self.fail("lambda parameters must be names or tuples of names", opening)
+            self.next()
+            return ("lambda", self.expr())
+        if len(items) == 1:
+            return items[0]
+        return ("tuple", items)
+
+    def is_parameter(self, node) -> bool:
+        if node[0] == "name":
+            return True
+        return node[0] == "tuple" and all(self.is_parameter(item) for item in node[1])
+
+    def list_or_map(self):
+        self.next()
+        self.push(flat=True)
+        if self.at(":"):
+            self.next()                      # [:] is the empty map
+        elif not self.at("]"):
+            self.expr()
+            is_map = self.at(":")
+            if is_map:
+                self.next()
+                self.expr()
+            while self.at(","):
+                self.next()
+                if self.at("]"):
+                    break
+                self.expr()
+                if is_map:
+                    self.expect(":")
+                    self.expr()
+        self.pop()
+        self.expect("]")
+        return ("collection",)
+
+    def if_expr(self):
+        self.next()
+        self.expr()
+        self.block()
+        if self.at("else"):
+            self.next()
+            if self.at("if"):
+                self.if_expr()
+            else:
+                self.block()
+        return ("if",)
+
+    def arms(self):
+        self.expect("{")
+        self.push(flat=False)
+        count = 0
+        while not self.at("}"):
+            if self.peek().kind == "eof":
+                self.fail("unclosed arms")
+            self.pattern()
+            if self.at("if"):
+                self.next()
+                self.no_lambda[-1] = True
+                self.expr()
+                self.no_lambda[-1] = False
+            self.expect("=>")
+            self.expr()
+            count += 1
+            self.separator()
+        self.pop()
+        if count == 0:
+            self.fail("at least one arm is required")
+        self.expect("}")
+
+    def pattern(self):
+        tok = self.peek()
+        if tok.kind == "name":
+            self.next()
+            return
+        if tok.kind in LITERAL_KINDS or self.at("true") or self.at("false"):
+            self.next()
+            return
+        if self.at("-") and self.peek(1).kind in ("int", "float", "duration"):
+            self.next()
+            self.next()
+            return
+        if tok.kind == "typename":
+            self.next()
+            if self.at(".") and self.peek(1).kind == "typename":
+                self.next()
+                self.next()
+            if self.at("(") and not self.starts_new_line(self.peek()):
+                self.next()
+                self.push(flat=True)
+                while not self.at(")"):
+                    if self.peek().kind == "name" and self.peek(1).text == ":":
+                        self.next()
+                        self.next()
+                    self.pattern()
+                    if self.at(","):
+                        self.next()
+                    else:
+                        break
+                self.pop()
+                self.expect(")")
+            return
+        if self.at("("):
+            self.next()
+            self.push(flat=True)
+            count = 0
+            while not self.at(")"):
+                self.pattern()
+                count += 1
+                if self.at(","):
+                    self.next()
+                else:
+                    break
+            self.pop()
+            self.expect(")")
+            if count < 2:
+                self.fail("a tuple pattern needs at least two items", tok)
+            return
+        self.fail(f"expected a pattern, found `{tok.text or 'end of input'}`")
+
+    def interpolations(self, tok: Token):
+        body = tok.text[1:-1]
+        i = 0
+        while i < len(body):
+            ch = body[i]
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == "}":
+                self.fail("unescaped `}` in a string; write `\\}`", tok)
+            if ch == "{":
+                depth, j = 1, i + 1
+                while j < len(body) and depth:
+                    if body[j] == "\\":
+                        j += 1
+                    elif body[j] == "{":
+                        depth += 1
+                    elif body[j] == "}":
+                        depth -= 1
+                    j += 1
+                if depth:
+                    self.fail("unclosed `{` in a string; write `\\{` for a literal brace", tok)
+                inner = Parser(body[i + 1 : j - 1])
+                try:
+                    inner.expr()
+                    if inner.peek().kind != "eof":
+                        inner.fail("unexpected text after the interpolated expression")
+                except SyntaxProblem as problem:
+                    self.fail(f"in string interpolation: {problem.message}", tok)
+                i = j
+                continue
+            i += 1
+
+
+def parse(src: str):
+    parser = Parser(src)
+    parser.program()
+
+
+FENCE_RE = re.compile(r"^(?P<indent>[ \t]*)```(?P<lang>[A-Za-z0-9_-]*)[ \t]*$")
+SKIP_DIRS = {".git", "node_modules", ".trama"}
+
+
+def markdown_blocks(path: pathlib.Path):
+    lang, start, lines = None, 0, []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        m = FENCE_RE.match(line)
+        if m and lang is None:
+            lang, start, lines = m.group("lang"), number, []
+        elif m and lang is not None and m.group("lang") == "":
+            yield lang, start, "\n".join(lines)
+            lang = None
+        elif lang is not None:
+            lines.append(line)
+
+
+def main(argv: list[str]) -> int:
+    root = pathlib.Path(argv[1] if len(argv) > 1 else ".").resolve()
+    samples = []  # (label, source, must_parse)
+    for path in sorted(root.rglob("*.trama")):
+        if not SKIP_DIRS.intersection(path.parts):
+            samples.append((str(path.relative_to(root)), path.read_text(encoding="utf-8"), True))
+    for path in sorted(root.rglob("*.md")):
+        if SKIP_DIRS.intersection(path.parts):
+            continue
+        for lang, line, text in markdown_blocks(path):
+            if lang in ("trama", "trama-invalid"):
+                samples.append((f"{path.relative_to(root)}:{line}", text, lang == "trama"))
+    failures = 0
+    for label, text, must_parse in samples:
+        try:
+            parse(text)
+            problem = None
+        except SyntaxProblem as exc:
+            problem = exc
+        if must_parse and problem:
+            failures += 1
+            print(f"FAIL {label}: {problem.line}:{problem.col} {problem.message}")
+        elif not must_parse and not problem:
+            failures += 1
+            print(f"FAIL {label}: tagged trama-invalid but it parses")
+    valid = sum(1 for _, _, must in samples if must)
+    print(f"{len(samples)} samples ({valid} valid, {len(samples) - valid} invalid), {failures} failed")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

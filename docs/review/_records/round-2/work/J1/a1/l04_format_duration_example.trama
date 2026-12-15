@@ -1,0 +1,1 @@
+law format_duration_example() = format_duration(3723) == "1h 02m 03s"

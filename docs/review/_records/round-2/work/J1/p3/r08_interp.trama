@@ -1,0 +1,1 @@
+fn a(n: Nat) = "{n} items, {n * 2} doubled, {to_str(n)}"

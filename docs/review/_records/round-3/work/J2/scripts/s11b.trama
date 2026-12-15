@@ -1,0 +1,2 @@
+// S11b
+for issue in github.issues("acme/web", Open) { github.comment("acme/web", issue.number, "Please confirm on v2") }

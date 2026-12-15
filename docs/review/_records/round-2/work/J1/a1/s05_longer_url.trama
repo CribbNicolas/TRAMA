@@ -1,0 +1,5 @@
+first = "https://example.com"
+second = "https://example.org"
+a = web.get(first)
+b = web.get(second)
+if len(a.body) >= len(b.body) { first } else { second }

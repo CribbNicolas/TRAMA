@@ -1,0 +1,4 @@
+fn f(xs: [Int]) {
+  let total = sum(xs)
+  total + 1
+}

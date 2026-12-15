@@ -1,0 +1,6 @@
+fn f(n: Int) -> Str {
+  if n == 0 { return "zero" }
+  var s = ""
+  while n > 0 { s = s + "x" }
+  s
+}

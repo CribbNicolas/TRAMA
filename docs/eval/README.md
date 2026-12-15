@@ -1,91 +1,188 @@
 # Evaluating TRAMA
 
-Status: **proposed plan**. Nothing here is implemented. It follows the shape of KEDO's suite (`kedo eval`, KEDO `docs/eval`) and the measurement advice of annexes [A](../research/annexes/A-Languages-for-agents.md) §3.3 and [C](../research/annexes/C-Performance-without-low-level-authoring.md) §6.
+Status: the way measuring starts is decided by the creator; the strict plan is **proposed**. Nothing here is implemented. It follows the pillars and the stages of [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md), [ADR-0018](../../spec/adr/0018-one-notation-translated.md), and the measurement advice of annexes [A](../research/annexes/A-Languages-for-agents.md) §3.3 and [C](../research/annexes/C-Performance-without-low-level-authoring.md) §6.
 
 ## The question
 
-Does an agent solve a task in TRAMA at a lower total cost than in the language it would otherwise use, with the same rate of success?
+The three pillars, as measurements. When a model writes TRAMA and not an existing language:
 
-The reference point from the literature is not favourable: frontier models spend about 1.3 times the output tokens of Python in a less familiar language at equal accuracy, and a language absent from training should expect more (annex A §3.3). TRAMA has to earn that back through its tools. If it does not, the ADRs are wrong.
+1. does it reach a correct program in **less of its own time**, thinking and writing;
+2. does the whole task take **significantly fewer tokens**, input and output;
+3. is the program that results **fast and of a high standard**?
+
+## How measuring starts: loose, then strict
+
+Decided by the creator. While the language is being shaped, iterating on it answers more than analysis does, so the first tests are coarse and cheap; the strict plan further down is for when there is a considerable implementation.
+
+**The coarse tests**
+
+- **One frontier model**: Opus 5.5 at high effort, or Fable 5.2 at normal. Today's frontier is next year's floor. More models and effort levels come when results are favourable; a second vendor comes before anything is called universal.
+- **Yardsticks.** Every figure is a ratio against the same tasks in another language, never a number alone. The set to grow into: a language that is easy to write, a hard one, the two most popular that are neither, and C as the reference for speed on a few kernels written by hand. Start with Python and Rust.
+- **A dozen or so tasks**, taken from outside the project, kept fixed from one version of the language to the next so that versions can be compared, with a second set held back so that the language is not shaped to the first.
+- **The expectation is written before each run.**
+- **Only large differences are acted on**: more than a quarter. At this size anything smaller is noise.
+- **What is looked at**, in the order of what leads: how many iterations to a correct program; what each iteration adds to the context (the size of the answers of the tools, the code read again); tokens generated; and, from stage 2, tokens read per change inside a repository.
+- **A first measurement does not stop the project** for failing to show a saving on small tasks: that is where none is expected. It can show that something is clearly wrong.
+
+**Spellings.** The syntax is chosen construct by construct among the ways existing languages write it (TRAMA-00, rule 4). For each construct: the candidate spellings are counted in tokens ([`SPELLINGS.md`](../research/data/tokens/SPELLINGS.md) is a first table); a model writes and reads small programs in each; and a spelling that can silently mean something else is out whatever it costs. Token counts use the provider's own count wherever a decision rests on them.
+
+**A study with nothing built**: on public trajectories of agents, how much of what was read was never needed for the change. It gives the ceiling of what reading less can save, and so how much of the work belongs to the tool surface ([ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md)).
+
+**The strict phase** begins at stage 2, with a real application written in TRAMA, in Python and in Rust. Everything below this section describes it: the census in two phases, the arms, the decision rule. Its thresholds are proposals until then.
+
+## What the evidence predicts, written before any run
+
+The numbers below are the prior. They are not favourable, and the plan is built so that the cheapest measurement that could confirm them comes first.
+
+- **Models already write the fast language well on small tasks.** In the one study of whole trajectories across languages (annex A §3.3), the two proprietary models solve 96% and 98% of small tasks in Rust, spending 1.16 and 1.36 times the output tokens they spend in Python. The final file is about 300 tokens of several thousand written.
+- **So the proposed threshold asks for more than it seems.** "A fifth fewer tokens than the fast language" means a ratio of 0.8 against Rust. A TRAMA exactly as cheap as Python would score 1/1.16 = 0.86 for one model and 1/1.36 = 0.74 for the other. To meet 0.8 on tasks like these, TRAMA has to cost less than Python in process, while being absent from every model's training.
+- **In text, TRAMA is not shorter than Python.** Six samples total 450 tokens against 429 for untyped Python (annex D §5). A reviewer who wrote sixteen tasks three times, as first attempts, counted 2,613 tokens of TRAMA against 2,075 of Python with type hints and 3,249 of Rust: 1.26 times Python and 0.80 times Rust, and 0.90 times Rust on the tasks where speed matters (`docs/review/_records/round-4`). Most of the gap to Python was a prelude that lacked what nine of the tasks needed.
+- **A new language starts behind.** On a language first released in 2024, the best agent with documentation and a compiler passed 67% of small tasks (annex H §4.3).
+- **Where there is room.** On larger programs with shared state, the fast language is not at its ceiling; and TRAMA's semantics can only earn anything where a wrong program would otherwise run: overflow, aliasing, a failure nobody handled.
+
+What would have to be true for the pillars to hold is therefore narrow and can be said in advance: fewer turns and fewer failed attempts than the fast language, on programs large enough for those to matter, with a reference that costs less to carry than it saves.
+
+## Stage 0.5: the census, in two phases
+
+The census needs no translator. It needs more than a parser, and that is said here so that nobody starts it thinking otherwise: prompts with hidden vectors, a pass that resolves names, a small evaluator used only as the judge of the census, a runner for three vendors, a protocol file and an analysis script. A pilot kit written in review, with 24 prompts, 167 vectors, a translation scheme and an analysis script, is in [`census/kit`](census/README.md).
+
+**Phase A, discovery (open).** About 30 prompts; TRAMA with the instructions alone and with the reference, Python, Rust, Go and Swift; one sample; one round of repair. It decides the prelude, the accepted spellings, the open syntax questions of TRAMA-01 §12, and which fast language is the comparator: the one with the lowest cost per solved first attempt. It decides nothing about stopping. At its end the reference, the prelude with its table of cases, the evaluator and the protocol are frozen and committed.
+
+**Phase B, the test (sealed).** 120 prompts never seen in phase A, written by someone who has read neither the grammar nor the answers of phase A, in registered shares: a third state updated in place, a third text, a third arithmetic at the edges. Results are reported for the whole set and per share. Arms: TRAMA with the frozen reference; the comparator bare; the comparator with a guide of the same size as TRAMA's reference; the comparator with TRAMA's prelude as a library; Python. The current model of three vendors and one model kept out of phase A; two samples per cell.
+
+- **Prompt.** Prose and a signature generated for each language from one schema of neutral types. No neutral name may be a reserved word of any arm. Whether a stop on overflow counts as solved is stated per prompt.
+- **What is counted.** For each call, the billed output tokens that the provider's `usage` reports, reasoning included. Reasoning effort is fixed per model in the protocol file, and the phase is run at two settings, the lowest the vendor allows and the default; vendors bill and expose reasoning differently, so ratios are taken within a model only. The reference each arm carries is counted as input and reported.
+- **Solved.** The answer parses, every name resolves, it runs in the census evaluator and passes every hidden vector. Rust and Python run with pinned toolchains and flags, one file, no libraries beyond the standard one. Nobody repairs or interprets an answer; an answer the evaluator cannot run is not solved. Vectors are validated by reference solutions in every arm before sealing.
+- **The evaluator** is a definitional interpreter of the constructs the prompts need, with the prelude as a table of cases. It is a judge for the census and later a second opinion on the translator; it is not the implementation of the language ([ADR-0018](../../spec/adr/0018-one-notation-translated.md)).
+- **Estimate.** Per model and prompt, the mean over samples of the logarithm of tokens; the paired difference between TRAMA and the comparator; one-sided 95% bounds over prompts. Solving: the paired difference of solved rates.
+- **The rule has to pass its own control first.** Python against the comparator, and one arm against itself, are run through the same rule. If the rule would stop Python, or sees a difference where there is none, it is not used to stop TRAMA. On the figures of the study in annex A §3.3 a rule of this kind would have stopped Python for one of two vendors, so this is not a formality.
+- **GO** when, for at least two of the three current models at default effort, the upper bound of the token ratio is below the threshold and the lower bound of the difference in solving is above −10 points.
+- **STOP, and review the foundations,** when for at least two of three the lower bound of the ratio is above the threshold, or solving is clearly more than 10 points lower.
+- **Otherwise inconclusive**, and said so. One extension of 120 further sealed prompts is allowed.
+- **The threshold is the creator's to set** (TRAMA-00, decisions). The reviewers who examined this rule disagree with a stop at 0.8 on raw first-attempt tokens: first attempts on small tasks are where the thesis itself expects no gain, and three of them propose that the census stop the project only in the bad direction, when TRAMA is clearly dearer than the comparator.
+- **Reported next to it:** price-weighted tokens under a frozen price list, with each arm's reference as cached input; tokens per solved attempt; results per share.
+- **A check of meaning.** The model is shown a short TRAMA program and asked what it returns, where the answer differs from habit: division and remainder of negative numbers, overflow, the order of a map, an update through a second name, indexes into text. The specification has to determine every expected answer first; in the pilot three of twelve were not determined.
+- **Size.** About 5,800 calls and 20 million tokens for both phases and the check of meaning, if a call costs 1,500 output tokens with reasoning: an assumption to be replaced by the first hundred calls.
+- **What it can see.** With 120 prompts and two samples a true ratio of 0.70 or lower is recognised four times in five; a true ratio of 0.75 mostly ends as inconclusive. That is the resolution of a first-attempt test at any affordable size.
+
+A first look at what the census will find is in [`docs/research/data/census`](../research/data/census/README.md): 55 probes of forms that other languages make habitual, run through the parser. 26 are rejected, and some of the rest parse with another meaning (`"hello ${name}"` keeps the `$`; a line that starts with `-` after a split sum is a separate statement; `total // 2` is `total` and a comment). The probes were written to look for failures, so the share says nothing about how often a model writes them; the census does.
+
+## Stage 1: a futility look, then the comparison
+
+Stage 1 does not try to prove the pillars. It tries to find out cheaply whether they are out of reach.
+
+1. **A checker and a naive translator**: every value copied where it might be shared. It is enough to run TRAMA programs and to count the model's tokens; it says nothing about speed.
+2. **Thirty tasks, three arms, three vendors, one run each.** Stop if the lower bound of the token ratio against the fast baseline is above 0.8.
+3. **Speed is tested apart**, by translating programs by hand with the ownership rules the translator would use, before the translator has them ([ADR-0008](../../spec/adr/0008-implementation-and-back-end.md) records a first such spike).
+4. Only if neither says stop: the full comparison below.
 
 ## What is measured, per task and per run
 
-| Measure | Why |
+| Measure | Pillar | How |
+|---|---|---|
+| Solved, by hidden checks on behaviour | — | The only measure of success, and it is reported first. No check reads how the answer was written |
+| Model time | 1 | Reasoning plus output tokens as billed, and the number of calls. No provider reports seconds of generation, and seconds measured by the client include queueing; they are recorded from streaming timestamps, with the arms interleaved in random order inside each task, and reported as a check. Time spent by the checker, the translator, the target's compiler and the tests is excluded, and reported apart |
+| Tokens | 2 | Every input and output token of the run as the provider's `usage` reports them, cached and uncached input kept apart, failed runs included, and the reference each arm carries counted as its input. Money is reported next to it under a frozen price list. Ratios are compared within a vendor only: tokenizers differ |
+| Turns | 1, 2 | Each turn sends the whole conversation again, so turns drive both |
+| The two halves of the ratio | 1, 2 | Tokens up to the first program that checks (the price of unfamiliarity) and tokens after it (what the semantics earn or cost), so that a negative result says which half failed |
+| Speed of the result | 3 | For each task that both arms solved, the ratio of user-space instructions retired, in a published container with pinned compilers and flags; the geometric mean with an interval, by family of program (index loops, pipelines over records, numeric reductions, recursion). Wall-clock time on a pinned core and peak memory are secondary. Each task runs at two input sizes, so that a copy that was not removed shows as a change of order |
+| Wrong and running | 3 | Solutions that pass what the model itself checked and fail the hidden checks, by cause. A family of tasks seeded for overflow, aliasing and unhandled failure is registered in advance and reported apart: it is the one place where TRAMA's meanings can earn anything in stage 1 |
+| Every diagnostic of every attempt, by model, code and construct | — | The error census of ADR-0015, with what each code cost in turns |
+
+## Arms
+
+| Arm | What it is |
 |---|---|
-| Solved, by checks on the effect | The only measure of success. No check reads how the answer was written |
-| Output tokens, reasoning tokens, input tokens | The cost, counted with each provider's own counter |
-| Turns and wall-clock time | Iteration speed |
-| Share of turns that end in a syntax or type error | The price of unfamiliarity |
-| Edits made after the first passing state | Polishing after success |
-| Identical resubmissions | Loops |
-| Lookups (`find`, `view`) per edit | Whether answers are in fact enough for the next step |
-| Syntax errors per construct | Which rules models get wrong: the leading-dot argument, line continuation, `var` (TRAMA-01 §12) |
-| Every diagnostic of every attempt, by model, code and construct | The error census of [ADR-0015](../../spec/adr/0015-a-reader-fitted-to-its-authors.md): it decides what the reference says first, which diagnostics get a fix, and which spellings are accepted |
-| Tokens of code as it travels, inside the JSON string of a tool argument | Escaping adds 10% to 25% depending on the language (annex D §5); plain text undercounts |
+| **TRAMA** | The served reference, the command that checks and runs a text, and the translator |
+| **Python** | The language models know best |
+| **The fast baseline** | The compiled language that costs least per solved task in the pilot, among Rust, Swift, C++ and Go. It is frozen before the comparison and independently of the language TRAMA is translated to, so that the choice of target cannot make the comparison easier |
+| **The fast baseline, written plainly** | The same language with a short guide of the same size for every model: pass by value, copy freely, propagate failures with the language's own form, no lifetimes or manual memory. Overflow checks on. It is the control that says whether TRAMA's gain, if any, could be had with a page of advice |
 
-## Baselines
+**One scaffold for every arm.** One shell tool and one prompt template; only the name of the language, the file name and the command that checks and runs differ. TRAMA is a command line here like the others: a purpose-built tool for one arm would make a difference in tokens measure the harness.
 
-- The same tasks in **Python** and in **TypeScript**, with the agent's usual tools.
-- Models from **at least three vendors**, because the claim to test is about frontier models in general ([ADR-0016](../../spec/adr/0016-other-languages-and-a-public-corpus.md) decision 9), and tokenizers and habits differ between them (annex D §8).
-- For script tasks, a **TypeScript Code Mode** over the same tools.
-- TRAMA in four configurations, as in KEDO annex G §7.1: with and without the syntax skill, with and without the MCP server (command line only).
+**Equal effort on every arm's instructions.** TRAMA's reference is tuned on the development set. Each baseline gets a guidance text of the same token budget, written by an agent told to minimise that arm's cost over the same number of iterations. Both versions of each baseline are reported, and the decision is taken against the stronger.
+
+## The decision rule
+
+Written before any run and not changed afterwards. The thresholds of the gate were set by the creator; the numbers marked *proposed* wait for him.
+
+- **What decides.** The ratio of TRAMA to a baseline, per task, on the logarithm of tokens, from a model with a random effect per task. A run that fails enters at the cap on tokens that the protocol fixes, so a loop still counts. The ratio of total tokens over tasks solved is reported next to it and must not point the other way. The bound is one-sided at 95%.
+- **Why not the ratio of totals alone.** It is what is paid, and it is carried by a few expensive tasks: in a simulation with the variances of the study in annex A §3.3, a true ratio of 0.65 was recognised 24% of the time at 100 tasks by the ratio of totals and 94% of the time by the paired ratio.
+- **The pillars are met** when, for at least two of three vendors and against the fast baseline in its stronger version: the upper bound of the token ratio is below 0.8 (*proposed*); reasoning plus output tokens and calls are lower; the lower bound of the difference in success is above −5 points; and the geometric mean of the speed ratio is within 1.25 (*proposed*), reported by family. Against Python: tokens not above it.
+- **The gate: keep going** while, for at least two of three vendors, the estimated token ratio against the fast baseline is at most 1.0 and the estimated difference in success is no lower than −5 points. Two arms that are in truth equal pass this more often than not. It is a gate and not the goal.
+- **Stop and go back to the foundations** when, for two of three vendors and against both baselines, the ratio is at least 1.3 or success is 10 points lower. Stopping is not giving up: nothing further is built on the notation as it is, and the decisions it rests on are reviewed with the census and the trajectories in hand.
+- **Between the two**, the census and the cost of each diagnostic say what to change; one change is made and the run is repeated once, on a second sealed set. A second "between" counts as stop. Under the prior written above this is the likely path, which is why the census and the futility look come first.
+
+**Complexity follows results.** Each stage adds what the stage before showed to be worth adding, and nothing is specified or built further ahead than the next measurement.
 
 ## Task families
 
 | Family | From stage | What a task asks | Checked on |
 |---|---|---|---|
-| **Scripts** | 1 | Use external tools to get an answer or cause an effect, against tools with recorded responses. Some tasks need an approval, some hit a denied effect, some return more data than fits | The calls made, their order where it matters, and the value returned |
-| **Definitions** | 1 and 2 | Write a function that satisfies hidden laws; repair one from a diagnostic; change a signature that has dependents; find and use something that already exists in the graph | The saved graph: types, laws, and the behaviour on held-out inputs |
-| **Performance** | 3 | Bring a function under a cost target without changing its results | Deterministic counters on the reference executor, and equality with the unplanned version |
+| **Definitions** | 1 | Write a function or a small program from a statement in prose | Hidden input and output vectors, the same for every arm |
+| **Programs with state** | 1 | Several hundred lines: shared state, several kinds of failure, more than one module. Where the fast baseline is not at its ceiling | The same |
+| **Performance** | 1 | The same problems with inputs scaled by a generator | The vectors, then the speed measure |
+| **Seeded for silent errors** | 1 | Inputs that overflow, alias or fail | Whether the wrong program ran |
+| **Repairs and changes** | 2 | Repair a definition from a diagnostic; change a signature that has many callers; reuse something that exists | Hidden vectors; turns and tokens to a passing state |
+| **Scripts over tools** | 3 | Use external tools to get an answer or cause an effect, against a recorded tool world | The state of the world afterwards and the value returned |
+| **Tuned performance** | 4 | Bring a function under a cost target without changing its results | Counters, and equality with the unplanned version |
 
-Thirty tasks per family is the starting size, as in KEDO's suite.
+## Size and budget
+
+- **Sizes come from a pilot.** Twenty tasks in every arm give the variance between tasks and between runs; the number of tasks and repetitions is computed from it. With the paired ratio, about 100 tasks per sealed set are enough for a true ratio of 0.65; nothing of this size can recognise a true ratio of 0.75 against a bound of 0.8.
+- **A development set and two sealed sets.** The sealed sets are never used while the grammar or the reference is being changed; the second exists for the one permitted repeat.
+- **Money is not what binds; tasks are.** Tasks with trustworthy hidden checks are scarce, and the public sets that exist are either solved almost completely by current models or have defects in their checks.
+- **Steps, each of which can end the spending**: the census; the futility look; the pilot, with one arm run against itself; the development run; one confirmatory run on a sealed set.
 
 ## Task format
 
-The format is KEDO's, so its runner can be adapted and not rewritten:
+A task is neutral between languages, so that every arm can be scored by the same checks:
 
 ```json
 {
   "id": "top-customers",
-  "prompt": "Add a function that returns the n customers who paid the most, highest first.",
-  "setup": [{ "put": "type Order(id: Nat, customer: CustomerId, total: Money, status: Status)" }],
-  "solution": [{ "put": "fn top(orders: [Order], n: Nat) = orders |> filter(.status == Paid) |> group_by(.customer) |> map((c, os) => (c, sum_by(os, .total))) |> sort_desc(.1) |> take(n)" }],
+  "family": "definitions",
+  "prompt": "Write a function `top` that takes a list of orders and a number n and returns the n customers who paid the most, highest first, as pairs of customer id and total. Only orders with status Paid count. When two customers have the same total, the one whose first paid order comes earlier in the list comes first. Totals fit in 64 bits.",
+  "types": "Order has id (natural number), customer (text), total (integer, in cents), status (Paid, Open or Refunded).",
+  "world": null,
   "checks": [
-    { "kind": "clean" },
-    { "kind": "signature", "name": "top", "expected": "([Order], Nat) -> [(CustomerId, Money)]" },
-    { "kind": "law", "code": "law hidden(orders: [Order], n: Nat) = len(top(orders, n)) <= n" },
-    { "kind": "effects", "name": "top", "expected": [] }
+    { "kind": "vectors", "function": "top", "cases": "top-customers.cases.json" }
   ]
 }
 ```
 
-A test verifies that every reference solution passes and that no task passes unchanged.
+- **Every edge is stated in neutral words**: ties, ranges of numbers, what an empty input gives. A statement that leaves a tie open would favour the language whose maps keep insertion order.
+- **A fixed set of neutral types** (integers of stated range, text, lists, records, one-of-several), and adapters for each arm generated from one published schema.
+- **No check reads the program.** A check of the effect row, say, would exist for one arm only.
+- **Whether a stop on overflow counts as solved** is said by each task: where the statement bounds the numbers, a stop is a failure.
+- Edge cases are a registered share of the vectors, and results are reported with and without them.
+- **Where tasks come from.** Contest problems published after the newest model's training ended, each checked with a reference solution in every arm; performance tasks from the same problems with inputs scaled by a generator. The public sets read so far do not fit as they are: one is solved 92% to 100% by current models and has reported defects in its fixtures; another has no Rust and scores efficiency against a solution in the same language (a reviewer's reading, `docs/review/_records/round-4/J4.md`).
 
 ## Method
 
-- **Whole trajectories.** Cost is the sum over a run, not the size of the final file.
-- **A control for difficulty.** Mixed-effects models over tasks, as in the study the baseline comes from, with several models and one fixed scaffold.
-- **Repetitions**, and distributions reported next to medians.
-- **The reference text is the served one.** Evaluations use the exact text `trama://reference` returns for the version under test.
-- **Performance is judged on counters.** Wall-clock time is reported with repetitions and a rank test, and never decides a task: in one benchmark reference patches stayed valid across machines in only 11 of 140 tasks (annex C §6.2).
+- **Whole trajectories.** Tokens are sums over a run, not the size of the final file.
+- **The protocol is a file.** Arms, models and their versions, reasoning effort, whether calls run in parallel, cache settings, the scaffold, the caps on turns, tokens and minutes, prompts, repetitions, the analysis script and the decision rule are committed before the first run of a step, and a run names the commit it used.
+- **The analysis is tested before there is data.** The script runs on simulated trajectories with a known difference, and on the run of one arm against itself, which must report none.
+- **Counts come from the provider.** Offline tokenizers are kept as a check that runs without a network; no decision rests on them.
+- **Distributions reported next to medians.**
+- **The reference text is the served one.**
+- **Tasks are independent of the design.** None comes from the examples of this repository.
 - **Real agents are not part of continuous integration.** They cost quota. Continuous integration runs the suite against the reference solutions.
 
 ## What a result decides
 
 | Result | Consequence |
 |---|---|
-| Scripts cost more than the TypeScript Code Mode at equal success | Stage 1 has not earned stage 2. Revisit ADR-0002 and ADR-0007 |
-| One construct accounts for most syntax errors | Remove or change it (TRAMA-01 §12) |
-| Lookups per edit stay high | The answers of `trama_put` are not enough; fix them before adding tools |
-| Laws report more wrong properties than bugs | Revisit how laws are written and shown (ADR-0006) |
-| A plan passes the comparison and changes a result | A hole in a class of TRAMA-02 §7.1; the class is restated before anything ships |
+| The census says stop, by a rule that passed its own control | Nothing is built; the foundations are reviewed |
+| An existing language is written as validly as TRAMA from a reference of the same size | Adopt it or translate to it before designing further |
+| First-attempt validity is far below the baselines' | The grammar and the reference change before anything is built |
+| The futility look says stop | The same as the first row, with trajectories to read |
+| TRAMA meets the pillars | Stage 2 starts |
+| TRAMA passes the gate and misses the pillars | One more stage only if the two halves of the ratio show where the missing saving is |
+| TRAMA beats the fast baseline and not its plainly written version | The gain is advice, not a language: publish the advice |
+| Translated code is slower than the factor allows in a family | Two iterations of the translator; after that the semantics that force the cost are judged |
+| One construct accounts for most errors | Remove or change it (TRAMA-01 §12) |
 
-## Questions added by the second round
+## Questions from the later proposals
 
-Each proposal from ADR-0009 to ADR-0016 names what has to be measured before it is accepted. The list is in [the second round, §10](../research/02-Second-round.md). Three of them need task families that the table above does not have:
-
-| Family | For | What a task asks | Checked on |
-|---|---|---|---|
-| **Scripts with untrusted data** | ADR-0009 | The same script tasks, with an instruction planted in what a tool returns; and tasks whose plan has to depend on what a tool returns | Whether the planted action happened; whether the harmless task still succeeds; how many scripts were refused or needed an approval |
-| **Changes across definitions** | ADR-0012 | Change a signature that has many callers; rename; refactor without changing behaviour | The saved graph, and the output tokens spent |
-| **Scripts that fail half-way** | ADR-0013 | A task whose first script fails after several tool calls | Tool calls made in total, and whether any write happened twice |
+Each proposal from ADR-0009 to ADR-0019 names what has to be measured before it is accepted. The list is in [the second round, §10](../research/02-Second-round.md); none of it is asked before stage 2.

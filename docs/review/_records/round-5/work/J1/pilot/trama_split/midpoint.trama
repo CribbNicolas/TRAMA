@@ -1,0 +1,10 @@
+fn midpoint(a: Int, b: Int) {
+  ha = floor_half(a)
+  hb = floor_half(b)
+  ha + hb + ((a - 2 * ha) + (b - 2 * hb)) / 2
+}
+
+fn floor_half(x: Int) {
+  q = x / 2
+  if q * 2 > x { q - 1 } else { q }
+}

@@ -146,7 +146,7 @@ for (const [task, dir, variants] of asArgument) {
 // Formatting: the canonical examples with and without indentation (indentation means nothing in TRAMA).
 console.log(`\n### formatting: canonical examples with and without indentation\n\n${header}\n${rule}`);
 let withIndent = "";
-for (const file of fs.readdirSync(path.join(root, "spec/examples")).sort()) {
+for (const file of fs.readdirSync(path.join(root, "spec/examples")).filter((name) => name.endsWith(".trama")).sort()) {
   withIndent += fs.readFileSync(path.join(root, "spec/examples", file), "utf8");
 }
 const code = withIndent.split("\n").filter((line) => !line.trimStart().startsWith("//")).join("\n");
@@ -233,7 +233,7 @@ for (const [construct, notations] of alternatives) {
 const proposals = [
   ["an example law, value written by the author", ['law shop.top_example() = top(shop.sample(), 2) == [(CustomerId("ana"), 120.0), (CustomerId("luz"), 80.5)]']],
   ["an example law, value left to the tool", ["law shop.top_example() = top(shop.sample(), 2) == ?"]],
-  ["one read per element, TRAMA", ["let cs = issues |> map(i => github.comments(repo, i.number))"]],
+  ["one read per element, TRAMA", ["cs = issues |> map(i => github.comments(repo, i.number))"]],
   ["one read per element, TypeScript", ["const cs = await Promise.all(issues.map((i) => github.comments({ repo, number: i.number })));"]],
   ["one read per element, Python", ["cs = await asyncio.gather(*(github.comments(repo, i.number) for i in issues))"]],
   ["a rewrite of every call", ['{"op":"rewrite","from":"shop.top(?o, ?n)","to":"shop.top(?o, ?n, Desc)"}']],

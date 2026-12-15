@@ -1,0 +1,1 @@
+fn ok(a: Int, b: Int) = a > 0 and b > 0

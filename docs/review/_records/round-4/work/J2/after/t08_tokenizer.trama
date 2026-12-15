@@ -1,0 +1,30 @@
+type Token = Num(Int) | Ident(Str) | Op(Str) | LParen | RParen
+type LexError = | UnexpectedChar(char: Str, position: Nat)
+
+fn tokenize(source: Str) {
+  cs = chars(source)
+  var tokens = []
+  var i = 0
+  while i < len(cs) {
+    c = cs[i]
+    start = i
+    if is_space(c) {
+      i += 1
+    } else if is_digit(c) {
+      while i < len(cs) && is_digit(cs[i]) { i += 1 }
+      tokens.push(Num(parse_int(slice(source, start, i))))
+    } else if is_alpha(c) || c == "_" {
+      while i < len(cs) && (is_alnum(cs[i]) || cs[i] == "_") { i += 1 }
+      tokens.push(Ident(slice(source, start, i)))
+    } else {
+      tokens.push(match c {
+        "+" | "-" | "*" | "/" | "=" => Op(c)
+        "(" => LParen
+        ")" => RParen
+        _ => fail UnexpectedChar(char: c, position: i)
+      })
+      i += 1
+    }
+  }
+  tokens
+}

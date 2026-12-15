@@ -1,0 +1,2 @@
+fn ops.mid(a: Int, b: Int) = (a + b) / 2
+fn ops.last(xs: [Int]) = xs[-1]

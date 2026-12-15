@@ -1,0 +1,6 @@
+type Nested[a] = Flat(a) | Deep(Nested[[a]])
+fn depth(t: Nested[a]) = match t {
+  Flat(_) => 0
+  Deep(n) => 1 + depth(n)
+}
+fn grow(x: a, n: Nat) = if n == 0 { 0 } else { grow((x, x), n - 1) }

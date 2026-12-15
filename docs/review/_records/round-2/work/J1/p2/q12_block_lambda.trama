@@ -1,0 +1,1 @@
+fn a(xs: [Int]) = xs |> map(x => { y = x * 2; y + 1 })

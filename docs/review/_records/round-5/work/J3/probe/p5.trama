@@ -1,0 +1,2 @@
+fn f(x: Nat) = fail x + 1
+law l() = top = stack.pop()

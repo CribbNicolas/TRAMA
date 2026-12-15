@@ -106,7 +106,6 @@ Sorted by project name (the title field). The author field holds the organisatio
 - Intel Corporation (year not stated). *Intel® Implicit SPMD Program Compiler* (ispc). Project site; the organisation is the one in the footer copyright line; repository github.com/ispc/ispc. https://ispc.github.io/ — Used in: C §2.3, §4. Checked: page fetched.
 - Jaseci Labs (year not stated). *Jac* (Jaseci). Site "Jaseci: The Home of the Jac Ecosystem" (Jaseci Labs is the author in the page metadata; the footer copyright line, 2026, reads "Jac Hackers Everywhere"); documentation index titled "Jac (the Jaseci stack)"; repository github.com/jaseci-labs/jaseci. https://www.jaseci.org/ ; https://docs.jaseci.org/llms.txt — Used in: A §2, §6.3. Checked: page fetched.
 - Author not stated (year not stated). *KARN*. GitHub repository karn-lang/karn, README titled "KARN — The Agent's Language" (version 1.0.0); the repository page names no creator; the project post listed under Essays attributes it to the team at Eulogik. https://github.com/karn-lang/karn — Used in: A §2, §6.1. Checked: page fetched.
-- Not verified (year not verified). *KEDO*. Repository and its internal annexes E, F and G and ADR-0007, cited in the three annexes as cross-references and, in annex C, from a local clone; URL as given in annex C. https://github.com/Kaux-Studios/KEDO — Used in: A §3.4, §4.4, §6.1; B §3.1, §5.1, §5.3; C §6.3, §7. Checked: not fetched: an internal cross-reference of this project, read by the annexes from a local clone; no outside page was requested for it.
 - Daan Leijen, Microsoft Research (year not stated). *Koka*. Microsoft Research project page "Koka - Microsoft Research" (project established April 13, 2012); language site "The Koka Programming Language" (latest release named there: v3.2.8, 2026-09-17); repository github.com/koka-lang/koka. https://www.microsoft.com/en-us/research/project/koka/ ; https://koka-lang.github.io/koka/doc/index.html — Used in: B §6; C §1.1, §1.2, §1.6. Checked: page fetched.
 - Author not stated (year not stated). *Lamdu*. Project site; it describes an open-source project started late in 2011 and names no creator; repositories github.com/Peaker/lamdu and github.com/lamdu/lamdu. https://www.lamdu.org/ — Used in: A §4.3. Checked: page fetched.
 - Lean FRO (year not stated). *Lean*. Site "Lean Programming Language" (Lean FRO is the name in the copyright line, 2026; no individual is named as creator); "The Lean Language Reference", section 12.2 "Reference Counting" (4.36.0 in the URL); repository github.com/leanprover/lean4. https://lean-lang.org/ ; https://lean-lang.org/doc/reference/4.36.0/Run-Time-Code/Reference-Counting/ — Used in: C §1.3, §1.6. Checked: page fetched.
@@ -170,7 +169,6 @@ No author stated on the fetched page:
 
 Not fetched:
 
-- KEDO: an internal cross-reference of this project, cited by the annexes from a local clone. No outside page was requested for it.
 
 Named in the annexes without a source, and not looked up:
 

@@ -1,0 +1,6 @@
+fn h(a: Int, b: Int, c: Int) {
+  total = a
+    + b
+    - c
+  total
+}

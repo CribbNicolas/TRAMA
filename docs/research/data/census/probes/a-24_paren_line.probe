@@ -1,0 +1,4 @@
+fn f(g: (Int) -> Int, x: Int) {
+  y = g
+  (x + 1)
+}

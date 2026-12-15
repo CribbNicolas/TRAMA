@@ -1,0 +1,13 @@
+fn edit_distance(a: Str, b: Str) {
+  t = chars(b)
+  var prev = list(range(len(t) + 1))
+  for (i, x) in enumerate(chars(a)) {
+    var row = [i + 1]
+    for (j, y) in enumerate(t) {
+      cost = if x == y { 0 } else { 1 }
+      row.push(min(prev[j + 1] + 1, row[j] + 1, prev[j] + cost))
+    }
+    prev = row
+  }
+  prev[len(t)]
+}

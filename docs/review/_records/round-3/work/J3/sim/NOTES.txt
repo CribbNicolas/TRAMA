@@ -1,0 +1,40 @@
+J3 scratch notes. Directories: base (examples + invented reports.trama, billing.trama), rename, effect,
+brA/brB (merge of derived parts), lawA/lawB (conflict in a law), hand (stale derived text).
+All parse with tools/check_examples.py. No checker exists: rows and `try` marks are placed by my reading of TRAMA-02 §4.
+
+1. RENAME shop.top -> shop.top_customers  (diff -u -r base rename)
+   7 changed lines, 3 files, 0 derived lines. Self hash of 7 definitions changes (T8001 for anyone holding a base);
+   deep hash of functions and laws unchanged. Undefined: canonical order (does the definition move in the file?);
+   law seed (name + core term) against cache key (deep hash, no function names); capture when the new name equals
+   a local of a caller in the same namespace (e.g. rename to `totals`: law top_is_sorted binds `totals`).
+   Missed by a reviewer: nothing marks it as a pure rename; law names still say `top_`. A renamed TYPE is a new type:
+   every user gets a new deep hash, all its laws run again, all its endorsements lapse.
+
+2. EFFECT deep: settings.port drops its `catch`  (diff -u -r base effect)
+   1 authored line -> 7 changed lines in 3 files; 6 derived (4 signature lines, 2 `try` marks) = 86% derived,
+   with one caller per level. `try` is per statement: the law line does not say which call exits.
+
+3. MERGE of derived parts (diff3 -m brA base brB): A = change 2 (never authored a change in port_of);
+   B = one new line in port_of (`started = now()`, row gains clock). Two conflicts in port_of: signature line, body line.
+   True merge is trivial: erase derived text, merge, derive again ->  ! {clock, fail ConfigError, fail ParseError}.
+   Cross-file variant: A changes a row in settings; B adds a caller in billing.trama only. Clean merge; the new
+   caller's row and `try` are false; no driver ran on billing.trama.
+
+4. CONFLICT IN A LAW (diff3 -m lawA base lawB): the whole one-line law conflicts. A strengthens the bound,
+   B weakens it with `n > 0 implies`. Undefined after resolution: stored counterexample (choice sequence, in the
+   index, not in Git), seed, status. The diff of B alone does not look like a weakening.
+
+5. HAND EDIT (diff base hand): 1 line. Git now says `port : ... -> Nat` pure while the body fails; 5 derived lines in
+   3 files are false until someone runs check --fix. Nothing says whether CI fails or repairs, or who commits.
+   A reviewer who deletes `clock` from a row to forbid it is silently overruled (no `only` in the grammar).
+
+6. ENDORSEMENT (ADR-0009 d11, TRAMA-04 row 6): record names a deep hash.
+     endorsed  billing.start  deep @????  by ana        <- no specified output prints a deep hash; sig prints self hash
+   Lapses on: any body edit in billing.start, reports.banner, settings.port_of, settings.port, settings.parse;
+   rename of settings.ConfigError. Survives: rename of billing.start; any change to its `///` line or comments
+   (not hashed) although trama_find shows that line once endorsed.
+
+7. TWO SURFACES (ADR-0018 d7): repository in surface B switched to A.
+   Every file rewritten by the printer; blame lost; comments are not core terms; laws and rows need a Python
+   convention that is not designed; self hash is over the "elaborated body" (surface?) while d1 puts hashes on
+   core terms; no round-trip law parse(print(t)) = t; a surface-A file added to a surface-B repository has no code.

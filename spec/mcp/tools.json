@@ -3,7 +3,7 @@
     {
       "name": "trama_find",
       "title": "Find definitions",
-      "description": "TRAMA search, discover, look up. Find functions, types, laws, plans and external tools in the program graph by name, by type shape or by words in their documentation. Use it to discover what exists for a job. You do not need it before every call: an unknown name sent to trama_put is answered with the closest matches. A query that contains `->` is a type shape, for example `([a], (a) -> k) -> Map[k, [a]]`. Returns one signature line per result, best match first.",
+      "description": "TRAMA search, discover, look up. Find functions, types, laws and external tools in the program graph by name, by type shape or by words in their documentation. Use it to discover what exists for a job. You do not need it before every call: an unknown name sent to trama_put is answered with the closest matches. A query that contains `->` is a type shape, for example `([a], (a) -> k) -> Map[k, [a]]`. Returns one signature line per result, best match first.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -19,7 +19,6 @@
               "fn",
               "type",
               "law",
-              "plan",
               "tool"
             ],
             "default": "any"
@@ -49,7 +48,7 @@
     {
       "name": "trama_view",
       "title": "View a definition",
-      "description": "TRAMA read, inspect, show. Read one definition by name or by `@hash`. The default detail `sig` is one line; ask for `body`, the canonical text, only when you are going to change it. `full` adds the type of every binding; `deps` and `uses` list the signatures of what it depends on and of what depends on it; `laws` lists its properties and their state.",
+      "description": "TRAMA read, inspect, show, reference, explain. Read definitions by name or by `@hash`; several names separated by spaces are answered together. The default detail `sig` is one line; ask for `body`, the canonical text, only when you are going to change it. `full` adds the type of every binding; `deps` and `uses` list the signatures of what it depends on and of what depends on it; `laws` lists its properties and their state. `ref: \"reference\"` returns the syntax reference with the prelude, and a diagnostic code such as `T3001` returns its explanation.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -57,7 +56,7 @@
           "ref": {
             "type": "string",
             "minLength": 1,
-            "description": "Qualified or unique short name, or `@hash`."
+            "description": "Qualified or unique short names separated by spaces, `@hash`, `reference`, or a diagnostic code."
           },
           "detail": {
             "enum": [
@@ -85,18 +84,22 @@
     {
       "name": "trama_put",
       "title": "Add or change definitions",
-      "description": "TRAMA write, define, edit, fix, rename, delete. Add or replace definitions, apply a suggested fix, or rename and delete. Give exactly one of `code`, `fix` or `ops`. The change is checked as a whole together with everything that depends on it, and it is saved only if the graph still type-checks; otherwise nothing is saved and the diagnostics say why. The answer is complete: each saved signature with its derived return type and effects, diagnostics with fix ids, and the laws that ran, with the smallest failing input of each one that failed or `all laws pass`. Send only the definitions that change, in the short form: leave out return types, effect rows and `try`. When you replace a definition you have read, pass its hash in `base`.",
+      "description": "TRAMA write, define, edit, fix, rename, delete. Add or replace definitions, apply a suggested fix, or rename and delete. Give `code`, `fix` or `ops`. The change is checked as a whole together with everything that depends on it, and it is saved only if the graph still type-checks; otherwise nothing is saved, the diagnostics say why, and the answer gives a `draft` id: send it back with only the definitions you corrected. The answer is complete: each saved signature with its derived return type and effects, diagnostics with fix ids, and the laws that ran, with the smallest failing input of each one that failed or `all laws pass`. Send only the definitions that change, in the short form: leave out return types, effect rows and `try`. When you replace a definition you have read, pass its hash in `base`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "code": {
             "type": "string",
-            "description": "One or more definitions: fn, type, law, plan."
+            "description": "One or more definitions: fn, type, law."
           },
           "fix": {
             "type": "string",
             "description": "A fix id from a previous diagnostic."
+          },
+          "draft": {
+            "type": "string",
+            "description": "The draft id of a `not saved` answer. With `code`, replaces those definitions in the draft and checks the whole again."
           },
           "ops": {
             "type": "array",
@@ -189,49 +192,6 @@
         "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": true
-      }
-    },
-    {
-      "name": "trama_bench",
-      "title": "Measure and tune a function",
-      "description": "TRAMA benchmark, profile, optimize, performance, plan. Measure a function on a given input, with and without its plan, and optionally with candidate plans. Every variant is checked against the unplanned version before it is measured. Returns deterministic cost counters and timings for each variant, where the cost goes, which directives were applied and why the others were not, and hints with a fix id when the change can be applied. Use it after the plain version is correct.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "target": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Name of the function to measure."
-          },
-          "input": {
-            "type": "string",
-            "minLength": 1,
-            "description": "An expression that builds the arguments, as a tuple."
-          },
-          "plans": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Candidate `plan` definitions to compare."
-          },
-          "tune": {
-            "type": "boolean",
-            "default": false,
-            "description": "Let the tool search plan variants by measuring."
-          }
-        },
-        "required": [
-          "target",
-          "input"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "idempotentHint": false,
-        "openWorldHint": false
       }
     }
   ]

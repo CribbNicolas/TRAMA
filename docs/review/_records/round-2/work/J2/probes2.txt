@@ -1,0 +1,17 @@
+fn q1(xs: [Nat]) = xs |> map(x => x) catch { _ => [] } |> len
+fn q2(f: (a) -> b ! {f, clock}) = 1
+fn q3(x: Nat) -> Nat ! {fail a.E, github.read, f} = x
+fn q4(r: R) = r.f(1)
+fn q5(xs: [Nat]) = xs |> map(.0 + try g(1))
+fn q6(a: Nat) = a catch { x if x > try g(1) => 2 }
+fn q7(m: Map[Str, (Nat) -> Nat ! {}]) = 1
+fn q8(x: Never) = x
+fn q9() = "a{try f(1)}"
+fn q10(o: Option[Nat]) = match o { Option.Some(v) => v; Option.None => 0 }
+law l1(f: (Nat) -> Nat) = f(1) == f(1)
+law l2(x: a) = x == x
+fn q11(x: Nat) = x catch { }
+fn q12() { (a, b) = (1, 2); a = 3; a }
+fn q13(xs: [Nat]) = xs |> f.g.h(1)
+fn q14(x: Nat) = try try x
+fn q15(x: Nat) = 1 + try x

@@ -37,10 +37,12 @@ The first answer to the brief was written before the research. These are the poi
 7. **It assumed the server instructions could hold the whole reference.** Claude Code cuts them at 4,096 characters (annex B §3.6). The instructions hold the rules that differ from other languages, and the reference is a resource.
 8. **It told the model to search before every call.** Every lookup is a round trip, and in Zero's runs lookup tools made edits slower (annex A §1.5). A wrong name answered with the closest matches costs that round trip only when the guess was wrong.
 
-## Inherited from KEDO
+## Method
 
-- The method: research first, a decision record for every decision, the specification before the code, golden tests for everything.
+- Research first, a decision record for every decision, the specification before the code, golden tests for everything.
 - Diagnostics with a stable code, an exact position and a fix with a stated applicability.
 - A command line and an MCP server over one core, with nothing implemented twice.
 - An evaluation suite whose checks look at the effect of an answer and never at its text.
-- A toolchain architecture that is already built and measured, should [ADR-0008](../../spec/adr/0008-implementation-and-back-end.md) choose to reuse it.
+- The annexes feed the ADRs; each ADR names the sections it rests on.
+
+The method was first used in KEDO, an earlier language by the same creator. Nothing else is taken from that project: no code, and no evidence that is not also in the annexes here.

@@ -1,0 +1,5 @@
+fn a(m: Map[Str, Int]) {
+  var n = m
+  n["k"] = 1
+  n
+}

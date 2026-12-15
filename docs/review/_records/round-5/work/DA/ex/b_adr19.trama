@@ -1,0 +1,5 @@
+type Ledger(balances: Map[Str, Nat])
+
+fn deposit(var ledger: Ledger, account: Str, amount: Nat) {
+  ledger.balances[account] = amount
+}

@@ -1,0 +1,12 @@
+type ParseError = | MissingEquals(line: Str)
+
+fn parse_pairs(text: Str) {
+  var result = [:]
+  for line in lines(text) {
+    match find(line, "=") {
+      Some(i) => { result[slice(line, 0, i)] = slice(line, i + 1, len(line)) }
+      None => fail MissingEquals(line: line)
+    }
+  }
+  result
+}

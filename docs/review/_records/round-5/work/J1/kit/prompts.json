@@ -1,0 +1,1902 @@
+[
+ {
+  "id": "sieve_count",
+  "family": "S",
+  "prompt": "Write a function `sieve_count` that returns how many prime numbers are strictly below n.",
+  "signature": "takes n, a natural number not above 1,000,000; returns a natural number.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     0
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     2
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     3
+    ],
+    "expect": 1
+   },
+   {
+    "args": [
+     10
+    ],
+    "expect": 4
+   },
+   {
+    "args": [
+     97
+    ],
+    "expect": 24
+   },
+   {
+    "args": [
+     98
+    ],
+    "expect": 25
+   },
+   {
+    "args": [
+     100
+    ],
+    "expect": 25
+   },
+   {
+    "args": [
+     1000000
+    ],
+    "expect": 78498
+   }
+  ]
+ },
+ {
+  "id": "rotate_left",
+  "family": "S",
+  "prompt": "Write a function `rotate_left` that returns the list rotated to the left by k places: the element at position k (counting from 0) becomes the first. k may be larger than the length; rotating an empty list gives an empty list.",
+  "signature": "takes a list of 64-bit signed integers and a natural number k below 2^63; returns a list of the same integers.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     2
+    ],
+    "expect": [
+     3,
+     4,
+     5,
+     1,
+     2
+    ]
+   },
+   {
+    "args": [
+     [],
+     3
+    ],
+    "expect": []
+   },
+   {
+    "args": [
+     [
+      1
+     ],
+     100
+    ],
+    "expect": [
+     1
+    ]
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ],
+     3
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ],
+     4
+    ],
+    "expect": [
+     2,
+     3,
+     1
+    ]
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ],
+     0
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "apply_swaps",
+  "family": "S",
+  "prompt": "Write a function `apply_swaps` that applies a sequence of swaps to a list and returns the list that results. Each swap is a pair of positions counted from 0; the elements at the two positions change places. Swaps are applied in order. A swap in which either position is outside the list is skipped.",
+  "signature": "takes a list of 64-bit signed integers and a list of pairs of natural numbers; returns a list of integers.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "expect": [
+     3,
+     2,
+     1
+    ]
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      [
+       0,
+       3
+      ]
+     ]
+    ],
+    "expect": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "expect": [
+     2,
+     3,
+     1
+    ]
+   },
+   {
+    "args": [
+     [],
+     [
+      [
+       0,
+       0
+      ]
+     ]
+    ],
+    "expect": []
+   },
+   {
+    "args": [
+     [
+      5,
+      6
+     ],
+     [
+      [
+       1,
+       1
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    ],
+    "expect": [
+     6,
+     5
+    ]
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3,
+      4
+     ],
+     [
+      [
+       3,
+       0
+      ],
+      [
+       9,
+       1
+      ],
+      [
+       2,
+       1
+      ]
+     ]
+    ],
+    "expect": [
+     4,
+     3,
+     2,
+     1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "histogram",
+  "family": "S",
+  "prompt": "Write a function `histogram` that counts how often each of the values 0 to 9 occurs in a list. The result has exactly ten entries: entry i is the number of elements equal to i. Elements outside 0 to 9 are ignored.",
+  "signature": "takes a list of 64-bit signed integers; returns a list of ten natural numbers.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     [
+      0,
+      1,
+      1,
+      9,
+      10,
+      -1,
+      5
+     ]
+    ],
+    "expect": [
+     1,
+     2,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "args": [
+     [
+      3,
+      3,
+      3
+     ]
+    ],
+    "expect": [
+     0,
+     0,
+     0,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "args": [
+     [
+      -9223372036854775808,
+      9223372036854775807,
+      0
+     ]
+    ],
+    "expect": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ledger",
+  "family": "S",
+  "prompt": "Write a function `ledger` that applies transfers to accounts and returns the accounts afterwards, in their original order. A transfer moves an amount of cents from one named account to another. Transfers are applied in order. A transfer is skipped, changing nothing, when either name is not an account, when both names are the same, or when the source account holds less than the amount. A transfer of 0 cents is allowed. Account names are unique. Balances stay below 2^62.",
+  "signature": "takes a list of accounts (each has name, a text, and cents, a natural number) and a list of transfers (each has from, a text; to, a text; cents, a natural number); returns a list of accounts.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     [
+      [
+       "a",
+       100
+      ],
+      [
+       "b",
+       50
+      ]
+     ],
+     [
+      [
+       "a",
+       "b",
+       30
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      "a",
+      70
+     ],
+     [
+      "b",
+      80
+     ]
+    ]
+   },
+   {
+    "args": [
+     [
+      [
+       "a",
+       100
+      ],
+      [
+       "b",
+       50
+      ]
+     ],
+     [
+      [
+       "a",
+       "b",
+       101
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      "a",
+      100
+     ],
+     [
+      "b",
+      50
+     ]
+    ]
+   },
+   {
+    "args": [
+     [
+      [
+       "a",
+       100
+      ],
+      [
+       "b",
+       50
+      ]
+     ],
+     [
+      [
+       "a",
+       "c",
+       10
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      "a",
+      100
+     ],
+     [
+      "b",
+      50
+     ]
+    ]
+   },
+   {
+    "args": [
+     [
+      [
+       "a",
+       100
+      ],
+      [
+       "b",
+       50
+      ]
+     ],
+     [
+      [
+       "a",
+       "a",
+       10
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      "a",
+      100
+     ],
+     [
+      "b",
+      50
+     ]
+    ]
+   },
+   {
+    "args": [
+     [
+      [
+       "a",
+       100
+      ],
+      [
+       "b",
+       50
+      ]
+     ],
+     [
+      [
+       "a",
+       "b",
+       100
+      ],
+      [
+       "a",
+       "b",
+       1
+      ],
+      [
+       "b",
+       "a",
+       150
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      "a",
+      150
+     ],
+     [
+      "b",
+      0
+     ]
+    ]
+   },
+   {
+    "args": [
+     [
+      [
+       "a",
+       100
+      ],
+      [
+       "b",
+       50
+      ]
+     ],
+     [
+      [
+       "a",
+       "b",
+       0
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      "a",
+      100
+     ],
+     [
+      "b",
+      50
+     ]
+    ]
+   },
+   {
+    "args": [
+     [],
+     [
+      [
+       "a",
+       "b",
+       1
+      ]
+     ]
+    ],
+    "expect": []
+   }
+  ]
+ },
+ {
+  "id": "life_step",
+  "family": "S",
+  "prompt": "Write a function `life_step` that computes the next generation of Conway's Game of Life on a finite rectangular grid. Cells outside the grid are dead. A live cell with two or three live neighbours (of its eight) stays alive; a dead cell with exactly three live neighbours becomes alive; every other cell is dead. The grid may have no rows.",
+  "signature": "takes a list of rows, each a list of booleans, all rows of the same length; returns a grid of the same shape.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     [
+      [
+       false,
+       true,
+       false
+      ],
+      [
+       false,
+       true,
+       false
+      ],
+      [
+       false,
+       true,
+       false
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      false,
+      false,
+      false
+     ],
+     [
+      true,
+      true,
+      true
+     ],
+     [
+      false,
+      false,
+      false
+     ]
+    ]
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": []
+   },
+   {
+    "args": [
+     [
+      [
+       true
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      false
+     ]
+    ]
+   },
+   {
+    "args": [
+     [
+      [
+       true,
+       true
+      ],
+      [
+       true,
+       true
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      true,
+      true
+     ],
+     [
+      true,
+      true
+     ]
+    ]
+   },
+   {
+    "args": [
+     [
+      [
+       true,
+       true,
+       true
+      ]
+     ]
+    ],
+    "expect": [
+     [
+      false,
+      true,
+      false
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "running_max",
+  "family": "S",
+  "prompt": "Write a function `running_max` that returns a list of the same length in which each element is the largest of the input elements up to and including that position.",
+  "signature": "takes a list of 64-bit signed integers; returns a list of 64-bit signed integers.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     [
+      3,
+      1,
+      4,
+      1,
+      5
+     ]
+    ],
+    "expect": [
+     3,
+     3,
+     4,
+     4,
+     5
+    ]
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": []
+   },
+   {
+    "args": [
+     [
+      -5,
+      -7,
+      -2
+     ]
+    ],
+    "expect": [
+     -5,
+     -5,
+     -2
+    ]
+   },
+   {
+    "args": [
+     [
+      -9223372036854775808
+     ]
+    ],
+    "expect": [
+     -9223372036854775808
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rpn",
+  "family": "S",
+  "prompt": "Write a function `rpn` that evaluates an expression in reverse Polish notation. Each token is either a decimal integer, optionally with a leading minus sign, or one of the operators +, - and *. An integer is pushed; an operator takes the two most recent values (the earlier one is the left operand) and pushes the result. The answer is the single value left at the end. The evaluation is an error when an operator finds fewer than two values, when a token is neither an integer nor an operator, or when the number of values left at the end is not exactly one. Every intermediate value fits in 64 bits.",
+  "signature": "takes a list of texts; returns either a 64-bit signed integer or an error (encoded in the vectors as {\"ok\": n} or \"error\").",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     [
+      "3",
+      "4",
+      "+"
+     ]
+    ],
+    "expect": {
+     "ok": 7
+    }
+   },
+   {
+    "args": [
+     [
+      "2",
+      "3",
+      "4",
+      "*",
+      "-"
+     ]
+    ],
+    "expect": {
+     "ok": -10
+    }
+   },
+   {
+    "args": [
+     []
+    ],
+    "expect": "error"
+   },
+   {
+    "args": [
+     [
+      "1",
+      "2"
+     ]
+    ],
+    "expect": "error"
+   },
+   {
+    "args": [
+     [
+      "+"
+     ]
+    ],
+    "expect": "error"
+   },
+   {
+    "args": [
+     [
+      "1",
+      "x",
+      "+"
+     ]
+    ],
+    "expect": "error"
+   },
+   {
+    "args": [
+     [
+      "-5",
+      "3",
+      "*"
+     ]
+    ],
+    "expect": {
+     "ok": -15
+    }
+   },
+   {
+    "args": [
+     [
+      "7"
+     ]
+    ],
+    "expect": {
+     "ok": 7
+    }
+   },
+   {
+    "args": [
+     [
+      "5",
+      "1",
+      "2",
+      "+",
+      "4",
+      "*",
+      "+",
+      "3",
+      "-"
+     ]
+    ],
+    "expect": {
+     "ok": 14
+    }
+   }
+  ]
+ },
+ {
+  "id": "word_count",
+  "family": "T",
+  "prompt": "Write a function `word_count` that counts the words of a text. A word is a maximal run of characters other than space, tab and newline.",
+  "signature": "takes a text; returns a natural number.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     ""
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     "  "
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     "hello"
+    ],
+    "expect": 1
+   },
+   {
+    "args": [
+     " a  b\tc\nd "
+    ],
+    "expect": 4
+   }
+  ]
+ },
+ {
+  "id": "is_palindrome",
+  "family": "T",
+  "prompt": "Write a function `is_palindrome` that says whether a text reads the same in both directions when only its letters and digits are considered and upper and lower case are treated as equal. The text contains only ASCII characters. A text with no letters or digits is a palindrome.",
+  "signature": "takes a text; returns a boolean.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     ""
+    ],
+    "expect": true
+   },
+   {
+    "args": [
+     "A man, a plan, a canal: Panama"
+    ],
+    "expect": true
+   },
+   {
+    "args": [
+     "ab"
+    ],
+    "expect": false
+   },
+   {
+    "args": [
+     "0P"
+    ],
+    "expect": false
+   },
+   {
+    "args": [
+     ".,"
+    ],
+    "expect": true
+   },
+   {
+    "args": [
+     "No lemon, no melon"
+    ],
+    "expect": true
+   }
+  ]
+ },
+ {
+  "id": "caesar",
+  "family": "T",
+  "prompt": "Write a function `caesar` that shifts every ASCII letter of a text k places forward in the alphabet, wrapping around from z to a, and keeping upper and lower case. A negative k shifts backwards. Every other character is left as it is.",
+  "signature": "takes a text and k, an integer between -1,000,000,000 and 1,000,000,000; returns a text.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     "abc",
+     1
+    ],
+    "expect": "bcd"
+   },
+   {
+    "args": [
+     "xyz",
+     3
+    ],
+    "expect": "abc"
+   },
+   {
+    "args": [
+     "Hello, World!",
+     13
+    ],
+    "expect": "Uryyb, Jbeyq!"
+   },
+   {
+    "args": [
+     "abc",
+     -1
+    ],
+    "expect": "zab"
+   },
+   {
+    "args": [
+     "abc",
+     26
+    ],
+    "expect": "abc"
+   },
+   {
+    "args": [
+     "Az",
+     -27
+    ],
+    "expect": "Zy"
+   },
+   {
+    "args": [
+     "abc",
+     1000000000
+    ],
+    "expect": "mno"
+   },
+   {
+    "args": [
+     "abc",
+     -1000000000
+    ],
+    "expect": "opq"
+   },
+   {
+    "args": [
+     "",
+     5
+    ],
+    "expect": ""
+   }
+  ]
+ },
+ {
+  "id": "rle",
+  "family": "T",
+  "prompt": "Write a function `rle` that encodes a text by runs: each maximal run of the same letter becomes that letter followed by the length of the run in decimal. Upper and lower case are different letters. The empty text encodes to the empty text.",
+  "signature": "takes a text made of ASCII letters only; returns a text.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     ""
+    ],
+    "expect": ""
+   },
+   {
+    "args": [
+     "a"
+    ],
+    "expect": "a1"
+   },
+   {
+    "args": [
+     "aaabcc"
+    ],
+    "expect": "a3b1c2"
+   },
+   {
+    "args": [
+     "aaaaaaaaaaaa"
+    ],
+    "expect": "a12"
+   },
+   {
+    "args": [
+     "abA"
+    ],
+    "expect": "a1b1A1"
+   },
+   {
+    "args": [
+     "aAa"
+    ],
+    "expect": "a1A1a1"
+   }
+  ]
+ },
+ {
+  "id": "parse_pairs",
+  "family": "T",
+  "prompt": "Write a function `parse_pairs` that reads settings from a text. Entries are separated by semicolons. An entry is a key, an equals sign and a value; the key ends at the first equals sign, so a value may contain further equals signs. Spaces around the key and around the value are removed. An entry with no equals sign is ignored, and so is an empty entry. The key or the value may be empty. When a key occurs again, the later value replaces the earlier one and the key keeps the position of its first occurrence.",
+  "signature": "takes a text; returns a list of pairs of texts (key, value), in order of first occurrence of each key.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     "a=1;b=2"
+    ],
+    "expect": [
+     [
+      "a",
+      "1"
+     ],
+     [
+      "b",
+      "2"
+     ]
+    ]
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": []
+   },
+   {
+    "args": [
+     "a=1;;b"
+    ],
+    "expect": [
+     [
+      "a",
+      "1"
+     ]
+    ]
+   },
+   {
+    "args": [
+     " a = 1 ; b=x=y "
+    ],
+    "expect": [
+     [
+      "a",
+      "1"
+     ],
+     [
+      "b",
+      "x=y"
+     ]
+    ]
+   },
+   {
+    "args": [
+     "a=1;b=2;a=3"
+    ],
+    "expect": [
+     [
+      "a",
+      "3"
+     ],
+     [
+      "b",
+      "2"
+     ]
+    ]
+   },
+   {
+    "args": [
+     "=v;k="
+    ],
+    "expect": [
+     [
+      "",
+      "v"
+     ],
+     [
+      "k",
+      ""
+     ]
+    ]
+   },
+   {
+    "args": [
+     ";;;"
+    ],
+    "expect": []
+   }
+  ]
+ },
+ {
+  "id": "reverse_words",
+  "family": "T",
+  "prompt": "Write a function `reverse_words` that returns the words of a text in reverse order, joined by single spaces. Words are separated by one or more spaces; the result has no space at either end.",
+  "signature": "takes a text containing only letters and spaces; returns a text.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     "hello world"
+    ],
+    "expect": "world hello"
+   },
+   {
+    "args": [
+     ""
+    ],
+    "expect": ""
+   },
+   {
+    "args": [
+     "  a   b "
+    ],
+    "expect": "b a"
+   },
+   {
+    "args": [
+     "one"
+    ],
+    "expect": "one"
+   }
+  ]
+ },
+ {
+  "id": "truncate",
+  "family": "T",
+  "prompt": "Write a function `truncate` that shortens a text for display. If the text has at most n characters it is returned unchanged; otherwise the result is its first n characters followed by three full stops. A character here is a Unicode code point, so an accented letter or an ideograph counts as one.",
+  "signature": "takes a text and n, a natural number; returns a text.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     "hello",
+     10
+    ],
+    "expect": "hello"
+   },
+   {
+    "args": [
+     "hello",
+     5
+    ],
+    "expect": "hello"
+   },
+   {
+    "args": [
+     "hello",
+     2
+    ],
+    "expect": "he..."
+   },
+   {
+    "args": [
+     "ñandú",
+     3
+    ],
+    "expect": "ñan..."
+   },
+   {
+    "args": [
+     "日本語",
+     2
+    ],
+    "expect": "日本..."
+   },
+   {
+    "args": [
+     "",
+     0
+    ],
+    "expect": ""
+   },
+   {
+    "args": [
+     "a",
+     0
+    ],
+    "expect": "..."
+   },
+   {
+    "args": [
+     "ñandú",
+     5
+    ],
+    "expect": "ñandú"
+   }
+  ]
+ },
+ {
+  "id": "common_prefix",
+  "family": "T",
+  "prompt": "Write a function `common_prefix` that returns the longest text with which every text of a list begins, compared code point by code point. For an empty list the result is the empty text.",
+  "signature": "takes a list of texts; returns a text.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     []
+    ],
+    "expect": ""
+   },
+   {
+    "args": [
+     [
+      "abc"
+     ]
+    ],
+    "expect": "abc"
+   },
+   {
+    "args": [
+     [
+      "abc",
+      "abd",
+      "ab"
+     ]
+    ],
+    "expect": "ab"
+   },
+   {
+    "args": [
+     [
+      "x",
+      "y"
+     ]
+    ],
+    "expect": ""
+   },
+   {
+    "args": [
+     [
+      "ñu",
+      "ñandú"
+     ]
+    ],
+    "expect": "ñ"
+   },
+   {
+    "args": [
+     [
+      "",
+      "a"
+     ]
+    ],
+    "expect": ""
+   }
+  ]
+ },
+ {
+  "id": "wrap_index",
+  "family": "A",
+  "prompt": "Write a function `wrap_index` that maps any integer position onto a ring of n slots: the result is the number between 0 and n-1 that differs from i by a multiple of n.",
+  "signature": "takes i, a 64-bit signed integer, and n, a natural number from 1 to 1,000,000,000; returns a natural number.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     5,
+     3
+    ],
+    "expect": 2
+   },
+   {
+    "args": [
+     -1,
+     3
+    ],
+    "expect": 2
+   },
+   {
+    "args": [
+     -3,
+     3
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     0,
+     1
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     -9223372036854775808,
+     1000000000
+    ],
+    "expect": 145224192
+   },
+   {
+    "args": [
+     9223372036854775807,
+     7
+    ],
+    "expect": 0
+   }
+  ]
+ },
+ {
+  "id": "midpoint",
+  "family": "A",
+  "prompt": "Write a function `midpoint` that returns the average of two integers rounded down (towards negative infinity). It must give the exact answer for every pair of 64-bit signed integers; the answer always fits in 64 bits.",
+  "signature": "takes two 64-bit signed integers; returns a 64-bit signed integer.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     1,
+     2
+    ],
+    "expect": 1
+   },
+   {
+    "args": [
+     -1,
+     -2
+    ],
+    "expect": -2
+   },
+   {
+    "args": [
+     9223372036854775807,
+     9223372036854775807
+    ],
+    "expect": 9223372036854775807
+   },
+   {
+    "args": [
+     -9223372036854775808,
+     -9223372036854775808
+    ],
+    "expect": -9223372036854775808
+   },
+   {
+    "args": [
+     -9223372036854775808,
+     9223372036854775807
+    ],
+    "expect": -1
+   },
+   {
+    "args": [
+     9223372036854775807,
+     9223372036854775805
+    ],
+    "expect": 9223372036854775806
+   },
+   {
+    "args": [
+     -3,
+     0
+    ],
+    "expect": -2
+   },
+   {
+    "args": [
+     0,
+     0
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     9223372036854775807,
+     1
+    ],
+    "expect": 4611686018427387904
+   },
+   {
+    "args": [
+     -9223372036854775808,
+     -1
+    ],
+    "expect": -4611686018427387905
+   }
+  ]
+ },
+ {
+  "id": "checked_sum",
+  "family": "A",
+  "prompt": "Write a function `checked_sum` that adds up a list of integers. If the exact total lies within the range of a 64-bit signed integer it returns the total, even when the sum of some of the first elements lies outside that range; otherwise it reports overflow. The list has at most 1,000 elements.",
+  "signature": "takes a list of 64-bit signed integers; returns either a 64-bit signed integer or overflow (encoded in the vectors as {\"ok\": n} or \"overflow\").",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     []
+    ],
+    "expect": {
+     "ok": 0
+    }
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "expect": {
+     "ok": 6
+    }
+   },
+   {
+    "args": [
+     [
+      9223372036854775807,
+      1
+     ]
+    ],
+    "expect": "overflow"
+   },
+   {
+    "args": [
+     [
+      9223372036854775807,
+      1,
+      -1
+     ]
+    ],
+    "expect": {
+     "ok": 9223372036854775807
+    }
+   },
+   {
+    "args": [
+     [
+      -9223372036854775808,
+      -1
+     ]
+    ],
+    "expect": "overflow"
+   },
+   {
+    "args": [
+     [
+      9223372036854775807,
+      9223372036854775807,
+      -9223372036854775808,
+      -9223372036854775808
+     ]
+    ],
+    "expect": {
+     "ok": -2
+    }
+   },
+   {
+    "args": [
+     [
+      -9223372036854775808
+     ]
+    ],
+    "expect": {
+     "ok": -9223372036854775808
+    }
+   }
+  ]
+ },
+ {
+  "id": "mod_pow",
+  "family": "A",
+  "prompt": "Write a function `mod_pow` that returns base raised to the power exp, reduced modulo m. Any number to the power 0 is 1 before reduction, so the result is 0 when m is 1.",
+  "signature": "takes base, a natural number below 2^32; exp, a natural number below 2^63; and m, a natural number from 1 to 2^32; returns a natural number below m.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     2,
+     10,
+     1000
+    ],
+    "expect": 24
+   },
+   {
+    "args": [
+     0,
+     0,
+     5
+    ],
+    "expect": 1
+   },
+   {
+    "args": [
+     5,
+     0,
+     1
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     4294967295,
+     2,
+     4294967296
+    ],
+    "expect": 1
+   },
+   {
+    "args": [
+     3,
+     9223372036854775807,
+     7
+    ],
+    "expect": 3
+   },
+   {
+    "args": [
+     2,
+     62,
+     4294967296
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     7,
+     1,
+     1
+    ],
+    "expect": 0
+   }
+  ]
+ },
+ {
+  "id": "isqrt",
+  "family": "A",
+  "prompt": "Write a function `isqrt` that returns the integer square root of n: the largest natural number r such that r times r is not above n. The answer must be exact for every n in range.",
+  "signature": "takes n, a natural number below 2^63; returns a natural number.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     0
+    ],
+    "expect": 0
+   },
+   {
+    "args": [
+     1
+    ],
+    "expect": 1
+   },
+   {
+    "args": [
+     3
+    ],
+    "expect": 1
+   },
+   {
+    "args": [
+     4
+    ],
+    "expect": 2
+   },
+   {
+    "args": [
+     15
+    ],
+    "expect": 3
+   },
+   {
+    "args": [
+     16
+    ],
+    "expect": 4
+   },
+   {
+    "args": [
+     9223372036854775807
+    ],
+    "expect": 3037000499
+   },
+   {
+    "args": [
+     4611686018427387903
+    ],
+    "expect": 2147483647
+   },
+   {
+    "args": [
+     9223372030926249000
+    ],
+    "expect": 3037000498
+   },
+   {
+    "args": [
+     9223372030926249001
+    ],
+    "expect": 3037000499
+   }
+  ]
+ },
+ {
+  "id": "format_cents",
+  "family": "A",
+  "prompt": "Write a function `format_cents` that writes an amount of cents as a decimal number of units with exactly two digits after the point: a minus sign first when the amount is negative, then the units with no separators and at least one digit, a full stop, and two digits. It must work for every 64-bit signed integer.",
+  "signature": "takes a 64-bit signed integer; returns a text.",
+  "pilot": true,
+  "cases": [
+   {
+    "args": [
+     0
+    ],
+    "expect": "0.00"
+   },
+   {
+    "args": [
+     5
+    ],
+    "expect": "0.05"
+   },
+   {
+    "args": [
+     -5
+    ],
+    "expect": "-0.05"
+   },
+   {
+    "args": [
+     1205
+    ],
+    "expect": "12.05"
+   },
+   {
+    "args": [
+     -1205
+    ],
+    "expect": "-12.05"
+   },
+   {
+    "args": [
+     123456789
+    ],
+    "expect": "1234567.89"
+   },
+   {
+    "args": [
+     -100
+    ],
+    "expect": "-1.00"
+   },
+   {
+    "args": [
+     -9223372036854775808
+    ],
+    "expect": "-92233720368547758.08"
+   },
+   {
+    "args": [
+     9223372036854775807
+    ],
+    "expect": "92233720368547758.07"
+   },
+   {
+    "args": [
+     -99
+    ],
+    "expect": "-0.99"
+   }
+  ]
+ },
+ {
+  "id": "floor_div_mod",
+  "family": "A",
+  "prompt": "Write a function `floor_div_mod` that divides a by b and returns the quotient rounded towards negative infinity together with the remainder that goes with it, so that a equals quotient times b plus remainder and the remainder is zero or has the sign of b. b is never 0, and the pair (smallest 64-bit integer, -1) is never given.",
+  "signature": "takes two 64-bit signed integers; returns a pair of 64-bit signed integers (quotient, remainder).",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     7,
+     2
+    ],
+    "expect": [
+     3,
+     1
+    ]
+   },
+   {
+    "args": [
+     -7,
+     2
+    ],
+    "expect": [
+     -4,
+     1
+    ]
+   },
+   {
+    "args": [
+     7,
+     -2
+    ],
+    "expect": [
+     -4,
+     -1
+    ]
+   },
+   {
+    "args": [
+     -7,
+     -2
+    ],
+    "expect": [
+     3,
+     -1
+    ]
+   },
+   {
+    "args": [
+     0,
+     5
+    ],
+    "expect": [
+     0,
+     0
+    ]
+   },
+   {
+    "args": [
+     -6,
+     3
+    ],
+    "expect": [
+     -2,
+     0
+    ]
+   },
+   {
+    "args": [
+     -9223372036854775808,
+     1
+    ],
+    "expect": [
+     -9223372036854775808,
+     0
+    ]
+   },
+   {
+    "args": [
+     -9223372036854775808,
+     2
+    ],
+    "expect": [
+     -4611686018427387904,
+     0
+    ]
+   },
+   {
+    "args": [
+     -1,
+     9223372036854775807
+    ],
+    "expect": [
+     -1,
+     9223372036854775806
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hms",
+  "family": "A",
+  "prompt": "Write a function `hms` that writes a duration in seconds as hours, minutes and seconds separated by colons: hours with as many digits as needed and no padding, minutes and seconds with exactly two digits.",
+  "signature": "takes a natural number below 2^63; returns a text.",
+  "pilot": false,
+  "cases": [
+   {
+    "args": [
+     0
+    ],
+    "expect": "0:00:00"
+   },
+   {
+    "args": [
+     59
+    ],
+    "expect": "0:00:59"
+   },
+   {
+    "args": [
+     60
+    ],
+    "expect": "0:01:00"
+   },
+   {
+    "args": [
+     3599
+    ],
+    "expect": "0:59:59"
+   },
+   {
+    "args": [
+     3600
+    ],
+    "expect": "1:00:00"
+   },
+   {
+    "args": [
+     86399
+    ],
+    "expect": "23:59:59"
+   },
+   {
+    "args": [
+     360000
+    ],
+    "expect": "100:00:00"
+   },
+   {
+    "args": [
+     9223372036854775807
+    ],
+    "expect": "2562047788015215:30:07"
+   }
+  ]
+ }
+]

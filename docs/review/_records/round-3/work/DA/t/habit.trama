@@ -1,0 +1,9 @@
+fn ops.paid(orders: [Order]) = {
+  out = []
+  for o in orders {
+    if o.status == Paid {
+      out.append(o.total // 2)
+    }
+  }
+  out
+}

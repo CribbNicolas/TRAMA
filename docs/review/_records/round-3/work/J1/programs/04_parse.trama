@@ -1,0 +1,17 @@
+type settings.ConfigError = MissingEquals(line: Nat) | EmptyKey(line: Nat)
+
+fn settings.parse(text: Str) -> Map[Str, Str] ! {fail ConfigError} {
+  var out = [:]
+  for (i, raw) in enumerate(lines(text)) {
+    line = trim(raw)
+    if line == "" || starts_with(line, "#") { continue }
+    match split_once(line, "=") {
+      None => fail MissingEquals(line: i + 1)
+      Some((key, value)) => {
+        if trim(key) == "" { fail EmptyKey(line: i + 1) }
+        out[trim(key)] = trim(value)
+      }
+    }
+  }
+  out
+}

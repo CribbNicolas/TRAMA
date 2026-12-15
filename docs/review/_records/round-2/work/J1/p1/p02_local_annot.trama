@@ -1,0 +1,4 @@
+fn a(x: Nat) {
+  var m: Map[Str, Str] = [:]
+  m
+}

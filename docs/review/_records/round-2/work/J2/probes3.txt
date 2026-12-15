@@ -1,0 +1,14 @@
+fn r1(xs: [R]) = xs |> map(.name |> parse_nat)
+fn r2(xs: [R]) = xs |> map((try .name))
+fn r3(x: Nat) = match x { 0 if (try g(1)) > 1 => 2; _ => 3 }
+fn r4(x: Nat) = match x { try 0 => 2; _ => 3 }
+fn r5(f: (Nat) -> Nat ! {g}) = 1
+fn r6(x: Nat) -> (Nat) -> Nat ! {clock} = y => x
+fn r7(x: Nat) -> ((Nat) -> Nat ! {clock}) ! {random} = y => x
+fn r8(x: github.Color) = match x { Color.Red => 1 }
+fn r9(o: Nat) { x = 1; { x = 2; x } }
+fn r10() = (x => x)(1)
+type Cb[a] = | Cb((a) -> a)
+type Rec(f: (Nat) -> Nat ! {f})
+fn r11(xs: [Nat]) { for x in xs { fail x }; 1 }
+fn r12(a: Nat) = a |> f catch { _ => 1 } catch { _ => 2 }

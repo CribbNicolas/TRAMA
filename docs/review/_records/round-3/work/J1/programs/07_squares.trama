@@ -1,0 +1,1 @@
+fn squares_of_even(xs: [Nat]) = xs |> filter(x => x % 2 == 0) |> map(x => x * x) |> sum

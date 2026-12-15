@@ -1,0 +1,12 @@
+fn merge(intervals: [(Int, Int)]) {
+  var out = []
+  for (lo, hi) in sort_by(intervals, .0) {
+    n = len(out)
+    if n > 0 && lo <= out[n - 1].1 {
+      out[n - 1] = (out[n - 1].0, max(out[n - 1].1, hi))
+    } else {
+      out = push(out, (lo, hi))
+    }
+  }
+  out
+}

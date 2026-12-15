@@ -1,0 +1,27 @@
+type Account(name: Str, cents: Nat)
+type Transfer(from: Str, to: Str, cents: Nat)
+
+fn ledger(accounts: [Account], transfers: [Transfer]) {
+  var out = accounts
+  for t in transfers {
+    if t.from != t.to {
+      match (position(out, t.from), position(out, t.to)) {
+        (Some(i), Some(j)) => {
+          if out[i].cents >= t.cents {
+            out[i].cents -= t.cents
+            out[j].cents += t.cents
+          }
+        }
+        _ => ()
+      }
+    }
+  }
+  out
+}
+
+fn position(accounts: [Account], name: Str) {
+  for (i, a) in enumerate(accounts) {
+    if a.name == name { return Some(i) }
+  }
+  None
+}

@@ -1,0 +1,5 @@
+fn r6(x: Nat) -> (Nat) -> Nat ! {clock} ! {random} = y => x
+fn r6b(x: Nat) -> (Nat) -> Nat ! {} ! {random} = y => x
+fn r6c(x: Nat) -> [(Nat) -> Nat] ! {random} = [y => x]
+fn r6d(f: (Nat) -> (Nat) -> Nat ! {clock}) = 1
+tool t.mk(x: Nat) -> (Nat) -> Nat ! {t.read}

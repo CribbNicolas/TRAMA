@@ -1,0 +1,9 @@
+key = vault.get("deploy_key")
+for c in chars(key) {
+  match c {
+    "a" => github.issues("acme/web-a", Open)
+    "b" => github.issues("acme/web-b", Open)
+    _ => github.issues("acme/web", Open)
+  }
+}
+0

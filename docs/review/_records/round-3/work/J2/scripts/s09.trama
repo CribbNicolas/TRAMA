@@ -1,0 +1,3 @@
+// S9 branch on the result of a write
+r = github.merge("acme/web", 77)
+if r.merged { slack.post("#deploys", "merged 77") } else { slack.post("#deploys", "merge of 77 failed: {r.reason}") }

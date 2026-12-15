@@ -219,14 +219,14 @@ INFERRED: the cost comes from the policy more than from the tracking and concent
 
 ### 6.2 Where the evidence sharpens ADR-0009
 
-1. **Content needs its own rule (decision 5).** Origin rules on targets protect routing; the leaks of §1.2 went through content. Private and public marks answer this, and they over-approximate, because visibility is often a run-time fact.
-2. **A typed target is not a trusted one (decision 4).** CaMeL's policies and ROPE ask where a recipient came from, not what type it has. A sender address returned by a mail tool has the target type and the attacker's value: a target from a tool keeps its source label, and the flow table should decide.
-3. **The conversation mark needs a hub (decision 7; ADR-0007; TRAMA-00 decision 5).** TRAMA sees only its own results; text read through another server taints the conversation unseen. A literal is only as trusted as the conversation that wrote it, and the mark is never an argument the model fills in.
-4. **Small closed types are bounded, not harmless (decision 7).** FIDES counts a boolean as one bit, and branch steering needs one bit. Treat such values as chosen-by and count them per run.
-5. **Validators (decision 4; ADR-0001).** Pinning by hash stops laundering through a script's own function; robustness also asks that what a validator accepts not depend on labelled data.
-6. **Model calls (decision 8).** Dual LLM, CaMeL and FIDES keep the quarantined model tool-less and its output untrusted: a schema bounds shape, not content. A remote model is also a confidentiality sink.
-7. **Redaction (decision 3; TRAMA-03 §3.4).** CaMeL redacts exception text that depends on untrusted data; failure and panic reports need the same.
-8. **Labelled `fail` entries (decision 2; TRAMA-02 §4).** CaMeL's authors ask for explicit error handling, and Flow Caml puts a level on each exception; TRAMA has the row to carry it.
+1. **Content needs its own rule.** Origin rules on targets protect routing; the leaks of §1.2 went through content. Private and public marks answer this, and they over-approximate, because visibility is often a run-time fact.
+2. **A typed target is not a trusted one.** CaMeL's policies and ROPE ask where a recipient came from, not what type it has. A sender address returned by a mail tool has the target type and the attacker's value: a target from a tool keeps its source label, and the flow table should decide.
+3. **A mark on the conversation would need a hub (ADR-0007; TRAMA-00 decision 5).** TRAMA sees only its own results; text read through another server taints the conversation unseen. ADR-0009 therefore rests no guarantee on such a mark and shows the literals a script sends instead.
+4. **Small closed types are bounded, not harmless.** FIDES counts a boolean as one bit, and branch steering needs one bit. Treat such values as chosen-by and count them per run.
+5. **Validators (ADR-0001).** Pinning by hash stops laundering through a script's own function; robustness also asks that what a validator accepts not depend on labelled data.
+6. **Model calls.** Dual LLM, CaMeL and FIDES keep the quarantined model tool-less and its output untrusted: a schema bounds shape, not content. A remote model is also a confidentiality sink.
+7. **Redaction (TRAMA-03 §3.4).** CaMeL redacts exception text that depends on untrusted data; failure and panic reports need the same.
+8. **Labelled `fail` entries (TRAMA-02 §4).** CaMeL's authors ask for explicit error handling, and Flow Caml puts a level on each exception; TRAMA has the row to carry it.
 9. **Evaluation (docs/eval).** Refused scripts, asks per task, tasks finished within k interventions, data-dependent tasks, adaptive attacks.
 
 ### 6.3 Copy, avoid, open risks

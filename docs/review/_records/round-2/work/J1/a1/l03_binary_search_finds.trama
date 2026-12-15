@@ -1,0 +1,5 @@
+law binary_search_finds(xs: [Int], target: Int) =
+  match binary_search(sort(xs), target) {
+    Some(i) => sort(xs)[i] == target
+    None => !contains(xs, target)
+  }

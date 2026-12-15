@@ -1,0 +1,22 @@
+type Status = Pending | Paid | Refunded(reason: Str)
+type Order(id: Nat, customer: Str, total: Int, status: Status)
+
+fn shop.top(orders: [Order], n: Nat) =
+  orders
+  |> filter(.status == Paid)
+  |> group_by(.customer)
+  |> map((c, os) => (c, sum_by(os, .total)))
+  |> sort_desc(.1)
+  |> take(n)
+
+fn shop.top2(orders: [Order], n: Nat) =
+  orders
+  |> filter(.status == Paid)
+  |> group_by(.customer)
+  |> map((c, os) => (c, sum_by(os, .total)))
+  |> sort(.0)
+  |> sort_desc(.1)
+  |> take(n)
+
+law shop.top_is_bounded(orders: [Order], n: Nat) = len(top(orders, n)) <= n
+law shop.top2_is_bounded(orders: [Order], n: Nat) = len(top2(orders, n)) <= n

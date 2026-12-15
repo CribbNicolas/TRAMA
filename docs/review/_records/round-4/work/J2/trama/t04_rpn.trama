@@ -1,0 +1,25 @@
+type RpnError = BadToken(Str) | StackUnderflow | DivideByZero | Leftover(Nat)
+
+fn rpn(tokens: [Str]) {
+  var stack = []
+  for t in tokens {
+    if contains(["+", "-", "*", "/"], t) {
+      n = len(stack)
+      if n < 2 { fail StackUnderflow }
+      a = stack[n - 2]
+      b = stack[n - 1]
+      if t == "/" && b == 0.0 { fail DivideByZero }
+      r = match t {
+        "+" => a + b
+        "-" => a - b
+        "*" => a * b
+        _ => a / b
+      }
+      stack = push(drop_last(stack, 2), r)
+    } else {
+      stack = push(stack, parse_float(t) catch { _ => fail BadToken(t) })
+    }
+  }
+  if len(stack) != 1 { fail Leftover(len(stack)) }
+  stack[0]
+}

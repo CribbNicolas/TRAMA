@@ -1,0 +1,19 @@
+fn balanced(s: Str) {
+  var stack = []
+  for c in chars(s) {
+    match c {
+      open if open == "(" || open == "[" || open == "\{" => { stack = push(stack, open) }
+      close if close == ")" || close == "]" || close == "\}" => {
+        match last(stack) {
+          Some(open) if closes(open, close) => { stack = drop_last(stack, 1) }
+          _ => return false
+        }
+      }
+      _ => {}
+    }
+  }
+  is_empty(stack)
+}
+
+fn closes(open: Str, close: Str) =
+  (open == "(" && close == ")") || (open == "[" && close == "]") || (open == "\{" && close == "\}")

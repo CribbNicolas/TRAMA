@@ -1,6 +1,8 @@
 # ADR-0013 — Runs as values: kept bindings, replay, probes and concurrent reads
 
-Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1.4, §2.1, §2.2 and §5.3; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §3, §4, §7 and §9 (d); [second round](../../docs/research/02-Second-round.md) §4.
+Date: 2026-12-14 · Status: parked · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1.4, §2.1, §2.2 and §5.3; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §3, §4, §7 and §9 (d); [second round](../../docs/research/02-Second-round.md) §4.
+
+**Scope: parked.** TRAMA is a language. This record designs part of a host for scripts that call external tools: who curates the tools, what a person approves, where state is kept. That is a separate project, and nothing here is built or decided in this repository. It is kept as the record of what the language would need from such a host, and of what review found. It returns with scripts over tools (TRAMA-00, stage 3).
 
 ## Context
 
@@ -17,11 +19,12 @@ TRAMA has the properties that make these cheap. A script is a pure function of t
 ## Decision
 
 1. **Every run has a short identifier**, shown on the first line of the answer (`run r7`). It is minted by the server, bound to the principal, and expires like a fix handle. It is never part of a program.
-2. **The top-level bindings of a run are kept as an immutable snapshot.** The answer lists each one with its type and size and shows none of them. `trama_run` takes `use`, a run identifier: the bindings of that run are then in scope under their own names, read-only, as if they were parameters of the script. An answer that was cut says which binding holds the rest.
+2. **The top-level bindings of a run are kept as an immutable snapshot**, up to the point of a failure when the run fails, which is the case that needs them most. The answer lists each one with its type and size and shows none of them. Each kept binding keeps the set of sources it came from ([ADR-0009](0009-provenance-of-tool-data.md) decision 2), so a later script that takes it with `use` cannot launder it. `trama_run` takes `use`, a run identifier: the bindings of that run are then in scope under their own names, read-only, as if they were parameters of the script. An answer that was cut says which binding holds the rest.
 3. **The host journals every effect result of a run**: each tool call under its pin and its arguments in canonical form, with a count for repeats, and each reading of `clock` and `rand`.
-4. **`trama_run` takes `replay`**, a run identifier. A call with the same tool, pin and arguments as a journalled one is answered from the journal, each entry at most once; everything else runs live. The answer counts replayed and live calls per tool.
+4. **`trama_run` takes `replay`**, a run identifier. Reads are matched by tool, pin and arguments. **A write is matched by where it was made**: its call site and the key of the iteration it ran in, so that a corrected script whose message text changed does not send again the writes that were delivered. Where a tool accepts an idempotency key, the catalogue says so and the same identity is passed as the key. Each journal entry is used at most once; everything else runs live.
    - Replay is never implicit. A replayed read is as old as its journal, and a replayed write is skipped; both are right after fixing a script and wrong when the effect is wanted again.
-   - Only live calls need approval. A tool whose pin changed is never replayed.
+   - Before anything runs, the answer of a dry run lists the journalled writes that the new script would not match (`r7 already made slack.post x11`), and running needs approval of that list.
+   - Approval is asked as if every call were live: which calls replay is known only while running. A tool whose pin changed is never replayed.
 5. **`trama_run` takes `probe`**, the name of a definition. The answer adds, for the first call of that definition in the run, the value of each binding and each pipeline stage, each cut to a line. A failed law carries a probe handle for its counterexample.
 6. **Reads run concurrently without being asked.** Calls whose scope is marked as reading in the catalogue are issued together when none uses another's result and no write lies between them in program order, up to a limit set by the host. Bindings, failures and the journal follow program order, so the result is the one a sequential run gives. A `map` over a list with one read per element is the common case.
 7. **Within one run, a read repeated with the same arguments returns the first answer.** A script sees one consistent picture.
@@ -37,11 +40,11 @@ kept issues : [Issue] (20), stale : [Issue] (3)
 
 ## Spec changes if accepted
 
-- TRAMA-03 §3.4: arguments `use`, `replay` and `probe`; the `run` and `kept` lines; the wording of a cut answer. §3.3: the `law_from_run` operation. §4.3: run identifiers and probe handles follow the lifetime rules of fix handles.
+- TRAMA-03 §3.4: arguments `use`, `replay` and `probe`; the `run` and `kept` lines; the wording of a cut answer. §3.3: the `law_from_run` operation. §4.3: run identifiers and probe handles follow the lifetime rules of fix handles and are bound to the principal that received them.
 - TRAMA-02 §4.4: the journal, the rule for concurrent reads, the rule for repeated reads. §5: the catalogue marks each scope as reading or writing. §6: laws over a journal.
 - ADR-0007 decision 2: run identifiers join fix handles as server-minted state, kept in the same store as the graph.
 - ADR-0005: its risk "effectful code is hard to test" is answered by decision 8.
-- Order: decisions 1, 2 and 5 need only the reference executor. Decisions 3, 4 and 8 share the journal that pausing needs ([ADR-0008](0008-implementation-and-back-end.md)). Decisions 6 and 7 need the reading mark.
+- Order: decisions 1 and 2 come with scripts over tools (stage 3), because the evaluation compares TRAMA with Code Modes that keep state, and decision 5 needs only the reference evaluator. Decisions 3 and 4 share the journal that pausing needs ([ADR-0008](0008-implementation-and-back-end.md)). **Decisions 6, 7 and 8 are postponed**: concurrent reads make a catalogue mark safety-critical for a saving that has not been measured, and a law made from a journal cannot be reviewed while the journal stays out of Git.
 
 ## Alternatives rejected
 

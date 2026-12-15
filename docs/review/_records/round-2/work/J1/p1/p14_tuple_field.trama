@@ -1,0 +1,1 @@
+fn a(t: (Int, Int)) = t.0 + t.1

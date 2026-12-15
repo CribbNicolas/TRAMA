@@ -1,0 +1,2 @@
+fn top_words(text: Str, n: Nat) =
+  words(lower(text)) |> counts |> sort_desc(.1) |> take(n)

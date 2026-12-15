@@ -1,0 +1,7 @@
+type a.Color = Red | Green
+type b.Light = Red | Amber
+fn b.f(l: Light) = l == Red
+fn c.g() = Red
+fn c.h(x: a.Color) = match x { Red => 1; Green => 2 }
+fn c.i(x: a.Color) = match x { a.Color.Red => 1; a.Green => 2 }
+fn c.j() = a.Color.Red

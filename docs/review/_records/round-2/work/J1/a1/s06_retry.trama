@@ -1,0 +1,10 @@
+var result = None
+for _ in range(0, 3) {
+  result = Some(web.get("https://example.com/health")) catch { _ => None }
+  if result != None { break }
+}
+
+match result {
+  Some(page) => page.body
+  None => fail "failed after 3 attempts"
+}

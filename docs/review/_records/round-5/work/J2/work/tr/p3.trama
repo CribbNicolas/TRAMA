@@ -1,0 +1,15 @@
+type Ledger(balances: Map[Str, Int], count: Nat)
+
+fn deposit(ledger: Ledger, account: Str, amount: Int) {
+  old = match get(ledger.balances, account) {
+    Some(b) => b
+    None => 0
+  }
+  ledger with (balances: put(ledger.balances, account, old + amount), count: ledger.count + 1)
+}
+
+fn deposit_all(ledger: Ledger, deposits: [(Str, Int)]) {
+  var l = ledger
+  for (account, amount) in deposits { l = deposit(l, account, amount) }
+  l
+}

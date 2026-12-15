@@ -1,0 +1,4 @@
+fn f() {
+  issues = await github.issues("acme/web", Open)
+  len(issues)
+}

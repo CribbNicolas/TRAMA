@@ -1,0 +1,9 @@
+type MedianError = | EmptyList
+
+fn median(xs: [Float]) {
+  if len(xs) == 0 { fail EmptyList }
+  sorted = sort(xs)
+  n = len(sorted)
+  mid = n / 2
+  if n % 2 == 1 { sorted[mid] } else { (sorted[mid - 1] + sorted[mid]) / 2.0 }
+}

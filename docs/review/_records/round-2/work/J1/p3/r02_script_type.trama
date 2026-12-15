@@ -1,0 +1,2 @@
+type Row(start: Time, title: Str)
+calendar.events(today()) |> map(e => Row(start: e.start, title: e.title))

@@ -1,0 +1,1 @@
+law top_is_bounded(orders: [Order], n: Nat) = len(top(orders, n)) <= n

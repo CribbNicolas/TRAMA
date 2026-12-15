@@ -1,0 +1,1 @@
+fn a(x: Int) = f(x, by: 2)

@@ -1,0 +1,7 @@
+type Sale(region: Str, amount: Int)
+
+fn totals(sales: [Sale]) =
+  sales
+  |> group_by(.region)
+  |> map((region, group) => (region, sum_by(group, .amount)))
+  |> sort_desc(.1)

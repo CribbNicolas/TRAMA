@@ -1,0 +1,17 @@
+fn mean(xs: [Int]) -> Int = sum(xs) / to_int(len(xs))
+
+fn bucket(key: Int, n: Int) -> Int = key % n
+
+fn is_nan(x: Float) -> Bool = x != x
+
+fn mid(lo: Nat, hi: Nat) -> Nat = (lo + hi) / 2
+
+fn last_index(xs: [Int]) -> Nat = len(xs) - 1
+
+law mean_is_mean(xs: [Int]) = mean(xs) == mean(xs)
+
+law bucket_in_range(key: Int, n: Int) = n > 0 implies bucket(key, n) >= 0
+
+type Html = distinct Str
+
+fn greet(name: Str) -> Html = Html("<p>hello {name}</p>")

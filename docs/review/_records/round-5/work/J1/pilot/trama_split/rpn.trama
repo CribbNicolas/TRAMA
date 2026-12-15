@@ -1,0 +1,24 @@
+type RpnError = | BadExpression
+
+fn rpn(tokens: [Str]) {
+  var stack = []
+  for t in tokens {
+    if t == "+" || t == "-" || t == "*" {
+      if len(stack) < 2 { fail BadExpression }
+      b = stack[len(stack) - 1]
+      a = stack[len(stack) - 2]
+      stack = drop_last(stack, 2)
+      r = match t {
+        "+" => a + b
+        "-" => a - b
+        _ => a * b
+      }
+      stack = push(stack, r)
+    } else {
+      n = parse_int(t) catch { _ => fail BadExpression }
+      stack = push(stack, n)
+    }
+  }
+  if len(stack) != 1 { fail BadExpression }
+  stack[0]
+}

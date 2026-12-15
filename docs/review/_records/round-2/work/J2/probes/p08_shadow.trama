@@ -1,0 +1,10 @@
+fn s1(x: Nat) { x = x + 1; x }
+fn s2(xs: [Nat], x: Nat) = xs |> map(x => x + 1) |> filter(x => x > 2)
+fn s3(o: Option[Nat], p: Option[Nat]) {
+  a = match o { Some(v) => v; None => 0 }
+  b = match p { Some(v) => v; None => 0 }
+  a + b
+}
+fn s4(xs: [Nat]) { var count = 0; for x in xs { count += 1 }; count(xs) + count }
+fn s5(len: Nat) = len
+fn s6(clock: () -> Time) = clock()

@@ -809,7 +809,7 @@ def parse(src: str):
 
 
 FENCE_RE = re.compile(r"^(?P<indent>[ \t]*)```(?P<lang>[A-Za-z0-9_-]*)[ \t]*$")
-SKIP_DIRS = {".git", "node_modules", ".trama"}
+SKIP_DIRS = {".git", "node_modules", ".trama", "_records"}
 
 
 def markdown_blocks(path: pathlib.Path):

@@ -1,0 +1,10 @@
+type A = | A1
+type B = B1 | B2
+fn fa(x: Nat) = if x == 0 { fail A1 } else { x }
+fn fb(x: Nat) = if x == 1 { fail B1 } else { if x == 2 { fail B2 } else { x } }
+fn two(x: Nat) = fa(x) + fb(x)
+fn h1(x: Nat) = two(x) catch { A1 => 0 }
+fn h2(x: Nat) = two(x) catch { B1 => 0 }
+fn h3(x: Nat) = two(x) catch { _ => 0 }
+fn h4(x: Nat) = two(x) catch { e => 0 }
+fn h5(x: Nat) = two(x) catch { A1 => 0 } catch { B1 => 1; B2 => 2 }

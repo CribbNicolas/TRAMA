@@ -1,0 +1,10 @@
+[package]
+name = "six"
+version = "0.1.0"
+edition = "2021"
+[dev-dependencies]
+proptest = "1"
+[profile.dev]
+overflow-checks = true
+[profile.release]
+overflow-checks = true

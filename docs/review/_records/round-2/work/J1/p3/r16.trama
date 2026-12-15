@@ -1,0 +1,1 @@
+fn a(xs: [Int]) = xs |> filter(x => x > 0) |> len == 0

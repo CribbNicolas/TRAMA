@@ -1,0 +1,1 @@
+fn a(p: Point) = Point(..p, y: 1.0)

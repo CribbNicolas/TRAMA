@@ -1,0 +1,16 @@
+type Lru[k, v](capacity: Nat, items: Map[k, v])
+
+fn lru.new(capacity: Nat) -> Lru[k, v] = Lru(capacity: capacity, items: [:])
+
+fn lru.get(var cache: Lru[k, v], key: k) {
+  value = cache.items.remove(key)
+  if Some(v) = value { cache.items[key] = v }
+  value
+}
+
+fn lru.put(var cache: Lru[k, v], key: k, value: v) {
+  if cache.capacity == 0 { return }
+  cache.items.remove(key)
+  if len(cache.items) >= cache.capacity { cache.items.pop_first() }
+  cache.items[key] = value
+}

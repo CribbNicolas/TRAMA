@@ -1,0 +1,4 @@
+fn both(f: (a) -> b, g: (a) -> c, x: a) = (f(x), g(x))
+fn compose(f: (a) -> b, g: (b) -> c) = x => g(f(x))
+fn pick(c: Bool, f: (a) -> b, g: (a) -> b) = if c { f } else { g }
+fn use() = both(s => parse_nat(s), s => now(), "1")

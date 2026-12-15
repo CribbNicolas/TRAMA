@@ -1,0 +1,6 @@
+fn format_duration(seconds: Nat) {
+  h = seconds / 3600
+  m = seconds % 3600 / 60
+  s = seconds % 60
+  "{h}h {pad_left(to_str(m), 2, "0")}m {pad_left(to_str(s), 2, "0")}s"
+}

@@ -1,12 +1,12 @@
 # TRAMA-01 — Grammar v0.1
 
-Revised: 2026-12-14 · Status: **v0.1 proposed**, pending acceptance by the creator. Based on annexes [A](../docs/research/annexes/A-Languages-for-agents.md), [C](../docs/research/annexes/C-Performance-without-low-level-authoring.md) and [D](../docs/research/annexes/D-NERD-and-token-measurements.md), and on KEDO annex G (§3.3 and §4.1); principles in [TRAMA-00](TRAMA-00-Principles-and-Scope.md); decisions in [ADR-0002](adr/0002-familiar-single-pass-syntax.md) and [ADR-0003](adr/0003-short-input-elaborated-canonical-text.md). Semantics are in [TRAMA-02](TRAMA-02-Semantics.md). Complete examples are in [examples/](examples/).
+Revised: 2026-12-14 · Status: **v0.1 proposed**, pending acceptance by the creator. Based on annexes [A](../docs/research/annexes/A-Languages-for-agents.md), [C](../docs/research/annexes/C-Performance-without-low-level-authoring.md) and [D](../docs/research/annexes/D-NERD-and-token-measurements.md).
 
 Every block tagged `trama` in this repository is parsed by `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. The checker parses and does not type-check.
 
 ## 1. General shape
 
-A program is a set of named definitions: `fn`, `type`, `law`, `plan` and `tool`. There is no file header, no `import` and no order among definitions. The text an agent sends to `trama_put` holds one or more definitions; a script for `trama_run` holds statements and, when needed, local definitions ([TRAMA-03](TRAMA-03-MCP-Surface.md)).
+A program is a set of named definitions: `fn`, `type`, `law` and `tool`, and `plan` from stage 4 (TRAMA-02 §7; until then the word is reserved and a plan is refused). There is no file header, no `import` and no order among definitions. The text an agent sends to `trama_put` holds one or more definitions; a script for `trama_run` holds statements and, when needed, local definitions ([TRAMA-03](TRAMA-03-MCP-Surface.md)).
 
 Every construct starts with a keyword or with `name =`, and the parser decides in one pass with two tokens of lookahead (§11).
 
@@ -55,14 +55,14 @@ plan shop.top {
 |---|---|
 | Encoding | UTF-8 without BOM. Line breaks are `\n` (the formatter normalises `\r\n`) |
 | Whitespace | Insignificant, except the line break, which ends statements (§3). Indentation never means anything |
-| Comments | `// line` and `/// documentation`, attached to the next definition. No block comments |
+| Comments | `// line` and `/// documentation`. A comment alone on its line belongs to what follows it; a comment after code belongs to that line. No block comments |
 | Name | `[a-z_][a-z0-9_]*`: functions, parameters, variables, fields and namespaces |
 | Type name | `[A-Z][A-Za-z0-9]*`: types and constructors. The capital distinguishes a constructor from a variable in a pattern |
 | Type variable | A lowercase name in type position: `a`, `k` |
 | Qualified name | `name ('.' name)*`, as in `shop.top`. In an expression the dot is field access or qualification; resolution decides (TRAMA-02 §2) |
 | Integer | `[0-9][0-9_]*` |
 | Float | `[0-9][0-9_]* '.' [0-9][0-9_]*` with an optional exponent (`1.0e-5`). Not recognised after a `.`: `pair.0.1` is two tuple indexes |
-| Duration | An integer followed without a space by `ms`, `s`, `min`, `h` or `d` (`250ms`, `30min`, `30d`). One token; the same units as KEDO |
+| Duration | An integer followed without a space by `ms`, `s`, `min`, `h` or `d` (`250ms`, `30min`, `30d`). One token |
 | String | `"..."` with escapes `\" \\ \n \t \{ \} \u{XXXX}`. `{expr}` interpolates; in v0.1 the interpolated expression cannot contain quotes. No multi-line strings |
 | Boolean | `true`, `false` |
 | Typed hole | `?` or `?name` (§10) |
@@ -135,7 +135,7 @@ directive  = name [ "(" [ args ] ")" ] ;
 ```
 
 - **Names.** The name in a header may be qualified: `fn shop.top`, `type shop.Order`. Everything before the last dot is the namespace; a header with no dot defines a name in the root namespace. Inside a definition, a short name reaches the definitions of its own namespace (TRAMA-02 §2).
-- **`fn`**. Parameter types are required. The return type and the effect row are derived: an agent leaves them out and the canonical text has them. When they are written they must agree with what the compiler derives (T3010, T4001). A missing effect row never constrains; `! {}` asserts purity. The body is `= expression` or a block.
+- **`fn`**. Parameter types are required. The return type and the effect row are derived: an agent leaves them out and the canonical text has them. A written return type is an annotation that the body is checked against (T3010). A written row is derived text and is derived again; a bound that an author wants kept has a spelling of its own, which the grammar does not have yet (TRAMA-02 §4.1; open decision 13 below). The body is `= expression` or a block.
 - **`law`**. A property: a function that returns `Bool`. Its parameters are generated; with no parameters it is a fixed example (TRAMA-02 §6).
 - **`tool`**. The signature of an external tool. The catalogue generates it from the tool's MCP schema; an agent reads it and does not write it (TRAMA-02 §5).
 - **`type`**. Four forms, each recognised by what follows the name:
@@ -179,7 +179,7 @@ assign_op = "=" | "+=" | "-=" | "*=" | "/=" ;
 ```
 
 - The value of a block is its last expression.
-- `name = expr` binds a new **immutable** name. Binding an immutable name again in the same function is T2004; there is no shadowing inside a function.
+- `name = expr` binds a new **immutable** name. Binding a name that is visible at that point, from the same block or an enclosing one, is T2004, with the fix that makes the first binding a `var`. A name whose block has ended may be used again, so two loops may each bind `x`. Parameters of a lambda and names in a pattern open a scope of their own. The rule matters because of a habit: `best = 0` followed, inside a loop, by `best = x` would otherwise bind a second name and leave the first unchanged, in silence.
 - `var name = expr` declares a variable. On a variable, `=` and the compound operators assign, including to a field or an element (`out[key] = value`, `acc += x`).
 - `(q, r) = divmod(a, b)` unpacks a tuple; each name is bound or assigned according to what it is.
 - A name that is bound and never read is T2006, so a typing mistake in an assignment does not go unnoticed.
@@ -337,7 +337,7 @@ fn dedupe(users: [User]) -> [User] = users |> ?
 
 ## 11. A single-pass parser
 
-The grammar is meant for a recursive-descent parser with Pratt parsing for expressions and no backtracking, like KEDO's (KEDO ADR-0007, D1 and D2):
+The grammar is meant for a recursive-descent parser with Pratt parsing for expressions and no backtracking:
 
 - Every token carries a `newline_before` flag. The rule of §3 is one check in the operator loop: a token with the flag continues the expression only if it is in the continuation list and the parser is not inside `( )` or `[ ]`.
 - Two cover grammars. `( … )` followed by `=>` reinterprets the list just read as parameters; an expression followed by `=` or by a compound operator is reinterpreted as an assignment target. In both cases the shape is validated after it is read.
@@ -351,15 +351,33 @@ The grammar is meant for a recursive-descent parser with Pratt parsing for expre
 
 For the creator to decide before the grammar is accepted:
 
-1. **Derived parts of a signature.** Today the agent omits them and the formatter writes them (ADR-0003). The alternative is to require them on input, as "one way to do each thing" asks in KEDO.
-2. **`try`.** Today a derived mark. The alternatives are no mark at all, or a mark the author must write (as in Zig and Swift).
+1. **Derived parts of a signature.** Today the agent omits them and the formatter writes them (ADR-0003). The alternative is to require them on input, as the fourth priority of TRAMA-00, a small core with one way to do each thing, would ask.
+2. **`try`.** Today a derived mark. The alternatives are no mark at all, or a mark the author must write (as in Zig and Swift). A third is to keep it out of stored text and show it only on request: in a change worked through by hand in review, removing one `catch` altered seven lines in three files and six of them were derived marks and rows, and a mark placed per statement does not say which call in the statement can fail. The row in a signature earns its place, since it shows how far a change reaches; whether `try` does is to be measured with seeded defects.
 3. **Shadowing.** Today forbidden inside a function. The alternative is to allow `x = f(x)` as Rust does; it is a frequent habit of models, and T2004 comes with an automatic fix.
 4. **Leading `.field`.** The only abbreviation with a scope rule to remember. If the evaluation shows it causes errors, it goes and only the explicit lambda remains.
-5. **User-defined interfaces.** v0.1 has a closed set of constraints (`Eq`, `Ord`, `Hash`, `Num`, iterable); TRAMA-02 §3.
+5. **User-defined interfaces.** v0.1 has a closed set of constraints (`Eq`, `Ord`, `Hash`, `Num`); TRAMA-02 §3.
 6. **Type ascription in expressions**, multi-line strings, block comments and bit operators: outside v0.1.
 7. **Visibility.** Every definition is public within the graph. Whether a definition can be private to a namespace is undecided.
 8. **A conditional value without braces.** `if c { a } else { b }` takes 9 tokens and `if c then a else b` takes 6 (annex D §8). The braced form would stay for statements.
 9. **One-word names in the prelude.** A name with an underscore (`group_by`, `sum_by`, `to_str`) takes two tokens, or three in one of the tokenizers measured; a single common word takes one (annex D §8). The prelude is not fixed yet, and every name in it should be measured.
 10. **Parameters that share a type.** `fn add(a, b: Float)` takes 12 tokens against 14 for `fn add(a: Float, b: Float)`. It is a second way to write the same thing.
+11. **`let` for an immutable binding.** Today `name = expr` binds and `var name = expr` declares a variable. A bare `name = expr` looks like an assignment in Python and means the opposite; `let` costs one token and has the meaning Rust and Swift give it. `let` is also the first thing the probes show models writing.
+12. **The precedence of `fail`.** Today it binds like a unary operator, so `fail a + b` is `(fail a) + b`. It should bind like `return`.
+13. **Forms the semantics needs and the grammar lacks** (TRAMA-02 §3): the type of a binding (`name: T = expr`) and of a lambda parameter, the `where` clause as input, a form that turns a failure into a value, strings that hold braces and quotes, named arguments on calls to tools ([ADR-0017](adr/0017-the-catalogue.md)), a bound on effects (`! only {…}`), the open rest of a row in a parameter's type (`..`), and a pattern with a written type in a `catch` (TRAMA-02 §4.1, §4.2).
+14. **Forms that parse and mean something else.** `"${name}"` keeps the `$`; a line that starts with `-` after a split expression is a new statement; `x.f(a)` is a field access followed by a call. Each becomes an error with a fix, or an accepted spelling ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)); the second is caught by T2007 once a checker exists.
+15. **The grammar and `tools/check_examples.py` disagree in places** (and the checker reads the documented escape `"\u{00A0}"` as an interpolation and fails): the checker restores its position in one rule, accepts a pipeline after `catch` and an index after a stage, and the EBNF defines `target` twice and never defines the conditional expression. They are reconciled before stage 1, with the checker's behaviour on the canonical examples as the starting point.
+16. **Forms a first author reached for and did not find**: several patterns in one arm (`A | B =>`), `return`, `break` and `continue` as the body of an arm, a quoted string inside an interpolation, and a local named like a tool namespace (T2009). The scope of a binding is stated in §6 and TRAMA-02 §3.
+17. **`//` is a comment and, in Python, a division.** `h = total // 2` parses and means `h = total` (probe `c-01`). This is the kind of form TRAMA-00 rules out: a known spelling that silently means something else. Either comments take another lexeme (`#` has no second meaning in the languages models write most), or `//` between two operands on one line is an error with a fix. It is decided with the census and closed before stage 1 whatever the census says.
+18. **Marks on laws.** A committed counterexample and a law known to fail each need a spelling (TRAMA-02 §6).
+19. **Function parameters that cannot be stored or returned.** It would make the effect rule for functions handed on to functions unnecessary (TRAMA-02 §4.1), at the price of forbidding a table of handlers.
+20. **Updating in place** ([ADR-0019](adr/0019-in-place-update-and-static-ownership.md)): `var` on a parameter, assignment to a path, and a call as a statement on a `var`.
+21. **`x.f(a)` as `f(x, a)`.** Models write method calls in every major language, and today the form parses as a field access followed by a call. Either it means the call, or it is an error that names `f(x, a)` and `|>`.
+22. **Bindings that can fail to match**: `if Pattern = expr`, `while Pattern = expr`, and `expr else fallback` on an `Option`. In review, taking a value out of a map or failing cost 22 tokens with `match` and 10 with `else`.
+23. **A written return type on every named definition.** A derived return type that becomes the author's claim only repeats the body, mistakes included; requiring `->` costs a few tokens and gives the checker an independent claim. Against it: the short form is shorter. Both ways are run in stage 1.
+24. **Division and remainder on signed integers** as named functions (TRAMA-02 §3), and bit operations.
+
+**The grammar is frozen until the census has run.** Items 12 to 24 are known gaps; fixing them one at a time before measuring what models write would tune the notation to its reviewers.
+
+Every item is decided by the creator. For items 3, 4, 8 to 11, 17 and 20 to 24 the census of stage 0.5 is the evidence ([docs/eval](../docs/eval/README.md)); item 17 and the reconciliation of item 15 are closed before stage 1 whatever it shows.
 
 Measured and dropped: a projection without indentation. Formatting is about a quarter of the input tokens in brace languages (annex A §3.2), but on TRAMA's own examples removing all indentation saves about 4% (annex D §7): the tokenizers measured charge at most one token for the indentation of a line, whatever its depth.

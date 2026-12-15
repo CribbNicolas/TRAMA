@@ -1,0 +1,4 @@
+fn a(x: Int) {
+  let y = x
+  y
+}

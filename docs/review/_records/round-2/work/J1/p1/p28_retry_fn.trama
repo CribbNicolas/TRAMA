@@ -1,0 +1,9 @@
+// retry
+fn retry(f: () -> Str, n: Nat) {
+  var left = n
+  while true {
+    left -= 1
+    r = f() catch { e => if left == 0 { fail e } else { continue } }
+    return r
+  }
+}

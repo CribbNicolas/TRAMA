@@ -1,0 +1,13 @@
+// S7 pagination interleaved with writes
+var cursor = None
+var n = 0
+while true {
+  page = mail.list("inbox", cursor)
+  for m in page.items {
+    mail.archive(m.id)
+    n += 1
+  }
+  if page.next == None { break }
+  cursor = page.next
+}
+n

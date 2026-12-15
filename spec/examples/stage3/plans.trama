@@ -1,0 +1,28 @@
+// Plans are stage 3 (TRAMA-02 §7). They are kept apart from the canonical examples of stages 1 and 2,
+// and the functions they name are in the files of the parent folder.
+
+// from kernel.trama
+// `map: simd` is exact. Vectorising a sum of floats reorders it and can change the last
+// bits, so it needs `approx`; without that word the plan is rejected (T6003).
+plan kernel.norm2 {
+  map: simd
+  sum: simd approx(1.0e-5)
+  self: par(65_536)
+}
+
+// from kernel.trama
+// One accumulator per chunk, added element by element at the end. `inplace` asserts
+// that updating `counts` never copies it; a plan that cannot guarantee that is rejected.
+plan kernel.histogram {
+  loop: par
+  counts: per_chunk inplace
+}
+
+// from shop.trama
+// A plan changes how `top` is computed, never what it returns.
+plan shop.top {
+  orders: columns
+  filter, sum_by: simd
+  group_by: presized
+  self: par
+}

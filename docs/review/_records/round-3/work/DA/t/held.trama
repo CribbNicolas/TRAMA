@@ -1,0 +1,12 @@
+fn ops.file_and_link(items: [Str], parent: Str) = {
+  var n = 0
+  for item in items {
+    issue = github.create_issue("acme/web", item)
+    if issue.number % 2 == 0 {
+      github.link(issue.number, parent)
+    }
+    slack.post("#triage", "Filed " + issue.url)
+    n = n + 1
+  }
+  n
+}

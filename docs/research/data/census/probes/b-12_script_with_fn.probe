@@ -1,0 +1,7 @@
+fn is_stale(i: Issue) = i.updated < now() - 30d
+
+stale = github.issues("acme/web", Open) |> filter(is_stale)
+for issue in take(stale, 20) {
+  slack.post("#triage", "{issue.title} ({issue.url})")
+}
+len(stale)

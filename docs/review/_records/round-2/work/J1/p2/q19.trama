@@ -1,0 +1,3 @@
+fn a(xs: [Int]) = xs
+  |> len
+  - 1

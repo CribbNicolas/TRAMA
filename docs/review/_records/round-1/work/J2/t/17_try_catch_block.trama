@@ -1,0 +1,7 @@
+fn port(text: Str) {
+  try {
+    parse_nat(text)
+  } catch {
+    _ => 8080
+  }
+}

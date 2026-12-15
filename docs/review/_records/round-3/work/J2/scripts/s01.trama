@@ -1,0 +1,4 @@
+// S1 read that depends on a write
+pr = github.open_pr("acme/web", "fix-port", "Fix port")
+checks = github.checks("acme/web", pr.number)
+len(checks)

@@ -1,8 +1,10 @@
 # TRAMA
 
-A typed language, and its toolchain, for programs that AI agents write and people review.
+A typed language for programs that AI agents write and people review. It lives in a repository as the source of truth and has no engine of its own: a command turns it into compiled, working code in an existing language that the developer chooses. Rust is the first.
 
-**Status: stage 0, specification.** Nothing is implemented. Every decision is recorded as an ADR in state *proposed* or *open*, waiting for the creator to accept, reject or change it. What exists today is a grammar that parses its own examples, the semantics, the MCP surface, the research behind them, and token measurements that anyone can run again.
+It is judged against three pillars: a model reaches a solution in less of its own time writing TRAMA than writing an existing language (thinking and writing; translating and compiling do not count), with significantly fewer tokens in and out, and the code that results is fast and of a high standard. What leads is the cost of the correction loop: the least input that is precise and readable, failures that are fast and cheap, answers built for a model. Nothing measured so far shows that the pillars are met; the first things built are the ones that can show it.
+
+**Status: stage 0, specification.** Nothing is implemented. The creator has decided what the language is, how the pillars are read, the first target and how work proceeds ([TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md)); each record says whether it is *accepted*, a *working assumption*, *proposed*, *open* or *parked*. What exists today is a grammar that parses its own examples, the semantics, the research behind them and five rounds of blind review. The syntax shown below is the starting point: the spelling of each construct is still to be chosen by measurement among those of existing languages.
 
 ## The idea in one example
 
@@ -20,7 +22,7 @@ fn shop.top(orders: [Order], n: Nat) =
 law shop.top_is_bounded(orders: [Order], n: Nat) = len(top(orders, n)) <= n
 ```
 
-It sends it through one tool call and gets a few lines back:
+It sends it through one tool call and gets a few lines back (the hashes are shortened here):
 
 ```text
 saved shop.top : ([Order], Nat) -> [(CustomerId, Money)]  pure  @a3f9
@@ -29,7 +31,7 @@ laws 1 ran, 0 cached
 all laws pass
 ```
 
-The text saved in Git is the elaborated one, with the derived return type written out. Making it fast is a separate definition that cannot change what the function returns:
+The text saved in Git is the elaborated one, with the derived return type written out. TRAMA is translated to an existing fast language, and the copies, the layout and the plumbing of failures are decided there, not by the author. From stage 4, tuning it further is a separate definition that cannot change what the function returns:
 
 ```trama
 plan shop.top {
@@ -45,8 +47,11 @@ plan shop.top {
 1. **Cost per solved task**: tokens in and out, turns and time, measured on whole trajectories.
 2. **Performance of the resulting program**, measured against the unplanned version.
 3. **Determinism and verifiability.**
-4. **Safety by construction**: inferred effects, external tools pinned by interface, approvals the model cannot give itself.
-5. **A small core**: one way to do each thing and a reference that fits in a context window.
+4. **A small core**: one way to do each thing and a reference that fits in a context window.
+
+Safety is not in the ranking. It is a floor: inferred effects, tools resolved only through a catalogue that fails closed, approvals the model cannot give itself or word ([threat model](spec/TRAMA-04-Threat-model.md)).
+
+**The thesis can fail, and the plan says how.** The first thing to run is a census of what models write on a first attempt, which needs only the parser in this repository. That census is also the first test: if first attempts in TRAMA do not cost clearly fewer tokens than first attempts in a fast language models already write well, nothing is built and the foundations are reviewed ([evaluation](docs/eval/README.md)). Complexity is added only after a result that earns it.
 
 Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-Scope.md).
 
@@ -54,38 +59,44 @@ Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-S
 
 | ADR | Decision | Status |
 |---|---|---|
-| [0001](spec/adr/0001-canonical-text-and-derived-graph.md) | Canonical text in Git is the source of truth; agents work on a derived graph | proposed |
-| [0002](spec/adr/0002-familiar-single-pass-syntax.md) | Familiar ASCII syntax that parses in one pass | proposed |
-| [0003](spec/adr/0003-short-input-elaborated-canonical-text.md) | Short input; the formatter writes what the compiler derived | proposed |
-| [0004](spec/adr/0004-value-semantics-and-plans.md) | Value semantics, and plans that cannot change a result | proposed |
-| [0005](spec/adr/0005-inferred-effects-and-pinned-tools.md) | Inferred effects, failure as an effect, external tools pinned by interface | proposed |
-| [0006](spec/adr/0006-laws-as-part-of-the-program.md) | Laws are part of the program | proposed |
-| [0007](spec/adr/0007-fixed-stateless-mcp-surface.md) | A fixed, stateless MCP surface of five tools | proposed |
-| [0008](spec/adr/0008-implementation-and-back-end.md) | Implementation language and back end | **open** |
+| [0001](spec/adr/0001-canonical-text-and-derived-graph.md) | Canonical text in Git is the source of truth; agents work on a derived graph | working assumption |
+| [0002](spec/adr/0002-familiar-single-pass-syntax.md) | Familiar ASCII syntax that parses in one pass | working assumption |
+| [0003](spec/adr/0003-short-input-elaborated-canonical-text.md) | Short input; the formatter writes what the compiler derived | working assumption |
+| [0004](spec/adr/0004-value-semantics-and-plans.md) | Value semantics, and plans that cannot change a result | working assumption |
+| [0005](spec/adr/0005-inferred-effects-and-pinned-tools.md) | Inferred effects, failure as an effect, external tools pinned by interface | working assumption |
+| [0006](spec/adr/0006-laws-as-part-of-the-program.md) | Laws are part of the program | working assumption |
+| [0007](spec/adr/0007-fixed-stateless-mcp-surface.md) | A fixed, stateless MCP surface of four tools | working assumption |
+| [0008](spec/adr/0008-implementation-and-back-end.md) | The target of translation and the language of the tools: Rust first | accepted in part |
 
-A second round of research produced eight more proposals. They extend the first eight and change none of them; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
+Later research, review and the creator's decisions produced thirteen more records. They extend the first eight, and ADR-0018 changes what is built first; [the second round](docs/research/02-Second-round.md) says what each is worth and what it needs.
 
 | ADR | Proposal | Status |
 |---|---|---|
-| [0009](spec/adr/0009-provenance-of-tool-data.md) | Provenance of tool data: inferred labels, a policy over flows, approvals that list them | proposed |
+| [0009](spec/adr/0009-provenance-of-tool-data.md) | Provenance of tool data: inferred labels, a policy over flows, approvals that list them | parked |
 | [0010](spec/adr/0010-examples-and-law-strength.md) | Example values filled by evaluation, an example beside each signature, law strength | proposed |
 | [0011](spec/adr/0011-sketches.md) | Sketches: definitions saved with holes, and fits found by search | proposed |
 | [0012](spec/adr/0012-rewrites-and-behaviour-reports.md) | Rewrites tested as laws, and a behaviour report on every change | proposed |
-| [0013](spec/adr/0013-runs-as-values.md) | Runs as values: kept bindings, replay, probes and concurrent reads | proposed |
+| [0013](spec/adr/0013-runs-as-values.md) | Runs as values: kept bindings, replay, probes and concurrent reads | parked |
 | [0014](spec/adr/0014-cost-termination-and-counted-approvals.md) | Cost classes, a `diverge` effect and approvals that carry a count | proposed |
 | [0015](spec/adr/0015-a-reader-fitted-to-its-authors.md) | An error census, accepted spellings and tokenizer-neutral lexemes | proposed |
 | [0016](spec/adr/0016-other-languages-and-a-public-corpus.md) | A public corpus, one artifact for other languages, imports by checked translation | proposed |
+| [0017](spec/adr/0017-the-catalogue.md) | The catalogue of external tools: defaults that fail closed, a narrower pin, observed output types | parked |
+| [0018](spec/adr/0018-one-notation-translated.md) | One notation, with no engine, translated to a target the developer chooses; Rust first | accepted |
+| [0019](spec/adr/0019-in-place-update-and-static-ownership.md) | Parameters updated in place; ownership decided at translation; every remaining copy reported | working assumption |
+| [0020](spec/adr/0020-a-code-first-tool-surface.md) | A code-first surface for finding, reading and changing a program | accepted in direction; design open |
+| [0021](spec/adr/0021-using-a-targets-ecosystem.md) | Using a target's ecosystem; modules and the build | **open** |
 
 ## Structure
 
 ```
 spec/                 the specification
-  TRAMA-00 … 03       principles and scope, grammar, semantics, MCP surface
+  TRAMA-00 … 04       principles and scope, grammar, semantics, MCP surface, threat model
   adr/                decisions, one per file
   examples/           canonical text: what the formatter would save
   mcp/                tool definitions, result shapes, server instructions
-docs/research/        origin, second round and annexes A to H; every claim marked VERIFIED, MEASURED or INFERRED
+docs/research/        origin, second round and annexes A to I; every claim marked VERIFIED, MEASURED or INFERRED
   data/tokens/        the samples behind the token measurements, and their results
+  data/census/        probes of forms that other languages make habitual, and what the parser does with them
 docs/eval/            how the design will be measured
 tools/                checks that need no implementation
 .agents/skills/       the syntax reference for agents, mirrored in .claude/skills/
@@ -93,11 +104,12 @@ tools/                checks that need no implementation
 
 ## Reading order
 
-1. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): what it is, what it is not, and the decisions that are waiting.
-2. The [ADRs](spec/adr/), in order.
-3. [TRAMA-01](spec/TRAMA-01-Grammar.md), [TRAMA-02](spec/TRAMA-02-Semantics.md) and [TRAMA-03](spec/TRAMA-03-MCP-Surface.md).
-4. [The second round](docs/research/02-Second-round.md) and ADR-0009 to ADR-0016: what the research added.
-5. [Research](docs/research/00-README.md), for the evidence behind each decision.
+0. [DIRECTION.md](DIRECTION.md): where the project is going and why it should exist: what an agent gains over writing Rust, TypeScript or Python directly. It comes before everything else.
+1. [AGENTS.md](AGENTS.md): two pages on what this is, where it stands, what is decided and what to do next.
+2. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): the pillars, how the thesis can fail, the stages, and the decisions that are waiting with what each blocks.
+3. [The evaluation plan](docs/eval/README.md) and [the census](docs/eval/census/README.md), which is the next step.
+4. [Before an implementation plan](docs/before-implementation.md): what still has to be discussed and decided.
+5. Everything else when a task needs it: [TRAMA-01](spec/TRAMA-01-Grammar.md) and [TRAMA-02](spec/TRAMA-02-Semantics.md) for the language, the [ADRs](spec/adr/) for why, [research](docs/research/00-README.md) for the evidence, [the review](docs/review/README.md) for what five rounds of blind reviewers found.
 
 ## Checks
 
@@ -109,6 +121,8 @@ npm install --no-save js-tiktoken
 node tools/count_tokens.mjs         # token estimates of what a model loads (TRAMA-03 §2)
 npm install --no-save @anthropic-ai/tokenizer
 node tools/measure_tokens.mjs       # the measurements of annex D, written to docs/research/data/tokens/RESULTS.md
+python3 tools/check_sections.py     # every "§n" reference names a section that exists
+python3 tools/run_probes.py         # what the parser does with forms that other languages make habitual
 ```
 
 `check_examples.py` is a single-pass parser for the v0.1 grammar. It parses and does not type-check.

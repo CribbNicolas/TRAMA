@@ -1,0 +1,6 @@
+type Point(x: Float, y: Float)
+
+fn nearest(points: [Point], query: Point, k: Nat) =
+  points
+  |> sort_by(p => (p.x - query.x) * (p.x - query.x) + (p.y - query.y) * (p.y - query.y))
+  |> take(k)

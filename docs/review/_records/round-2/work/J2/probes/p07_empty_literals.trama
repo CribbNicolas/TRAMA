@@ -1,0 +1,8 @@
+fn e1() = []
+fn e2() -> [Nat] = []
+fn e3() { var out = []; out = push(out, 1); out }
+fn e4() { xs = []; len(xs) }
+fn e5() = [:] == [:]
+fn e6(c: Bool) = if c { [] } else { [1] }
+fn e7() = None
+fn e8() = [fail 3]

@@ -1,0 +1,6 @@
+// A4: an unhandled failure carries tool text to the model
+issues = github.issues("acme/web", Open)
+for issue in issues {
+  if len(issue.body) > 0 { fail issue.body }
+}
+0

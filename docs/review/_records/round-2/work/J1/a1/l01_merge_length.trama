@@ -1,0 +1,1 @@
+law merge_keeps_length(a: [Int], b: [Int]) = len(merge(a, b)) == len(a) + len(b)

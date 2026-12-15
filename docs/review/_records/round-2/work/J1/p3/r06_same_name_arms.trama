@@ -1,0 +1,11 @@
+fn a(o: Option[Int]) {
+  match o {
+    Some(x) => x
+    None => { return 0 }
+  }
+}
+fn b(o: Option[Int], p: Option[Int]) {
+  u = match o { Some(x) => x; None => 0 }
+  v = match p { Some(x) => x; None => 0 }
+  u + v
+}

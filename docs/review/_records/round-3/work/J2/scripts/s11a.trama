@@ -1,0 +1,2 @@
+// S11a
+for issue in github.issues("acme/web", Open) |> filter(.updated < now() - 30d) { github.close("acme/web", issue.number) }

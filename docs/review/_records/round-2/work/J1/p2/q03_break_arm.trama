@@ -1,0 +1,7 @@
+fn a(o: Option[Int]) {
+  x = match o {
+    Some(x) => x
+    None => break
+  }
+  x
+}

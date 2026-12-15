@@ -25,10 +25,10 @@ INSTRUCTIONS_LIMIT = 4096      # characters; client limit for server instruction
 DESCRIPTION_LIMIT = 4096       # characters; client limit for a tool description loaded upfront
 FULL_NAME_LIMIT = 128          # characters; mcp__<server>__<tool>
 SERVER_NAME = "trama"
-TOOL_ORDER = ["trama_find", "trama_view", "trama_put", "trama_run", "trama_bench"]
+TOOL_ORDER = ["trama_find", "trama_view", "trama_put", "trama_run"]
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-SKIP_DIRS = {".git", "node_modules", ".trama"}
+SKIP_DIRS = {".git", "node_modules", ".trama", "_records"}
 
 problems: list[str] = []
 

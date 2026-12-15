@@ -1,0 +1,11 @@
+fn apply_swaps(xs: [Int], swaps: [(Nat, Nat)]) {
+  var out = xs
+  for (a, b) in swaps {
+    if a < len(out) && b < len(out) {
+      tmp = out[a]
+      out[a] = out[b]
+      out[b] = tmp
+    }
+  }
+  out
+}

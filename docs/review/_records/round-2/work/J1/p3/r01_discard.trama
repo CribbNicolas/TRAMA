@@ -1,0 +1,3 @@
+_ = slack.post("#a", "b")
+slack.post("#a", "c")
+1

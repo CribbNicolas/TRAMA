@@ -1,0 +1,9 @@
+fn format_cents(c: Int) {
+  text = to_str(c)
+  negative = starts_with(text, "-")
+  digits = if negative { slice(text, 1, len(chars(text))) } else { text }
+  padded = pad_left(digits, 3, "0")
+  n = len(chars(padded))
+  sign = if negative { "-" } else { "" }
+  "{sign}{slice(padded, 0, n - 2)}.{slice(padded, n - 2, n)}"
+}

@@ -1,0 +1,7 @@
+fn hr(h: ((Nat) -> Nat) -> Nat) = h(x => x)
+fn named(h: (xs: [a], f: (a) -> b) -> [b] ! {f}, ys: [a]) = ys
+fn m() { m2 = map; m2([1], x => x) }
+fn retry(n: Nat, f: () -> a ! {fail ToolError}) -> a = f() catch { _ => f() }
+fn safe(f: () -> a, d: a) = f() catch { _ => d }
+fn eff(f: (a) -> b ! {f}) = 1
+fn tv(f: () -> a ! {fail e}) = f() catch { _ => 1 }

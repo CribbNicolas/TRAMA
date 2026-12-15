@@ -1,0 +1,1 @@
+fn a(x: Int) = match x { 0 => "z"; n if n < 0 => "neg"; _ => "pos" }

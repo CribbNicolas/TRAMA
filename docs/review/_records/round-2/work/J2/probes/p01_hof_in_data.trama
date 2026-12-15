@@ -1,0 +1,4 @@
+type Handler(name: Str, run: (Str) -> Nat)
+type Handler2(name: Str, run: (Str) -> Nat ! {clock, fail ParseError})
+fn run_all(hs: [Handler], x: Str) = hs |> map(h => h.run(x))
+fn mk() = [Handler(name: "a", run: s => len(s)), Handler(name: "b", run: s => parse_nat(s))]

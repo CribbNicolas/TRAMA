@@ -1,0 +1,19 @@
+fn g.bfs(adj: [[Nat]], start: Nat) -> [Nat] {
+  var dist = repeat(0, len(adj))
+  var seen = repeat(false, len(adj))
+  var queue = [start]
+  var head = 0
+  seen[start] = true
+  while head < len(queue) {
+    u = queue[head]
+    head += 1
+    for v in adj[u] {
+      if !seen[v] {
+        seen[v] = true
+        dist[v] = dist[u] + 1
+        queue = push(queue, v)
+      }
+    }
+  }
+  dist
+}

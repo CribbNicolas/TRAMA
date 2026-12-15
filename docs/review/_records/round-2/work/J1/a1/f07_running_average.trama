@@ -1,0 +1,11 @@
+fn running_average(xs: [Float], window: Nat) {
+  var out = []
+  var total = 0.0
+  for (i, x) in enumerate(xs) {
+    total += x
+    if i >= window { total -= xs[i - window] }
+    n = min(i + 1, window)
+    out = push(out, total / to_float(n))
+  }
+  out
+}

@@ -1,0 +1,16 @@
+fn primes(n: Nat) {
+  if n < 2 { return [] }
+  var composite = repeat(false, n + 1)
+  var out = []
+  for i in range(2, n + 1) {
+    if !composite[i] {
+      out = push(out, i)
+      var j = i * i
+      while j <= n {
+        composite[j] = true
+        j += i
+      }
+    }
+  }
+  out
+}

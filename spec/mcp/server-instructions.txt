@@ -1,6 +1,6 @@
 TRAMA is a small typed language for programs written by AI agents. The program is a graph of typed definitions that you read and change only through these tools: there are no files to edit and no imports. A name may be qualified: `fn shop.top(...)` defines `top` in the namespace `shop`.
 
-Use trama_run to run a script that calls external tools, trama_put to add or change definitions, trama_find and trama_view to look things up, trama_bench to measure and tune.
+Use trama_run to run a script that calls external tools, trama_put to add or change definitions, trama_find and trama_view to look things up.
 
 Write the code first; you rarely need to look anything up. A wrong name costs one round trip: the diagnostic lists the closest names with their signatures and a fix id. Where you do not know what goes, write `?` and the answer lists what fits. Use trama_find to discover what exists for a job.
 
@@ -32,6 +32,6 @@ Rules that differ from the languages you know:
 8. `match` must be exhaustive: `match s { Paid => 1; Refunded(reason: r) => 2; _ => 0 }`.
 9. No ambient I/O. Time, randomness and every external tool appear in a function's effects. A script's effects are checked against what the host allows before it runs, and you cannot grant effects to yourself.
 10. `law name(params) = boolean_expression` declares a property, tested with generated inputs on every change.
-11. `plan name { target: directive }` tunes how a function runs and can never change its result. Write the plain version first, then tune with trama_bench.
+11. A value is never dropped in silence: `push(xs, 2)` alone is an error, write `xs = push(xs, 2)`. A call never changes its arguments.
 
-The full reference with more examples is the resource trama://reference. Each diagnostic code is explained at trama://diagnostics/{code}.
+The full reference, with the prelude, is `trama_view` with ref `reference`; a diagnostic code as ref returns its explanation.

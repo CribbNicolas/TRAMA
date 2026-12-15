@@ -1,0 +1,10 @@
+fn binary_search(xs: [Int], target: Int) {
+  var lo = 0
+  var hi = len(xs)
+  while lo < hi {
+    mid = (lo + hi) / 2
+    if xs[mid] == target { return Some(mid) }
+    if xs[mid] < target { lo = mid + 1 } else { hi = mid }
+  }
+  None
+}

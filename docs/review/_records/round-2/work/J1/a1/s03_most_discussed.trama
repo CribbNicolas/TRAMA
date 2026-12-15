@@ -1,0 +1,6 @@
+repo = "acme/web"
+
+github.issues(repo, Open)
+  |> map(issue => (issue.title, len(github.comments(repo, issue.number))))
+  |> sort_desc(.1)
+  |> take(3)

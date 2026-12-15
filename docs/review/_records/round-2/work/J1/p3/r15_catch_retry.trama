@@ -1,0 +1,2 @@
+x = web.get("u") catch { Timeout => web.get("u") }
+x

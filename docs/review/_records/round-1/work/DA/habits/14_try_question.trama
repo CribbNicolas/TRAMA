@@ -1,0 +1,4 @@
+fn port_of(text: Str) {
+  config = parse_config(text)?
+  port(config)
+}

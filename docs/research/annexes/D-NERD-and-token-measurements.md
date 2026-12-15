@@ -75,6 +75,8 @@ NERD at this commit has no collections or string functions, so it cannot express
 | Factorial loop | 44 | 46 | 38 | 47 | 50 |
 
 - On the two larger tasks TRAMA's short form is level with untyped Python and takes 32% to 40% fewer tokens than typed TypeScript and 23% to 49% fewer than Rust, while carrying parameter types and failure types (MEASURED).
+- Over all six samples the short form totals 450 tokens against 429 for Python (4.9% more, first tokenizer), and on one of the larger tasks the direction changes with the tokenizer (62 against 66 in one, 72 against 71 in another). The Python samples carry no type annotations; with them Python grows (MEASURED for the totals; a reviewer's count for typed Python, not reproduced here).
+- **A larger count by a reviewer, not produced by the scripts of this repository**: sixteen tasks written as first attempts in three languages total 2,613 tokens in TRAMA, 2,075 in Python with type hints and 3,249 in Rust (same tokenizer; files in `docs/review/_records/round-4/work/J2`). That is 1.26 times Python and 0.80 times Rust. Nine of the tasks needed library functions the provisional prelude lacks, and the reviewer estimates 2,107 with those and three changes of syntax. "Level with Python" above holds for the six samples only.
 - On functions of one line TRAMA costs more than Python, because the parameter annotations are a larger share of the text (MEASURED).
 - The canonical text, with the return type, the effect row and `try` written out, costs 5% to 14% more than the short form on these samples (MEASURED). That is what an agent saves by writing the short form, and what a reader pays for text that needs no tool.
 - One call to an MCP tool with one argument: 10 tokens as a typed TRAMA call, 15 as TypeScript in a Code Mode, 19 as a JSON tool call, and 27 in NERD, where the server's address and the arguments as an escaped JSON string are part of every call (MEASURED).
@@ -121,7 +123,7 @@ The text takes 30% to 41% fewer tokens than compact JSON and 54% to 62% fewer th
 
 ## 7. What formatting costs in TRAMA
 
-The four canonical examples in `spec/examples`, with comments removed: 859 tokens. With all leading indentation removed: 822, which is 4% fewer. With blank lines removed as well: 821 (MEASURED; with the legacy Claude tokenizer indentation costs nothing and blank lines 2%).
+The four canonical examples in `spec/examples`, with comments removed: 775 tokens. With all leading indentation removed: 747, which is 4% fewer. With blank lines removed as well: 746 (MEASURED; with the legacy Claude tokenizer indentation costs nothing and blank lines 2%).
 
 The reason is in the tokenizers: in both OpenAI encodings a run of leading spaces is one token whatever its length, so indentation costs one token per indented line and nothing more for depth; the legacy Claude tokenizer charges nothing for it (MEASURED: `a⏎b` is 3 tokens and `a⏎    b` is 4 in both OpenAI encodings, 3 and 3 in the legacy Claude tokenizer).
 
@@ -167,7 +169,7 @@ All MEASURED.
 
 1. **Do not replace symbols with words.** Operators are one token either way, and three of NERD's words are worse. Keep the symbols models already know (ADR-0002 stands).
 2. **Count line breaks, and say how you count.** Every number TRAMA publishes names its tokenizer and method and can be regenerated; `tools/measure_tokens.mjs` is that method.
-3. **The notation is not where the tokens are.** The short form is level with Python on realistic code. The measured gains are in what tools return: text instead of JSON (30% to 41%), and a table instead of JSON for records (18%). Both are now in TRAMA-03.
+3. **The notation is not where the tokens are, against Python.** The short form is within 5% of untyped Python over six samples and a quarter to a half below Rust on the two larger ones. The measured gains are in what tools return: text instead of JSON (30% to 41%), and a table instead of JSON for records (18%). Both are now in TRAMA-03.
 4. **Take pins out of effect rows.** A pin costs five tokens each time it is read, and the structural hash already ties a definition to the exact tool it uses. The row names scopes; the pin stays on the `tool` definition and in the approval request. Done in TRAMA-01, TRAMA-02 and TRAMA-03.
 5. **Do not build a projection without indentation.** It would save 4%: one token per indented line.
 6. **Measure every name in the prelude.** A name with an underscore costs two or three tokens and a single common word costs one. Listed as an open decision in TRAMA-01 §12.

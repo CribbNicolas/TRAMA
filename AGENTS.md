@@ -1,33 +1,84 @@
-# Instructions for agents
+# TRAMA: start here
 
-TRAMA is a language and toolchain at the specification stage. Before changing anything, read [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-Scope.md) and the [ADRs](spec/adr/).
+This file is the entry point for any agent or person who opens the repository. It is short on purpose; everything else is read when a task needs it.
+
+## What this is
+
+**Read [DIRECTION.md](DIRECTION.md) first.** It is one page on where the project is going and what it offers over writing an existing language directly; it comes before the pillars and before this file.
+
+A typed language for programs that AI agents write and people review. It lives in a repository as the source of truth and has no engine of its own: a command turns it into compiled, working code in an existing language that the developer chooses. Rust is the first target; the language is specified without reference to any. It is a language: no host, no platform, no agent framework.
+
+It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md)): less of the model's own time to a solution (thinking and writing; translating and compiling do not count); significantly fewer tokens, in and out; code that is fast and of a high standard.
+
+**What leads is the cost of the correction loop.** The gain is in the input: the least that is precise and readable, failures that are fast and cheap, answers built for a model, a text that is cheap to read. Performance comes later.
+
+## Where it stands
+
+- **Stage 0, specification. Nothing executes TRAMA yet.** There is a grammar with a parser that checks every example, semantics, records of decisions, research with sources, and five rounds of blind review.
+- **The creator has decided the foundations**: [TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md). Each record is accepted, a working assumption, proposed, open or parked.
+- **The syntax of today is a starting point.** No language is its model: the spelling of each construct is to be chosen among those of existing languages, by measurement.
+- **The thesis is unproven.** On small tasks nothing measured so far shows a saving, and none is expected there; the claim is about the loop and about work inside a repository. Do not soften this and do not argue it away: measure, coarsely first.
+- **Next: stage 0.5, first measurements, and stage 1, the loop** ([TRAMA-00, "Stages"](spec/TRAMA-00-Principles-and-Scope.md); [docs/eval](docs/eval/README.md)).
+
+## What success, failure and stopping mean
+
+| | Rule | Where |
+|---|---|---|
+| Now | Coarse tests with one frontier model, always against the same tasks in Python and Rust; only differences above a quarter are acted on; the expectation is written before each run | docs/eval, "How measuring starts" |
+| From stage 2 | The strict plan: a real application in TRAMA, Python and Rust; the decision rule and its thresholds are proposals until then | docs/eval |
+| Stop | Three months without a favourable measurement on some pillar, or two reviews of the foundations each followed by a failed gate. Stopping means reviewing the foundations | TRAMA-00, "Decisions" |
+
+## What needs the creator
+
+[TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md) lists what he has decided and the six things still open. Ask before changing a pillar, a decision, an accepted record or a threshold. The grammar changes only by the method of rule 4 (a spelling chosen by measurement) and never one gap at a time.
+
+## What you may do without asking
+
+- Build what stages 0.5 and 1 need: the parser, the pass over names, the checker, the table of cases, the runner of the coarse tests.
+- Fix a contradiction between two documents when one of them is plainly stale; say which in the commit.
+- Research, with sources fetched and tagged as the annexes do.
+- Add to [docs/review/IDEAS.md](docs/review/IDEAS.md) or change a status there. Never delete a line.
+
+## Do next
+
+1. Run the checks below. All pass today.
+2. Read [docs/before-implementation.md](docs/before-implementation.md): what was settled with the creator and what an implementation plan still needs.
+3. Write the implementation plan for stages 0.5 and 1 with the creator, from the stage table of TRAMA-00.
+4. Work that waits for nothing: the Rust workspace with a parser that builds a tree and the pass over names, tested against `tools/check_examples.py`; the prelude as one data file; continuous integration for the checks; the two short studies (prior work for the tool surface, [ADR-0020](spec/adr/0020-a-code-first-tool-surface.md); the ceiling of what reading less can save).
 
 ## Rules
 
-- **Nothing is accepted yet.** Every ADR is `proposed` or `open` until the creator decides. Do not present a proposed decision as settled, and do not start implementing against an open one ([ADR-0008](spec/adr/0008-implementation-and-back-end.md)).
-- **ADR-0009 to ADR-0016 are not in the v0.1 texts.** Each lists the changes it would make to `spec/`. Do not write them into TRAMA-01 to TRAMA-03, the tool definitions or the skill until the creator accepts the ADR.
-- **Priorities**: cost per solved task > performance of the result > determinism > safety > small core. A change that trades a higher one for a lower one needs an ADR.
-- **The specification comes first.** A change to the grammar, the semantics or the MCP surface starts in `spec/`; if it changes a decision, it starts in an ADR.
-- **Every example parses.** Blocks tagged `trama` and the files in `spec/examples` go through `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. Tool output goes in `text` blocks.
-- **`spec/examples` is canonical text**: what the formatter would save, with return types, effect rows and `try` marks written out. Blocks in documents may use the short form.
-- **A change to the grammar changes three things together**: [TRAMA-01](spec/TRAMA-01-Grammar.md), `tools/check_examples.py` and the examples.
-- **The model-facing texts have budgets.** `spec/mcp/server-instructions.txt` stays under 4,096 characters and `spec/mcp/tools.json` keeps five tools with closed input schemas; `tools/check_repo.py` enforces both.
-- **Skills are mirrored.** Edit `.agents/skills/` and copy to `.claude/skills/`; the check fails if they differ.
-- **Research is evidence, not opinion.** Annexes mark every claim **VERIFIED** (primary source fetched, URL given), **MEASURED** (produced by a script in `tools/`) or **INFERRED**. A number read from a paper is checked at its source before it enters an ADR.
-- **Other people's work is credited.** A new source goes into the annex that uses it with authors, year, title, venue and URL as the source states them, and into [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) when a decision rests on it. Paraphrase; at most one short quotation per source. A claim that something is new says what was read and names the nearest prior work.
-- **Measured numbers carry their method.** A token count names the tokenizer and the date; the counts in this repository are estimates made with `tools/count_tokens.mjs` and `tools/measure_tokens.mjs`, and they are updated when the texts they measure change. A new keyword or prelude name is measured before it is proposed (ADR-0015).
-- **Everything is in English**: documents, code, identifiers, diagnostics and file names.
-- **Diagnostics** have a stable code (`T` and four digits, never reused), an exact position, a message that names what was found and what was expected, and a fix when one exists.
-- **History lives in Git.** Do not add dated logs to documents.
-- **Verify before you claim.** Run both checks, and say what you ran.
+- **The specification comes first.** A change to grammar, semantics or tools starts in `spec/`; if it changes a decision, in an ADR. A change of grammar changes TRAMA-01, `tools/check_examples.py` and the examples together.
+- **Every example parses.** Blocks tagged `trama` and every `.trama` file go through `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. `spec/examples` is canonical text.
+- **The v0.1 texts lag the decisions.** TRAMA-01 to TRAMA-03, the tool definitions and the skill still describe the starting point; the decisions of TRAMA-00 and the accepted records win where they differ, and the texts are brought up to date as each stage needs them.
+- **Evidence is tagged.** VERIFIED (source fetched, URL given), MEASURED (by a script in `tools/`) or INFERRED. A number from a paper is read at its source before it enters an ADR. A count of tokens names its tokenizer.
+- **Other people's work is credited**: in the annex that uses it and in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) when a decision rests on it. Paraphrase; one short quotation per source at most.
+- **Safety is a floor**: no ambient effects, every effect visible in a type, bounded execution, the same result from the same inputs.
+- **Model-facing texts have budgets**, enforced by `tools/check_repo.py`. Skills are edited in `.agents/skills/` and copied to `.claude/skills/`.
+- **English everywhere.** Diagnostics have a stable code, a position, what was found and expected, and a fix when one exists.
+- **History lives in Git.** No dated logs in documents.
+- **Choose by fit, never by habit**, and say what you ran before you claim it works.
 
-## Workflow
-
-Issue → research when something is unclear (how others solved it, and whether something better is possible) → an ADR when a decision changes → specification and examples in the same change → later, implementation with golden tests.
-
-## Commands
+## Checks
 
 ```sh
-python3 tools/check_examples.py
-python3 tools/check_repo.py          # needs: pip install jsonschema
+python3 tools/check_examples.py      # every example parses
+python3 tools/check_repo.py          # links, budgets, mirrored skills (needs: pip install jsonschema)
+python3 tools/check_sections.py      # every "§n" reference exists
+python3 tools/run_probes.py          # forms from other languages against the parser
 ```
+
+Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` (need `npm install` of the tokenizer packages they import).
+
+## Read on demand
+
+| To do this | Read |
+|---|---|
+| Write or read TRAMA | the skill `trama-syntax` (`.agents/skills`) |
+| Work on the census or the evaluation | [docs/eval/README.md](docs/eval/README.md) |
+| Touch the grammar, the names pass or the evaluator | TRAMA-01; TRAMA-02 §1 to §4; `spec/cases` |
+| Build stage 1 | ADR-0018, ADR-0008, ADR-0019, ADR-0020 |
+| Choose a spelling | TRAMA-00 rule 4; `docs/research/data/tokens/SPELLINGS.md`; TRAMA-01 §12 |
+| Understand why something was proposed | its ADR, then the annex sections it names |
+| See what review found and every idea it produced | [docs/review](docs/review/README.md) |
+| Not needed before stage 2 | TRAMA-03, TRAMA-04, ADR-0009 to ADR-0017, most annexes |
