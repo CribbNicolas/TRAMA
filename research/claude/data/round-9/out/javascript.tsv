@@ -1,0 +1,22 @@
+A1 xs[0] + head(xs) on [], failure caught	0
+A1 the left operand alone: [][0]	"undefined"
+A2 xs.length > 0 && xs[0] === 1 on []	false
+A3 add(fa(), fb())	fail BadA
+A4 out[out.length] = boom(), Stop caught	[]
+A5 [out[i], out[j]] = [out[j], 7] with i = j = 0	[7,2]
+B1 rebinding: out = [...out, x]	[1,2,1,2]
+B1 in place: out.push(x)	"runs past 100 iterations"
+B2 a Map that gains keys while iterated	"runs past 100 iterations"
+B3 for (let i = 0; i < rest.length; i++)	3
+B3b iterations of the for loop when the body shortens rest	2
+G5 xs.map(inv).slice(0, 1)	[]
+G5 xs.values().map(inv).take(1).toArray()	[20]
+G6 [0].sort((a, b) => key(a) - key(b))	[0]
+G6 [0, 1].sort((a, b) => key(a) - key(b))	[]
+G6b key calls when sorting 5 elements	16
+I1 counts[w] += 1 on an absent key (object)	"NaN"
+I1 m.set(w, m.get(w) + 1) on an absent key (Map)	"NaN"
+I2 update keeps the place (Map)	["a","b"]
+I3 Object.keys({a: 1, a: 2}).length	1
+J2 updates before a caught failure	3
+K1 out.push(out.length); out.push(...out)	[5,1,5,1]

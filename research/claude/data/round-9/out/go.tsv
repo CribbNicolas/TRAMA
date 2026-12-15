@@ -1,0 +1,17 @@
+A1 xs[0] + head(xs) on [], failure caught	0
+A2 len(xs) > 0 && xs[0] == 1 on []	false
+A3 add(fa(), fb())	fail BadA
+A4 out[len(out)] = boom(), Stop caught	[]
+A5 out[i], out[j] = out[j], 7 with i = j = 0	[7 2]
+B1 for _, x := range out { out = append(out, x) }	[1 2 1 2]
+B2 a map that gains keys while ranged: more than one final size among 200 fresh maps	true
+B3 for i := 0; i < len(rest); i++	3
+B3b iterations of the for loop when the body shortens rest	2
+B3b iterations of for i := range len(rest)	4
+G5 map with a loop, then [:1]	[]
+G6 slices.SortFunc([0], by key)	[0]
+G6b key calls when sorting 5 elements	12
+I1 counts[w] += 1 on an absent key	map[a:1]
+I2 map keys after an update: more than one order among 50 fresh maps	true
+J2 updates before a caught failure	3
+K1 out = append(out, uint64(len(out))); out = append(out, out...)	[5 1 5 1]

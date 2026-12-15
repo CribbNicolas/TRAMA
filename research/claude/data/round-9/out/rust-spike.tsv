@@ -1,0 +1,3 @@
+G6 spike sort_by([0], key that panics on 0)	[0]
+G6b spike sort_by: key calls when sorting 5 elements	18
+G6b spike sort_desc: key calls when sorting 5 elements	14

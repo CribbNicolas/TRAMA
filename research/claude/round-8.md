@@ -92,12 +92,19 @@ The `parse_nat` row's reason ("nothing is accepted that the two languages disagr
 
 | Proposal | Where | Status |
 |---|---|---|
-| Correct the six cells above and mark the columns as run, with the versions and `tools/r8_donors.sh` as the source | `spec/cases/cases.md` §2, §5, §6, §8 | candidate |
+| Correct the six cells above and mark the columns as run, with the versions and `tools/r8_donors.sh` as the source; in the same edit, cite Java's `Double.equals` as the precedent for `same` | `spec/cases/cases.md` §2, §5, §6, §8 | candidate |
 | Write the 25 `White_Space` code points into the specification, and add two rows where a target's own `trim` disagrees with them: U+0085 (JavaScript and Java keep it) and U+001C (Python and Java strip it) | TRAMA-02 §3 or `cases.md` §6 | candidate |
-| Say that the total order is not IEEE 754 `totalOrder` (every NaN above every number, whatever its sign), and add a row with the NaN of `0.0 / 0.0` next to `sort` and `max` | TRAMA-02 §3 "Floats", `cases.md` §2 | candidate |
-| Either add to rule (3) that a parser accepts only the grammar of the literal, or accept `"+5"`, `".5"`, `"5."` | `cases.md` header, §4, §8 | open question for the creator |
+| Say that the total order is not IEEE 754 `totalOrder` (every NaN above every number, whatever its sign), add a row with the NaN of `0.0 / 0.0` next to `sort` and `max`, and name the translation: every NaN made one value before the comparison | TRAMA-02 §3 "Floats", `cases.md` §2 | candidate |
+| Either add to rule (3) that a parser accepts only the grammar of the literal, or accept `"+5"`, `".5"`, `"5."`; either keeps the round-trip law | `cases.md` header, §4, §8 | open question for the creator |
 | Add rows: `split("a,", ",")`, and `to_str` at each end of the positional range (`1.0e-5`, `1.0e15`, `1.0e16`) | `cases.md` §4, §7 | candidate |
-| Cite Java's `Double.equals` as the precedent for `same` | `cases.md` §2 | record |
+
+## Correction (after review)
+
+The [first judgement of this round](validation/round-8.md) reproduced every output and added three points, taken here:
+
+- **The NaN order differs between processors, so it breaks rule (1) too.** By the Arm architecture's documentation (read by the judgement, not run here or there: no Arm machine was available), the default NaN on Arm has its sign bit clear. So a Rust translation that sorts with `total_cmp` puts the NaN of `0.0 / 0.0` first on x86-64 and last on Arm, against "one answer on every machine". Finding 2 said "on one processor and not necessarily on another"; this is the reason to expect a difference, still INFERRED until it is run on Arm. The recipe for the row: a translation makes every NaN one value before it compares (a key of "is NaN", then the number), and never calls `total_cmp` on the value as it comes. The third proposal now names it.
+- **Rule (3) against the parsers is narrow.** Only `"+5"`, `".5"` and `"5."` are refused although every donor accepts them; the other refused inputs (`" 5"`, `"1_000"`, `"٣"`, `"-0"` for `parse_nat`) are ones the donors disagree on, which rule (2) already decides. Either answer leaves the law `parse_float(to_str(x)) == x` intact, since that law only constrains what `to_str` writes. So the choice is about how simple the stated grammar is, not about correctness; it stays the creator's.
+- **`Double.equals` belongs in the first edit.** The citation for `same` is folded into the proposal that corrects the cells, rather than kept as a separate record.
 
 ## Reproducing
 

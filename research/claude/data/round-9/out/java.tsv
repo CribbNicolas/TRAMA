@@ -1,0 +1,19 @@
+A1 xs.get(0) + head(xs) on [], failure caught	panic ArrayIndexOutOfBoundsException
+A1 array: xs[0] + head on [], failure caught	panic ArrayIndexOutOfBoundsException
+A2 !xs.isEmpty() && xs.get(0) == 1 on []	false
+A3 add(fa(), fb())	fail BadA
+A4 array: out[out.length] = boom(), Stop caught	[]
+A4 list: out.set(out.size(), boom()), Stop caught	[]
+B1 for (long x : out) out.add(x)	panic ConcurrentModificationException
+B2 a LinkedHashMap that gains keys while iterated	2
+B2 the same, starting from two entries	panic ConcurrentModificationException
+B3 for (int i = 0; i < rest.size(); i++)	3
+B3b iterations of the for loop when the body shortens rest	2
+G5 stream().map(inv).limit(1)	[20]
+G6 sort([0], comparing(key))	[0]
+G6b key calls when sorting 5 elements	16
+I1 counts.put(w, counts.get(w) + 1) on an absent key	panic NullPointerException
+I2 HashMap keys, b inserted before a, then a updated	[a, b]
+I3 Map.of(a, 1, a, 2)	panic IllegalArgumentException
+J2 updates before a caught failure	3
+K1 out.add(out.size()); out.addAll(out)	[5, 1, 5, 1]

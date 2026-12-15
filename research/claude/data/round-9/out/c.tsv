@@ -1,0 +1,2 @@
+gcc -O0: A3 add(fa(), fb()): first called	fb
+gcc -O2: A3 add(fa(), fb()): first called	fb
