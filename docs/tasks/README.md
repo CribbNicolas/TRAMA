@@ -18,7 +18,7 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-006 | Study: prior work for a code-first tool surface ([ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md)) | 0.5 | — | to write |
 | T-007 | Study: the ceiling of what reading less can save, from public agent trajectories | 0.5 | — | to write |
 | T-008 | [The task set of the coarse tests](T-008-the-task-set.md): twelve tasks from outside the project and twelve held back, solved in Python and Rust | 0.5 | T-001; a yes from the creator to the source | ready |
-| T-009 | The runner and the first run of the yardsticks: one model, Python and Rust, every call recorded, the expectation written first | 0.5 | T-008; needs the creator (model, key, a ceiling on spending) | to write |
+| T-009 | [The runner, and the first run of the yardsticks](T-009-runner-and-yardsticks.md): one model, Python and Rust, every call recorded, the expectation written first | 0.5 | T-008; to run it, the creator (model, key, a ceiling on spending) | ready to build; needs the creator to run |
 | T-010 | The TRAMA arm: a reference for a session without tools; first attempts judged by the parser, the names reached for, the check of meaning | 0.5 | T-009 | to write |
 | T-011 | The spellings: the list of constructs, the candidates of each, the three tests in order | 0.5 | T-010 | to write |
 | T-012 | The decided syntax in the grammar, in one change: `let` and `var`, the return type, no `try` marks, `x.f(a)` | 0.5 | needs the creator, T-011 for the rest | to write |
