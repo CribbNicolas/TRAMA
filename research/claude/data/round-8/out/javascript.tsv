@@ -1,0 +1,108 @@
+div.7/2	3.5
+div.7%2	1
+div.-7%2	-1
+div.min%-1 (BigInt)	0
+div.5.5%2.0	1.5
+flt.1.0/0.0	Infinity
+flt.[nan]==[nan] (===)	false
+flt.min(nan,1.0)	NaN
+flt.max(nan,1.0)	NaN
+flt.min(0.0,-0.0)	-0
+flt.min(-0.0,0.0)	-0
+flt.len(uniq([0.0,-0.0]))	1
+flt.len(map{0.0,-0.0})	1
+flt.sum([]) reduce	0
+ord.sort([nan,1,-0,0]) numeric	[NaN, -0, 0, 1]
+ord.sort([1,nan,-0,0]) numeric	[1, NaN, -0, 0]
+ord.sort([nan,1,-0,0]) default	[-0, 0, 1, NaN]
+rnd.round(2.5)	3
+rnd.round(-2.5)	-2
+rnd.round(0.5)	1
+rnd.round(-0.5)	-0
+rnd.to_int(2.7) trunc	2
+rnd.to_int(-2.7) trunc	-2
+rnd.to_float(2^53+1)	9007199254740992
+str.to_str(1.0)	"1"
+str.to_str(0.1+0.2)	"0.30000000000000004"
+str.to_str(1e21)	"1e+21"
+str.to_str(1e-7)	"1e-7"
+str.to_str(1e15)	"1000000000000000"
+str.to_str(1e16)	"10000000000000000"
+str.to_str(1e-5)	"0.00001"
+str.to_str(1e-6)	"0.000001"
+str.to_str(-0.0)	"0"
+str.to_str(nan)	"NaN"
+str.to_str(inf)	"Infinity"
+pf.Number("1e5")	100000
+pf.parseFloat("1e5")	100000
+pf.Number(".5")	0.5
+pf.parseFloat(".5")	0.5
+pf.Number("5.")	5
+pf.parseFloat("5.")	5
+pf.Number("+5")	5
+pf.parseFloat("+5")	5
+pf.Number(" 5")	5
+pf.parseFloat(" 5")	5
+pf.Number("1_0.0")	NaN
+pf.parseFloat("1_0.0")	1
+pf.Number("1e999")	Infinity
+pf.parseFloat("1e999")	Infinity
+pf.Number("inf")	NaN
+pf.parseFloat("inf")	NaN
+pf.Number("NaN")	NaN
+pf.parseFloat("NaN")	NaN
+pf.Number("Infinity")	Infinity
+pf.parseFloat("Infinity")	Infinity
+pf.Number("")	0
+pf.parseFloat("")	NaN
+txt.len(ñ)	1
+txt.len(😀)	2
+txt.len(e+acute)	2
+txt.slice(añb,0,2)	"añ"
+txt.find(añb,b)	2
+txt.slice(abc,2,1) slice	""
+txt.slice(abc,2,1) substring	"b"
+txt.slice(abc,1,99) slice	"bc"
+trm.trim(nbsp x nbsp)	"x"
+trm.trim(zwsp x)	"​x​"
+trm.trim(bom x)	"x"
+trm.trim(tab cr lf x)	"x"
+cas.lower(ÀÉ)	"àé"
+cas.upper(ß)	"SS"
+cas.lower(İ)	"i̇"
+cas.lower(ΌΣΟΣ)	"όσος"
+lin.lines(a\nb\n) split	["a", "b", ""]
+lin.lines() split	[""]
+lin.lines(a\rb) split	["a\rb"]
+lin.lines(a\rb) split regex	["a\rb"]
+lin.lines(a\r\nb\r\n) split regex	["a", "b", ""]
+lin.split(a,,b|,)	["a", "", "b"]
+lin.split(|,)	[""]
+lin.split(a,|,)	["a", ""]
+lin.split(abc|)	["a", "b", "c"]
+pn.Number("42")	42
+pn.parseInt("42",10)	42
+pn.Number("007")	7
+pn.parseInt("007",10)	7
+pn.Number("0")	0
+pn.parseInt("0",10)	0
+pn.Number("")	0
+pn.parseInt("",10)	NaN
+pn.Number("+5")	5
+pn.parseInt("+5",10)	5
+pn.Number("-0")	-0
+pn.parseInt("-0",10)	-0
+pn.Number(" 5")	5
+pn.parseInt(" 5",10)	5
+pn.Number("5 ")	5
+pn.parseInt("5 ",10)	5
+pn.Number("1_000")	NaN
+pn.parseInt("1_000",10)	1
+pn.Number("٣")	NaN
+pn.parseInt("٣",10)	NaN
+pn.Number("5.0")	5
+pn.parseInt("5.0",10)	5
+pn.Number("0x1f")	31
+pn.parseInt("0x1f",10)	0
+pn.Number("18446744073709551616")	18446744073709552000
+pn.parseInt("18446744073709551616",10)	18446744073709552000

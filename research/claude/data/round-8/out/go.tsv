@@ -1,0 +1,89 @@
+div.7/2	3
+div.-7%2	-1
+div.min%-1	0
+div.min/-1	-9223372036854775808
+flt.1.0/0.0 (variables)	+Inf
+flt.min(nan,1.0)	NaN
+flt.max(nan,1.0)	NaN
+flt.min(0.0,-0.0)	"-0"
+flt.min(-0.0,0.0)	"-0"
+flt.len(uniq([0.0,-0.0])) map	1
+ord.0.0/0.0 signbit	true
+ord.sort.Float64s([nan,1.0,-0.0,0.0])	"[NaN -0 0 1]"
+ord.slices.Max([nan,1.0])	NaN
+rnd.round(2.5)	3
+rnd.round(-2.5)	-3
+rnd.round(0.5)	1
+rnd.int64(round(1e30))	-9223372036854775808
+rnd.int64(round(nan))	-9223372036854775808
+rnd.int64(round(inf))	-9223372036854775808
+rnd.int64(2.7)	2
+rnd.uint8(300)	0x2c
+str.Sprint(1.0)	"1"
+str.Sprint(0.1+0.2)	"0.30000000000000004"
+str.Sprint(1e21)	"1e+21"
+str.Sprint(1e-7)	"1e-07"
+str.Sprint(1e20)	"1e+20"
+str.Sprint(1e-5)	"1e-05"
+str.Sprint(1e-4)	"0.0001"
+str.Sprint(-0.0)	"-0"
+str.Sprint(nan)	"NaN"
+str.Sprint(inf)	"+Inf"
+pf.ParseFloat("1e5")	100000
+pf.ParseFloat(".5")	0.5
+pf.ParseFloat("5.")	5
+pf.ParseFloat("+5")	5
+pf.ParseFloat(" 5")	"err"
+pf.ParseFloat("1_0.0")	10
+pf.ParseFloat("1e999")	"err"
+pf.ParseFloat("inf")	+Inf
+pf.ParseFloat("NaN")	NaN
+pf.ParseFloat("infinity")	+Inf
+txt.len(ñ)	2
+txt.len(😀)	4
+txt.RuneCount(e+acute)	2
+txt.slice(añb,0,2)	"a\xc3"
+txt.slice(abc,2,1)	panics
+txt.slice(abc,1,99)	panics
+trm.TrimSpace(nbsp x nbsp)	"x"
+trm.TrimSpace(bom x)	"\ufeffx\ufeff"
+cas.ToUpper(ß)	"ß"
+cas.ToLower(İ)	"i"
+cas.ToLower(ΌΣΟΣ)	"όσοσ"
+lin.Split("a\nb\n",\n)	[]string{"a", "b", ""}
+lin.Scanner("a\nb\n")	[]string{"a", "b"}
+lin.Split("",\n)	[]string{""}
+lin.Scanner("")	[]string{}
+lin.Split("a\r\nb\r\n",\n)	[]string{"a\r", "b\r", ""}
+lin.Scanner("a\r\nb\r\n")	[]string{"a", "b"}
+lin.Split("a\rb",\n)	[]string{"a\rb"}
+lin.Scanner("a\rb")	[]string{"a\rb"}
+lin.Split("a\u2028b",\n)	[]string{"a\u2028b"}
+lin.Scanner("a\u2028b")	[]string{"a\u2028b"}
+lin.split(abc|)	[]string{"a", "b", "c"}
+lin.split(|,)	[]string{""}
+lin.split(a,|,)	[]string{"a", ""}
+pn.ParseUint("42",10)	0x2a
+pn.Atoi("42")	42
+pn.ParseUint("007",10)	0x7
+pn.Atoi("007")	7
+pn.ParseUint("",10)	"err"
+pn.Atoi("")	"err"
+pn.ParseUint("+5",10)	"err"
+pn.Atoi("+5")	5
+pn.ParseUint("-0",10)	"err"
+pn.Atoi("-0")	0
+pn.ParseUint(" 5",10)	"err"
+pn.Atoi(" 5")	"err"
+pn.ParseUint("5 ",10)	"err"
+pn.Atoi("5 ")	"err"
+pn.ParseUint("1_000",10)	"err"
+pn.Atoi("1_000")	"err"
+pn.ParseUint("٣",10)	"err"
+pn.Atoi("٣")	"err"
+pn.ParseUint("5.0",10)	"err"
+pn.Atoi("5.0")	"err"
+pn.ParseUint("0x1f",10)	"err"
+pn.Atoi("0x1f")	"err"
+pn.ParseUint("18446744073709551616",10)	"err"
+pn.Atoi("18446744073709551616")	"err"

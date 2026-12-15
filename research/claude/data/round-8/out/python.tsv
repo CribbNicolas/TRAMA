@@ -1,0 +1,98 @@
+div.7/2	3.5
+div.7%2	1
+div.-7%2	1
+div.min%-1	0
+div.5.5%2.0	1.5
+flt.1.0/0.0	raises ZeroDivisionError
+flt.[nan]==[nan] same object	True
+flt.[nan]==[nan] two objects	False
+flt.[math.nan]==[math.nan]	True
+flt.min(nan,1.0)	nan
+flt.min(1.0,nan)	1.0
+flt.max(nan,1.0)	nan
+flt.max(1.0,nan)	1.0
+flt.min(0.0,-0.0)	0.0
+flt.min(-0.0,0.0)	-0.0
+flt.len(uniq([0.0,-0.0]))	1
+flt.len(map{0.0,-0.0})	1
+flt.sum([])	0
+flt.sum([],0.0)	0.0
+flt.fsum([])	0.0
+ord.sign of inf-inf NaN	-1.0
+ord.sorted([nan,1.0,-0.0,0.0])	[-0.0, 0.0, nan, 1.0]
+ord.sorted([1.0,nan,-0.0,0.0])	[1.0, nan, -0.0, 0.0]
+rnd.round(2.5)	2
+rnd.round(-2.5)	-2
+rnd.round(0.5)	0
+rnd.round(1e30)	1000000000000000019884624838656
+rnd.round(nan)	raises ValueError
+rnd.round(inf)	raises OverflowError
+rnd.to_int(2.7)	2
+rnd.to_int(-2.7)	-2
+rnd.to_float(2^53+1)	9007199254740992.0
+str.to_str(1.0)	'1.0'
+str.to_str(0.1+0.2)	'0.30000000000000004'
+str.to_str(1e21)	'1e+21'
+str.to_str(1e-7)	'1e-07'
+str.to_str(1e15)	'1000000000000000.0'
+str.to_str(1e16)	'1e+16'
+str.to_str(1e-5)	'1e-05'
+str.to_str(1e-4)	'0.0001'
+str.to_str(-0.0)	'-0.0'
+str.to_str(nan)	'nan'
+str.to_str(inf)	'inf'
+pf.parse_float('1e5')	100000.0
+pf.parse_float('.5')	0.5
+pf.parse_float('5.')	5.0
+pf.parse_float('+5')	5.0
+pf.parse_float(' 5')	5.0
+pf.parse_float('1_0.0')	10.0
+pf.parse_float('1e999')	inf
+pf.parse_float('inf')	inf
+pf.parse_float('NaN')	nan
+pf.parse_float('infinity')	inf
+txt.len(ñ)	1
+txt.len(😀)	1
+txt.len(e+acute)	2
+txt.slice(añb,0,2)	'añ'
+txt.find(añb,b)	2
+txt.slice(abc,2,1)	''
+txt.slice(abc,1,99)	'bc'
+trm.trim(nbsp x nbsp)	'x'
+trm.trim(zwsp x)	'\u200bx\u200b'
+trm.trim(bom x)	'\ufeffx\ufeff'
+trm.trim(tab cr lf x)	'x'
+cas.lower(ÀÉ)	'àé'
+cas.upper(ß)	'SS'
+cas.lower(İ)	'i̇'
+cas.lower(ΌΣΟΣ)	'όσος'
+cas.words( a  b\n)	['a', 'b']
+lin.lines(a\nb)	['a', 'b']
+lin.lines(a\nb\n)	['a', 'b']
+lin.lines()	[]
+lin.lines(\n)	['']
+lin.lines(a\n\nb)	['a', '', 'b']
+lin.lines(a\r\nb\r\n)	['a', 'b']
+lin.lines(a\rb)	['a', 'b']
+lin.lines(a U+2028 b)	['a', 'b']
+lin.lines(a U+0085 b)	['a', 'b']
+lin.split(a,,b|,)	['a', '', 'b']
+lin.split(|,)	['']
+lin.split(a,|,)	['a', '']
+lin.split(abc|)	raises ValueError
+pn.parse_nat('42')	42
+pn.parse_nat('007')	7
+pn.parse_nat('0')	0
+pn.parse_nat('')	raises ValueError
+pn.parse_nat('+5')	5
+pn.parse_nat('-0')	0
+pn.parse_nat(' 5')	5
+pn.parse_nat('5 ')	5
+pn.parse_nat('1_000')	1000
+pn.parse_nat('٣')	3
+pn.parse_nat('5.0')	raises ValueError
+pn.parse_nat('0x1f')	raises ValueError
+pn.parse_nat('18446744073709551616')	18446744073709551616
+pn.parse_int('-5')	-5
+pn.parse_int('--5')	raises ValueError
+pn.parse_int('- 5')	raises ValueError

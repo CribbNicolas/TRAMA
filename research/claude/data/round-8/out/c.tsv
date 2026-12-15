@@ -1,0 +1,12 @@
+div.-7%2	-1
+rnd.round(2.5)	3
+rnd.round(-2.5)	-3
+rnd.round(0.5)	1
+rnd.rint(2.5)	2
+rnd.printf(%.0f, 2.5)	2
+rnd.printf(%.0f, -2.5)	-2
+rnd.printf(%.0f, 0.5)	0
+rnd.llround(1e30)	-9223372036854775808
+str.printf(%g, 1.0)	1
+str.printf(%g, 1e21)	1e+21
+div.min%-1	exit status 136
