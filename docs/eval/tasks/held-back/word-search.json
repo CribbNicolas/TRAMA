@@ -1,0 +1,1089 @@
+{
+  "id": "word-search",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/word-search",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "text",
+  "prose": "In a word search puzzle, you find specific words hidden in a rectangular grid of letters.\n\nWords can be hidden in all kinds of directions: left-to-right, right-to-left, vertical and diagonal.\n\nGiven a puzzle and a list of words return the location of the first and last letter of each word.\n",
+  "prose_removed": [
+    "For example:\n\n```text\njefblpepre\ncamdcimgtc\noivokprjsm\npbwasqroua\nrixilelhrs\nwolcqlirpc\nscreeaumgr\nalxhpburyi\njalaycalmp\nclojurermt\n```\n\nThere are several programming languages hidden in the above square."
+  ],
+  "function": {
+    "name": "search",
+    "params": [
+      {
+        "name": "grid",
+        "type": "list<str>"
+      },
+      {
+        "name": "words_to_search_for",
+        "type": "list<str>"
+      }
+    ],
+    "result": "map<str, option<Location>>",
+    "fails": false,
+    "records": {
+      "Location": [
+        {
+          "name": "start",
+          "type": "Point"
+        },
+        {
+          "name": "end",
+          "type": "Point"
+        }
+      ],
+      "Point": [
+        {
+          "name": "column",
+          "type": "int"
+        },
+        {
+          "name": "row",
+          "type": "int"
+        }
+      ]
+    }
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "Should accept an initial game grid and a target search word",
+      "input": {
+        "grid": [
+          "jefblpepre"
+        ],
+        "words_to_search_for": [
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": null
+      }
+    },
+    {
+      "description": "Should locate one word written left to right",
+      "input": {
+        "grid": [
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 7,
+            "row": 1
+          }
+        }
+      }
+    }
+  ],
+  "vectors": [
+    {
+      "description": "Should locate the same word written left to right in a different position",
+      "input": {
+        "grid": [
+          "mtclojurer"
+        ],
+        "words_to_search_for": [
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 3,
+            "row": 1
+          },
+          "end": {
+            "column": 9,
+            "row": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate a different left to right word",
+      "input": {
+        "grid": [
+          "coffeelplx"
+        ],
+        "words_to_search_for": [
+          "coffee"
+        ]
+      },
+      "expected": {
+        "coffee": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 6,
+            "row": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate that different left to right word in a different position",
+      "input": {
+        "grid": [
+          "xcoffeezlp"
+        ],
+        "words_to_search_for": [
+          "coffee"
+        ]
+      },
+      "expected": {
+        "coffee": {
+          "start": {
+            "column": 2,
+            "row": 1
+          },
+          "end": {
+            "column": 7,
+            "row": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate a left to right word in two line grid",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "tclojurerm"
+        ],
+        "words_to_search_for": [
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 2,
+            "row": 2
+          },
+          "end": {
+            "column": 8,
+            "row": 2
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate a left to right word in three line grid",
+      "input": {
+        "grid": [
+          "camdcimgtc",
+          "jefblpepre",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 3
+          },
+          "end": {
+            "column": 7,
+            "row": 3
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate a left to right word in ten line grid",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate that left to right word in a different position in a ten line grid",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "clojurermt",
+          "jalaycalmp"
+        ],
+        "words_to_search_for": [
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 9
+          },
+          "end": {
+            "column": 7,
+            "row": 9
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate a different left to right word in a ten line grid",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "fortranftw",
+          "alxhpburyi",
+          "clojurermt",
+          "jalaycalmp"
+        ],
+        "words_to_search_for": [
+          "fortran"
+        ]
+      },
+      "expected": {
+        "fortran": {
+          "start": {
+            "column": 1,
+            "row": 7
+          },
+          "end": {
+            "column": 7,
+            "row": 7
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate multiple words",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "fortranftw",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "fortran",
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "fortran": {
+          "start": {
+            "column": 1,
+            "row": 7
+          },
+          "end": {
+            "column": 7,
+            "row": 7
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate a single word written right to left",
+      "input": {
+        "grid": [
+          "rixilelhrs"
+        ],
+        "words_to_search_for": [
+          "elixir"
+        ]
+      },
+      "expected": {
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 1
+          },
+          "end": {
+            "column": 1,
+            "row": 1
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate multiple words written in different horizontal directions",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "elixir",
+          "clojure"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 5
+          },
+          "end": {
+            "column": 1,
+            "row": 5
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate words written top to bottom",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure",
+          "elixir",
+          "ecmascript"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 5
+          },
+          "end": {
+            "column": 1,
+            "row": 5
+          }
+        },
+        "ecmascript": {
+          "start": {
+            "column": 10,
+            "row": 1
+          },
+          "end": {
+            "column": 10,
+            "row": 10
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate words written bottom to top",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure",
+          "elixir",
+          "ecmascript",
+          "rust"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 5
+          },
+          "end": {
+            "column": 1,
+            "row": 5
+          }
+        },
+        "ecmascript": {
+          "start": {
+            "column": 10,
+            "row": 1
+          },
+          "end": {
+            "column": 10,
+            "row": 10
+          }
+        },
+        "rust": {
+          "start": {
+            "column": 9,
+            "row": 5
+          },
+          "end": {
+            "column": 9,
+            "row": 2
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate words written top left to bottom right",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure",
+          "elixir",
+          "ecmascript",
+          "rust",
+          "java"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 5
+          },
+          "end": {
+            "column": 1,
+            "row": 5
+          }
+        },
+        "ecmascript": {
+          "start": {
+            "column": 10,
+            "row": 1
+          },
+          "end": {
+            "column": 10,
+            "row": 10
+          }
+        },
+        "rust": {
+          "start": {
+            "column": 9,
+            "row": 5
+          },
+          "end": {
+            "column": 9,
+            "row": 2
+          }
+        },
+        "java": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 4,
+            "row": 4
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate words written bottom right to top left",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure",
+          "elixir",
+          "ecmascript",
+          "rust",
+          "java",
+          "lua"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 5
+          },
+          "end": {
+            "column": 1,
+            "row": 5
+          }
+        },
+        "ecmascript": {
+          "start": {
+            "column": 10,
+            "row": 1
+          },
+          "end": {
+            "column": 10,
+            "row": 10
+          }
+        },
+        "rust": {
+          "start": {
+            "column": 9,
+            "row": 5
+          },
+          "end": {
+            "column": 9,
+            "row": 2
+          }
+        },
+        "java": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 4,
+            "row": 4
+          }
+        },
+        "lua": {
+          "start": {
+            "column": 8,
+            "row": 9
+          },
+          "end": {
+            "column": 6,
+            "row": 7
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate words written bottom left to top right",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure",
+          "elixir",
+          "ecmascript",
+          "rust",
+          "java",
+          "lua",
+          "lisp"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 5
+          },
+          "end": {
+            "column": 1,
+            "row": 5
+          }
+        },
+        "ecmascript": {
+          "start": {
+            "column": 10,
+            "row": 1
+          },
+          "end": {
+            "column": 10,
+            "row": 10
+          }
+        },
+        "rust": {
+          "start": {
+            "column": 9,
+            "row": 5
+          },
+          "end": {
+            "column": 9,
+            "row": 2
+          }
+        },
+        "java": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 4,
+            "row": 4
+          }
+        },
+        "lua": {
+          "start": {
+            "column": 8,
+            "row": 9
+          },
+          "end": {
+            "column": 6,
+            "row": 7
+          }
+        },
+        "lisp": {
+          "start": {
+            "column": 3,
+            "row": 6
+          },
+          "end": {
+            "column": 6,
+            "row": 3
+          }
+        }
+      }
+    },
+    {
+      "description": "Should locate words written top right to bottom left",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure",
+          "elixir",
+          "ecmascript",
+          "rust",
+          "java",
+          "lua",
+          "lisp",
+          "ruby"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 5
+          },
+          "end": {
+            "column": 1,
+            "row": 5
+          }
+        },
+        "ecmascript": {
+          "start": {
+            "column": 10,
+            "row": 1
+          },
+          "end": {
+            "column": 10,
+            "row": 10
+          }
+        },
+        "rust": {
+          "start": {
+            "column": 9,
+            "row": 5
+          },
+          "end": {
+            "column": 9,
+            "row": 2
+          }
+        },
+        "java": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 4,
+            "row": 4
+          }
+        },
+        "lua": {
+          "start": {
+            "column": 8,
+            "row": 9
+          },
+          "end": {
+            "column": 6,
+            "row": 7
+          }
+        },
+        "lisp": {
+          "start": {
+            "column": 3,
+            "row": 6
+          },
+          "end": {
+            "column": 6,
+            "row": 3
+          }
+        },
+        "ruby": {
+          "start": {
+            "column": 8,
+            "row": 6
+          },
+          "end": {
+            "column": 5,
+            "row": 9
+          }
+        }
+      }
+    },
+    {
+      "description": "Should fail to locate a word that is not in the puzzle",
+      "input": {
+        "grid": [
+          "jefblpepre",
+          "camdcimgtc",
+          "oivokprjsm",
+          "pbwasqroua",
+          "rixilelhrs",
+          "wolcqlirpc",
+          "screeaumgr",
+          "alxhpburyi",
+          "jalaycalmp",
+          "clojurermt"
+        ],
+        "words_to_search_for": [
+          "clojure",
+          "elixir",
+          "ecmascript",
+          "rust",
+          "java",
+          "lua",
+          "lisp",
+          "ruby",
+          "haskell"
+        ]
+      },
+      "expected": {
+        "clojure": {
+          "start": {
+            "column": 1,
+            "row": 10
+          },
+          "end": {
+            "column": 7,
+            "row": 10
+          }
+        },
+        "elixir": {
+          "start": {
+            "column": 6,
+            "row": 5
+          },
+          "end": {
+            "column": 1,
+            "row": 5
+          }
+        },
+        "ecmascript": {
+          "start": {
+            "column": 10,
+            "row": 1
+          },
+          "end": {
+            "column": 10,
+            "row": 10
+          }
+        },
+        "rust": {
+          "start": {
+            "column": 9,
+            "row": 5
+          },
+          "end": {
+            "column": 9,
+            "row": 2
+          }
+        },
+        "java": {
+          "start": {
+            "column": 1,
+            "row": 1
+          },
+          "end": {
+            "column": 4,
+            "row": 4
+          }
+        },
+        "lua": {
+          "start": {
+            "column": 8,
+            "row": 9
+          },
+          "end": {
+            "column": 6,
+            "row": 7
+          }
+        },
+        "lisp": {
+          "start": {
+            "column": 3,
+            "row": 6
+          },
+          "end": {
+            "column": 6,
+            "row": 3
+          }
+        },
+        "ruby": {
+          "start": {
+            "column": 8,
+            "row": 6
+          },
+          "end": {
+            "column": 5,
+            "row": 9
+          }
+        },
+        "haskell": null
+      }
+    },
+    {
+      "description": "Should fail to locate words that are not on horizontal, vertical, or diagonal lines",
+      "input": {
+        "grid": [
+          "abc",
+          "def"
+        ],
+        "words_to_search_for": [
+          "aef",
+          "ced",
+          "abf",
+          "cbd"
+        ]
+      },
+      "expected": {
+        "aef": null,
+        "ced": null,
+        "abf": null,
+        "cbd": null
+      }
+    },
+    {
+      "description": "Should not concatenate different lines to find a horizontal word",
+      "input": {
+        "grid": [
+          "abceli",
+          "xirdfg"
+        ],
+        "words_to_search_for": [
+          "elixir"
+        ]
+      },
+      "expected": {
+        "elixir": null
+      }
+    },
+    {
+      "description": "Should not wrap around horizontally to find a word",
+      "input": {
+        "grid": [
+          "silabcdefp"
+        ],
+        "words_to_search_for": [
+          "lisp"
+        ]
+      },
+      "expected": {
+        "lisp": null
+      }
+    },
+    {
+      "description": "Should not wrap around vertically to find a word",
+      "input": {
+        "grid": [
+          "s",
+          "u",
+          "r",
+          "a",
+          "b",
+          "c",
+          "t"
+        ],
+        "words_to_search_for": [
+          "rust"
+        ]
+      },
+      "expected": {
+        "rust": null
+      }
+    }
+  ],
+  "left_out": []
+}

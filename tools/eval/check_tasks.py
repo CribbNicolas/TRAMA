@@ -1,0 +1,237 @@
+"""Check the task files of the coarse tests (T-008), and with --solve run every reference solution.
+
+Usage:  python3 tools/eval/check_tasks.py [ROOT] [--solve] [--break]
+
+ROOT is the repository (default: the current directory). Every file in docs/eval/tasks/fixed and
+docs/eval/tasks/held-back must:
+
+- match docs/eval/tasks/task.schema.json;
+- have types that parse, and records that are declared and used;
+- have every input and expected value match its type, a failure case only where the function fails,
+  and at least five vectors;
+- have a float tolerance when its result holds a float, and `any_order` only for a list;
+- use no reserved word of Python, Rust, C, Go, TypeScript, Swift or TRAMA as a name;
+- name no programming language in its prose (the list below; the one-letter name C is left to the
+  reader, since letters stand alone in tables).
+
+With --solve, each task's reference solutions, docs/eval/tasks/solutions/<id>.py and <id>.rs, go
+through tools/eval/drive.py; every one must print `solved`. It needs python3 and rustc.
+
+With --break, each reference solution is broken in one line: a line at the top of the function's body
+returns a default value of the result type (zero, empty, none, false). Every broken copy must print
+`not solved`, which shows that the driver can fail on every task.
+"""
+
+import json
+import keyword
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from render import py_value, rs_value  # noqa: E402
+from tasklib import all_types, check_value, parse_type, records_of, uses  # noqa: E402
+
+SETS = ("fixed", "held-back")
+LANGUAGES = ("python", "rust")
+
+RESERVED = {
+    "Python": set(keyword.kwlist) | set(keyword.softkwlist),
+    "Rust": set("""as break const continue crate else enum extern false fn for if impl in let loop match mod move
+        mut pub ref return self Self static struct super trait true type unsafe use where while async await dyn
+        abstract become box do final macro override priv typeof unsized virtual yield try gen union safe raw""".split()),
+    "C": set("""alignas alignof auto bool break case char const constexpr continue default do double else enum
+        extern false float for goto if inline int long nullptr register restrict return short signed sizeof
+        static static_assert struct switch thread_local true typedef typeof typeof_unqual union unsigned void
+        volatile while""".split()),
+    "Go": set("""break case chan const continue default defer else fallthrough for func go goto if import
+        interface map package range return select struct switch type var""".split()),
+    "TypeScript": set("""break case catch class const continue debugger default delete do else enum export
+        extends false finally for function if import in instanceof new null return super switch this throw
+        true try typeof var void while with implements interface let package private protected public static
+        yield""".split()),
+    "Swift": set("""associatedtype borrowing class consuming deinit enum extension fileprivate func import init
+        inout internal let nonisolated open operator private precedencegroup protocol public rethrows static
+        struct subscript typealias var break case catch continue default defer do else fallthrough for guard
+        if in repeat return throw switch where while Any as await false is nil self Self super throws true
+        try""".split()),
+}
+LANGUAGE_NAMES = re.compile(
+    r"\b(python|rust|typescript|javascript|ecmascript|swift|java|kotlin|scala|clojure|elixir|erlang|ruby|haskell|"
+    r"ocaml|lua|perl|php|julia|dart|zig|nim|golang|fortran|cobol|trama)\b|c\+\+|c#|f#|\bGo\b", re.IGNORECASE)
+
+
+def trama_keywords(root: Path):
+    sys.path.insert(0, str(root / "tools"))
+    from check_examples import KEYWORDS  # noqa: E402
+    return set(KEYWORDS) | {"let"}  # `let` is decided (TRAMA-00, "Decisions") and comes with T-012
+
+
+def problems_of(task, schema_validator, reserved):
+    found = [f"schema: {e.message} at {'/'.join(map(str, e.absolute_path))}" for e in schema_validator.iter_errors(task)]
+    if found:
+        return found
+    function = task["function"]
+    try:
+        records = records_of(function)
+        params = [(p["name"], parse_type(p["type"])) for p in function["params"]]
+        result = parse_type(function["result"])
+        trees = all_types(function)
+    except ValueError as error:
+        return [f"type: {error}"]
+
+    def records_in(tree):
+        if tree[0] == "record":
+            return {tree[1]}
+        if tree[0] in ("list", "option"):
+            return records_in(tree[1])
+        if tree[0] == "map":
+            return records_in(tree[2])
+        if tree[0] == "tuple":
+            return set().union(*(records_in(t) for t in tree[1]))
+        return set()
+
+    named = set().union(*(records_in(t) for t in trees))
+    for name in sorted(named - set(records)):
+        found.append(f"the record {name} is used but not declared")
+    for name in sorted(set(records) - named):
+        found.append(f"the record {name} is declared but not used")
+    names = [function["name"]] + [p["name"] for p in function["params"]] + list(records)
+    names += [field["name"] for fields in function["records"].values() for field in fields]
+    for name in names:
+        for language, words in reserved.items():
+            if name in words:
+                found.append(f"the name {name!r} is a reserved word of {language}")
+    if uses(result, "float") or any(uses(t, "float") for n, fields in records.items() for _, t in fields if n in records_in(result)):
+        if "float_tolerance" not in task["compare"]:
+            found.append("the result holds a float but compare has no float_tolerance")
+    if task["compare"].get("any_order") and result[0] != "list":
+        found.append("any_order is set but the result is not a list")
+    for kind in ("examples", "vectors"):
+        for i, case in enumerate(task[kind]):
+            where = f"{kind}[{i}]"
+            if sorted(case["input"]) != sorted(name for name, _ in params):
+                found.append(f"{where}: inputs {sorted(case['input'])} are not the parameters")
+                continue
+            try:
+                for name, tree in params:
+                    check_value(case["input"][name], tree, records, f"{where}.input.{name}")
+                if "expected" in case:
+                    check_value(case["expected"], result, records, f"{where}.expected")
+            except ValueError as error:
+                found.append(str(error))
+            if "fails" in case and not function["fails"]:
+                found.append(f"{where}: a failure is expected but the function does not fail")
+    succeed = [c for c in task["examples"] + task["vectors"] if "fails" not in c]
+    if not succeed:
+        found.append("no case succeeds")
+    for match in LANGUAGE_NAMES.finditer(task["prose"]):
+        found.append(f"the prose names a programming language: {match.group(0)!r}")
+    return found
+
+
+def default_of(tree, records):
+    """The plainest value of a type: zero, empty, none, false; a record of plain fields."""
+    kind = tree[0]
+    if kind in ("int", "float"):
+        return 0
+    if kind == "bool":
+        return False
+    if kind == "str":
+        return ""
+    if kind in ("list",):
+        return []
+    if kind == "map":
+        return {}
+    if kind == "option":
+        return None
+    if kind == "tuple":
+        return [default_of(part, records) for part in tree[1]]
+    return {name: default_of(part, records) for name, part in records[tree[1]]}
+
+
+def broken(text, language, function):
+    """A solution with one line added at the top of the function's body, returning a default value."""
+    records = records_of(function)
+    result = parse_type(function["result"])
+    lines = text.split("\n")
+    if language == "python":
+        at = next(i for i, l in enumerate(lines) if l.startswith(f"def {function['name']}("))
+        lines.insert(at + 1, f"    return {py_value(default_of(result, records), result, records)}")
+    else:
+        at = next(i for i, l in enumerate(lines) if l.startswith(f"pub fn {function['name']}("))
+        value = rs_value(default_of(result, records), result, records)
+        lines.insert(at + 1, f"    return {'Ok(' + value + ')' if function['fails'] else value};")
+    return "\n".join(lines)
+
+
+def drive(root, path, language, solution):
+    run = subprocess.run([sys.executable, str(root / "tools" / "eval" / "drive.py"), str(path), language, str(solution)],
+                         capture_output=True, text=True)
+    return run.stdout.strip().splitlines()[-1] if run.stdout.strip() else f"error: {run.stderr.strip()[-300:]}"
+
+
+def main(argv):
+    args = [a for a in argv[1:] if not a.startswith("--")]
+    solve = "--solve" in argv
+    breaking = "--break" in argv
+    root = Path(args[0] if args else ".").resolve()
+    tasks_dir = root / "docs" / "eval" / "tasks"
+    from jsonschema import Draft202012Validator
+    validator = Draft202012Validator(json.loads((tasks_dir / "task.schema.json").read_text(encoding="utf-8")))
+    reserved = dict(RESERVED, TRAMA=trama_keywords(root))
+    paths = [p for s in SETS for p in sorted((tasks_dir / s).glob("*.json"))]
+    failed, ids, counts = 0, set(), {}
+    for path in paths:
+        task = json.loads(path.read_text(encoding="utf-8"))
+        problems = problems_of(task, validator, reserved)
+        if task.get("id") != path.stem:
+            problems.append(f"the id {task.get('id')!r} is not the file name")
+        if task.get("id") in ids:
+            problems.append("the id is used twice")
+        ids.add(task.get("id"))
+        counts.setdefault(path.parent.name, {}).setdefault(task.get("family"), 0)
+        counts[path.parent.name][task.get("family")] += 1
+        for problem in problems:
+            print(f"{path.relative_to(root)}: {problem}")
+        failed += bool(problems)
+    for name in SETS:
+        by_family = counts.get(name, {})
+        print(f"{name}: {sum(by_family.values())} tasks; " + ", ".join(f"{f} {by_family.get(f, 0)}" for f in ("state", "text", "numbers", "collections")))
+    print(f"{len(paths)} task files checked, {failed} with problems")
+    if failed or not (solve or breaking):
+        return 1 if failed or not paths else 0
+    bad = 0
+    if solve:
+        start, unsolved = time.monotonic(), 0
+        for path in paths:
+            for language in LANGUAGES:
+                solution = tasks_dir / "solutions" / f"{path.stem}.{'py' if language == 'python' else 'rs'}"
+                verdict = drive(root, path, language, solution)
+                print(f"{path.parent.name}/{path.stem} {language}: {verdict}")
+                unsolved += verdict != "solved"
+        print(f"{2 * len(paths) - unsolved} of {2 * len(paths)} solved in {time.monotonic() - start:.0f} s")
+        bad += unsolved
+    if breaking:
+        import tempfile
+        start, caught = time.monotonic(), 0
+        with tempfile.TemporaryDirectory(prefix="trama-break-") as scratch:
+            for path in paths:
+                task = json.loads(path.read_text(encoding="utf-8"))
+                for language in LANGUAGES:
+                    suffix = "py" if language == "python" else "rs"
+                    copy = Path(scratch) / f"{path.stem}.{suffix}"
+                    original = (tasks_dir / "solutions" / f"{path.stem}.{suffix}").read_text(encoding="utf-8")
+                    copy.write_text(broken(original, language, task["function"]), encoding="utf-8")
+                    verdict = drive(root, path, language, copy)
+                    print(f"{path.parent.name}/{path.stem} {language}, broken: {verdict}")
+                    caught += verdict == "not solved"
+        print(f"{caught} of {2 * len(paths)} broken solutions reported not solved in {time.monotonic() - start:.0f} s")
+        bad += 2 * len(paths) - caught
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

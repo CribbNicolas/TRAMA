@@ -1,0 +1,231 @@
+{
+  "id": "save-the-cow",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/save-the-cow",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "state",
+  "prose": "Implement the logic for a word-guessing game.\n\nA player tries to solve a secret word by guessing individual letters.\nThey win if they reveal all the letters in the secret word.\nThey lose if they make ten incorrect guesses before revealing the word.\n",
+  "prose_removed": [],
+  "function": {
+    "name": "guess",
+    "params": [
+      {
+        "name": "word",
+        "type": "str"
+      },
+      {
+        "name": "guesses",
+        "type": "list<str>"
+      }
+    ],
+    "result": "GameState",
+    "fails": true,
+    "records": {
+      "GameState": [
+        {
+          "name": "state",
+          "type": "str"
+        },
+        {
+          "name": "masked_word",
+          "type": "str"
+        },
+        {
+          "name": "remaining_failures",
+          "type": "int"
+        }
+      ]
+    }
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "Initially 9 failures are allowed and no letters are guessed",
+      "input": {
+        "word": "loot",
+        "guesses": []
+      },
+      "expected": {
+        "state": "Ongoing",
+        "masked_word": "____",
+        "remaining_failures": 9
+      }
+    },
+    {
+      "description": "After 10 failures the game is over",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j"
+        ]
+      },
+      "expected": {
+        "state": "Lose",
+        "masked_word": "____",
+        "remaining_failures": 0
+      }
+    },
+    {
+      "description": "Guessing after a lose is error",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k"
+        ]
+      },
+      "fails": "cannot guess after the game is lost"
+    }
+  ],
+  "vectors": [
+    {
+      "description": "Losing with several correct guesses",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "t",
+          "o",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j"
+        ]
+      },
+      "expected": {
+        "state": "Lose",
+        "masked_word": "_oot",
+        "remaining_failures": 0
+      }
+    },
+    {
+      "description": "Feeding a correct letter removes underscores",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "t"
+        ]
+      },
+      "expected": {
+        "state": "Ongoing",
+        "masked_word": "___t",
+        "remaining_failures": 9
+      }
+    },
+    {
+      "description": "Feeding a correct letter twice counts as a failure",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "t",
+          "t"
+        ]
+      },
+      "expected": {
+        "state": "Ongoing",
+        "masked_word": "___t",
+        "remaining_failures": 8
+      }
+    },
+    {
+      "description": "Guessing a repeated letter reveals all instances",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "t",
+          "t",
+          "o"
+        ]
+      },
+      "expected": {
+        "state": "Ongoing",
+        "masked_word": "_oot",
+        "remaining_failures": 8
+      }
+    },
+    {
+      "description": "Getting all the letters right makes for a win",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "t",
+          "t",
+          "o",
+          "l"
+        ]
+      },
+      "expected": {
+        "state": "Win",
+        "masked_word": "loot",
+        "remaining_failures": 8
+      }
+    },
+    {
+      "description": "Winning on the last guess is still a win",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "t",
+          "o",
+          "l"
+        ]
+      },
+      "expected": {
+        "state": "Win",
+        "masked_word": "loot",
+        "remaining_failures": 0
+      }
+    },
+    {
+      "description": "Guessing after a win is error",
+      "input": {
+        "word": "loot",
+        "guesses": [
+          "t",
+          "o",
+          "l",
+          "l"
+        ]
+      },
+      "fails": "cannot guess after the game is won"
+    }
+  ],
+  "left_out": []
+}

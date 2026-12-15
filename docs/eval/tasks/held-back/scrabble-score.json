@@ -1,0 +1,109 @@
+{
+  "id": "scrabble-score",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/scrabble-score",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "text",
+  "prose": "Your task is to compute a word's Scrabble score by summing the values of its letters.\n\nThe letters are valued as follows:\n\n| Letter                       | Value |\n| ---------------------------- | ----- |\n| A, E, I, O, U, L, N, R, S, T | 1     |\n| D, G                         | 2     |\n| B, C, M, P                   | 3     |\n| F, H, V, W, Y                | 4     |\n| K                            | 5     |\n| J, X                         | 8     |\n| Q, Z                         | 10    |\n\nFor example, the word \"cabbage\" is worth 14 points:\n\n- 3 points for C\n- 1 point for A\n- 3 points for B\n- 3 points for B\n- 1 point for A\n- 2 points for G\n- 1 point for E\n",
+  "prose_removed": [],
+  "function": {
+    "name": "score",
+    "params": [
+      {
+        "name": "word",
+        "type": "str"
+      }
+    ],
+    "result": "int",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "lowercase letter",
+      "input": {
+        "word": "a"
+      },
+      "expected": 1
+    },
+    {
+      "description": "uppercase letter",
+      "input": {
+        "word": "A"
+      },
+      "expected": 1
+    }
+  ],
+  "vectors": [
+    {
+      "description": "valuable letter",
+      "input": {
+        "word": "f"
+      },
+      "expected": 4
+    },
+    {
+      "description": "short word",
+      "input": {
+        "word": "at"
+      },
+      "expected": 2
+    },
+    {
+      "description": "short, valuable word",
+      "input": {
+        "word": "zoo"
+      },
+      "expected": 12
+    },
+    {
+      "description": "medium word",
+      "input": {
+        "word": "street"
+      },
+      "expected": 6
+    },
+    {
+      "description": "medium, valuable word",
+      "input": {
+        "word": "quirky"
+      },
+      "expected": 22
+    },
+    {
+      "description": "long, mixed-case word",
+      "input": {
+        "word": "OxyphenButazone"
+      },
+      "expected": 41
+    },
+    {
+      "description": "english-like word",
+      "input": {
+        "word": "pinata"
+      },
+      "expected": 8
+    },
+    {
+      "description": "empty input",
+      "input": {
+        "word": ""
+      },
+      "expected": 0
+    },
+    {
+      "description": "entire alphabet available",
+      "input": {
+        "word": "abcdefghijklmnopqrstuvwxyz"
+      },
+      "expected": 87
+    }
+  ],
+  "left_out": []
+}

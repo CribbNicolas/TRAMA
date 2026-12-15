@@ -1,0 +1,12 @@
+{
+  "note": "How the coarse tests are run (docs/eval, 'How measuring starts'). T-008 started this file with the toolchains and the time limit; T-009 adds the model and the rest.",
+  "python": {
+    "version": "3.14.4",
+    "command": "python3"
+  },
+  "rust": {
+    "version": "1.100.1",
+    "flags": ["--edition", "2024", "-C", "overflow-checks=on"]
+  },
+  "time_limit_seconds_per_case": 10
+}
