@@ -1,6 +1,6 @@
 """Check the task files of the coarse tests (T-008), and with --solve run every reference solution.
 
-Usage:  python3 tools/eval/check_tasks.py [ROOT] [--solve] [--break]
+Usage:  python3 tools/eval/check_tasks.py [ROOT] [--solve] [--break] [--toolchains]
 
 ROOT is the repository (default: the current directory). Every file in docs/eval/tasks/fixed and
 docs/eval/tasks/held-back must:
@@ -20,6 +20,10 @@ through tools/eval/drive.py; every one must print `solved`. It needs python3 and
 With --break, each reference solution is broken in one line: a line at the top of the function's body
 returns a default value of the result type (zero, empty, none, false). Every broken copy must print
 `not solved`, which shows that the driver can fail on every task.
+
+Before --solve or --break, the versions of Python and rustc are compared with docs/eval/protocol.json.
+A difference is printed. With --toolchains it is an error and nothing is run: continuous integration
+uses it, so that the solutions are proved under the toolchains the runs are measured with.
 """
 
 import json
@@ -167,6 +171,19 @@ def broken(text, language, function):
     return "\n".join(lines)
 
 
+def toolchain_differences(root):
+    """What differs between the toolchains here and those of docs/eval/protocol.json."""
+    import platform
+    protocol = json.loads((root / "docs" / "eval" / "protocol.json").read_text(encoding="utf-8"))
+    found = {"python": platform.python_version()}
+    try:
+        found["rust"] = subprocess.run(["rustc", "--version"], capture_output=True, text=True).stdout.split()[1]
+    except (OSError, IndexError):
+        found["rust"] = "none"
+    return [f"{name} is {found[name]}, the protocol says {protocol[name]['version']}"
+            for name in ("python", "rust") if found[name] != protocol[name]["version"]]
+
+
 def drive(root, path, language, solution):
     run = subprocess.run([sys.executable, str(root / "tools" / "eval" / "drive.py"), str(path), language, str(solution)],
                          capture_output=True, text=True)
@@ -203,6 +220,14 @@ def main(argv):
     print(f"{len(paths)} task files checked, {failed} with problems")
     if failed or not (solve or breaking):
         return 1 if failed or not paths else 0
+    differences = toolchain_differences(root)
+    for difference in differences:
+        print(f"toolchain: {difference}")
+    if differences and "--toolchains" in argv:
+        print("not run: the toolchains differ from the protocol")
+        return 1
+    if not differences:
+        print("toolchains: as in the protocol")
     bad = 0
     if solve:
         start, unsolved = time.monotonic(), 0
