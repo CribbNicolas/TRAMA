@@ -1,0 +1,12 @@
+{
+  "task": "pig-latin",
+  "vectors": [
+    {
+      "description": "a word with no vowel and no y",
+      "input": {"phrase": "hmm"},
+      "expected": "hmmay",
+      "reason": "Rule 2: a word that begins with one or more consonants moves those consonants to the end and adds \"ay\". Every letter of \"hmm\" is a consonant, so all of them move: \"hmm\" + \"ay\".",
+      "catches": "a scan for the first vowel that reads past the end of the word: `i < len(word)` written as `<=`; it crashes"
+    }
+  ]
+}

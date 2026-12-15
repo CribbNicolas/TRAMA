@@ -67,6 +67,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
   - What is missing is what the model writes in TRAMA, where the form is not yet in the grammar. ADR-0019 waits for exactly that: whether the model reaches for the form, in which spelling, and how often the parser refuses it.
   - The set is read by form, not by tokens, so samples from another run do no harm.
   - It is reported apart from the fixed and held-back sets. The functions are counted in T-016's three classes: returns nothing, can fail, returns a value.
+  - The fixed and held-back sets are not evidence for or against that form: the exercises that use it were passed over by T-008's rule. A report that finds the form absent from them says so, and says why.
 
 ## Choices made here, and why
 

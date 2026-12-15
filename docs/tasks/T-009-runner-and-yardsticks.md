@@ -53,7 +53,7 @@ One **cell** is a task, a language and a sample number. A cell is one conversati
 1. The model is given the statement, the signature in that language and the three examples, and asked for one complete file.
 2. The driver builds the file and runs the **examples** only. If they all pass, the loop ends.
 3. Otherwise the same conversation is continued with the output of the toolchain or of the driver, cut to a fixed bound, and a request for the complete file again. At most four attempts.
-4. Whatever the loop ended with is judged once by the **hidden vectors**. That verdict, `solved` or not, is never shown to the model.
+4. Whatever the loop ended with is judged once by the **hidden vectors**. That verdict, `solved` or not, is never shown to the model. Two fixed tasks also carry added vectors (`docs/eval/tasks/added`, T-016 part B): `drive.py` runs them after the source's and prints `added: K of N ok`, which the runner records beside the verdict and never inside it.
 
 From what Claude Code reports for every call, in the order of what leads the project:
 
@@ -62,7 +62,7 @@ From what Claude Code reports for every call, in the order of what leads the pro
 | Attempts to pass the examples | counted per cell |
 | What a correction adds to the context | all input of a call (new, written to cache, read from cache) minus all input of the call before it: the previous answer plus the feedback |
 | Tokens generated | output tokens of every call of the cell, reasoning included |
-| Solved | the hidden verdict |
+| Solved | the hidden verdict, on the source's vectors; the added vectors' count beside it, reported apart |
 | Cost | Claude Code's own estimate, beside the tokens and never instead of them; under a plan it is what the same calls would have cost, not what was paid |
 
 **The first run is small on purpose**: the fixed set only, two languages, two samples. That is 44 cells, and about 59 calls if one cell in three needs a correction. See "The size of the first run".

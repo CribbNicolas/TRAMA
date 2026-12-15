@@ -39,12 +39,12 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | Generic outside functions declared by instantiation; deserialization at `Json` by decision | 3 | candidate |
 | Owned record for a borrowing type that has only getters | 3 | candidate |
 | ADR-0019: carry its record's answers (pair from the value call, no second updated argument) into the ADR | 3, 4 | candidate |
-| Phase A includes state tasks with operations, or it cannot measure `inout` or J3 §6 | 4 | candidate |
-| Count updating functions in three classes: returns nothing, can fail, returns a value | 4 | candidate |
-| Mutate one reference solution per task and read the survivors before sealing the vectors | 5 | candidate |
+| Phase A includes state tasks with operations, or it cannot measure `inout` or J3 §6 | 4 | decided by the creator: a third set of five, in the TRAMA arm only (T-010) |
+| Count updating functions in three classes: returns nothing, can fail, returns a value | 4 | carried: T-010, the third set |
+| Mutate one reference solution per task and read the survivors before sealing the vectors | 5 | done: `check_tasks.py --mutants`; docs/eval/tasks, "Added vectors" (T-016) |
 | Three added kit vectors (`caesar`, `format_cents`, `apply_swaps`) | 5 | candidate |
-| May a T-008 task carry added vectors, in a separate file? Four state gaps are the first case | 5 | open question |
-| Read unstated edges with programs from two vendors or by a person, not one model's samples | 5 | candidate |
+| May a T-008 task carry added vectors, in a separate file? Four state gaps are the first case | 5 | decided by the creator: yes, where the statement decides; docs/eval/tasks, "Added vectors" |
+| Read unstated edges with programs from two vendors or by a person, not one model's samples | 5 | carried: docs/eval, "How measuring starts" |
 | Threshold for `replace` in the reference: whole definition under about 8 lines, `replace` above about 16 | 6 | candidate |
 | `replace` in stage 1 if stage 1 is measured on repositories | 6 | candidate |
 | Measure, weighted by change, the length of the definitions that change in repository-shaped tasks | 6 | candidate |

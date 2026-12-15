@@ -1,6 +1,6 @@
 """Check the task files of the coarse tests (T-008), and with --solve run every reference solution.
 
-Usage:  python3 tools/eval/check_tasks.py [ROOT] [--solve] [--break] [--toolchains]
+Usage:  python3 tools/eval/check_tasks.py [ROOT] [--solve] [--break] [--mutants] [--toolchains]
 
 ROOT is the repository (default: the current directory). Every file in docs/eval/tasks/fixed and
 docs/eval/tasks/held-back must:
@@ -14,14 +14,25 @@ docs/eval/tasks/held-back must:
 - name no programming language in its prose (the list below; the one-letter name C is left to the
   reader, since letters stand alone in tables).
 
+Every file in docs/eval/tasks/added must match docs/eval/tasks/added.schema.json, name a task of
+the fixed set, and have values that match the task's types; no added vector repeats an input of the
+source's cases.
+
 With --solve, each task's reference solutions, docs/eval/tasks/solutions/<id>.py and <id>.rs, go
-through tools/eval/drive.py; every one must print `solved`. It needs python3 and rustc.
+through tools/eval/drive.py; every one must print `solved`, and pass every added vector. It needs
+python3 and rustc.
 
 With --break, each reference solution is broken in one line: a line at the top of the function's body
 returns a default value of the result type (zero, empty, none, false). Every broken copy must print
 `not solved`, which shows that the driver can fail on every task.
 
-Before --solve or --break, the versions of Python and rustc are compared with docs/eval/protocol.json.
+With --mutants, every single-point change of each Python reference solution is run on the task's
+cases (tools/eval/mutants.py). For the fixed set it prints each mutant that drive.py calls solved,
+with an input near the task's own on which it differs from the reference, or with "agrees" when no
+such input was found. For the held-back set it prints totals only. It is run by hand, not in CI, and
+gives no score.
+
+Before --solve, --break or --mutants, the versions of Python and rustc are compared with docs/eval/protocol.json.
 A difference is printed. With --toolchains it is an error and nothing is run: continuous integration
 uses it, so that the solutions are proved under the toolchains the runs are measured with.
 """
@@ -184,25 +195,64 @@ def toolchain_differences(root):
             for name in ("python", "rust") if found[name] != protocol[name]["version"]]
 
 
-def drive(root, path, language, solution):
+def drive(root, path, language, solution, lines=False):
+    """drive.py's verdict; with `lines`, every line it printed as well."""
     run = subprocess.run([sys.executable, str(root / "tools" / "eval" / "drive.py"), str(path), language, str(solution)],
                          capture_output=True, text=True)
-    return run.stdout.strip().splitlines()[-1] if run.stdout.strip() else f"error: {run.stderr.strip()[-300:]}"
+    verdict = run.stdout.strip().splitlines()[-1] if run.stdout.strip() else f"error: {run.stderr.strip()[-300:]}"
+    return (verdict, run.stdout.splitlines()) if lines else verdict
+
+
+def added_problems(root, path, tasks, validator):
+    """What is wrong with one file of added vectors."""
+    added = json.loads(path.read_text(encoding="utf-8"))
+    found = [f"schema: {e.message} at {'/'.join(map(str, e.absolute_path))}" for e in validator.iter_errors(added)]
+    if found:
+        return found
+    if added["task"] != path.stem:
+        found.append(f"the task {added['task']!r} is not the file name")
+    task = tasks.get(("fixed", path.stem))
+    if task is None:
+        return found + ["it names no task of the fixed set"]
+    function = task["function"]
+    records = records_of(function)
+    params = [(p["name"], parse_type(p["type"])) for p in function["params"]]
+    result = parse_type(function["result"])
+    own = {json.dumps(c["input"], sort_keys=True) for c in task["examples"] + task["vectors"]}
+    for i, case in enumerate(added["vectors"]):
+        where = f"vectors[{i}]"
+        if sorted(case["input"]) != sorted(name for name, _ in params):
+            found.append(f"{where}: inputs {sorted(case['input'])} are not the parameters")
+            continue
+        try:
+            for name, tree in params:
+                check_value(case["input"][name], tree, records, f"{where}.input.{name}")
+            if "expected" in case:
+                check_value(case["expected"], result, records, f"{where}.expected")
+        except ValueError as error:
+            found.append(str(error))
+        if "fails" in case and not function["fails"]:
+            found.append(f"{where}: a failure is expected but the function does not fail")
+        if json.dumps(case["input"], sort_keys=True) in own:
+            found.append(f"{where}: the input is already one of the source's cases")
+    return found
 
 
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("--")]
     solve = "--solve" in argv
     breaking = "--break" in argv
+    mutating = "--mutants" in argv
     root = Path(args[0] if args else ".").resolve()
     tasks_dir = root / "docs" / "eval" / "tasks"
     from jsonschema import Draft202012Validator
     validator = Draft202012Validator(json.loads((tasks_dir / "task.schema.json").read_text(encoding="utf-8")))
     reserved = dict(RESERVED, TRAMA=trama_keywords(root))
     paths = [p for s in SETS for p in sorted((tasks_dir / s).glob("*.json"))]
-    failed, ids, counts = 0, set(), {}
+    failed, ids, counts, tasks = 0, set(), {}, {}
     for path in paths:
         task = json.loads(path.read_text(encoding="utf-8"))
+        tasks[(path.parent.name, path.stem)] = task
         problems = problems_of(task, validator, reserved)
         if task.get("id") != path.stem:
             problems.append(f"the id {task.get('id')!r} is not the file name")
@@ -214,11 +264,18 @@ def main(argv):
         for problem in problems:
             print(f"{path.relative_to(root)}: {problem}")
         failed += bool(problems)
+    added_validator = Draft202012Validator(json.loads((tasks_dir / "added.schema.json").read_text(encoding="utf-8")))
+    added_paths = sorted((tasks_dir / "added").glob("*.json"))
+    for path in added_paths:
+        problems = added_problems(root, path, tasks, added_validator)
+        for problem in problems:
+            print(f"{path.relative_to(root)}: {problem}")
+        failed += bool(problems)
     for name in SETS:
         by_family = counts.get(name, {})
         print(f"{name}: {sum(by_family.values())} tasks; " + ", ".join(f"{f} {by_family.get(f, 0)}" for f in ("state", "text", "numbers", "collections")))
-    print(f"{len(paths)} task files checked, {failed} with problems")
-    if failed or not (solve or breaking):
+    print(f"{len(paths)} task files and {len(added_paths)} files of added vectors checked, {failed} with problems")
+    if failed or not (solve or breaking or mutating):
         return 1 if failed or not paths else 0
     differences = toolchain_differences(root)
     for difference in differences:
@@ -234,8 +291,13 @@ def main(argv):
         for path in paths:
             for language in LANGUAGES:
                 solution = tasks_dir / "solutions" / f"{path.stem}.{'py' if language == 'python' else 'rs'}"
-                verdict = drive(root, path, language, solution)
-                print(f"{path.parent.name}/{path.stem} {language}: {verdict}")
+                verdict, lines = drive(root, path, language, solution, lines=True)
+                added = next((l for l in lines if l.startswith("added: ")), None)
+                if added:
+                    k, n = added.split()[1], added.split()[3]
+                    if k != n:
+                        verdict += f", but {added}"
+                print(f"{path.parent.name}/{path.stem} {language}: {verdict}" + (f" ({added})" if added and k == n else ""))
                 unsolved += verdict != "solved"
         print(f"{2 * len(paths) - unsolved} of {2 * len(paths)} solved in {time.monotonic() - start:.0f} s")
         bad += unsolved
@@ -255,7 +317,55 @@ def main(argv):
                     caught += verdict == "not solved"
         print(f"{caught} of {2 * len(paths)} broken solutions reported not solved in {time.monotonic() - start:.0f} s")
         bad += 2 * len(paths) - caught
+    if mutating:
+        bad += report_mutants(root, paths)
     return 1 if bad else 0
+
+
+def report_mutants(root, paths):
+    """Survivors for the fixed set, one by one; totals only for the held-back set."""
+    from mutants import examine, show
+    start = time.monotonic()
+    totals = {}
+    for path in paths:
+        task = json.loads(path.read_text(encoding="utf-8"))
+        name = path.parent.name
+        try:
+            result = examine(root, path, task, drive)
+        except Exception:
+            if name == "fixed":
+                raise
+            print(f"{name}: a task could not be examined; nothing more is printed about this set")
+            return 1
+        total = totals.setdefault(name, {"tasks": 0, "mutants": 0, "fail_a_case": 0, "caught": 0, "differ": 0, "agree": 0})
+        total["tasks"] += 1
+        for key in ("mutants", "fail_a_case"):
+            total[key] += result[key]
+        total["caught"] += len(result["caught"])
+        total["differ"] += len(result["differ"])
+        total["agree"] += len(result["agree"])
+        if name != "fixed":
+            continue
+        print(f"fixed/{path.stem}: {result['mutants']} mutants, {result['fail_a_case']} fail a case, "
+              f"{len(result['caught'])} survive and are caught by an added vector, "
+              f"{len(result['differ'])} survive and differ, {len(result['agree'])} survive and agree"
+              + ("" if result["screened"] else " (every mutant judged by drive.py)"))
+        for entry in result["caught"]:
+            print(f"  line {entry['line']}: `{entry['before']}` became `{entry['after']}`; caught by added vector "
+                  + ", ".join(map(str, entry["by"])))
+        for entry in result["differ"]:
+            print(f"  line {entry['line']}: `{entry['before']}` became `{entry['after']}`; wrong on {entry['wrong']} "
+                  f"of {entry['tried']} nearby inputs, e.g. {json.dumps(entry['input'], ensure_ascii=False)}: "
+                  f"the reference gives {show(entry['reference'])}, the mutant {show(entry['mutant'])}")
+        for entry in result["agree"]:
+            print(f"  line {entry['line']}: `{entry['before']}` became `{entry['after']}`; agrees with the "
+                  f"reference on all {entry['tried']} nearby inputs")
+    for name, total in totals.items():
+        print(f"{name}: {total['tasks']} tasks, {total['mutants']} mutants, {total['fail_a_case']} fail a case, "
+              f"{total['caught']} caught by an added vector, {total['differ']} survive and differ, "
+              f"{total['agree']} survive and agree")
+    print(f"mutants examined in {time.monotonic() - start:.0f} s")
+    return 0
 
 
 if __name__ == "__main__":
