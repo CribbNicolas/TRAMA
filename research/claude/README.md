@@ -4,6 +4,8 @@ This folder holds research done by Claude (Anthropic's model) at the creator's r
 
 Evidence is tagged as in the rest of the repository: VERIFIED (source read, link given), MEASURED (by a script in [tools](tools/), with its tokenizer named) or INFERRED. Each idea says whether it is Claude's own or comes from a source.
 
+**Where the ideas went next.** After each round was judged ([validation](validation/README.md)), another session carried what fits the project into [T-016](../../docs/tasks/T-016-what-the-research-rounds-change.md), each idea to the task where it takes effect (parts A to D). Its part F lists the ideas parked for later, each with when it comes back; "Not carried, and why" lists the rest. The status column below is updated when T-016 is done (its step 6).
+
 ## Reading order
 
 1. This page: what each round asked and where each idea stands.
