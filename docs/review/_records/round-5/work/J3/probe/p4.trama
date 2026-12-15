@@ -1,0 +1,6 @@
+fn f(xs: [Nat]) -> Nat {
+  var t = [1]
+  { t = push(t, 2) } catch { _ => () }
+  h = total // 2
+  -1
+}
