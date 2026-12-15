@@ -39,7 +39,7 @@ One deliberate departure from the specification: it says a tool that returns str
 - **The text format is a contract.** It needs golden tests like any other output.
 - **What each client forwards to the model is unverified.** It has to be tested per client before this is accepted.
 - **Fix handles need storage with expiry** on the server.
-- The fixed cost measured today is 1,265 tokens of definitions and 839 of instructions, with the `o200k_base` encoding (`tools/count_tokens.mjs`). It is an estimate; Claude's tokenizer gives other numbers.
+- The fixed cost measured today is 1,265 tokens of definitions and 841 of instructions, with the `o200k_base` encoding (`tools/count_tokens.mjs`). It is an estimate; Claude's tokenizer gives other numbers.
 - `requestState` alone bounds replay by its expiry and does not give single use (annex B §3.2); the nonce that gives it needs a store on the host.
 
 ## Amendments proposed by the second round

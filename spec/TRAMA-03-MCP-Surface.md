@@ -20,7 +20,7 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 | Piece | When it loads | Measured size |
 |---|---|---|
 | Definitions of the four tools | At start, or on demand if the client defers tools | 1,265 tokens |
-| Server instructions | At start | 839 tokens, 3,342 characters |
+| Server instructions | At start | 841 tokens, 3,352 characters |
 | Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,728 tokens, with the provisional prelude (about 500 of them) |
 
 Measured on 2026-12-14 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
