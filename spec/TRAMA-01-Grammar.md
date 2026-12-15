@@ -16,7 +16,7 @@ An agent writes the **short form**. The formatter saves the **canonical text**, 
 // Short form: what an agent sends.
 fn shop.top(orders: [Order], n: Nat) =
   orders
-  |> filter(.status == Paid)
+  |> filter(.status == Paid
   |> group_by(.customer)
   |> map((c, os) => (c, sum_by(os, .total)))
   |> sort_desc(.1)
