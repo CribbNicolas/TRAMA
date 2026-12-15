@@ -16,7 +16,7 @@ Decided by the creator. While the language is being shaped, iterating on it answ
 
 **The coarse tests**
 
-- **One frontier model**: Opus 5.5 at high effort, or Fable 5.2 at normal. Today's frontier is next year's floor. More models and effort levels come when results are favourable; a second vendor comes before anything is called universal.
+- **One frontier model**: Opus 5.5 at high effort, or Fable 5.2 at normal; for the first runs the creator chose Opus 5.5 at high effort. Today's frontier is next year's floor. More models and effort levels come when results are favourable; a second vendor comes before anything is called universal.
 - **The calls go through Claude Code**, in its non-interactive mode and under the creator's plan (decided by the creator). What it adds to a call is added in every language, so it cancels where languages are compared on tokens generated and on what a correction adds; the fixed part is measured and reported, and two runs are compared only when they were made under the same version ([T-009](../tasks/T-009-runner-and-yardsticks.md)).
 - **Yardsticks.** Every figure is a ratio against the same tasks in another language, never a number alone. The set to grow into: a language that is easy to write, a hard one, the two most popular that are neither, and C as the reference for speed on a few kernels written by hand. Start with Python and Rust.
 - **A dozen or so tasks**, taken from outside the project, kept fixed from one version of the language to the next so that versions can be compared, with a second set held back so that the language is not shaped to the first.

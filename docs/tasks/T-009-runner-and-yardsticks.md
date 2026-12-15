@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 |
 | Depends on | T-008 (the tasks and the driver), T-001 |
-| Needs the creator | three answers and one machine, listed under "Needs the creator"; the task can be built and tested without them and cannot be run without them |
+| Needs the creator | answered: see "Answered by the creator". One thing is left for him, a yes or a correction to the size of the first run |
 | Size | medium: one session to build, a second to run and report |
 
 ## Why
@@ -64,7 +64,7 @@ From what Claude Code reports for every call, in the order of what leads the pro
 | Solved | the hidden verdict |
 | Cost | Claude Code's own estimate, beside the tokens and never instead of them; under a plan it is what the same calls would have cost, not what was paid |
 
-Three samples per cell. For twenty-four tasks and two languages that is 144 cells.
+**The first run is small on purpose**: the fixed set only, two languages, two samples. That is 48 cells, and about 65 calls if one cell in three needs a correction. See "The size of the first run".
 
 ## What to deliver
 
@@ -80,14 +80,14 @@ Three samples per cell. For twenty-four tasks and two languages that is 144 cell
 6. **Candidates run in a box.** The runner executes model-written code only through `docker run --network none`, with a read-only root, a temporary working directory, limits on memory, processes and time, and an environment emptied of everything. The images are pinned by digest in `protocol.json`. There is no flag that turns this off.
 7. **Three refusals built into the runner.** It does not start if `ANTHROPIC_API_KEY` is set; if `docs/eval/runs/<run id>/expectation.md` is not in the last commit, unchanged; or if Docker is not there. It stops if the version of Claude Code changes during a run.
 8. **`tools/eval/summarise.py`**: from a run directory, `SUMMARY.md`: per language, the five measures; the ratio of Rust to Python per measure, as the geometric mean over tasks of the per-task ratio; the same ratio between samples of one language (see "The controls"); the floor; for the held-back set, totals only.
-9. **`docs/eval/protocol.json`, completed**: the way of calling, the version of Claude Code, the model and effort asked for, attempts, samples, the bound on feedback, image digests, the ceiling on output tokens, the URLs of the documentation read.
+9. **`docs/eval/protocol.json`, completed**: the way of calling, the version of Claude Code, the model and effort (Opus 5.5 at high), attempts, samples, the bound on feedback, image digests, the ceiling on output tokens and the calls per sitting, the URLs of the documentation read.
 10. **The first run**, in `docs/eval/runs/<run id>/`: `expectation.md` committed before it; the calibration; `calls.jsonl` (one line per call: cell, attempt, the hash of what was sent, the raw object returned, the time taken); `verdicts.jsonl`; a copy of the protocol; `SUMMARY.md`.
 11. **A section in [docs/eval/README.md](../eval/README.md)** with the result, in the plain terms of the report below, tagged MEASURED and naming the run.
 
 ## The controls
 
 - **The known answer.** `expectation.md` states, before any call, what the published figures predict for the ratio of Rust to Python in tokens generated and for the solved rates, and what this run would have to show for the instrument to be doubted.
-- **A language against itself.** The ratio of sample 1 to sample 2 of Python, and of Rust, on tokens generated and on attempts. If either is outside 0.8 to 1.25, three samples do not support the creator's rule at this size, and the report says how many would.
+- **A language against itself.** The ratio of sample 1 to sample 2 of Python, and of Rust, on tokens generated and on attempts. If either is outside 0.8 to 1.25, two samples do not support the creator's rule at this size; a third sample is then run (24 more cells) and the report says whether three do.
 - **The floor is flat.** The calibration is repeated at the end of the run; if the floor moved, something in the surroundings changed during it and the report says so.
 - **The scripted provider.** Fed the reference solutions, the runner reports every cell solved in one attempt; fed solutions with one line broken, it reports the corrections it was scripted to make. This runs in CI on every pull request and calls no model.
 
@@ -103,8 +103,8 @@ Three samples per cell. For twenty-four tasks and two languages that is 144 cell
 - **Counts are the ones Claude Code reports.** They come from the provider's responses. An offline tokenizer is not the tokenizer of a current model, as every table in `docs/research/data/tokens` says.
 - **Untrusted code gets no network and nothing of the machine, always.** A model asked for a word counter will almost certainly write one. But the runs now happen on the creator's own computer, logged in to his accounts, and "almost" is not enough there. The box costs a second per run; a flag to skip it would be used the first time Docker was slow.
 - **A limit on calls per sitting, and a ceiling on output tokens for the run.** A plan has limits of use, and the creator uses the same plan for his work. The runner does a slice and stops cleanly; the next sitting continues. It never waits and retries on a limit: it stops and says where it is.
-- **A pilot inside the run.** The first cell of each language is run alone; the runner prints the projected total against the ceiling and stops for a yes. The plan's assumed cost per call is replaced by a measurement before most of the spending.
-- **Both sets are run.** The yardsticks do not shape TRAMA, so nothing is lost by running the held-back set now, and its baseline has to exist before the first candidate of the language is measured against it. Its results are stored and summarised as totals.
+- **A pilot inside the run.** The first cell of each language is run alone; the runner prints the projected total against the ceiling and stops for a yes. The assumed cost per call is replaced by a measurement before most of the spending. If the projection is above the ceiling, the run stops there and the creator is told the figure; the session does not raise the ceiling.
+- **The fixed set now; the held-back set with TRAMA.** The baseline of the held-back set has to exist before a candidate of the language is measured against it, and not before. Taking it in the same sittings as the TRAMA arm (T-010) halves this run and has a second merit: the two sides of that comparison are then made under the same version of Claude Code, which a baseline taken weeks earlier would not guarantee.
 - **Records are committed.** A figure tagged MEASURED has to be recomputable from files in the repository. The project's licence covers them.
 
 ## Out of scope
@@ -123,7 +123,7 @@ Three samples per cell. For twenty-four tasks and two languages that is 144 cell
 4. Run the calibration once: four calls of one word each. These are the only real calls before the run, and the pull request says so.
 5. Write `summarise.py` and run it on a scripted run.
 6. First pull request: the runner, reviewed and merged with no cell run.
-7. Ask the creator for what is listed below.
+7. Confirm with the creator the size of the first run, or take his correction.
 8. On a new branch, write `expectation.md` from the prior in docs/eval and commit it. Run the pilot; read its projection; continue in sittings.
 9. Commit the run directory, run `summarise.py`, write the section in docs/eval. Second pull request.
 
@@ -138,12 +138,30 @@ Three samples per cell. For twenty-four tasks and two languages that is 144 cell
 - `SUMMARY.md` is regenerated from the committed files with one command and does not change.
 - docs/eval states the result with the run id and the version of Claude Code, and says for each control whether it held.
 
-## Needs the creator
+## Answered by the creator
 
-1. **The model and its effort**: Opus 5.5 at high, or Fable 5.2 at normal.
-2. **A ceiling on output tokens for the first run, and how many calls a sitting may make**, given that the plan is also what he works with.
-3. **A yes to committing the answers of the model** in a public repository.
-4. **A machine**: one where Claude Code is logged in with his plan and Docker runs. The run is started there, by him or by a session he opens there.
+1. **The model**: Opus 5.5 at high effort.
+2. **The answers of the model are committed** in the public repository.
+3. **The machine**: his own, where Claude Code is logged in with his plan and Docker runs. The run is started there, by him or by a session he opens there.
+
+## The size of the first run
+
+Asked by the creator what would be prudent, so as to learn something and move on without a first run that is exhaustive for no reason. Proposed by the session; it stands unless he changes it.
+
+| | Value | Why |
+|---|---|---|
+| Sets | the fixed set, 12 tasks | the held-back set is taken with T-010 |
+| Samples | 2 | the least that lets a language be compared with itself; a third only if that control fails |
+| Cells | 48 | 12 tasks, 2 languages, 2 samples |
+| Calls expected | about 65 | 48 first attempts and a correction for one cell in three; at most 192 if every cell used its four attempts |
+| Output per call, assumed | 3,000 tokens | twice the plan's assumption of 1,500, because the effort is high; **replaced by the pilot** |
+| Output expected | about 200,000 tokens | 65 calls at the assumed cost |
+| **Ceiling on output tokens** | **300,000** | one and a half times the expectation: room for more corrections than assumed, and a stop if a call costs twice what was thought |
+| **Calls per sitting** | **25** | the run takes three sittings; each is small beside a session of ordinary work on the same plan |
+
+What it buys: the ratio of Rust to Python on tokens generated and on attempts over twelve tasks, the size of a correction in each language, the floor, and whether two samples are enough for the rule of the quarter. What it does not buy: anything per family of task (three tasks each is an anecdote), or a difference smaller than a quarter.
+
+The two numbers in bold are the ones the runner enforces. Every other row is an expectation and is corrected by the pilot: after its two cells the runner prints the projection, and the creator sees a real figure before the rest is spent.
 
 ## Risks
 
@@ -153,7 +171,7 @@ Three samples per cell. For twenty-four tasks and two languages that is 144 cell
 - **The model answers as an assistant inside a coding tool and not as asked**: it says it cannot run code, or asks a question. With the system text replaced and one turn allowed this should be rare. Such an answer has no code block, which is an attempt that failed; count them per language and report them.
 - **A session launched from inside another session of Claude Code behaves differently** from one launched from a plain shell. Run the calibration both ways once; if they differ, the run is launched from a plain shell.
 - **The instrument disagrees with the published figures.** Look first at what differs in the setup: this loop gives examples and corrections, the study's may not; the tasks are known to the models. Report the difference as a finding about the instrument; do not tune the prompts until the numbers agree.
-- **The control between samples fails.** Then the first result of the project is that three samples are too few, and the report says how many the spread asks for. That is a result.
+- **The control between samples fails**, even with the third sample. Then the first result of the project is that this many samples are too few, and the report says how many the spread asks for. That is a result, and the larger run it calls for is the creator's to approve.
 - **An answer with no code block, or two.** Take the last complete block; if there is none, that attempt failed and the feedback says so in one line.
 
 ## Report
