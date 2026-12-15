@@ -11,7 +11,7 @@
 
 Every figure this project will quote is a ratio against the same tasks written in another language ([docs/eval](../eval/README.md), "How measuring starts"). So the tasks come before any run: a dozen, taken from outside the project, fixed from one version of the language to the next, and a second dozen held back so that the language is not shaped to the first. This task chooses them by a rule that cannot favour TRAMA, puts them in a form no language owns, and proves that their vectors are right by solving each one in Python and in Rust.
 
-It needs no model, no key and no decision about TRAMA's syntax. It is the first piece of the measuring track and everything else in that track stands on it.
+It needs no model and no decision about TRAMA's syntax. It is the first piece of the measuring track and everything else in that track stands on it.
 
 ## Read first
 

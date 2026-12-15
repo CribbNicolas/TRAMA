@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 |
 | Depends on | T-009 (the runner and the yardsticks' run), T-012 (the decided syntax), T-004 (the prelude as data) |
-| Needs the creator | a ceiling on output tokens for this run; the key and the model are those of T-009 |
+| Needs the creator | a ceiling on output tokens for this run; the model, the machine and the way of calling are those of T-009 |
 | Size | medium: one session to build, one to run and report |
 
 ## Why
@@ -34,8 +34,8 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 |---|---|
 | Does the first attempt parse | the reference parser, on the answer as given |
 | Attempts until it parses | the loop of T-009, with the parser's message as the feedback; at most four |
-| Tokens generated on the first attempt | the provider's `usage`, against the first attempts of Python and Rust in T-009's run: same tasks, same model, same prompts but for the language |
-| What the reference costs to carry | its input tokens as the provider counts them, reported beside every ratio |
+| Tokens generated on the first attempt | what Claude Code reports for the call, against the first attempts of Python and Rust in T-009's run: same tasks, same model, same prompts but for the language, **and the same version of Claude Code** |
+| What the reference costs to carry | the input of a first call with the reference minus the input of the same call without it, reported beside every ratio |
 | Names reached for | every name called in an answer that is neither in the prelude nor defined in the answer, with the number of answers it appears in |
 | Where attempts break | the parser's messages, grouped by the construct being read |
 | What models believe a program means | the check of meaning, below |
@@ -49,7 +49,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 3. **TRAMA in `tools/eval/drive.py`**: the verdict is `parses` or `rejected`, with the parser's line, column and message. No hidden verdict exists for this language; the driver says `not judged`.
 4. **`tools/eval/reached.py`**: from a run directory, the table of names reached for and the table of messages by construct. Until T-005 exists it reads the reference parser's tokens: a name followed by `(` and not preceded by `.`, or following `|>`. With T-005 merged it calls `trama names --unknown` instead and says which it used.
 5. **The check of meaning**: `docs/eval/meaning/items.json`, rewritten for the decided syntax and the decided meanings. Each item has a short program, the question, the expected answer **with the sentence of the specification that determines it**, and the answer habit gives. An item whose answer the specification does not determine is left out and listed for the creator. The model is given the reference and the program and asked for the value on the last line of its answer; the score is right, the habitual answer, or something else.
-6. **The run**: both sets, three samples, in `docs/eval/runs/<run id>/` with `expectation.md` committed first, through the workflow of T-009.
+6. **The run**: both sets, three samples, in `docs/eval/runs/<run id>/` with `expectation.md` committed first, with the runner of T-009, through Claude Code under the creator's plan. The calibration of T-009 is run first; if the version of Claude Code or the floor differs from the yardsticks' run, the first attempts of Python and Rust are run again in the same sitting, so that what is compared was measured under the same conditions.
 7. **`SUMMARY.md`** by `summarise.py`, extended: the measures above; for the held-back set, totals only, and its answers are not read by `reached.py`.
 8. **A section in [docs/eval/README.md](../eval/README.md)**, tagged MEASURED, and three lists handed on: to T-011, the constructs where attempts broke; to the prelude, the names reached for in at least three answers; to TRAMA-01 §12, any item the answers bear on.
 
@@ -77,14 +77,15 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 3. `reached.py`, tested on answers written by hand that use one invented name.
 4. The items of meaning: go through the twelve, then through TRAMA-02 §3 for meanings that differ from habit and have no item. Aim for twelve to twenty admitted.
 5. First pull request: everything above, no real call.
-6. Write `expectation.md`: the share of first attempts expected to parse, the ratio of tokens expected against Python and against Rust, the three names expected at the top of the table. Commit it. Start the workflow; read the pilot's projection.
+6. Write `expectation.md`: the share of first attempts expected to parse, the ratio of tokens expected against Python and against Rust, the three names expected at the top of the table. Commit it. Run the calibration and the pilot; read the projection; continue in sittings.
 7. Commit the run, summarise, write the section and the three lists. Second pull request.
 
 ## Done when
 
 - The reference text is within its size and contains none of: `trama_put`, `trama_view`, `trama_find`, `trama_run`, "handle".
 - Every item of meaning cites a sentence, and a reader can check each expected answer against it.
-- The run directory has a line for every billed call; the total is under the ceiling.
+- The run directory has a line for every call made; the total of output tokens is under the ceiling.
+- The calibration at the head of the run shows the same version and floor as the yardsticks it is compared with, or the yardsticks' first attempts were run again and the report uses those.
 - `SUMMARY.md` is regenerated from the committed files by one command and does not change.
 - The section in docs/eval begins by saying that answers were judged by the parser alone, and gives each ratio with the reference's cost beside it.
 - The three lists exist and each entry says how many answers support it.
@@ -92,6 +93,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 
 ## Risks
 
+- **The reference is the first long text in the conversation.** It is sent with every call of the TRAMA arm and with none of the others, so input can never be compared between languages here without subtracting it; the measures above are built so that nothing depends on that comparison.
 - **Almost nothing parses.** Then the first result is about the reference text or the syntax, and the table of messages by construct says which. Report it; do not rewrite the reference and run again within this task, because a second run after seeing the first is a different experiment and needs its own expectation.
 - **Almost everything parses and tokens are near Python's.** The expected good case. It shows the language can be written; it shows nothing about the pillars.
 - **The coarse scan counts a field or a constructor as a function reached for.** Constructors start with a capital and are excluded by the lexer's kinds; for the rest, read the top twenty of the table by hand before publishing it.
