@@ -76,7 +76,7 @@ TASKS = [
 
 CELLS_IN_RUN = 48        # docs/tasks/T-009: 12 tasks, 2 languages, 2 samples
 CORRECTIONS_IN_RUN = 16  # one cell in three
-CEILING = 300_000        # output tokens
+CEILING = 150_000        # output tokens
 
 
 def call(prompt: str, system: str, args, cwd: str, resume: str | None = None) -> dict:
