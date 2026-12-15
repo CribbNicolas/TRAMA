@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Stage | 0.5 |
-| Depends on | T-008 (the tasks and the driver), T-001 |
+| Depends on | T-008 (the tasks and the driver), T-001; T-016 part B before the first run, since vectors added after it would change the ruler |
 | Needs the creator | nothing more: his answers and the size of the first run are below |
 | Size | medium: one session to build, a second to run and report |
 
