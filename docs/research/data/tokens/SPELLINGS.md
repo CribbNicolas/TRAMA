@@ -40,6 +40,9 @@ MEASURED by `tools/measure_spellings.mjs` with three tokenizers, none of which i
 | A record with two fields | Haskell | 41 | 13 | 13 | 13 |
 | A record with two fields | Rust | 31 | 13 | 13 | 13 |
 | A record with two fields | Python | 45 | 15 | 16 | 14 |
+| Bindings in a small function: words, single letters, or nothing | bare name, `var` to reassign | 112 | 48 | 48 | 43 |
+| Bindings in a small function: words, single letters, or nothing | `let` and `var` | 120 | 50 | 50 | 45 |
+| Bindings in a small function: words, single letters, or nothing | `L` and `V` | 114 | 50 | 50 | 45 |
 | The same small function with braces, indentation and `end` | Indentation | 76 | 37 | 37 | 32 |
 | The same small function with braces, indentation and `end` | `end` | 83 | 42 | 42 | 34 |
 | The same small function with braces, indentation and `end` | Braces | 93 | 44 | 44 | 39 |
@@ -50,3 +53,4 @@ What it shows:
 - **The spread is large where structure is involved.** A type with two cases and a function over it costs 35 tokens with equations over patterns, 53 in TRAMA today, 61 to 75 in the languages models write most.
 - **No single language is cheapest throughout.** Kotlin, Haskell and Go lead on the function, Python and Haskell on the comprehension, Haskell and OCaml on cases, Go and TypeScript on the record.
 - **Layout matters as much as keywords.** The same function is 37 tokens with indentation and 44 with braces.
+- **A shorter keyword is not a cheaper one.** `let` and `var` are one token each, so replacing them by single letters saves nothing and gives up a spelling every model knows.

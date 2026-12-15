@@ -1,6 +1,6 @@
 # The census
 
-The first step of the project: [the plan](../README.md), "Stage 0.5".
+Material for measuring first attempts. The project's first measurements are coarse ([the plan](../README.md), "How measuring starts"): a dozen tasks, one model, Python and Rust as yardsticks. The strict census in two phases described in the plan belongs to the later, extensive phase. The kit below serves both: its prompts and vectors are a ready source of tasks for the coarse tests.
 
 ## What exists
 

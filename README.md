@@ -104,7 +104,8 @@ tools/                checks that need no implementation
 
 ## Reading order
 
-1. [AGENTS.md](AGENTS.md): two pages on what this is, where it stands, what is decided and what to do next. Start there.
+0. [DIRECTION.md](DIRECTION.md): where the project is going and why it should exist: what an agent gains over writing Rust, TypeScript or Python directly. It comes before everything else.
+1. [AGENTS.md](AGENTS.md): two pages on what this is, where it stands, what is decided and what to do next.
 2. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): the pillars, how the thesis can fail, the stages, and the decisions that are waiting with what each blocks.
 3. [The evaluation plan](docs/eval/README.md) and [the census](docs/eval/census/README.md), which is the next step.
 4. [Before an implementation plan](docs/before-implementation.md): what still has to be discussed and decided.

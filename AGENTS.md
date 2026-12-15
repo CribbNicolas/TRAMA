@@ -4,6 +4,8 @@ This file is the entry point for any agent or person who opens the repository. I
 
 ## What this is
 
+**Read [DIRECTION.md](DIRECTION.md) first.** It is one page on where the project is going and what it offers over writing an existing language directly; it comes before the pillars and before this file.
+
 A typed language for programs that AI agents write and people review. It lives in a repository as the source of truth and has no engine of its own: a command turns it into compiled, working code in an existing language that the developer chooses. Rust is the first target; the language is specified without reference to any. It is a language: no host, no platform, no agent framework.
 
 It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md)): less of the model's own time to a solution (thinking and writing; translating and compiling do not count); significantly fewer tokens, in and out; code that is fast and of a high standard.

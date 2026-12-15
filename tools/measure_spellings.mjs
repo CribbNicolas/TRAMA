@@ -53,6 +53,11 @@ const constructs = {
     "Python": "@dataclass\nclass Point:\n    x: int\n    y: int",
     "TRAMA today": "type Point = (x: Int, y: Int)",
   },
+  "Bindings in a small function: words, single letters, or nothing": {
+    "`let` and `var`": "fn total(xs: [Int]) -> Int {\n  var sum = 0\n  let limit = 100\n  for x in xs {\n    let y = x * 2\n    sum += y\n  }\n  sum\n}\n",
+    "`L` and `V`": "fn total(xs: [Int]) -> Int {\n  V sum = 0\n  L limit = 100\n  for x in xs {\n    L y = x * 2\n    sum += y\n  }\n  sum\n}\n",
+    "bare name, `var` to reassign": "fn total(xs: [Int]) -> Int {\n  var sum = 0\n  limit = 100\n  for x in xs {\n    y = x * 2\n    sum += y\n  }\n  sum\n}\n",
+  },
   "The same small function with braces, indentation and `end`": {
     "Braces": "fn sign(n: Int) -> Int {\n  if n > 0 {\n    1\n  } else if n < 0 {\n    -1\n  } else {\n    0\n  }\n}",
     "Indentation": "fn sign(n: Int) -> Int:\n  if n > 0:\n    1\n  elif n < 0:\n    -1\n  else:\n    0",

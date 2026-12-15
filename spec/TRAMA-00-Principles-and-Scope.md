@@ -1,6 +1,8 @@
 # TRAMA-00 — Principles and scope
 
-Revised: 2026-12-14 · Status: **proposed**. Authority: decisions of the creator. This document fixes what TRAMA is, what it is not, in which order its qualities are prioritised and what is still undecided. Nothing here is accepted until the creator accepts the ADRs it points to.
+Revised: 2026-12-14 · Status: the pillars, how they are read, the stages and the decisions listed at the end are the creator's; what the other sections add is proposed. This document fixes what TRAMA is, what it is not, in which order its qualities are prioritised and what is still undecided.
+
+The direction of the project, and the reason for it to exist, are in [DIRECTION.md](../DIRECTION.md), which comes before this document. What follows is how that direction is judged, staged and decided.
 
 ## The three pillars
 
