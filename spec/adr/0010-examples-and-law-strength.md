@@ -16,7 +16,7 @@ TRAMA has what makes the mechanisms cheap: a deterministic executor, no build pe
 
 ## Decision
 
-1. **In a law without parameters, `expr == ?` with a pure `expr` is completed by the tool.** It evaluates `expr` and writes the value where the hole was. The canonical text carries a derived mark on a filled value, as it carries `try`, so the fact survives a rebuild of the graph from text.
+1. **In a law without parameters, `expr == ?` with a pure `expr` is completed by the tool.** It evaluates `expr` and writes the value where the hole was. The canonical text carries a derived mark on a filled value, as it carries the derived effect row, so the fact survives a rebuild of the graph from text.
 2. **The answer shows the value that was written**, and a value above a size limit is refused: such a case needs a property or a smaller example.
 3. **Stated and filled are counted apart** everywhere: `laws 4/4, 1 filled`.
 4. **A filled law that stops holding shows both values and a fix handle that accepts the new one.** That handle is never applied automatically.

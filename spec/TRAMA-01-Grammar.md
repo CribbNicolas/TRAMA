@@ -60,15 +60,15 @@ plan shop.top {
 | Type name | `[A-Z][A-Za-z0-9]*`: types and constructors. The capital distinguishes a constructor from a variable in a pattern |
 | Type variable | A lowercase name in type position: `a`, `k` |
 | Qualified name | `name ('.' name)*`, as in `shop.top`. In an expression the dot is field access or qualification; resolution decides (TRAMA-02 §2) |
-| Integer | `[0-9][0-9_]*`, not starting with `0` followed by a digit or `_`: `017` is 17 here and 15 in the languages that read it as octal, so it is T1014, with the fix `17` |
+| Integer | `[0-9][0-9_]*`, not starting with `0` followed by a digit or `_`: `017` is 17 here and 15 in the languages that read it as octal, so it is T1014, with the fix `17`. A tuple index after a `.` is exempt (`pair.0`) |
 | Float | `[0-9][0-9_]* '.' [0-9][0-9_]*` with an optional exponent (`1.0e-5`), and the same rule for a leading `0`. Not recognised after a `.`: `pair.0.1` is two tuple indexes |
 | Duration | An integer followed without a space by `ms`, `s`, `min`, `h` or `d` (`250ms`, `30min`, `30d`). One token |
-| String | `"..."` with escapes `\" \\ \n \t \r \{ \} \u{XXXX}`, with one to six hexadecimal digits in `\u{}`. Any other escape is T1015, with the fix `\u{41}` for `\x41`. `{expr}` interpolates; in v0.1 the interpolated expression cannot contain quotes. No multi-line strings |
+| String | `"..."` with escapes `\" \\ \n \t \r \{ \} \u{XXXX}`, with one to six hexadecimal digits in `\u{}` naming a Unicode scalar value (U+0000 to U+D7FF, U+E000 to U+10FFFF). Any other escape is T1015, with the fix `\u{41}` for `\x41`. `{expr}` interpolates; in v0.1 the interpolated expression cannot contain quotes. No multi-line strings |
 | Boolean | `true`, `false` |
 | Typed hole | `?` or `?name` (§10) |
 | Hash | `@` followed by four or more lowercase hexadecimal digits (`@7c1e`). It appears only in tool output, next to a signature, and as a way to name a definition in `trama_view`; it is never part of a program |
 | Punctuation | `( ) [ ] { } , : ; . = => -> \|> \| ! # @` and the operators of §7 |
-| `--` | Not a token. Two adjacent `-` are T1013 wherever they appear: a decrement, prefix or postfix, or SQL's comment is meant, and the grammar would read a double negation, or a subtraction joined to the next line. `a - -b`, with a space, is a subtraction of a negation |
+| `--` | Not a token. Two adjacent `-` outside strings and comments are T1013: a decrement, prefix or postfix, or SQL's comment is meant, and the grammar would read a double negation, or a subtraction joined to the next line. `a - -b`, with a space, is a subtraction of a negation |
 
 Reserved words: `fn type law plan tool let var if else match for in while break continue return fail try catch with implies distinct true false`.
 
@@ -181,11 +181,11 @@ assign_op = "=" | "+=" | "-=" | "*=" | "/=" ;
 ```
 
 - The value of a block is its last expression.
-- `let name = expr` binds a new **immutable** name, and `let` with a pattern unpacks: `let (q, r) = divmod(a, b)`. Every new name a statement introduces takes `let`. The names of a `for`, of a `match` arm and the parameters of a lambda are introduced by those constructs and take none.
-- Binding with `let` a name that is visible at that point, from the same block or an enclosing one, is T2004, with the fix that makes the first binding a `var` and the second an assignment. A name whose block has ended may be used again, so two loops may each bind `x`. Whether to allow binding a visible name again is item 3 of §12.
+- `let name = expr` binds a new **immutable** name, and `let` with a pattern unpacks: `let (q, r) = divmod(a, b)`. Whether a `let` pattern may be one that can fail to match (`let Some(a) = g()`) is item 22 of §12; until then write such a case as a `match`. Every new name a statement introduces takes `let`. The names of a `for`, of a `match` arm and the parameters of a lambda are introduced by those constructs and take none.
+- An immutable name bound again is T2004: `let` on a name that is visible at that point, from the same block or an enclosing one, or `=` on a name bound with `let` or on a parameter. The fix makes the first binding a `var` and the second an assignment; for a parameter, it binds a `var` copy under another name. A name whose block has ended may be used again, so two loops may each bind `x`. Whether to allow binding a visible name again is item 3 of §12.
 - `var name = expr` declares a variable.
 - `=` and the compound operators assign, and only to a variable or to a field or element of one (`out[key] = value`, `acc += x`, `(a, b) = (b, a + b)`). `=` on a name that was never declared is T2011, with the fix that adds `let`.
-- A name that is bound and never read is T2006, so a typing mistake in an assignment does not go unnoticed.
+- A name that is bound and never read is T2006, so a typing mistake in a binding does not go unnoticed.
 
 ```trama
 fn fib(n: Nat) -> Nat {

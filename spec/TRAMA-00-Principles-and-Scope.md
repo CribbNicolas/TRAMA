@@ -93,7 +93,7 @@ When two priorities clash the lower number wins, and the decision is recorded in
 |---|---|
 | Grammar, parser, formatter, canonical text | Where a graph lives and who may write to it |
 | Graph, hashing, resolution, transactions | Catalogue of external tools: curation, namespaces, effect scopes, pins |
-| Types, effect inference, `try` marks | Policy for each effect scope: allowed, ask, denied |
+| Types, effect inference | Policy for each effect scope: allowed, ask, denied |
 | Laws: generation, shrinking, cache | The approval dialogue with the person |
 | Plans: legality checks, differential oracle | Budgets: steps, time, output |
 | Reference executor, later native back ends | Providers of each effect: clock, randomness, tool calls |
@@ -121,7 +121,7 @@ Each stage is measured before the next one starts, coarsely at first and strictl
 - Every system that promises a result-preserving schedule gets there by restricting what a program can observe (annex C §2.4). TRAMA states the promise by class and says which level applied.
 - In the studies found, a condensed profile helped a model more than a bare timing, and the compiler's reason for a missed vectorisation turned failed attempts into successful ones (annex C §6).
 
-No surveyed project combines a derived graph interface, short input with elaborated text, a separate plan layer and inferred effects with pinned tools (annex A §6.2). The pieces exist separately; the integration is the risk.
+No surveyed project combines a derived graph interface, a derived effect row written into the text, a separate plan layer and inferred effects with pinned tools (annex A §6.2). The pieces exist separately; the integration is the risk.
 
 ## Decisions
 

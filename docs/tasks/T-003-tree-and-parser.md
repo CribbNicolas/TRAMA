@@ -92,7 +92,7 @@ Checked on `main` at `27b19f3`, by calling `check_examples.parse`.
 ## Done when
 
 - `python3 tools/check_parser.py .` prints, for 66 samples, 58 probes and 10,000 mutants: 0 differences of verdict, 0 differences of position, 0 texts whose tokens changed through the printer, 0 trees that changed; under thirty seconds after the release build.
-- `printf 'fn f() = 1\nfn g( = 2\nfn h( = 3\nfn k() = 4' | cargo run -q -- parse -` prints two diagnostics, at `2:7` and `3:7`, and `--tree` on the same text shows `f`, two holes and `k`.
+- `printf 'fn f() -> Int = 1\nfn g( = 2\nfn h( = 3\nfn k() -> Int = 4' | cargo run -q -- parse -` prints two diagnostics, at `2:7` and `3:7`, and `--tree` on the same text shows `f`, two holes and `k`.
 - A text of two thousand opening parentheses gives T1002 and exit code 1, in well under a second, and no crash.
 - `cargo test` includes the five trees and a test that feeds the parser the 10,000 random strings of T-002 without a panic.
 - `cargo tree -p trama_core` still shows no dependency, and the WebAssembly build still succeeds.

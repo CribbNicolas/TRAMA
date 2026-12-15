@@ -57,8 +57,9 @@ def check_number(text: str, line: int, col: int):
         octal = (f", or {int(octal, 8)} as the octal number some languages read"
                  if set(octal) <= set("01234567") and int(octal, 8) != int(decimal) else "")
         meaning = f"could mean {decimal}{octal}" if octal else f"reads as {decimal}"
+        rest = text[len(digits):]
         raise SyntaxProblem(f"a number cannot start with `0` followed by a digit or `_`: `{digits}` {meaning}; "
-                            f"write `{decimal}`", line, col)
+                            f"write `{decimal}{rest}`", line, col)
 
 
 def check_escapes(text: str, line: int, col: int):
@@ -73,6 +74,10 @@ def check_escapes(text: str, line: int, col: int):
             m = re.match(r"u\{[0-9A-Fa-f]{1,6}\}", text[i + 1 :])
             if not m:
                 raise SyntaxProblem("`\\u` takes one to six hexadecimal digits in braces: `\\u{41}`", line, col + i)
+            value = int(m.group()[2:-1], 16)
+            if value > 0x10FFFF or 0xD800 <= value <= 0xDFFF:
+                raise SyntaxProblem(f"`\\{m.group()}` is not a Unicode scalar value: text holds U+0000 to U+D7FF "
+                                    f"and U+E000 to U+10FFFF", line, col + i)
             i += 1 + len(m.group())
             continue
         if nxt not in ESCAPES:
@@ -265,6 +270,8 @@ class Parser:
             self.type()
             if self.at("!"):
                 self.effects()
+        if keyword == "law" and self.at("->"):
+            self.fail("a `law` has no return type: it is a `Bool`; remove `-> ...`")
         if self.at("="):
             self.next()
             self.expr()

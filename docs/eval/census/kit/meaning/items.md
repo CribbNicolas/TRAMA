@@ -47,7 +47,7 @@ fn m7() -> Int {
   f(1)
 }
 ```
-## M8 index into text  [s3 Open]  UNDETERMINED: 3 (code points) or 4 (bytes)
+## M8 index into text  [s3 Open]  UNDETERMINED: Some(3) (code points) or Some(4) (bytes)
 ```trama
 fn m8() -> Option[Nat] = find("ñandú", "d")
 ```
