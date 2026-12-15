@@ -26,14 +26,16 @@ Each idea ends with one of three verdicts:
 | 3 | [round-3.md](round-3.md) | yes, end to end; cards identical to the committed ones | 1 | 3 | 0 |
 | 4 | [round-4.md](round-4.md) | yes, every count | 2 | 1 | 0 |
 | 5 | [round-5.md](round-5.md) | yes, kit and state, three samples each | 2 | 2 | 1 |
+| 6 | [round-6.md](round-6.md) | yes, all five projects, identical summary | 1 | 3 | 1 |
 
 ## What recurs across rounds
 
-- **Ideas already in the repository.** Six of the 22 ideas judged restate an item that existed before the research: the score per solved task (TRAMA-00), model time without input (docs/eval), the tolerant reader (ADR-0015 and the habit probes), the type on a local binding (TRAMA-01 §12 item 13), the repair count per diagnostic (ADR-0015 decision 1), the state family (T-008). Before calling an idea new, the research should search TRAMA-01 §12, the probes and docs/eval, not only the annexes.
+- **Ideas already in the repository.** Seven of the 27 ideas judged restate an item that existed before the research: the score per solved task (TRAMA-00), model time without input (docs/eval), the tolerant reader (ADR-0015 and the habit probes), the type on a local binding (TRAMA-01 §12 item 13), the repair count per diagnostic (ADR-0015 decision 1), the state family (T-008), `replace` in stage 1 (review round 1, J2 F5). Before calling an idea new, the research should search TRAMA-01 §12, the probes and docs/eval, not only the annexes. Round 6 did, and said at the start that it brings data for open items, not a new idea.
 - **One model judging its own kind.** Rounds 2, 4 and 5 use Opus 5.5 subagents, the same model that does the research. Round 5 shows the consequence plainly: the samples often write the same text. Agreement among them is a statement about one model's habits, and round 2's brief also primed several of the forms it then found agreement on.
 - **Corrections found here.** Round 1 reports a prefill and decode ratio that compares two different experiments; round 5 counts as "statement silent" an edge that round 4's own statement decides, which lowers one of its kill rates from 96% to 93%. Details in the round files. Neither changes a round's main conclusion.
-- **The strongest material** is the most concrete: round 5's mutants of a reference solution before sealing, round 4's three classes of updating function, and round 3's rule against generated declarations that return a mutable borrow.
+- **Numbers that do not carry over.** Round 6 states its threshold in lines of Python. Lines differ between languages; tokens of the definition carry over to TRAMA, roughly, and are the better unit for anything the reference keeps.
+- **The strongest material** is the most concrete: round 5's mutants of a reference solution before sealing, round 4's three classes of updating function, round 3's rule against generated declarations that return a mutable borrow, and round 6's measurement that changes land where the lines are, not where the definitions are.
 
 ## Reproducing
 
-Every rerun used the commands in [research/claude](../README.md), "Reproducing", from the repository root, with rustc 1.97.0, Python 3.13 and a clone of `exercism/problem-specifications` at `81954f93`. The few checks this review added are one-line variants of those scripts, described in the round file that uses them; none is committed, because they change nothing the rounds measured.
+Every rerun used the commands in [research/claude](../README.md), "Reproducing", from the repository root, with rustc 1.97.0, Python 3.13, a clone of `exercism/problem-specifications` at `81954f93`, and for round 6 the five projects at the commits in its [data README](../data/round-6/README.md). The few checks this review added are short variants of those scripts or plain counts, described in the round file that uses them; none is committed, because they change nothing the rounds measured.
