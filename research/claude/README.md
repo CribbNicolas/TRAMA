@@ -63,7 +63,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | `sort_desc`: equal keys keep their input order (row with tied names against alphabetical order, after review) | 10 | candidate |
 | A top-k rewrite (§7.1 class C) is checked by a case with a tie at the cut, not by the laws | 10 | refined in round 11 (the row below) |
 | `uniq` and `uniq_by` keep the first; `group_by` groups every element of a key, not runs (already settled by its type) | 10 | candidate |
-| `divmod`: the floor pair, `Nat` only, or removed | 10 | open question |
+| `divmod`: `Nat` only for now; the floor pair noted for negative numbers later | 10 | decided by the creator |
 | A string-order row above U+FFFF (UTF-16 order passes the current rows) | 10 | candidate |
 | TRAMA-02 §6: equal generated values are common enough to be found within the budget (a property, after review), limits at a stated rate as well | 11 | candidate |
 | A generator self-test in the conformance corpus: a `uniq` pair and a `shop.top` tie pair must be told apart | 11 | candidate |
