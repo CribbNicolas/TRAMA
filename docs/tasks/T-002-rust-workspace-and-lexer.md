@@ -96,7 +96,7 @@ Checked on `main` at `27b19f3`.
 
 ## Risks
 
-- **The reference and TRAMA-01 §2 disagree somewhere else.** Do not choose a side quietly. Make the lexer follow the reference so that the gate stays mechanical, and write each case in `crates/core/REFERENCE.md`: the input, what the specification says, what the reference does. That file is the input of the reconciliation TRAMA-01 §12 item 15 asks for (T-011), which is the creator's.
+- **The reference and TRAMA-01 §2 disagree somewhere else.** Do not choose a side quietly. Make the lexer follow the reference so that the gate stays mechanical, and write each case in `crates/core/REFERENCE.md`: the input, what the specification says, what the reference does. That file is the input of the reconciliation TRAMA-01 §12 item 15 asks for (T-013), which is the creator's.
 - **A toolchain newer than the one on the runner image.** `rust-toolchain.toml` makes the runner install the pinned one; confirm in the log that it did.
 - **The mutants hit Python behaviour that has no counterpart**, for instance a character Python's `str` treats as a line boundary. The reference splits lines on `\n` only; if a difference comes from anything else, it is a finding for `REFERENCE.md`, not a reason to weaken the comparison.
 
