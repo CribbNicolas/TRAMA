@@ -51,9 +51,18 @@ Changes seen, of 200 (largest first index in brackets):
 
 For the creator, each a yes or no. Nothing in `spec/` is edited.
 
-1. **TRAMA-02 §6: generated values start small and grow.** In words: numbers, texts and lists are drawn from a size that grows with the input's index, so that equal values are common, and limit values come at a stated rate as well. This fixes the shape of generation, not its schedule, so "two implementations need not agree" still holds.
-2. **A self-test of the generator in the conformance corpus.** Two versions known to differ only on equal values, such as `uniq` first occurrence against adjacent only, must give `behaviour differs` within the budget. It tests the generator, not a program, and it fails at once for an executor that took a uniform default.
-3. **§7.1 class C: "checked by the behaviour comparison (ADR-0012)" in place of "checked by the laws".** This refines round 10's second proposal: the tie case with tied names against alphabetical order becomes a corpus input.
+1. **TRAMA-02 §6: equal generated values are common.** ~~In words: numbers, texts and lists are drawn from a size that grows with the input's index.~~ Worded after review as the property, not the mechanism: two generated values of the same type are equal often enough that a change visible only on equal values is found within the budget; limit values come at a stated rate as well. §6 leaves the size schedule free on purpose, and the second proposal is what checks the sentence.
+2. **A self-test of the generator in the conformance corpus.** Two pairs of versions known to differ only on equal values must each give `behaviour differs` within the budget: `uniq` first occurrence against adjacent only, and a `shop.top` tie pair (added after review: the `uniq` pair alone passes Hypothesis, which misses `shop.top` ties). It tests the generator, not a program, and it fails at once for an executor that took a uniform default.
+3. **§7.1 class C: "checked by the behaviour comparison (ADR-0012)" in place of "checked by the laws", and a `trama_bench` proposal whose comparison gives `behaviour differs` is withdrawn, not saved** (the clause added after review: decision 5 otherwise never blocks saving). This replaces round 10's second proposal: the tie case with tied names against alphabetical order becomes a corpus input.
+
+## Correction (after review)
+
+The [first judgement of this round](validation/round-11.md) reproduced the output byte for byte, checked the proptest quote in 1.5.0 and in 1.12.0, and ran the generator the round left out.
+
+- **Hypothesis, the design §6 follows, sits in between.** Run with Hypothesis 6.174.1 on this round's pairs (`Int` over the full type, 200 examples, 100 seeds), it sees every `uniq` change but only 89, 71 and 69 of 100 `shop.top` tie changes. So finding 2's split between a uniform library and a sized one is incomplete: §6's own model, left free, also misses about a quarter of the ties within the budget.
+- **Proposal 1 is worded as a property.** "Values start small and grow" names one mechanism, and §6 leaves the schedule free; the sentence now states what generation must achieve, and proposal 2 checks it with a `shop.top` tie pair beside the `uniq` pair.
+- **§7.1 needs a withdrawal clause.** ADR-0012 decision 5 never blocks saving, so a `trama_bench` proposal that the comparison finds different must be withdrawn; proposal 3 now says so.
+- **Two small notes.** The `Pool` generator's docstring called it "the proposal of this round"; it now says measured, not proposed. Under *wide*, two paid orders of one customer often overflow `sum`, so both versions panic alike and count as the same; customers rarely repeat under *wide*, so no count moves, but a real executor would report these as stops (§6's open item).
 
 ## Reproducing
 

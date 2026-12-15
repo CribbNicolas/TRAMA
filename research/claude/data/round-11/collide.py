@@ -33,7 +33,7 @@ class Sized(Wide):
 
 class Pool(Sized):
     """Sized, and within one input a drawn Int, Nat or Str repeats an earlier value of its type with
-    probability 1/4 (the proposal of this round)."""
+    probability 1/4 (measured, not proposed)."""
     name = "pool: sized, repeats an earlier value 1 in 4"
     def __init__(self, r, i):
         super().__init__(r, i); self.seen = {"int": [], "nat": [], "str": []}
