@@ -32,6 +32,6 @@ Rules that differ from the languages you know:
 8. `match` must be exhaustive: `match s { Paid => 1; Refunded(reason: r) => 2; _ => 0 }`.
 9. No ambient I/O. Time, randomness and every external tool appear in a function's effects. A script's effects are checked against what the host allows before it runs, and you cannot grant effects to yourself.
 10. `law name(params) = boolean_expression` declares a property, tested with generated inputs on every change.
-11. A value is never dropped in silence: `push(xs, 2)` alone is an error, write `xs = push(xs, 2)`. Nothing changes in place.
+11. A value is never dropped in silence: `push(xs, 2)` alone is an error, write `xs = push(xs, 2)`. A call never changes its arguments.
 
 The full reference, with the prelude, is `trama_view` with ref `reference`; a diagnostic code as ref returns its explanation.

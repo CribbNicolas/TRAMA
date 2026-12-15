@@ -72,15 +72,15 @@ Later research and review produced eleven more proposals. They extend the first 
 
 | ADR | Proposal | Status |
 |---|---|---|
-| [0009](spec/adr/0009-provenance-of-tool-data.md) | Provenance of tool data: inferred labels, a policy over flows, approvals that list them | proposed |
+| [0009](spec/adr/0009-provenance-of-tool-data.md) | Provenance of tool data: inferred labels, a policy over flows, approvals that list them | parked |
 | [0010](spec/adr/0010-examples-and-law-strength.md) | Example values filled by evaluation, an example beside each signature, law strength | proposed |
 | [0011](spec/adr/0011-sketches.md) | Sketches: definitions saved with holes, and fits found by search | proposed |
 | [0012](spec/adr/0012-rewrites-and-behaviour-reports.md) | Rewrites tested as laws, and a behaviour report on every change | proposed |
-| [0013](spec/adr/0013-runs-as-values.md) | Runs as values: kept bindings, replay, probes and concurrent reads | proposed |
+| [0013](spec/adr/0013-runs-as-values.md) | Runs as values: kept bindings, replay, probes and concurrent reads | parked |
 | [0014](spec/adr/0014-cost-termination-and-counted-approvals.md) | Cost classes, a `diverge` effect and approvals that carry a count | proposed |
 | [0015](spec/adr/0015-a-reader-fitted-to-its-authors.md) | An error census, accepted spellings and tokenizer-neutral lexemes | proposed |
 | [0016](spec/adr/0016-other-languages-and-a-public-corpus.md) | A public corpus, one artifact for other languages, imports by checked translation | proposed |
-| [0017](spec/adr/0017-the-catalogue.md) | The catalogue of external tools: defaults that fail closed, a narrower pin, observed output types | proposed |
+| [0017](spec/adr/0017-the-catalogue.md) | The catalogue of external tools: defaults that fail closed, a narrower pin, observed output types | parked |
 | [0018](spec/adr/0018-one-notation-translated.md) | One notation, translated to an existing fast language, and measured against a model writing real languages | proposed |
 | [0019](spec/adr/0019-in-place-update-and-static-ownership.md) | Parameters updated in place; ownership decided at translation; every remaining copy reported | proposed |
 
@@ -102,11 +102,10 @@ tools/                checks that need no implementation
 
 ## Reading order
 
-1. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): what it is, what it is not, how the thesis can fail, and the decisions that are waiting.
-2. The [ADRs](spec/adr/), in order.
-3. [TRAMA-01](spec/TRAMA-01-Grammar.md), [TRAMA-02](spec/TRAMA-02-Semantics.md) and [TRAMA-03](spec/TRAMA-03-MCP-Surface.md).
-4. [The second round](docs/research/02-Second-round.md) and ADR-0009 to ADR-0018: what the research added.
-5. [Research](docs/research/00-README.md), for the evidence behind each decision.
+1. [AGENTS.md](AGENTS.md): two pages on what this is, where it stands, what is decided and what to do next. Start there.
+2. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): the pillars, how the thesis can fail, the stages, and the decisions that are waiting with what each blocks.
+3. [The evaluation plan](docs/eval/README.md) and [the census](docs/eval/census/README.md), which is the next step.
+4. Everything else when a task needs it: [TRAMA-01](spec/TRAMA-01-Grammar.md) and [TRAMA-02](spec/TRAMA-02-Semantics.md) for the language, the [ADRs](spec/adr/) for why, [research](docs/research/00-README.md) for the evidence, [the review](docs/review/README.md) for what five rounds of blind reviewers found.
 
 ## Checks
 
@@ -118,6 +117,7 @@ npm install --no-save js-tiktoken
 node tools/count_tokens.mjs         # token estimates of what a model loads (TRAMA-03 §2)
 npm install --no-save @anthropic-ai/tokenizer
 node tools/measure_tokens.mjs       # the measurements of annex D, written to docs/research/data/tokens/RESULTS.md
+python3 tools/check_sections.py     # every "§n" reference names a section that exists
 python3 tools/run_probes.py         # what the parser does with forms that other languages make habitual
 ```
 

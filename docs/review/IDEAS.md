@@ -230,6 +230,51 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | A family of tasks seeded for silent errors, registered in advance | R4-J4 | applied: docs/eval |
 | Enter TRAMA as a fifth language in a published protocol, with baselines measured by others | R4-J4 | candidate |
 
-## 14. Where the full texts are
+## 14. From round 5
+
+| Idea | From | Status |
+|---|---|---|
+| The census in two phases: an open one that fixes prelude and reference, a sealed one that decides, with three outcomes and one extension | R5-J1 | applied: docs/eval |
+| A definitional evaluator as the judge of the census, scoring every answer; later a second opinion on the translator | R5-J1, R5-J4 | applied as the plan: docs/eval; to build |
+| A gate may stop TRAMA only after Python against the fast language passes it and one arm against itself shows nothing | R5-DA | applied: docs/eval |
+| The census stops the project only in the bad direction; the 0.8 threshold moves to stage 1 | R5-J4, R5-DA, R5-J1 | open: TRAMA-00 decision 2 |
+| Pillar 2 as cost under a frozen price list, raw tokens beside it; parity on small tasks | R5-DA, R5-J1 | open: TRAMA-00 decision 1 |
+| Lead with the third pillar; no arm may dominate TRAMA on cost, speed and wrong-and-running; honest numbers: parity on small tasks, 15% lower cost per solved change in repositories above 20,000 lines, speed within 1.5 | R5-DA | open: TRAMA-00 decisions 3 and 10 |
+| An end state: after two reviews of the foundations each followed by a failed gate, publish and stop | R5-J4 | open: TRAMA-00 decision 4 |
+| A language for the cost of reading: a contract card per definition (signature, effects, failures, in-place parameters, cost class, the laws as written, one filled example; 60 to 80 tokens), an interface hash apart from the body hash, `have: @hash` answered with `unchanged`, a generated outline per namespace, cards along the dependency path of a failure | R5-DA | candidate; named in TRAMA-00 as the design question behind the second pillar |
+| A two-week study with nothing built: on public agent trajectories, replace every body read and not edited by a card and every re-read by `unchanged`, and recompute cost; below 10%, drop the second pillar as a claim | R5-DA | candidate |
+| Ask, don't read: a view with an argument tuple returns the exact value, for less than a body | R5-DA | candidate |
+| A placebo language: the fast language's meanings under an unfamiliar spelling, to price novelty apart from design | R5-DA (also R2-J3) | candidate |
+| Two fixed effort levels per model; visible output, reasoning and carried reasoning reported apart | R5-DA, R5-J1 | applied: docs/eval |
+| A control arm that is the fast language plus TRAMA's prelude as a library and a property-test library | R5-J1, R5-J2 | applied: docs/eval, phase B |
+| A control arm that is sugar over the fast baseline, converted mechanically both ways (SimPy) | R5-J4 | candidate |
+| Swift in the pool of fast baselines; a checked Swift subset, with no reference in context, as a census arm and as the alternative spelling | R5-J2 | applied in part: docs/eval, ADR-0018; the subset arm is a candidate |
+| `inout` and a `&` written by the formatter at the argument, since `var` on a parameter means a copy in Mojo | R5-J2 | open: ADR-0019 |
+| Failures as inferred tags: `fail Tag(x)` with the row listing the cases, no declared error type (Roc, Zig) | R5-J2 (also R1-J1) | candidate |
+| Derived marks at calls: `&` on in-place arguments, a mark on host effects | R5-J2 | candidate |
+| A failure carries the state out of an in-place call; only the first parameter; arguments are values before the update begins; no exclusivity checker | R5-J3 | applied: ADR-0019 |
+| Order of evaluation; a stage consumes its whole input; a combinator applies its function once per element in order | R5-J3 | applied: TRAMA-02 §4.4 |
+| T2004 on any visible name with the fix `var`; a local named like a prelude function is an error | R5-J3, R5-J4 | applied: TRAMA-01 §6, TRAMA-02 §3 |
+| One IEEE `==` everywhere and `same(a, b)` for the total order; no float operation panics | R5-J3 | applied: TRAMA-02 §3 |
+| `/` on floats only, `//` and `%` on `Nat`, named functions on `Int`, comments with `#`; an absent key panics, with `get_or` | R5-J3 | open: TRAMA-00 decision 8; `get_or` added to the prelude |
+| Deferred constraints for field access, indexing and `len` on an unknown type; integer literals fit any numeric type that represents them | R5-J3 | open: decision 8 |
+| A failure value has a nominal type in stage 1 | R5-J3 | open: decision 8 |
+| Tables of executable cases for numbers and text (48 laws) | R5-J3 | applied as a proposal: spec/cases |
+| Two checkers written from the prose by two agents, compared on generated programs: every disagreement is a missing rule | R5-J3 | candidate |
+| `for var x in xs { … }`, the loop that updates each element | R5-J3 | open: ADR-0019 |
+| All function values second-class: callable and passable, never stored | R5-J3 | candidate (TRAMA-01 §12 item 19 is the narrower form) |
+| Laws run by the target's own tools: coverage-guided fuzzing and a bounded model checker | R5-J3 | candidate, for stage 2 |
+| `Int` as a mathematical integer, sized types on request, narrowed by the translator where ranges are provable | R5-J1 | candidate |
+| Generated integers reach their limits at a stated rate; a stop inside a law is a third outcome | R5-J2 | open: TRAMA-02 §6, decision 8 |
+| Sequential looks at the census with a boundary, so a ratio near or above 1 ends the spending early | R5-J1 | candidate, in the kit's protocol |
+| Signatures generated per language from one schema; no neutral name a reserved word; toolchains and flags pinned | R5-J1 | applied: docs/eval |
+| One entry document of two pages, loaded by every harness | R5-J4 | applied: AGENTS.md, CLAUDE.md |
+| A decision register with what each decision blocks and what happens by default | R5-J4 | applied: TRAMA-00, without defaults for silence |
+| One source for prelude, diagnostic codes and reference, generating prose, skill and checker tables | R5-J4 | candidate |
+| A reference variant for a session without tools, measured to the same size | R5-J4 | open: listed in docs/eval/census |
+| `parked` as a status | R5-J4 | applied |
+| Cut for now: Roc in the census; previous-generation models in the deciding phase; more than one in-place parameter; `..`, `only` and rows on stored functions in the stage-1 checker | R5-DA, R5-J1, R5-J3 | applied in part: docs/eval; the rest candidate |
+
+## 15. Where the full texts are
 
 The reports of every reviewer, the brief each received, the lenses of each round, the triage ledger and the reviewers' working files are in [`_records`](_records/), unedited: a slice of a core with two front ends, a cost model, simulations of a repository, sixteen tasks written in three languages. The reviewers' copy of the repository leaves this whole folder out.

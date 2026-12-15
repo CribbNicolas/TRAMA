@@ -1,0 +1,95 @@
+// Executable form of scratch-J3/cases.md: laws without parameters, with the answers proposed there.
+// Parses with tools/check_examples.py. Names not in the provisional prelude (same, div, rem, mod,
+// floor_div, floor, ceil, trunc, is_fail) are proposals. A case whose proposed answer is a panic or a
+// checker error cannot be a passing law and is listed in cases.md only.
+
+// --- remainder and division (Nat: one meaning; Int: named) ---
+law div_rem_on_positive() = div(7, 2) == 3 && rem(7, 2) == 1
+law int_div_truncates() = div(-7, 2) == -3 && rem(-7, 2) == -1
+law int_floor() = floor_div(-7, 2) == -4 && mod(-7, 2) == 1
+law rem_of_min(m: Int) = m + 1 > m implies rem(m, -1) == 0
+law div_rem_identity(a: Int, b: Int) = b != 0 && b != -1 implies div(a, b) * b + rem(a, b) == a
+law mod_has_sign_of_divisor(a: Int, b: Int) = b > 0 implies mod(a, b) >= 0 && mod(a, b) < b
+
+// --- floats: equality and order ---
+law nan_is_not_equal() {
+  z = 0.0
+  nan = z / z
+  nan != nan && !([nan] == [nan]) && same([nan], [nan])
+}
+law float_division_by_zero_is_inf() {
+  z = 0.0
+  1.0 / z > 1.0e308 && is_nan(z / z)
+}
+law zeros_are_ordered() = to_str(min(0.0, -0.0)) == "-0.0" && to_str(min(-0.0, 0.0)) == "-0.0"
+law zeros_are_equal_and_not_same() = 0.0 == -0.0 && !same(0.0, -0.0)
+law zeros_are_two_keys() = len(uniq([0.0, -0.0])) == 2 && len([0.0: 1, -0.0: 2]) == 2
+law nan_sorts_last() {
+  z = 0.0
+  sorted = sort([z / z, 1.0, -0.0, 0.0])
+  to_str(sorted[0]) == "-0.0" && sorted[2] == 1.0 && is_nan(sorted[3])
+}
+law min_max_with_nan() {
+  z = 0.0
+  nan = z / z
+  min(nan, 1.0) == 1.0 && min(1.0, nan) == 1.0 && is_nan(max(nan, 1.0)) && is_nan(max(1.0, nan))
+}
+law empty_float_sum() = to_str(sum(drop([1.0], 1))) == "0.0"
+
+// --- rounding and conversions ---
+law round_ties_away() = round(2.5) == 3 && round(-2.5) == -3 && round(0.5) == 1 && round(1.5) == 2
+law round_plain() = round(2.4) == 2 && round(-2.6) == -3 && round(-0.4) == 0
+law floor_ceil_trunc() = floor(-0.5) == -1 && ceil(-0.5) == 0 && trunc(-0.5) == 0 && trunc(2.9) == 2
+law to_int_truncates() = to_int(2.7) == 2 && to_int(-2.7) == -2
+law to_nat_truncates_first() = to_nat(-0.5) == 0 && to_nat(2.7) == 2
+law to_float_rounds_to_even() = to_str(to_float(9007199254740993)) == "9007199254740992.0"
+
+// --- the text of a float ---
+law float_text() = to_str(1.0) == "1.0" && to_str(-0.0) == "-0.0" && to_str(0.1 + 0.2) == "0.30000000000000004"
+law float_text_exponent() = to_str(1.0e21) == "1.0e21" && to_str(1.0e-7) == "1.0e-7" && to_str(1.0e15) == "1000000000000000.0"
+law float_text_not_finite() {
+  z = 0.0
+  to_str(z / z) == "NaN" && to_str(1.0 / z) == "inf" && to_str(-1.0 / z) == "-inf"
+}
+law parse_float_accepts() = try (parse_float("1e5") == 100000.0 && parse_float("-0.5") == -0.5)
+law parse_float_refuses() =
+  is_fail(() => parse_float(".5")) && is_fail(() => parse_float("5.")) && is_fail(() => parse_float("+5"))
+    && is_fail(() => parse_float("inf")) && is_fail(() => parse_float("NaN")) && is_fail(() => parse_float("1e999"))
+    && is_fail(() => parse_float(" 5")) && is_fail(() => parse_float("1_0.0"))
+law float_round_trip(x: Float) = try parse_float(to_str(x)) == x
+
+// --- text indexes count scalar values ---
+law len_counts_scalars() = len("ñ") == 1 && len("😀") == 1 && len("añb") == 3 && len("") == 0
+law slice_counts_scalars() = slice("añb", 0, 2) == "añ" && slice("añb", 2, 3) == "b" && slice("añb", 1, 1) == ""
+law find_counts_scalars() = find("añb", "b") == Some(2) && find("añb", "z") == None && find("abc", "") == Some(0)
+law chars_are_scalars() = chars("añ") == ["a", "ñ"] && chars("") == drop(["x"], 1)
+law text_order_is_by_code_point() = "ab" < "aç" && "Z" < "a" && "" < "a"
+law pad_counts_scalars() = pad_left("ñ", 3, "0") == "00ñ" && pad_left("abcd", 3, "0") == "abcd"
+
+// --- trim, lower, upper, words ---
+// The first string below has a no-break space (U+00A0) on each side of x; the second a zero-width space (U+200B).
+law trim_unicode_white_space() = trim(" x ") == "x" && trim("\t\r\n x") == "x" && trim("") == ""
+law trim_leaves_zero_width() = len(trim("​x")) == 2
+law lower_upper_full_mapping() = lower("ÀÉ") == "àé" && upper("ß") == "SS" && lower("ΌΣΟΣ") == "όσος"
+law lower_may_change_length() = len(lower("İ")) == 2
+law words_never_empty() = words(" a  b\n") == ["a", "b"] && is_empty(words("   "))
+
+// --- lines and split ---
+law lines_final_break() = lines("a\nb\n") == ["a", "b"] && lines("a\nb") == ["a", "b"]
+law lines_empty() = is_empty(lines("")) && lines("\n") == [""] && lines("a\n\nb") == ["a", "", "b"]
+law lines_crlf() = lines("a\r\nb\r\n") == ["a", "b"] && len(lines("a\rb")) == 1
+law split_keeps_empties() = split("a,,b", ",") == ["a", "", "b"] && split("", ",") == [""]
+law lines_join(s: Str) = !contains(chars(s), "\r") && !ends_with(s, "\n") implies join(lines(s), "\n") == s || s == ""
+
+// --- parse_nat and parse_int ---
+law parse_nat_accepts() = try (parse_nat("42") == 42 && parse_nat("007") == 7 && parse_nat("0") == 0)
+law parse_nat_max() = try parse_nat("18446744073709551615") == 18446744073709551615
+law parse_nat_refuses() =
+  is_fail(() => parse_nat("")) && is_fail(() => parse_nat("+5")) && is_fail(() => parse_nat("-0"))
+    && is_fail(() => parse_nat(" 5")) && is_fail(() => parse_nat("5 ")) && is_fail(() => parse_nat("1_000"))
+    && is_fail(() => parse_nat("٣")) && is_fail(() => parse_nat("5.0")) && is_fail(() => parse_nat("0x1f"))
+    && is_fail(() => parse_nat("18446744073709551616"))
+law parse_int_cases() = try (parse_int("-5") == -5 && parse_int("-0") == 0) && is_fail(() => parse_int("+5"))
+  && is_fail(() => parse_int("--5")) && is_fail(() => parse_int("- 5")) && is_fail(() => parse_int("9223372036854775808"))
+law parse_nat_round_trip(n: Nat) = try parse_nat(to_str(n)) == n
+law parse_int_round_trip(n: Int) = try parse_int(to_str(n)) == n

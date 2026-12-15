@@ -49,7 +49,7 @@ Quality follows a different list: what is checked without being asked. A behavio
 | [0014](../../spec/adr/0014-cost-termination-and-counted-approvals.md) | A cost class composed from a table and reported when it rises; `diverge` as an inferred effect; an approval grants a number of calls | Established parts; the count in an approval is new here (annex H) | Type checker; prelude table |
 | [0015](../../spec/adr/0015-a-reader-fitted-to-its-authors.md) | The evaluation keeps a census of errors; spellings that models bring from other languages are accepted when they mean exactly the same, and erased by the formatter; lexemes are one token in every tokenizer measured | Strong for the problem; no measurement of a tolerant reader (annexes F, H) | Evaluation across vendors |
 | [0016](../../spec/adr/0016-other-languages-and-a-public-corpus.md) | A public conformance corpus first; other languages reached through one component and a derived interface; code imported by translation checked against its original | Established (annex H) | Corpus now; the rest with a native back end |
-| [0017](../../spec/adr/0017-the-catalogue.md) | The catalogue of external tools fails closed: an uncurated tool is the most dangerous kind, the pin covers only what changes a call, output types can be observed and are checked | Follows from the threat model ([TRAMA-04](../../spec/TRAMA-04-Threat-model.md)); nobody has kept such a catalogue current | Stage 1b |
+| [0017](../../spec/adr/0017-the-catalogue.md) | The catalogue of external tools fails closed: an uncurated tool is the most dangerous kind, the pin covers only what changes a call, output types can be observed and are checked | Follows from the threat model ([TRAMA-04](../../spec/TRAMA-04-Threat-model.md)); nobody has kept such a catalogue current | Parked |
 | [0018](../../spec/adr/0018-one-notation-translated.md) | One notation, translated to an existing fast language; measured against a model writing Python and writing the target directly | The pillars count the model's time and tokens and the standard of the result, not the time to translate; the notation has room against the languages one writes for speed, and none against Python in size | Stage 1 |
 | [0019](../../spec/adr/0019-in-place-update-and-static-ownership.md) | Parameters updated in place; ownership decided at translation; every remaining copy reported | Rebuilding a value to change it costs tokens and copies, measured in review | Census, then stage 1 |
 
@@ -140,15 +140,7 @@ Each item is something we did not find in the work we read. That is a statement 
 
 ## 9. Order of work
 
-INFERRED. Nothing here starts before the creator accepts the ADRs it depends on. The stages are those of TRAMA-00.
-
-1. **Stage 0.5, with nothing built**: the census with the existing parser (ADR-0015); the conformance corpus over the existing examples (ADR-0016 decisions 1 and 2); diagnostics for the foreign forms already known.
-2. **Stage 1, the pillar test**: a checker and a translator to one existing language (ADR-0018, ADR-0008), one tool, and the three pillars measured on public definition and performance tasks.
-3. **Stage 2, programs that last**: the store, the other three tools, `rewrite` and the behaviour line (ADR-0012), sketches (ADR-0011), laws with filled examples and their strength (ADR-0010).
-4. **Stage 3, scripts over tools**, when a host exists: kept bindings (ADR-0013), the catalogue (ADR-0017) and held writes (ADR-0009) are parked until then.
-5. **Stage 4, the performance layer**: plans and `trama_bench`, the cost table and `diverge` (ADR-0014), the component and its interface, imports by checked translation (ADR-0004, ADR-0016).
-
-Postponed with no stage: concurrent reads and laws made from a run (ADR-0013 decisions 6 to 8), a model call inside a script (ADR-0009 decision 11).
+The order of work is the stage table of [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md), which is the only place where it is kept. Postponed with no stage: concurrent reads and laws made from a run (ADR-0013 decisions 6 to 8), a model call inside a script (ADR-0009 decision 11).
 
 ## 10. What the evaluation has to answer
 

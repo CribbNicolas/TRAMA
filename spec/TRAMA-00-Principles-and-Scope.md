@@ -39,7 +39,7 @@ The claim can still hold where those measurements do not reach: on programs larg
 - the model writes the plain version of a program and translation decides what it would otherwise have to think about and get right: copies, layout, the plumbing of failures;
 - a line says more, so there are fewer lines to write, to reason about and to get wrong;
 - a wrong program is refused before it runs more often, so fewer turns are spent finding out;
-- a signature says what a body does, so less is read.
+- a signature says what a body does, so less is read. This is the largest term in a repository, where most of an agent's tokens are spent reading, and it is not true yet: two versions of one function that order ties differently have the same signature and pass the same laws. What a definition must show so that its body is never opened (its effects and failures, its laws as written, one filled example, a hash of that interface apart from the hash of the body) is the design question behind the second pillar, and is listed with the ideas of review.
 
 So the first things done are the ones that can refute the claim cheaply ([docs/eval](../docs/eval/README.md)): a census of first attempts in TRAMA and in existing languages, which needs little more than the parser that exists today and already reads the first two pillars; then a naive translator and thirty tasks. If TRAMA does not win there, nothing more is built on the language as it is and its foundations are reviewed with the measurements in hand. The project advances as each step shows that what it does works, and adds no complexity ahead of a good result.
 
@@ -114,15 +114,20 @@ No surveyed project combines a derived graph interface, short input with elabora
 
 ## Decisions the creator has to make
 
-1. The order of priorities 1 and 2.
-2. Each ADR from 0001 to 0007: accept, reject or change.
-3. [ADR-0008](adr/0008-implementation-and-back-end.md), which is open: the language TRAMA is translated to, and the language the translator is written in.
-4. The three syntax questions that most affect what models write: derived parts of a signature, `try` as a derived mark, and shadowing (TRAMA-01 §12).
-5. Whether the order of the two uses stands: programs first, scripts over tools when a host exists. The design of a host (catalogue, policy, approvals) is outside this repository; the records that had started to design one are parked.
-6. Each later proposal, [ADR-0009](adr/0009-provenance-of-tool-data.md) to [ADR-0019](adr/0019-in-place-update-and-static-ownership.md), and first of all ADR-0018, which decides what stage 1 builds. None of them is in the v0.1 texts yet; each lists the changes it would make.
-7. The terms under which the conformance corpus is published (ADR-0016 decision 3). The repository is under the Apache License 2.0.
-8. Whether a `let` keyword replaces the bare `name = expr` for an immutable binding (TRAMA-01 §12). The census of stage 0.5 measures it; the choice is the creator's.
-9. What "significantly fewer tokens" means as a number, and how far the speed of translated code may be from code written directly. docs/eval proposes a fifth fewer tokens than the fast language and a factor of 1.25, and shows what the first implies: on small tasks it asks TRAMA to cost less than Python.
-10. [ADR-0019](adr/0019-in-place-update-and-static-ownership.md): parameters updated in place and ownership decided at translation.
-11. Whether a named definition must state its return type (TRAMA-01 §12 item 23).
-12. Rust as the language TRAMA is translated to (the recommendation of ADR-0008 after a first spike).
+Nothing is accepted yet. Each decision says what waits for it and what review proposes, so that work that does not depend on it can go on.
+
+| # | Decision | Blocks | Proposed in review |
+|---|---|---|---|
+| 1 | **How the second pillar is counted.** Raw tokens in and out, or cost under a frozen price list with raw tokens reported next to it | The threshold of every gate | On small tasks no language can show a fifth fewer raw tokens: the final file is a few hundred tokens of several thousand, and the reference a new language carries is input on every turn. Price-weighted cost, with parity on small tasks and the saving looked for in large programs |
+| 2 | **The census protocol**: its threshold, whether it can stop the project or only inform it, models, effort settings, budget | Stage 0.5 | Two phases; the rule must first pass Python against the fast language; stop only when TRAMA is clearly dearer ([docs/eval](../docs/eval/README.md)) |
+| 3 | **Which pillar leads, and how the three are traded** when they disagree (a copy to remove costs a turn) | The decision rule of stage 1 | Lead with the third: fast code and fewer programs that run and are wrong, at a cost no higher than the fast language's |
+| 4 | **When the project ends** | Nothing yet | After two reviews of the foundations that are each followed by a failed gate, publish what was learned and stop |
+| 5 | [ADR-0018](adr/0018-one-notation-translated.md): one notation, translated | Stage 1 | Accept; answer the Swift subset as an alternative spelling with the census |
+| 6 | [ADR-0008](adr/0008-implementation-and-back-end.md): the target of translation and the language of the translator | Stage 1 | Rust as target; a two-day comparison for the translator's language |
+| 7 | [ADR-0019](adr/0019-in-place-update-and-static-ownership.md): updating in place, ownership at translation | The grammar after the census; the translator | Accept with the failure rule of its decision 2; spelling by the census |
+| 8 | **The semantics a translator needs**: evaluation order, scope, floats (written in TRAMA-02), and what is still open there: integer `/`, reading an absent key, nominal failure types, deferred inference, a panic inside a law, the tables of `spec/cases` | The evaluator of the census; stage 1 | The nine answers of `docs/review/_records/round-5/J3.md` |
+| 9 | The syntax questions of TRAMA-01 §12: `let`, shadowing, `try`, a required return type, `x.f(a)`, the comment lexeme | The grammar after the census | The census is the evidence; item 17 is closed whatever it shows |
+| 10 | The speed translated code must reach | The rule of stage 1 | Within 1.25 for loops and kernels, 1.5 overall; pipelines over records are at 1.8 today |
+| 11 | ADR-0001 to ADR-0007, and 0010 to 0012, 0014 to 0016 | Stage 2 | — |
+| 12 | The order of the two uses: programs first, scripts over tools when a host exists | Stage 3 | Keep; the host is another project and its records are parked |
+| 13 | The terms under which the conformance corpus is published (ADR-0016 decision 3) | Stage 2 | — |

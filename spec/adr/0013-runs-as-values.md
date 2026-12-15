@@ -1,6 +1,6 @@
 # ADR-0013 — Runs as values: kept bindings, replay, probes and concurrent reads
 
-Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1.4, §2.1, §2.2 and §5.3; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §3, §4, §7 and §9 (d); [second round](../../docs/research/02-Second-round.md) §4.
+Date: 2026-12-14 · Status: parked · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1.4, §2.1, §2.2 and §5.3; annex [G](../../docs/research/annexes/G-Edits-context-and-code-actions.md) §3, §4, §7 and §9 (d); [second round](../../docs/research/02-Second-round.md) §4.
 
 **Scope: parked.** TRAMA is a language. This record designs part of a host for scripts that call external tools: who curates the tools, what a person approves, where state is kept. That is a separate project, and nothing here is built or decided in this repository. It is kept as the record of what the language would need from such a host, and of what review found. It returns with scripts over tools (TRAMA-00, stage 3).
 

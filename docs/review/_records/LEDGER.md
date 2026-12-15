@@ -180,3 +180,30 @@ Commit `9ccb961` on `refinement`, pushed.
 ## Round 5 lenses
 
 J1 prepares and pilots the census and its stop rule · J2 answers "does this language already exist" at the sources, with programs in the nearest languages · J3 the semantics a translator must implement, ADR-0019 hardest · J4 a new session that starts from the repository alone · DA: no language can meet the second pillar on cheap tasks; the census rule is unfair both ways; a language designed for the cost of reading.
+
+## Round 5
+
+| Reviewer | Verdict | Sound | Fit | Evid | Feas | Clar | Nov | Blockers |
+|---|---|---|---|---|---|---|---|---|
+| J1 census pilot | no | 6 | 3 | 5 | 6 | 5 | 4 | F1 rule undefined; F2 solving on twenty; F3 hand translation |
+| J2 existing languages | yes after changes | 6 | 4 | 5 | 6 | 6 | 5 | none |
+| J3 semantics for a translator | yes after changes | 6 | 5 | 6 | 6 | 5 | 5 | F1 failure after a partial update; F2 evaluation order; F3 scope |
+| J4 a new session | no | 6 | 4 | 6 | 5 | 4 | 5 | F1 no mandate; F2 the census is not "nothing built" |
+| DA the pillars | no | 6 | 3 | 6 | 5 | 6 | 4 | F1 raw tokens out of reach; F2 the gate stops Python |
+| mean | | 6.0 | 3.8 | 5.6 | 5.6 | 5.2 | 4.6 | 10 blockers |
+
+Creator's direction during the round: if this round leaves a solid base, the project continues from a coding session on the repository.
+
+### Triage
+- Census: rewritten in two phases with an evaluator as judge, every answer scored, a rule that must first pass Python against the comparator, three outcomes, effort fixed, toolchains pinned, a library-control arm, Swift in the pool (J1 F1 to F9, DA F2 to F4, J4 F2, F5, J2 F2). Whether it may stop the project, and at what threshold, is left to the creator (TRAMA-00 decisions 1 and 2). The pilot kit is in docs/eval/census.
+- Pillar 2 in raw tokens or price-weighted, which pillar leads, an exchange rate, an end state: written as decisions 1, 3 and 4 with the reviewers' proposals (DA F1, F7; J4 F9). Not changed: the pillars are the creator's.
+- Entry: AGENTS.md rewritten as a two-page entry document; CLAUDE.md imports it; the decisions table says what each blocks (J4 F1, F8, I4). README reading order follows.
+- Semantics written into TRAMA-02: order of evaluation; scope with T2004 on a visible name; one IEEE `==` and `same` (J3 F2, F3, F6; J4 F4). Open and listed as decision 8: integer `/`, absent keys, nominal failures, deferred inference, a panic inside a law (J3 F4, F5, F7; J2 F6). spec/cases holds the proposed tables (J3 F9).
+- ADR-0019 revised: state carried out on failure, first parameter only, arguments evaluated first, no exclusivity checker, the report limited to copies that change the order of growth and cacheable, spelling open between `var` and `inout` (J3 F1, F8; J2 F4; DA F7).
+- ADR-0018 and ADR-0008: the table of nearest languages as read at their sources; Swift as baseline and as the alternative spelling; Roc, Koka, MoonBit not targets; corrections (J2 F1 to F5).
+- Consistency: nineteen items of J4's list, among them the model-facing lines, the prelude names the texts use, `parked` as a status, the duplicate ordering in the synthesis, stage names (J4 F6, F7, F10; J1 F10; J2 F8).
+Not applied, kept in IDEAS.md: the contract card and the reading-ceiling study; a placebo language; `Int` as a mathematical integer; failures as inferred tags; marks at calls; all function values second-class; laws run by the target's fuzzers; two checkers diffed; one source for prelude and codes; a `plan` in the README's first example; the reference variant without tools.
+
+## Close of the review
+
+Five rounds, twenty-five reports. The creator closed the review after round 5 to continue from the repository. The convergence criterion (no blocker and at most two accepted major findings) was not met: round 5 still produced ten blockers. Their nature changed over the rounds: from the architecture (rounds 1 to 3) to the protocol of the first experiment, the entry for a new session and a finite list of semantic holes with proposed answers (rounds 4 and 5). Soundness of the core design was 6 for all five reviewers of round 5; fit to the goal fell to 3.8 as measurements against the second pillar accumulated. What remains open is listed as decisions in TRAMA-00 and cannot be settled by more review: it needs the creator and the census.

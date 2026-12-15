@@ -13,15 +13,22 @@ Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the pi
 
 ## Decision
 
-1. **A parameter can be declared as updated in place.** `fn deposit(var ledger: Ledger, account: Id, amount: Nat)` receives exclusive access for the call; the caller's variable holds the result afterwards. Such a parameter cannot be stored, captured or returned, and two arguments of one call cannot overlap. The meaning is still that of values: the call is the same as taking the value and binding the result back.
-2. **Statements that update a path.** On a `var` or a `var` parameter, `ledger.balances[account] = amount` and `out.push(x)` update in place. `x.f(a)` as a statement on a `var` means `x = f(x, a)` for a function whose first parameter is `var`.
-3. **Ownership is decided by the translator, not counted at run time**: a value moves at its last read; a parameter that is only read is borrowed; a test for sharing, where one is still needed, is made once outside a loop. Counts remain only for text and for recursive sum types.
-4. **Every copy that remains is reported when a definition is saved**, with the later read that forces it: `copies items (read again at 7:20)`. A program that copies in a loop is known before it runs.
-5. **The direct forms stay legal.** `xs = push(xs, x)` means what it meant. The formatter does not rewrite one into the other.
+1. **A function can update its first parameter in place.** `fn deposit(var ledger: Ledger, account: Id, amount: Nat)`; the caller writes `ledger.deposit(account, amount)` and its variable holds the result afterwards. In stage 1 only the first parameter can be marked.
+2. **What a failure leaves behind is stated, because "the same as binding the result back" is not true when the callee fails.** A function with an in-place parameter returns the state on every exit: if it fails after a partial update and the caller catches the failure, the caller sees the partial update, as in the languages that have this form. The other arguments are evaluated to values before the update begins, so `out.concat(out)` is defined and no rule of exclusivity has to be checked.
+3. **One definition, two ways to call it.** `place.f(a)` updates the place. `f(value, a)` is the ordinary call on a value: it returns the new value and, if it fails, nothing has changed. `xs = push(xs, x)` therefore keeps its meaning, and the formatter does not rewrite one form into the other.
+4. **Statements that update a path.** On a `var`, `ledger.balances[account] = amount` updates in place.
+5. **Ownership is decided by the translator, not counted at run time**: a parameter that is only read is borrowed; a value moves at its last read; a test for sharing, where one is still needed, is made once outside a loop. A `var` of type `Str` is an owned buffer, so text built in a loop is not copied each time. The mode of a parameter is part of the signature hash.
+6. **A copy that changes the order of growth of a program is reported when a definition is saved**, with the later read that forces it. The report depends only on the body and on the signatures it uses, so that it can be cached with them.
+
+**Open in this record**
+
+- **The spelling.** `var` on a parameter means an owned copy in at least one language models may know, the opposite of what is meant here; `inout`, with a `&` that the formatter writes at the argument, is the spelling of the two languages that have exactly this meaning. The census measures both.
+- **A loop that updates each element**, `for var x in xs { … }`, which models write by habit.
+- The full rules, a table of cases and the programs that test them were written in review: `docs/review/_records/round-5/work/J3/adr-0019-rules.md`.
 
 ## Spec changes if accepted
 
-- TRAMA-01: `var` on a parameter; assignment to a path; a call as a statement on a `var`. These are changes to a frozen grammar and wait for the census, which measures both forms.
+- TRAMA-01: the mark on a first parameter; assignment to a path; a call as a statement on a place. These are changes to a frozen grammar and wait for the census, which measures both forms.
 - TRAMA-02 §8: ownership rules in place of counted references; the report of copies.
 - [ADR-0004](0004-value-semantics-and-plans.md): decision 1 becomes "values, with ownership decided at translation"; `inplace` as a directive is no longer needed.
 - TRAMA-03: the line of copies in the answer of a save and of a run.
@@ -35,11 +42,11 @@ Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: the pi
 ## Consequences and risks
 
 - **Two ways to write an update**, against the priority of one way to do each thing. The census decides whether both are needed.
-- **Exclusivity has to be checked**, which is a new class of diagnostic and a new way for a first attempt to fail.
+- **A partial update survives a caught failure.** It is what a reader of the fast languages expects and it has to be said, because it is the one place where an in-place call and a call on a value differ.
 - **It makes Rust the natural target**: an in-place parameter is a mutable borrow, and the target's own checker then verifies the translator's ownership analysis.
 - **Pipelines over records still cost more than direct code** when a group is built only to be summed (3.3 to 3.6 times in the hand translation, 1.8 with fused stages). A library function that aggregates by key without building groups is the cheaper answer there.
 
 ## Prior work, and what is added here
 
-- Mutable value semantics with in-place parameters: Swift's `inout`, Hylo, and the ownership analyses of Lobster, Nim and Mojo (annex C §1.5; the last three as cited by a reviewer and not yet read at source here).
+- Mutable value semantics with in-place parameters: Swift's `inout` and Hylo (annex C §1.5). A reviewer who read Mojo's documentation reports that it has written ownership conventions and no analysis that spares the author; Lobster and Nim were not read at source here.
 - Added: the choice argued from what a model writes and what it costs in tokens, with a report of every remaining copy as part of the answer.

@@ -490,7 +490,7 @@ fn g2_use(x: Nat) = g2(x) catch {
 ```
 
 A literal pattern is neither "a constructor of that type" nor "a pattern with a written type". Is `fail 404` a `Nat` or an
-`Int`, given that nothing else fixes the literal? Proposed for stage 1: a failure value has a nominal type (T4002, with the
+`Int`, given that nothing else fixes the literal? Proposed for stage 1: a failure value has a nominal type (T4007, with the
 fix that declares one); then no typed pattern is needed in `catch` and the translator emits one sum per set of failures.
 
 ### G3. Two failure types with a constructor of the same name

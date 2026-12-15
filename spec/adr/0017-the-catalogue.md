@@ -1,6 +1,6 @@
 # ADR-0017 — The catalogue of external tools
 
-Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1, §3.5 and §4; annex [E](../../docs/research/annexes/E-Untrusted-data-and-information-flow.md) §2.3 and §6.3; [TRAMA-04](../TRAMA-04-Threat-model.md).
+Date: 2026-12-14 · Status: parked · Decider: the creator · Based on: annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §1, §3.5 and §4; annex [E](../../docs/research/annexes/E-Untrusted-data-and-information-flow.md) §2.3 and §6.3; [TRAMA-04](../TRAMA-04-Threat-model.md).
 
 **Scope: parked.** TRAMA is a language. This record designs part of a host for scripts that call external tools: who curates the tools, what a person approves, where state is kept. That is a separate project, and nothing here is built or decided in this repository. It is kept as the record of what the language would need from such a host, and of what review found.
 

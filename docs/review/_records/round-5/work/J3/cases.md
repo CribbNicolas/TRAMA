@@ -102,7 +102,7 @@ language). What would change my mind: a performance task in the thirty where tex
 
 | Case | Proposed | Py / Rs / JS | Why |
 |---|---|---|---|
-| `trim(" x ")` with no-break spaces (U+00A0) around `x` | `"x"` | x / x / x | The set is Unicode `White_Space` (25 code points, listed in the specification); the three agree. A C translation using `isspace` is what disagreed |
+| `trim(" x ")` (no-break spaces, U+00A0, around `x`) | `"x"` | x / x / x | The set is Unicode `White_Space` (25 code points, listed in the specification); the three agree. A C translation using `isspace` is what disagreed |
 | `trim` with zero-width space (U+200B) or BOM (U+FEFF) | unchanged | unchanged / unchanged / JS strips U+FEFF | Not `White_Space` |
 | `trim("\t\r\n x")` | `"x"` | | |
 | `lower("ÀÉ")` | `"àé"` | same | Full Unicode default case mapping, no locale, from a table of a named Unicode version that is part of the hash prefix |

@@ -20,7 +20,7 @@ type Tree[a] = Leaf | Node(Tree[a], a, Tree[a])      // generic: lowercase type 
 type MeanError = | EmptyInput                        // one variant: leading `|`
 ```
 
-Built in: `Bool Int Nat Float Str Duration Time ()`, sized `I8..I64 U8..U64 F32 F64`, list `[a]`, `Map[k, v]`, `Set[a]`, tuple `(a, b)`, `Option[a]` (`Some(x)` or `None`), function `(a, b) -> c`. There is no null and no implicit numeric conversion. Maps and sets iterate in insertion order. A name has one signature: there is no overloading.
+Built in: `Bool Int Nat Float Str Duration Time ()`, sized `I8..I64 U8..U64 F32 F64`, list `[a]`, `Map[k, v]`, `Set[a]`, tuple `(a, b)`, `Option[a]` (`Some(x)` or `None`), function `(a, b) -> c`. There is no null and no implicit numeric conversion. Maps and sets iterate in insertion order. A name has one signature: there is no overloading, except `len`, which works on lists, text, maps and sets. Booleans are `true` and `false`. On integers `/` truncates towards zero; `range(a, b)` stops before `b`.
 
 ## Functions
 
@@ -47,7 +47,7 @@ saved mean : ([Float]) -> Float ! {fail MeanError}  @5d02
 all laws pass
 ```
 
-If you do write `-> Type` or `! {effects}`, they are checked against what the compiler derives. A body is `= expression` or a block; the value of a block is its last expression. `match` must be exhaustive; a guard is `Pattern if condition => value`.
+If you do write `-> Type`, the body is checked against it; a written `! {effects}` is derived again and never an error. A body is `= expression` or a block; the value of a block is its last expression. `match` must be exhaustive; a guard is `Pattern if condition => value`.
 
 ## Bindings and control flow
 
@@ -164,12 +164,14 @@ lists    len(xs) is_empty(xs) contains(xs, x) push(xs, x) concat(a, b) flatten(x
          take(xs, n) drop(xs, n) drop_last(xs, n) range(from, to) enumerate(xs) uniq(xs)
          repeat(x, n) sum(xs) filter(xs, f) map(xs, f) group_by(xs, f) sum_by(xs, f)
          sort(xs) sort_by(xs, f) sort_desc(xs, f)
+         reverse(xs) uniq_by(xs, f) any(xs, f) all(xs, f) count(xs, f)
          first(xs) last(xs) minimum(xs) maximum(xs)      -> Option[a]
-numbers  min(a, b) max(a, b) to_float(n) to_nat(n) to_int(n) round(x) -> Int   is_nan(x)
+numbers  min(a, b) max(a, b) to_float(n) to_nat(n) to_int(n) round(x) -> Int   is_nan(x) same(a, b)
+         divmod(a, b) -> (q, r)   unreachable() -> Never
 text     to_str(x) lower(s) upper(s) trim(s) lines(s) words(s) chars(s) split(s, sep) join(xs, sep)
          slice(s, from, to) starts_with(s, p) ends_with(s, p) pad_left(s, width, fill)
-         find(s, sub) -> Option[Nat]
-maps     get(m, k) -> Option[v]   has(m, k)   put(m, k, v)
+         find(s, sub) -> Option[Nat]   split_once(s, sep) -> Option[(Str, Str)]
+maps     get(m, k) -> Option[v]   get_or(m, k, default)   has(m, k)   put(m, k, v)
 text     parse_nat(s) parse_int(s) parse_float(s)        each can fail
 time     now() today()
 Json     field(j, name) at(j, i) as_str(j) as_int(j) as_float(j) as_bool(j) as_list(j) as_map(j)

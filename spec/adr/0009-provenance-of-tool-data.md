@@ -1,6 +1,6 @@
 # ADR-0009 — Provenance of tool data: inferred labels, a policy over flows, and what an approval shows
 
-Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: annex [E](../../docs/research/annexes/E-Untrusted-data-and-information-flow.md); annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §4 and §6.
+Date: 2026-12-14 · Status: parked · Decider: the creator · Based on: annex [E](../../docs/research/annexes/E-Untrusted-data-and-information-flow.md); annex [B](../../docs/research/annexes/B-Code-Mode-MCP-and-sandboxed-execution.md) §4 and §6.
 
 **Scope: parked.** TRAMA is a language. This record designs part of a host for scripts that call external tools: who curates the tools, what a person approves, where state is kept. That is a separate project, and nothing here is built or decided in this repository. It is kept as the record of what the language would need from such a host, and of what review found. Open problems for whoever builds it, from review: what a held call returns and where a held run has to stop (a read after a write, a branch on a write's result, a write that feeds a write); what happens when an approved write fails or times out; re-reading and comparing at approval time, since approvals arrive late; the approval path over MCP, which needs a login bound to the person and a store; what a person must see to catch one wrong call among fifty; how many approvals a day a person can give with care; and a signed hash as endorsement, which people cannot read and a comment line bypasses.
 

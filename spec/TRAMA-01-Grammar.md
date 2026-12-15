@@ -179,7 +179,7 @@ assign_op = "=" | "+=" | "-=" | "*=" | "/=" ;
 ```
 
 - The value of a block is its last expression.
-- `name = expr` binds a new **immutable** name. Binding an immutable name again in the same function is T2004; there is no shadowing inside a function.
+- `name = expr` binds a new **immutable** name. Binding a name that is visible at that point, from the same block or an enclosing one, is T2004, with the fix that makes the first binding a `var`. A name whose block has ended may be used again, so two loops may each bind `x`. Parameters of a lambda and names in a pattern open a scope of their own. The rule matters because of a habit: `best = 0` followed, inside a loop, by `best = x` would otherwise bind a second name and leave the first unchanged, in silence.
 - `var name = expr` declares a variable. On a variable, `=` and the compound operators assign, including to a field or an element (`out[key] = value`, `acc += x`).
 - `(q, r) = divmod(a, b)` unpacks a tuple; each name is bound or assigned according to what it is.
 - A name that is bound and never read is T2006, so a typing mistake in an assignment does not go unnoticed.
@@ -365,8 +365,8 @@ For the creator to decide before the grammar is accepted:
 12. **The precedence of `fail`.** Today it binds like a unary operator, so `fail a + b` is `(fail a) + b`. It should bind like `return`.
 13. **Forms the semantics needs and the grammar lacks** (TRAMA-02 §3): the type of a binding (`name: T = expr`) and of a lambda parameter, the `where` clause as input, a form that turns a failure into a value, strings that hold braces and quotes, named arguments on calls to tools ([ADR-0017](adr/0017-the-catalogue.md)), a bound on effects (`! only {…}`), the open rest of a row in a parameter's type (`..`), and a pattern with a written type in a `catch` (TRAMA-02 §4.1, §4.2).
 14. **Forms that parse and mean something else.** `"${name}"` keeps the `$`; a line that starts with `-` after a split expression is a new statement; `x.f(a)` is a field access followed by a call. Each becomes an error with a fix, or an accepted spelling ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)); the second is caught by T2007 once a checker exists.
-15. **The grammar and `tools/check_examples.py` disagree in places**: the checker restores its position in one rule, accepts a pipeline after `catch` and an index after a stage, and the EBNF defines `target` twice and never defines the conditional expression. They are reconciled before stage 1a, with the checker's behaviour on the canonical examples as the starting point.
-16. **Forms a first author reached for and did not find**: several patterns in one arm (`A | B =>`), `return`, `break` and `continue` as the body of an arm, a quoted string inside an interpolation, and a local named like a tool namespace (T2009). Whether a name bound inside a block may be bound again after it (T2004 against block scope) is stated nowhere.
+15. **The grammar and `tools/check_examples.py` disagree in places** (and the checker reads the documented escape `"\u{00A0}"` as an interpolation and fails): the checker restores its position in one rule, accepts a pipeline after `catch` and an index after a stage, and the EBNF defines `target` twice and never defines the conditional expression. They are reconciled before stage 1, with the checker's behaviour on the canonical examples as the starting point.
+16. **Forms a first author reached for and did not find**: several patterns in one arm (`A | B =>`), `return`, `break` and `continue` as the body of an arm, a quoted string inside an interpolation, and a local named like a tool namespace (T2009). The scope of a binding is stated in §6 and TRAMA-02 §3.
 17. **`//` is a comment and, in Python, a division.** `h = total // 2` parses and means `h = total` (probe `c-01`). This is the kind of form TRAMA-00 rules out: a known spelling that silently means something else. Either comments take another lexeme (`#` has no second meaning in the languages models write most), or `//` between two operands on one line is an error with a fix. It is decided with the census and closed before stage 1 whatever the census says.
 18. **Marks on laws.** A committed counterexample and a law known to fail each need a spelling (TRAMA-02 §6).
 19. **Function parameters that cannot be stored or returned.** It would make the effect rule for functions handed on to functions unnecessary (TRAMA-02 §4.1), at the price of forbidding a table of handlers.
@@ -378,6 +378,6 @@ For the creator to decide before the grammar is accepted:
 
 **The grammar is frozen until the census has run.** Items 12 to 24 are known gaps; fixing them one at a time before measuring what models write would tune the notation to its reviewers.
 
-Items 3, 4, 8, 9, 10 and 11 are decided by the census of stage 0.5 ([docs/eval](../docs/eval/README.md)).
+Every item is decided by the creator. For items 3, 4, 8 to 11, 17 and 20 to 24 the census of stage 0.5 is the evidence ([docs/eval](../docs/eval/README.md)); item 17 and the reconciliation of item 15 are closed before stage 1 whatever it shows.
 
 Measured and dropped: a projection without indentation. Formatting is about a quarter of the input tokens in brace languages (annex A §3.2), but on TRAMA's own examples removing all indentation saves about 4% (annex D §7): the tokenizers measured charge at most one token for the indentation of a line, whatever its depth.

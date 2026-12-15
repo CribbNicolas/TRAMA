@@ -22,18 +22,28 @@ The numbers below are the prior. They are not favourable, and the plan is built 
 
 What would have to be true for the pillars to hold is therefore narrow and can be said in advance: fewer turns and fewer failed attempts than the fast language, on programs large enough for those to matter, with a reference that costs less to carry than it saves.
 
-## Stage 0.5: the census, extended into a first test of the pillars
+## Stage 0.5: the census, in two phases
 
-`tools/check_examples.py` parses TRAMA today. The census adds one pass to it, which resolves every name against the prelude and the tools the prompt describes. Nothing else is built.
+The census needs no translator. It needs more than a parser, and that is said here so that nobody starts it thinking otherwise: prompts with hidden vectors, a pass that resolves names, a small evaluator used only as the judge of the census, a runner for three vendors, a protocol file and an analysis script. A pilot kit written in review, with 24 prompts, 167 vectors, a translation scheme and an analysis script, is in [`census/kit`](census/README.md).
 
-- **Prompts**: 60 small tasks stated in prose with a signature in words, each solvable in every language of the census. They are written by someone who has not read the grammar, and none is reused as an evaluation task. A share of them is chosen to need state updated in place, text handling and arithmetic at the edges.
-- **Languages**: TRAMA with the server instructions alone and with the syntax reference; Python; Rust; and the existing languages whose meanings are nearest to TRAMA's, each with a reference of the same size as TRAMA's where models need one (Swift, Roc, MoonBit; [ADR-0018](../../spec/adr/0018-one-notation-translated.md)). If a model writes one of those as validly as TRAMA, the question of adopting it or translating to it comes before any other.
-- **Models**: the current model of each of three vendors and the one before it, three samples per cell. The previous generation is what lets a trend be measured: an accepted spelling or a line of the reference that two generations no longer need is retired. One further model is kept out of every round of tuning.
-- **Measured, per first attempt**: reasoning plus output tokens as the provider reports them; whether it parses; whether every name resolves; every rejected construct and every unknown name; the forms that parse and mean something else; and the same after one round of repair from the diagnostics.
-- **A check of meaning.** For a second set of prompts the model is shown a short TRAMA program and asked what it returns, where the answer differs from habit: division and remainder of negative numbers, overflow, the order of a map, an update through a second name, indexes into text. It needs expected answers and no implementation.
-- **The first reading of pillars 1 and 2, with no translator.** A first attempt is the cheapest a solution can be: every repair only adds to it. Twenty of the TRAMA answers that parse are translated to Rust by hand and run against hidden checks, so that "solved at the first attempt" means the same in every language. **If first attempts in TRAMA do not cost at least a fifth fewer reasoning and output tokens than first attempts in Rust, at no lower rate of solving, nothing is built**: the foundations are reviewed with the census in hand.
-- **It also decides**: the open syntax questions of TRAMA-01 §12; the first accepted spellings and diagnostics for foreign forms ([ADR-0015](../../spec/adr/0015-a-reader-fitted-to-its-authors.md)); the prelude, from what the Python and Rust answers call and what the TRAMA answers reach for.
-- **Cost**: an estimate of 15 to 25 million tokens, to be replaced by the first hundred calls.
+**Phase A, discovery (open).** About 30 prompts; TRAMA with the instructions alone and with the reference, Python, Rust, Go and Swift; one sample; one round of repair. It decides the prelude, the accepted spellings, the open syntax questions of TRAMA-01 §12, and which fast language is the comparator: the one with the lowest cost per solved first attempt. It decides nothing about stopping. At its end the reference, the prelude with its table of cases, the evaluator and the protocol are frozen and committed.
+
+**Phase B, the test (sealed).** 120 prompts never seen in phase A, written by someone who has read neither the grammar nor the answers of phase A, in registered shares: a third state updated in place, a third text, a third arithmetic at the edges. Results are reported for the whole set and per share. Arms: TRAMA with the frozen reference; the comparator bare; the comparator with a guide of the same size as TRAMA's reference; the comparator with TRAMA's prelude as a library; Python. The current model of three vendors and one model kept out of phase A; two samples per cell.
+
+- **Prompt.** Prose and a signature generated for each language from one schema of neutral types. No neutral name may be a reserved word of any arm. Whether a stop on overflow counts as solved is stated per prompt.
+- **What is counted.** For each call, the billed output tokens that the provider's `usage` reports, reasoning included. Reasoning effort is fixed per model in the protocol file, and the phase is run at two settings, the lowest the vendor allows and the default; vendors bill and expose reasoning differently, so ratios are taken within a model only. The reference each arm carries is counted as input and reported.
+- **Solved.** The answer parses, every name resolves, it runs in the census evaluator and passes every hidden vector. Rust and Python run with pinned toolchains and flags, one file, no libraries beyond the standard one. Nobody repairs or interprets an answer; an answer the evaluator cannot run is not solved. Vectors are validated by reference solutions in every arm before sealing.
+- **The evaluator** is a definitional interpreter of the constructs the prompts need, with the prelude as a table of cases. It is a judge for the census and later a second opinion on the translator; it is not the implementation of the language ([ADR-0018](../../spec/adr/0018-one-notation-translated.md)).
+- **Estimate.** Per model and prompt, the mean over samples of the logarithm of tokens; the paired difference between TRAMA and the comparator; one-sided 95% bounds over prompts. Solving: the paired difference of solved rates.
+- **The rule has to pass its own control first.** Python against the comparator, and one arm against itself, are run through the same rule. If the rule would stop Python, or sees a difference where there is none, it is not used to stop TRAMA. On the figures of the study in annex A §3.3 a rule of this kind would have stopped Python for one of two vendors, so this is not a formality.
+- **GO** when, for at least two of the three current models at default effort, the upper bound of the token ratio is below the threshold and the lower bound of the difference in solving is above −10 points.
+- **STOP, and review the foundations,** when for at least two of three the lower bound of the ratio is above the threshold, or solving is clearly more than 10 points lower.
+- **Otherwise inconclusive**, and said so. One extension of 120 further sealed prompts is allowed.
+- **The threshold is the creator's to set** (TRAMA-00, decisions). The reviewers who examined this rule disagree with a stop at 0.8 on raw first-attempt tokens: first attempts on small tasks are where the thesis itself expects no gain, and three of them propose that the census stop the project only in the bad direction, when TRAMA is clearly dearer than the comparator.
+- **Reported next to it:** price-weighted tokens under a frozen price list, with each arm's reference as cached input; tokens per solved attempt; results per share.
+- **A check of meaning.** The model is shown a short TRAMA program and asked what it returns, where the answer differs from habit: division and remainder of negative numbers, overflow, the order of a map, an update through a second name, indexes into text. The specification has to determine every expected answer first; in the pilot three of twelve were not determined.
+- **Size.** About 5,800 calls and 20 million tokens for both phases and the check of meaning, if a call costs 1,500 output tokens with reasoning: an assumption to be replaced by the first hundred calls.
+- **What it can see.** With 120 prompts and two samples a true ratio of 0.70 or lower is recognised four times in five; a true ratio of 0.75 mostly ends as inconclusive. That is the resolution of a first-attempt test at any affordable size.
 
 A first look at what the census will find is in [`docs/research/data/census`](../research/data/census/README.md): 55 probes of forms that other languages make habitual, run through the parser. 26 are rejected, and some of the rest parse with another meaning (`"hello ${name}"` keeps the `$`; a line that starts with `-` after a split sum is a separate statement; `total // 2` is `total` and a comment). The probes were written to look for failures, so the share says nothing about how often a model writes them; the census does.
 
@@ -65,10 +75,10 @@ Stage 1 does not try to prove the pillars. It tries to find out cheaply whether 
 |---|---|
 | **TRAMA** | The served reference, the command that checks and runs a text, and the translator |
 | **Python** | The language models know best |
-| **The fast baseline** | The compiled language that costs least per solved task in the pilot, among Rust, C++ and Go. It is frozen before the comparison and independently of the language TRAMA is translated to, so that the choice of target cannot make the comparison easier |
+| **The fast baseline** | The compiled language that costs least per solved task in the pilot, among Rust, Swift, C++ and Go. It is frozen before the comparison and independently of the language TRAMA is translated to, so that the choice of target cannot make the comparison easier |
 | **The fast baseline, written plainly** | The same language with a short guide of the same size for every model: pass by value, copy freely, propagate failures with the language's own form, no lifetimes or manual memory. Overflow checks on. It is the control that says whether TRAMA's gain, if any, could be had with a page of advice |
 
-**One scaffold for every arm.** One shell tool and one prompt template; only the name of the language, the file name and the command that checks and runs differ. TRAMA is a command line here like the others. The earlier plan gave TRAMA a purpose-built tool and the baselines their usual ones, and a difference in tokens would then have measured the harness.
+**One scaffold for every arm.** One shell tool and one prompt template; only the name of the language, the file name and the command that checks and runs differ. TRAMA is a command line here like the others: a purpose-built tool for one arm would make a difference in tokens measure the harness.
 
 **Equal effort on every arm's instructions.** TRAMA's reference is tuned on the development set. Each baseline gets a guidance text of the same token budget, written by an agent told to minimise that arm's cost over the same number of iterations. Both versions of each baseline are reported, and the decision is taken against the stronger.
 
@@ -123,7 +133,7 @@ A task is neutral between languages, so that every arm can be scored by the same
 
 - **Every edge is stated in neutral words**: ties, ranges of numbers, what an empty input gives. A statement that leaves a tie open would favour the language whose maps keep insertion order.
 - **A fixed set of neutral types** (integers of stated range, text, lists, records, one-of-several), and adapters for each arm generated from one published schema.
-- **No check reads the program.** An earlier version of this example checked the effect row, which only one arm has.
+- **No check reads the program.** A check of the effect row, say, would exist for one arm only.
 - **Whether a stop on overflow counts as solved** is said by each task: where the statement bounds the numbers, a stop is a failure.
 - Edge cases are a registered share of the vectors, and results are reported with and without them.
 - **Where tasks come from.** Contest problems published after the newest model's training ended, each checked with a reference solution in every arm; performance tasks from the same problems with inputs scaled by a generator. The public sets read so far do not fit as they are: one is solved 92% to 100% by current models and has reported defects in its fixtures; another has no Rust and scores efficiency against a solution in the same language (a reviewer's reading, `docs/review/_records/round-4/J4.md`).
@@ -143,7 +153,7 @@ A task is neutral between languages, so that every arm can be scored by the same
 
 | Result | Consequence |
 |---|---|
-| First attempts in TRAMA are not a fifth cheaper than in Rust | Nothing is built; the foundations are reviewed |
+| The census says stop, by a rule that passed its own control | Nothing is built; the foundations are reviewed |
 | An existing language is written as validly as TRAMA from a reference of the same size | Adopt it or translate to it before designing further |
 | First-attempt validity is far below the baselines' | The grammar and the reference change before anything is built |
 | The futility look says stop | The same as the first row, with trajectories to read |
