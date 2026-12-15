@@ -29,7 +29,7 @@ Every idea that a review round produced, whether or not it was taken, so that no
 |---|---|---|
 | `let x = …` for immutable bindings; bare `name = expr` looks like Python and means the opposite | R1-J1 | applied: decided by the creator; TRAMA-01 §6 (T-012) |
 | Accept `x.f(a)` as `f(x, a)`; keep `\|>` only if the census shows equal validity | R4-J2 | applied: decided by the creator, `x.f(a)` is the field called or `f(x, a)`; TRAMA-02 §2 (T-012). `\|>` stays until the census |
-| Refutable bindings: `if`/`while Pattern = expr`, and `expr else fallback` on `Option` (22 tokens become 10 in the reviewer's count) | R4-J2 | open: TRAMA-01 §12 item 22 |
+| Refutable bindings: `if`/`while Pattern = expr`, and `expr else fallback` on `Option` (22 tokens become 10 in the reviewer's count) | R4-J2 | open: TRAMA-01 §12 item 22, chosen by measurement in T-011. Decided meanwhile by the creator: `let` takes only a pattern that always matches (T3012) |
 | Several patterns in one arm (`A \| B =>`); `return`, `break`, `continue` as the body of an arm | R2-J1, R4-J2 | open: TRAMA-01 §12 item 16 |
 | A quoted string inside an interpolation; keep bare `{expr}` unless over a tenth of census strings hold literal braces | R2-J1 | open: TRAMA-01 §12 item 16 |
 | Borrow each construct together with its nearest satellites, or reject those by name: every first-attempt failure completed the language a construct came from | R2-J1 | candidate: a rule for ADR-0002 |

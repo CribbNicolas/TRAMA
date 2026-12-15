@@ -60,7 +60,7 @@ let label = if count > limit { "many" } else { "few" }
 while count < limit { count += 1 }
 ```
 
-`if` used as a value needs `else`. Also `for (i, x) in enumerate(xs) { ... }`, `break`, `continue`, `return`. Every new name takes `let` (or `var`), except those a `for`, a `match` arm or a lambda introduces; `=` alone only assigns to a `var`, and on an undeclared name it is an error. A binding that is never read is an error.
+`if` used as a value needs `else`. Also `for (i, x) in enumerate(xs) { ... }`, `break`, `continue`, `return`. Every new name takes `let` (or `var`), except those a `for`, a `match` arm or a lambda introduces; `=` alone only assigns to a `var`, and on an undeclared name it is an error. A `let` pattern must always match: take a value out of an `Option` with `match`. A binding that is never read is an error.
 
 ## Pipelines and lambdas
 

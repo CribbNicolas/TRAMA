@@ -44,7 +44,7 @@ Checked on `main` at `27b19f3`.
    - `check`: the file is well formed; names are unique, are valid names and not reserved words; every `sig` parses with the reference parser; every type named in a signature is a built-in type or a type variable. It is added to the job `checks`.
    - `render`: rewrites the regions marked as generated: the block in TRAMA-02 §3, the block in the skill and its copy, and a new `spec/prelude/README.md` with the full table (name, signature, failure, the line of documentation, what is open). `render --check` changes nothing and exits with 1 if any region is not what would be generated; it is added to the job `checks`.
 4. **Markers** around each generated region: an HTML comment before and after, naming the generator, so that a reader knows not to edit it and the tool knows where to write.
-5. **TRAMA-02 brought in line with the decisions it lags**: "small" becomes the decision's wording; the sentence on integer `/` becomes the decided rule and names the functions. Said in the commit as fixing a stale text.
+5. **TRAMA-02 brought in line with the decisions it lags**: "small" becomes the decision's wording; the sentence on integer `/` becomes the decided rule and names the functions. Said in the commit as fixing a stale text. The same change reaches every sample that divides integers with `/`. Two are known, in the kit's meaning items (`docs/eval/census/kit/meaning/items.md`): in M10, `10 / x` becomes `div(10, x)` and its return type `[Int]` stays ([T-012-returns](T-012-returns.md)); M1 asks what `-7 / 2` is, so its expected answer becomes the error, not its body.
 6. **The status** in [the list](README.md), and a line in AGENTS.md, "Rules": the prelude is edited in the data file and nowhere else.
 
 ## Needs the creator
