@@ -36,7 +36,8 @@ What that holds for, so that no figure is read for more than it says:
 - After T-008: twenty-four tasks in two sets, a driver that judges a candidate file case by case without printing expected values, reference solutions in both languages, and a protocol file with the toolchains.
 - No code that calls a model. No recorded run. No prompt texts for a plain conversation.
 - The creator's decisions that bind this task ([TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md), "Measuring"): one frontier model to start, Opus 5.5 at high effort or Fable 5.2 at normal; Python and Rust first; the expectation written before each run; only differences above a quarter acted on.
-- What a call costs in tokens at those settings is not known. The figure in the plan (1,500 output tokens with reasoning) is an assumption its own text says must be replaced by the first calls.
+- **A pilot that needs nothing built**: `tools/eval/pilot.py`. Twelve calls through Claude Code (four of calibration, then two small tasks in Python and Rust, a first attempt and one change each); it runs no code the model writes, so it needs no Docker. It prints what a call costs, whether usage on a continued conversation is per call or a running total, the floor, and the projection of the first run against its ceiling. The creator asked for it so that the size of the first run is decided on a measurement. It was tested against a stand-in for the command; it could not be run where this file was written, because Claude Code was not signed in there.
+- What a call costs in tokens at those settings is not known until that pilot is run. The figure in the plan (1,500 output tokens with reasoning) is an assumption its own text says must be replaced by the first calls.
 - About Claude Code, VERIFIED at `code.claude.com/docs/en/headless` and `code.claude.com/docs/en/cli-reference` when this file was written (version 2.1.347 was the one at hand):
   - `claude -p` runs one prompt without a terminal; `--output-format json` returns one object with the answer in `result`, the session's id, usage, and `total_cost_usd` with a breakdown per model. The cost is an estimate made by the client. **When a conversation is continued, the cost reported is the total of the whole conversation**, earlier calls included.
   - `--resume <session id>` continues a given conversation, from any directory.
@@ -160,6 +161,8 @@ Asked by the creator what would be prudent, so as to learn something and move on
 | **Calls per sitting** | **25** | the run takes three sittings; each is small beside a session of ordinary work on the same plan |
 
 What it buys: the ratio of Rust to Python on tokens generated and on attempts over twelve tasks, the size of a correction in each language, the floor, and whether two samples are enough for the rule of the quarter. What it does not buy: anything per family of task (three tasks each is an anecdote), or a difference smaller than a quarter.
+
+**Before any of this, the pilot**: `python3 tools/eval/pilot.py` on the creator's machine, with a look at the plan's own meter before and after. Its projection replaces the assumed rows of this table, and the creator sets the ceiling and the calls per sitting from it; if a run of this size would cost him his capacity to iterate, it is cut (fewer tasks before fewer samples).
 
 The two numbers in bold are the ones the runner enforces. Every other row is an expectation and is corrected by the pilot: after its two cells the runner prints the projection, and the creator sees a real figure before the rest is spent.
 
