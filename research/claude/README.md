@@ -7,7 +7,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 ## Reading order
 
 1. This page: what each round asked and where each idea stands.
-2. The rounds in order, [1](round-1.md) to [4](round-4.md). Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
+2. The rounds in order, [1](round-1.md) to [5](round-5.md). Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
 3. Only if you want to check a number: [data](data/) holds what the models wrote and what the scripts read, and [tools](tools/) the scripts; "Reproducing" below has one line per round.
 
 ## Rounds
@@ -18,6 +18,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | [2](round-2.md) | What do models write for TRAMA's meaning when shown no syntax? | Three samples converge, mostly on TRAMA's forms; four forms explain 36 of 46 parser stops; six proposals |
 | [3](round-3.md) | Can declarations of Rust crates be generated, and can rustc check them? | 196 of 269 functions of `regex` and `serde_json`, all accepted by rustc; seven compile and lose their meaning; three cases ADR-0019 must cover (two already answered in its record, see round 4) |
 | [4](round-4.md) | Can the census see the update form that ADR-0019 and its record defer to it? | Not with the pilot kit: 0 of 144 programs define a function that updates a parameter. On T-008's state exercises all 30 do, and a quarter of those functions also return a value |
+| [5](round-5.md) | Does passing the hidden vectors mean solving the task? | Mostly: single-point mutants fail the kit's vectors 98% of the time and exercism's state cases 96%; the survivors name seven missing vectors. Six programs from one model agreed on all 4,071 inputs, so they cannot find unstated edges |
 
 ## Ideas and where they stand
 
@@ -33,6 +34,10 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | ADR-0019: carry its record's answers (pair from the value call, no second updated argument) into the ADR | 3, 4 | candidate |
 | Phase A includes state tasks with operations, or it cannot measure `inout` or J3 §6 | 4 | candidate |
 | Count updating functions in three classes: returns nothing, can fail, returns a value | 4 | candidate |
+| Mutate one reference solution per task and read the survivors before sealing the vectors | 5 | candidate |
+| Three added kit vectors (`caesar`, `format_cents`, `apply_swaps`) | 5 | candidate |
+| May a T-008 task carry added vectors, in a separate file? Four state gaps are the first case | 5 | open question |
+| Read unstated edges with programs from two vendors or by a person, not one model's samples | 5 | candidate |
 | Naming outside methods: a joined path costs twice the tokens of the method name | 3 | open question |
 | A soft size limit per definition | 1 | candidate |
 | Single variant with a payload needs no leading `\|` | 2 | candidate |
@@ -53,6 +58,7 @@ python3 research/claude/tools/zero_first_error.py                               
 sh research/claude/tools/round3.sh                                                 # round 3, needs Rust and crates.io
 node research/claude/tools/cardtok.mjs /tmp/tmp.XXXX/out regex serde_json          # round 3, token counts (folder printed by round3.sh)
 python3 research/claude/tools/r4_userdef_py.py -v research/claude/data/round-4/state/s1/py/*.py   # round 4, more lines in round-4.md
+sh research/claude/tools/r5_kit_diff.sh                                            # round 5, needs Rust; more lines in round-5.md
 ```
 
 The round-2 samples are in [data/round-2](data/round-2/): the brief the models received, the tasks, and the 48 programs with each sample's own summary of its syntax. They are written in invented syntaxes, so they use the extension `.lang` and are not checked as TRAMA.
