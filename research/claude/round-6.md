@@ -44,7 +44,7 @@ Pooled over the five projects ([summary.txt](data/round-6/summary.txt)): 3,075 c
 
 **4. Where a miss costs a round trip, the inequality can be stated with these numbers.** ADR-0012's rule of thumb (annex G, "replace edit: adapt") is that `replace` wins when the output tokens it saves exceed the miss rate times the cost of a round trip. With the medians above, a function of 9 to 16 lines saves 45 tokens per change, so `replace` wins unless the miss rate times the output cost of a retry exceeds 45: with a retry costing 500 output tokens (an assumption, for reasoning and a resent edit), a miss rate above about 9%. For 17 to 32 lines the break-even rises to about 21%, above 33 lines to about 72%. The one rate this round has, ambiguity of the changed lines inside their own function (113 of 4,085 hunks, before any model error), is far below all three; what agents add to it is the open question below. (INFERRED; the cost of a retry is assumed, not measured.)
 
-**5. A record says something the ADR no longer does.** The review ledger lists, as accepted, "rewrite/replace move to stage 1b (J2 F5)" (`docs/review/_records/LEDGER.md`, line 54). ADR-0012 decision 6 puts them in stage 2, and TRAMA-00's "Still open" places ADR-0010 to ADR-0012 in stage 2 and later. The stages were renamed after round 1 (1a and 1b no longer exist), so the ADR is probably the later word; the ledger line reads as if `replace` were planned for stage 1. (VERIFIED, both texts read.)
+**5. A record says something the ADR no longer does.** The review ledger lists, as accepted, "rewrite/replace move to stage 1b (J2 F5)" (`docs/review/_records/LEDGER.md`, line 54). ADR-0012 decision 6 puts them in stage 2, and TRAMA-00's "Still open" places ADR-0010 to ADR-0012 in stage 2 and later. The ADR is the text that decides, so it is probably the later word; the ledger line reads as if `replace` were planned for stage 1. (VERIFIED, both texts read.)
 
 ## Proposals
 
@@ -59,3 +59,7 @@ Pooled over the five projects ([summary.txt](data/round-6/summary.txt)): 3,075 c
 ## Reproducing
 
 See [data/round-6](data/round-6/README.md): one clone and three commands per project, then the summary over all five. The TRAMA sizes come from splitting each `.trama` file at lines that start with `fn`, `type`, `law` or `tool` and counting non-blank lines.
+
+## Correction (after review)
+
+The [first judgement of this round](validation/round-6.md) found one sentence wrong: finding 5 said the stages were renamed after round 1 and that 1a and 1b no longer exist. The records of rounds 2 and 3 still use 1a and 1b, so that sentence is gone from finding 5. The finding stands on the texts themselves: ADR-0012 decision 6 says stage 2 and the ledger line says 1b. The judgement also drops the proposal to note this in the ledger (the ledger is the raw record of review, not a text to correct), and expresses the threshold of finding 3 in tokens of the changed definition: about 64 and 128 tokens, with the extra cost of a whole definition over a search and replace growing from a median of 5 tokens up to 64 to 42 between 65 and 128. It is a prior for the evaluation of ADR-0012, not a measure of TRAMA.

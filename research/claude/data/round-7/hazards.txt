@@ -1,0 +1,87 @@
+## predec.py (python3)
+5 5
+
+## predec.rs (rustc)
+warning: use of a double negation
+warning: 1 warning emitted
+5 5
+
+## predec.go (go run)
+# command-line-arguments
+./predec.go:3:28: syntax error: unexpected --, expected expression
+
+## predec.c (gcc)
+4 4
+
+## Predec.java (javac, java)
+4 4
+
+## octal.py (python3)
+  File "octal.py", line 1
+    print(017)
+SyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers
+
+## octal.rs (rustc)
+17
+
+## octal.go (go run)
+15
+
+## octal.c (gcc)
+15
+
+## Octal.java (javac, java)
+15
+
+## predec.js (node)
+4 4
+
+## octal.cjs (node, script)
+15
+
+## octal.mjs (node, module)
+SyntaxError: Octal literals are not allowed in strict mode.
+
+## escape.py (python3)
+escape.py:1: SyntaxWarning: invalid escape sequence '\q'
+  print(repr("a\x41"), repr("A"), repr("a\qb"))
+'aA' 'A' 'a\\qb'
+
+## escape.js (node)
+["aA","A","aqb"]
+
+## escape_x.rs (rustc)
+"aA"
+
+## escape_q.rs (rustc)
+error: unknown character escape: `q`
+
+## escape_x.go (go run)
+"aA" "A"
+
+## escape_q.go (go run)
+# command-line-arguments
+./escape_q.go:3:37: unknown escape
+
+## EscapeQ.java (javac)
+EscapeQ.java:1: error: illegal escape character
+1 error
+
+## notprec.py (python3)
+False
+
+## floordiv.py (python3)
+3
+
+## escape.tprobe (TRAMA reference parser, via r7_tree.py)
+('fn', 'f', ('body', [('expr', ('literal', '"a\\x41 \\u0041 a\\qb"'))]))
+
+## notprec.tprobe (TRAMA reference parser, via r7_tree.py)
+('fn', 'f', ('body', [('expr', ('compare', ('unary', '!', ('name', 'a')), ('name', 'b')))]))
+
+## octal.tprobe (TRAMA reference parser, via r7_tree.py)
+('fn', 'f', ('body', [('expr', ('literal', '017'))]))
+
+## predec.tprobe (TRAMA reference parser, via r7_tree.py)
+('fn', 'f', ('block', [('assign', '=', ('name', 'x'), ('unary', '-', ('unary', '-', ('name', 'a')))), ('expr', ('name', 'x'))]))
+

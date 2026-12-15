@@ -1,0 +1,4 @@
+fn f(a: Int) -> Int {
+  x = --a
+  x
+}

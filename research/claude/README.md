@@ -7,7 +7,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 ## Reading order
 
 1. This page: what each round asked and where each idea stands.
-2. The rounds in order, [1](round-1.md) to [6](round-6.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
+2. The rounds in order, [1](round-1.md) to [7](round-7.md). The [validation](validation/README.md) folder holds a separate first judgement of each round. Each opens with its question and what came of it, then its method, results and proposals. Later rounds correct earlier ones where needed, and the correction is noted in both places (round 3 finding 2, corrected in round 4).
 3. Only if you want to check a number: [data](data/) holds what the models wrote and what the scripts read, and [tools](tools/) the scripts; "Reproducing" below has one line per round.
 
 ## Rounds
@@ -20,6 +20,7 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | [4](round-4.md) | Can the census see the update form that ADR-0019 and its record defer to it? | Not with the pilot kit: 0 of 144 programs define a function that updates a parameter. On T-008's state exercises all 30 do, and a quarter of those functions also return a value |
 | [5](round-5.md) | Does passing the hidden vectors mean solving the task? | Mostly: of the single-point mutants that change behaviour, the vectors fail nearly all; the few survivors name the missing vectors (three in the kit, five in the state exercises, one corrected after review). Six programs from one model agreed on all 4,071 inputs, so they cannot find unstated edges |
 | [6](round-6.md) | What does it cost to send a whole definition for a small change? (data for ADR-0012 decision 4, not a new idea) | Under 8 lines a few tokens more than search and replace; above 16 lines two to seven times more, and most changes land there. Scoping the search text to one definition makes an ambiguous match about five times rarer |
+| [7](round-7.md) | Which habits of other languages does TRAMA's parser read today with another meaning? (data for T-011 and ADR-0015 decision 3, not a new idea) | The known list is nearly complete: 609 forms from five languages' own tables give three new silent ones, `x = --a`, `017` and escapes off TRAMA-01's list (`spec/cases` already uses `\r`) |
 
 ## Ideas and where they stand
 
@@ -42,6 +43,9 @@ Evidence is tagged as in the rest of the repository: VERIFIED (source read, link
 | Threshold for `replace` in the reference: whole definition under about 8 lines, `replace` above about 16 | 6 | candidate |
 | `replace` in stage 1 if stage 1 is measured on repositories | 6 | candidate |
 | Measure, weighted by change, the length of the definitions that change in repository-shaped tasks | 6 | candidate |
+| Two adjacent `-` are an error with two fixes (a decrement, a double negation) | 7 | candidate |
+| An integer literal with a leading zero is an error | 7 | candidate |
+| An escape off TRAMA-01's list is an error; decide `\r` | 7 | candidate |
 | Naming outside methods: a joined path costs twice the tokens of the method name | 3 | open question |
 | A soft size limit per definition | 1 | candidate |
 | Single variant with a payload needs no leading `\|` | 2 | candidate |
@@ -64,6 +68,7 @@ node research/claude/tools/cardtok.mjs /tmp/tmp.XXXX/out regex serde_json       
 python3 research/claude/tools/r4_userdef_py.py -v research/claude/data/round-4/state/s1/py/*.py   # round 4, more lines in round-4.md
 sh research/claude/tools/r5_kit_diff.sh                                            # round 5, needs Rust; more lines in round-5.md
 # round 6: four commands per project, listed in data/round-6/README.md
+# round 7: four commands, listed in round-7.md; needs Python, Node with TypeScript, Go, a JDK, Rust and gcc
 ```
 
 The round-2 samples are in [data/round-2](data/round-2/): the brief the models received, the tasks, and the 48 programs with each sample's own summary of its syntax. They are written in invented syntaxes, so they use the extension `.lang` and are not checked as TRAMA.

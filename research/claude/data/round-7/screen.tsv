@@ -1,0 +1,610 @@
+family	item	langs	position	result	reading_or_message
+ops	!	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `!`
+ops	!	py,rs,js,go,java	prefix	same	[(assign = x (literal 1)); (assign = x (unary ! a))]
+ops	!	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `!`
+ops	!	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `!`
+ops	!	py,rs,js,go,java	line_start	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr (unary ! b))]
+ops	!	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `!`
+ops	!	py,rs,js,go,java	stmt_start	same	[(assign = x (literal 1)); (expr (unary ! a))]
+ops	!=	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	!=	py,rs,js,go,java	prefix	rejected	expected an expression, found `!=`
+ops	!=	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	!=	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (compare x b))]
+ops	!=	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	!=	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	!=	py,rs,js,go,java	stmt_start	same	[(assign = x (compare (literal 1) a))]
+ops	!==	js	infix	rejected	expected an expression, found `=`
+ops	!==	js	prefix	rejected	expected an expression, found `!=`
+ops	!==	js	postfix	rejected	expected an expression, found `=`
+ops	!==	js	statement	rejected	expected an expression, found `=`
+ops	!==	js	line_start	rejected	expected an expression, found `=`
+ops	!==	js	line_end	rejected	expected an expression, found `=`
+ops	!==	js	stmt_start	rejected	expected an expression, found `=`
+ops	#	rs,js	infix	rejected	expected a new line or `;`, found `#`
+ops	#	rs,js	prefix	rejected	expected an expression, found `#`
+ops	#	rs,js	postfix	rejected	expected a new line or `;`, found `#`
+ops	#	rs,js	statement	rejected	expected a new line or `;`, found `#`
+ops	#	rs,js	line_start	rejected	expected an expression, found `#`
+ops	#	rs,js	line_end	rejected	expected a new line or `;`, found `#`
+ops	#	rs,js	stmt_start	rejected	expected an expression, found `#`
+ops	$	rs	infix	rejected	unexpected character `$`
+ops	$	rs	prefix	rejected	unexpected character `$`
+ops	$	rs	postfix	rejected	unexpected character `$`
+ops	$	rs	statement	rejected	unexpected character `$`
+ops	$	rs	line_start	rejected	unexpected character `$`
+ops	$	rs	line_end	rejected	unexpected character `$`
+ops	$	rs	stmt_start	rejected	unexpected character `$`
+ops	%	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (binary % a b))]
+ops	%	py,rs,js,go,java	prefix	rejected	expected an expression, found `%`
+ops	%	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	%	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (binary % x b))]
+ops	%	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (binary % a b))]
+ops	%	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (binary % a b))]
+ops	%	py,rs,js,go,java	stmt_start	same	[(assign = x (binary % (literal 1) a))]
+ops	%=	py,rs,js,go,java	infix	rejected	expected an expression, found `=`
+ops	%=	py,rs,js,go,java	prefix	rejected	expected an expression, found `%`
+ops	%=	py,rs,js,go,java	postfix	rejected	expected an expression, found `=`
+ops	%=	py,rs,js,go,java	statement	rejected	expected an expression, found `=`
+ops	%=	py,rs,js,go,java	line_start	rejected	expected an expression, found `=`
+ops	%=	py,rs,js,go,java	line_end	rejected	expected an expression, found `=`
+ops	%=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `=`
+ops	&	py,rs,js,go,java	infix	rejected	unexpected character `&`
+ops	&	py,rs,js,go,java	prefix	rejected	unexpected character `&`
+ops	&	py,rs,js,go,java	postfix	rejected	unexpected character `&`
+ops	&	py,rs,js,go,java	statement	rejected	unexpected character `&`
+ops	&	py,rs,js,go,java	line_start	rejected	unexpected character `&`
+ops	&	py,rs,js,go,java	line_end	rejected	unexpected character `&`
+ops	&	py,rs,js,go,java	stmt_start	rejected	unexpected character `&`
+ops	&&	rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (binary && a b))]
+ops	&&	rs,js,go,java	prefix	rejected	expected an expression, found `&&`
+ops	&&	rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	&&	rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (binary && x b))]
+ops	&&	rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (binary && a b))]
+ops	&&	rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (binary && a b))]
+ops	&&	rs,js,go,java	stmt_start	same	[(assign = x (binary && (literal 1) a))]
+ops	&&=	js	infix	rejected	expected an expression, found `=`
+ops	&&=	js	prefix	rejected	expected an expression, found `&&`
+ops	&&=	js	postfix	rejected	expected an expression, found `=`
+ops	&&=	js	statement	rejected	expected an expression, found `=`
+ops	&&=	js	line_start	rejected	expected an expression, found `=`
+ops	&&=	js	line_end	rejected	expected an expression, found `=`
+ops	&&=	js	stmt_start	rejected	expected an expression, found `=`
+ops	&=	py,rs,js,go,java	infix	rejected	unexpected character `&`
+ops	&=	py,rs,js,go,java	prefix	rejected	unexpected character `&`
+ops	&=	py,rs,js,go,java	postfix	rejected	unexpected character `&`
+ops	&=	py,rs,js,go,java	statement	rejected	unexpected character `&`
+ops	&=	py,rs,js,go,java	line_start	rejected	unexpected character `&`
+ops	&=	py,rs,js,go,java	line_end	rejected	unexpected character `&`
+ops	&=	py,rs,js,go,java	stmt_start	rejected	unexpected character `&`
+ops	&^	go	infix	rejected	unexpected character `&`
+ops	&^	go	prefix	rejected	unexpected character `&`
+ops	&^	go	postfix	rejected	unexpected character `&`
+ops	&^	go	statement	rejected	unexpected character `&`
+ops	&^	go	line_start	rejected	unexpected character `&`
+ops	&^	go	line_end	rejected	unexpected character `&`
+ops	&^	go	stmt_start	rejected	unexpected character `&`
+ops	&^=	go	infix	rejected	unexpected character `&`
+ops	&^=	go	prefix	rejected	unexpected character `&`
+ops	&^=	go	postfix	rejected	unexpected character `&`
+ops	&^=	go	statement	rejected	unexpected character `&`
+ops	&^=	go	line_start	rejected	unexpected character `&`
+ops	&^=	go	line_end	rejected	unexpected character `&`
+ops	&^=	go	stmt_start	rejected	unexpected character `&`
+ops	(	py,rs,js,go,java	infix	rejected	expected `)`, found `return`
+ops	(	py,rs,js,go,java	prefix	rejected	expected `)`, found `return`
+ops	(	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	(	py,rs,js,go,java	statement	rejected	expected `)`, found `return`
+ops	(	py,rs,js,go,java	line_start	rejected	expected `)`, found `return`
+ops	(	py,rs,js,go,java	line_end	rejected	expected `)`, found `return`
+ops	(	py,rs,js,go,java	stmt_start	rejected	expected `)`, found `return`
+ops	)	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `)`
+ops	)	py,rs,js,go,java	prefix	rejected	expected an expression, found `)`
+ops	)	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `)`
+ops	)	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `)`
+ops	)	py,rs,js,go,java	line_start	rejected	expected an expression, found `)`
+ops	)	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `)`
+ops	)	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `)`
+ops	*	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (binary * a b))]
+ops	*	py,rs,js,go,java	prefix	rejected	expected an expression, found `*`
+ops	*	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	*	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (binary * x b))]
+ops	*	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (binary * a b))]
+ops	*	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (binary * a b))]
+ops	*	py,rs,js,go,java	stmt_start	same	[(assign = x (binary * (literal 1) a))]
+ops	**	py,js	infix	rejected	expected an expression, found `*`
+ops	**	py,js	prefix	rejected	expected an expression, found `*`
+ops	**	py,js	postfix	rejected	expected an expression, found `*`
+ops	**	py,js	statement	rejected	expected an expression, found `*`
+ops	**	py,js	line_start	rejected	expected an expression, found `*`
+ops	**	py,js	line_end	rejected	expected an expression, found `*`
+ops	**	py,js	stmt_start	rejected	expected an expression, found `*`
+ops	**=	py,js	infix	rejected	expected an expression, found `*=`
+ops	**=	py,js	prefix	rejected	expected an expression, found `*`
+ops	**=	py,js	postfix	rejected	expected an expression, found `*=`
+ops	**=	py,js	statement	rejected	expected an expression, found `*=`
+ops	**=	py,js	line_start	rejected	expected an expression, found `*=`
+ops	**=	py,js	line_end	rejected	expected an expression, found `*=`
+ops	**=	py,js	stmt_start	rejected	expected an expression, found `*=`
+ops	*=	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `*=`
+ops	*=	py,rs,js,go,java	prefix	rejected	expected an expression, found `*=`
+ops	*=	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `*=`
+ops	*=	py,rs,js,go,java	statement	same	[(assign = x (literal 1)); (assign *= x b)]
+ops	*=	py,rs,js,go,java	line_start	rejected	expected an expression, found `*=`
+ops	*=	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `*=`
+ops	*=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `*=`
+ops	+	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (binary + a b))]
+ops	+	py,rs,js,go,java	prefix	rejected	expected an expression, found `+`
+ops	+	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	+	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (binary + x b))]
+ops	+	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (binary + a b))]
+ops	+	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (binary + a b))]
+ops	+	py,rs,js,go,java	stmt_start	same	[(assign = x (binary + (literal 1) a))]
+ops	++	js,go,java	infix	rejected	expected an expression, found `+`
+ops	++	js,go,java	prefix	rejected	expected an expression, found `+`
+ops	++	js,go,java	postfix	rejected	expected an expression, found `+`
+ops	++	js,go,java	statement	rejected	expected an expression, found `+`
+ops	++	js,go,java	line_start	rejected	expected an expression, found `+`
+ops	++	js,go,java	line_end	rejected	expected an expression, found `+`
+ops	++	js,go,java	stmt_start	rejected	expected an expression, found `+`
+ops	+=	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `+=`
+ops	+=	py,rs,js,go,java	prefix	rejected	expected an expression, found `+=`
+ops	+=	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `+=`
+ops	+=	py,rs,js,go,java	statement	same	[(assign = x (literal 1)); (assign += x b)]
+ops	+=	py,rs,js,go,java	line_start	rejected	expected an expression, found `+=`
+ops	+=	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `+=`
+ops	+=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `+=`
+ops	,	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `,`
+ops	,	py,rs,js,go,java	prefix	rejected	expected an expression, found `,`
+ops	,	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `,`
+ops	,	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `,`
+ops	,	py,rs,js,go,java	line_start	rejected	expected an expression, found `,`
+ops	,	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `,`
+ops	,	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `,`
+ops	-	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (binary - a b))]
+ops	-	py,rs,js,go,java	prefix	same	[(assign = x (literal 1)); (assign = x (unary - a))]
+ops	-	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	-	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (binary - x b))]
+ops	-	py,rs,js,go,java	line_start	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr (unary - b))]
+ops	-	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (binary - a b))]
+ops	-	py,rs,js,go,java	stmt_start	same	[(assign = x (literal 1)); (expr (unary - a))]
+ops	--	js,go,java	infix	other	[(assign = x (literal 1)); (assign = x (binary - a (unary - b)))]
+ops	--	js,go,java	prefix	other	[(assign = x (literal 1)); (assign = x (unary - (unary - a)))]
+ops	--	js,go,java	postfix	rejected	`return` cannot start an expression
+ops	--	js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (binary - x (unary - b)))]
+ops	--	js,go,java	line_start	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr (unary - (unary - b)))]
+ops	--	js,go,java	line_end	other	[(assign = x (literal 1)); (assign = x (binary - a (unary - b)))]
+ops	--	js,go,java	stmt_start	other_dropped	[(assign = x (literal 1)); (expr (unary - (unary - a)))]
+ops	-=	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `-=`
+ops	-=	py,rs,js,go,java	prefix	rejected	expected an expression, found `-=`
+ops	-=	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `-=`
+ops	-=	py,rs,js,go,java	statement	same	[(assign = x (literal 1)); (assign -= x b)]
+ops	-=	py,rs,js,go,java	line_start	rejected	expected an expression, found `-=`
+ops	-=	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `-=`
+ops	-=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `-=`
+ops	->	py,rs,java	infix	rejected	expected a new line or `;`, found `->`
+ops	->	py,rs,java	prefix	rejected	expected an expression, found `->`
+ops	->	py,rs,java	postfix	rejected	expected a new line or `;`, found `->`
+ops	->	py,rs,java	statement	rejected	expected a new line or `;`, found `->`
+ops	->	py,rs,java	line_start	rejected	expected an expression, found `->`
+ops	->	py,rs,java	line_end	rejected	expected a new line or `;`, found `->`
+ops	->	py,rs,java	stmt_start	rejected	expected an expression, found `->`
+ops	.	py,rs,js,go,java	infix	other	[(assign = x (literal 1)); (assign = x (field a b))]
+ops	.	py,rs,js,go,java	prefix	rejected	a leading `.` is only valid at the start of a call argument
+ops	.	py,rs,js,go,java	postfix	rejected	expected a field name or a tuple index after `.`
+ops	.	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (field x b))]
+ops	.	py,rs,js,go,java	line_start	other	[(assign = x (literal 1)); (assign = x (field a b))]
+ops	.	py,rs,js,go,java	line_end	other	[(assign = x (literal 1)); (assign = x (field a b))]
+ops	.	py,rs,js,go,java	stmt_start	other	[(assign = x (field (literal 1) a))]
+ops	..	rs	infix	rejected	expected a field name or a tuple index after `.`
+ops	..	rs	prefix	rejected	a leading `.` is only valid at the start of a call argument
+ops	..	rs	postfix	rejected	expected a field name or a tuple index after `.`
+ops	..	rs	statement	rejected	expected a field name or a tuple index after `.`
+ops	..	rs	line_start	rejected	expected a field name or a tuple index after `.`
+ops	..	rs	line_end	rejected	expected a field name or a tuple index after `.`
+ops	..	rs	stmt_start	rejected	expected a field name or a tuple index after `.`
+ops	...	py,rs,js,go,java	infix	rejected	expected a field name or a tuple index after `.`
+ops	...	py,rs,js,go,java	prefix	rejected	a leading `.` is only valid at the start of a call argument
+ops	...	py,rs,js,go,java	postfix	rejected	expected a field name or a tuple index after `.`
+ops	...	py,rs,js,go,java	statement	rejected	expected a field name or a tuple index after `.`
+ops	...	py,rs,js,go,java	line_start	rejected	expected a field name or a tuple index after `.`
+ops	...	py,rs,js,go,java	line_end	rejected	expected a field name or a tuple index after `.`
+ops	...	py,rs,js,go,java	stmt_start	rejected	expected a field name or a tuple index after `.`
+ops	..=	rs	infix	rejected	expected a field name or a tuple index after `.`
+ops	..=	rs	prefix	rejected	a leading `.` is only valid at the start of a call argument
+ops	..=	rs	postfix	rejected	expected a field name or a tuple index after `.`
+ops	..=	rs	statement	rejected	expected a field name or a tuple index after `.`
+ops	..=	rs	line_start	rejected	expected a field name or a tuple index after `.`
+ops	..=	rs	line_end	rejected	expected a field name or a tuple index after `.`
+ops	..=	rs	stmt_start	rejected	expected a field name or a tuple index after `.`
+ops	/	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (binary / a b))]
+ops	/	py,rs,js,go,java	prefix	rejected	expected an expression, found `/`
+ops	/	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	/	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (binary / x b))]
+ops	/	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (binary / a b))]
+ops	/	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (binary / a b))]
+ops	/	py,rs,js,go,java	stmt_start	same	[(assign = x (binary / (literal 1) a))]
+ops	//	py	infix	other	[(assign = x (literal 1)); (assign = x a)]
+ops	//	py	prefix	rejected	`return` cannot start an expression
+ops	//	py	postfix	other	[(assign = x (literal 1)); (assign = x a)]
+ops	//	py	statement	other_dropped	[(assign = x (literal 1)); (expr x)]
+ops	//	py	line_start	other	[(assign = x (literal 1)); (assign = x a)]
+ops	//	py	line_end	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr b)]
+ops	//	py	stmt_start	other	[(assign = x (literal 1))]
+ops	//=	py	infix	other	[(assign = x (literal 1)); (assign = x a)]
+ops	//=	py	prefix	rejected	`return` cannot start an expression
+ops	//=	py	postfix	other	[(assign = x (literal 1)); (assign = x a)]
+ops	//=	py	statement	other_dropped	[(assign = x (literal 1)); (expr x)]
+ops	//=	py	line_start	other	[(assign = x (literal 1)); (assign = x a)]
+ops	//=	py	line_end	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr b)]
+ops	//=	py	stmt_start	other	[(assign = x (literal 1))]
+ops	/=	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `/=`
+ops	/=	py,rs,js,go,java	prefix	rejected	expected an expression, found `/=`
+ops	/=	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `/=`
+ops	/=	py,rs,js,go,java	statement	same	[(assign = x (literal 1)); (assign /= x b)]
+ops	/=	py,rs,js,go,java	line_start	rejected	expected an expression, found `/=`
+ops	/=	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `/=`
+ops	/=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `/=`
+ops	:	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `:`
+ops	:	py,rs,js,go,java	prefix	rejected	expected an expression, found `:`
+ops	:	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `:`
+ops	:	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `:`
+ops	:	py,rs,js,go,java	line_start	rejected	expected an expression, found `:`
+ops	:	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `:`
+ops	:	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `:`
+ops	::	rs,java	infix	rejected	expected a new line or `;`, found `:`
+ops	::	rs,java	prefix	rejected	expected an expression, found `:`
+ops	::	rs,java	postfix	rejected	expected a new line or `;`, found `:`
+ops	::	rs,java	statement	rejected	expected a new line or `;`, found `:`
+ops	::	rs,java	line_start	rejected	expected an expression, found `:`
+ops	::	rs,java	line_end	rejected	expected a new line or `;`, found `:`
+ops	::	rs,java	stmt_start	rejected	expected an expression, found `:`
+ops	:=	py,go	infix	rejected	expected a new line or `;`, found `:`
+ops	:=	py,go	prefix	rejected	expected an expression, found `:`
+ops	:=	py,go	postfix	rejected	expected a new line or `;`, found `:`
+ops	:=	py,go	statement	rejected	expected a new line or `;`, found `:`
+ops	:=	py,go	line_start	rejected	expected an expression, found `:`
+ops	:=	py,go	line_end	rejected	expected a new line or `;`, found `:`
+ops	:=	py,go	stmt_start	rejected	expected an expression, found `:`
+ops	;	py,rs,js,go,java	infix	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr b)]
+ops	;	py,rs,js,go,java	prefix	rejected	expected an expression, found `;`
+ops	;	py,rs,js,go,java	postfix	other	[(assign = x (literal 1)); (assign = x a)]
+ops	;	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr x); (expr b)]
+ops	;	py,rs,js,go,java	line_start	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr b)]
+ops	;	py,rs,js,go,java	line_end	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr b)]
+ops	;	py,rs,js,go,java	stmt_start	other_dropped	[(assign = x (literal 1)); (expr a)]
+ops	<	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	<	py,rs,js,go,java	prefix	rejected	expected an expression, found `<`
+ops	<	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	<	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (compare x b))]
+ops	<	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	<	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	<	py,rs,js,go,java	stmt_start	same	[(assign = x (compare (literal 1) a))]
+ops	<-	rs,go	infix	other	[(assign = x (literal 1)); (assign = x (compare a (unary - b)))]
+ops	<-	rs,go	prefix	rejected	expected an expression, found `<`
+ops	<-	rs,go	postfix	rejected	`return` cannot start an expression
+ops	<-	rs,go	statement	other_dropped	[(assign = x (literal 1)); (expr (compare x (unary - b)))]
+ops	<-	rs,go	line_start	other	[(assign = x (literal 1)); (assign = x (compare a (unary - b)))]
+ops	<-	rs,go	line_end	other	[(assign = x (literal 1)); (assign = x (compare a (unary - b)))]
+ops	<-	rs,go	stmt_start	other	[(assign = x (compare (literal 1) (unary - a)))]
+ops	</	js	infix	rejected	expected an expression, found `/`
+ops	</	js	prefix	rejected	expected an expression, found `<`
+ops	</	js	postfix	rejected	expected an expression, found `/`
+ops	</	js	statement	rejected	expected an expression, found `/`
+ops	</	js	line_start	rejected	expected an expression, found `/`
+ops	</	js	line_end	rejected	expected an expression, found `/`
+ops	</	js	stmt_start	rejected	expected an expression, found `/`
+ops	<<	py,rs,js,go,java	infix	rejected	expected an expression, found `<`
+ops	<<	py,rs,js,go,java	prefix	rejected	expected an expression, found `<`
+ops	<<	py,rs,js,go,java	postfix	rejected	expected an expression, found `<`
+ops	<<	py,rs,js,go,java	statement	rejected	expected an expression, found `<`
+ops	<<	py,rs,js,go,java	line_start	rejected	expected an expression, found `<`
+ops	<<	py,rs,js,go,java	line_end	rejected	expected an expression, found `<`
+ops	<<	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `<`
+ops	<<=	py,rs,js,go,java	infix	rejected	expected an expression, found `<=`
+ops	<<=	py,rs,js,go,java	prefix	rejected	expected an expression, found `<`
+ops	<<=	py,rs,js,go,java	postfix	rejected	expected an expression, found `<=`
+ops	<<=	py,rs,js,go,java	statement	rejected	expected an expression, found `<=`
+ops	<<=	py,rs,js,go,java	line_start	rejected	expected an expression, found `<=`
+ops	<<=	py,rs,js,go,java	line_end	rejected	expected an expression, found `<=`
+ops	<<=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `<=`
+ops	<=	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	<=	py,rs,js,go,java	prefix	rejected	expected an expression, found `<=`
+ops	<=	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	<=	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (compare x b))]
+ops	<=	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	<=	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	<=	py,rs,js,go,java	stmt_start	same	[(assign = x (compare (literal 1) a))]
+ops	=	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `=`
+ops	=	py,rs,js,go,java	prefix	rejected	expected an expression, found `=`
+ops	=	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `=`
+ops	=	py,rs,js,go,java	statement	same	[(assign = x (literal 1)); (assign = x b)]
+ops	=	py,rs,js,go,java	line_start	rejected	expected an expression, found `=`
+ops	=	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `=`
+ops	=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `=`
+ops	==	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	==	py,rs,js,go,java	prefix	rejected	expected an expression, found `==`
+ops	==	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	==	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (compare x b))]
+ops	==	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	==	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	==	py,rs,js,go,java	stmt_start	same	[(assign = x (compare (literal 1) a))]
+ops	===	js	infix	rejected	expected an expression, found `=`
+ops	===	js	prefix	rejected	expected an expression, found `==`
+ops	===	js	postfix	rejected	expected an expression, found `=`
+ops	===	js	statement	rejected	expected an expression, found `=`
+ops	===	js	line_start	rejected	expected an expression, found `=`
+ops	===	js	line_end	rejected	expected an expression, found `=`
+ops	===	js	stmt_start	rejected	expected an expression, found `=`
+ops	=>	rs,js	infix	other	[(assign = x (literal 1)); (assign = x (lambda b))]
+ops	=>	rs,js	prefix	rejected	expected an expression, found `=>`
+ops	=>	rs,js	postfix	rejected	`return` cannot start an expression
+ops	=>	rs,js	statement	other_dropped	[(assign = x (literal 1)); (expr (lambda b))]
+ops	=>	rs,js	line_start	other	[(assign = x (literal 1)); (assign = x (lambda b))]
+ops	=>	rs,js	line_end	other	[(assign = x (literal 1)); (assign = x (lambda b))]
+ops	=>	rs,js	stmt_start	rejected	expected an expression, found `=>`
+ops	>	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	>	py,rs,js,go,java	prefix	rejected	expected an expression, found `>`
+ops	>	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	>	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (compare x b))]
+ops	>	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	>	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	>	py,rs,js,go,java	stmt_start	same	[(assign = x (compare (literal 1) a))]
+ops	>=	py,rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	>=	py,rs,js,go,java	prefix	rejected	expected an expression, found `>=`
+ops	>=	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	>=	py,rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (compare x b))]
+ops	>=	py,rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	>=	py,rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (compare a b))]
+ops	>=	py,rs,js,go,java	stmt_start	same	[(assign = x (compare (literal 1) a))]
+ops	>>	py,rs,js,go,java	infix	rejected	expected an expression, found `>`
+ops	>>	py,rs,js,go,java	prefix	rejected	expected an expression, found `>`
+ops	>>	py,rs,js,go,java	postfix	rejected	expected an expression, found `>`
+ops	>>	py,rs,js,go,java	statement	rejected	expected an expression, found `>`
+ops	>>	py,rs,js,go,java	line_start	rejected	expected an expression, found `>`
+ops	>>	py,rs,js,go,java	line_end	rejected	expected an expression, found `>`
+ops	>>	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `>`
+ops	>>=	py,rs,js,go,java	infix	rejected	expected an expression, found `>=`
+ops	>>=	py,rs,js,go,java	prefix	rejected	expected an expression, found `>`
+ops	>>=	py,rs,js,go,java	postfix	rejected	expected an expression, found `>=`
+ops	>>=	py,rs,js,go,java	statement	rejected	expected an expression, found `>=`
+ops	>>=	py,rs,js,go,java	line_start	rejected	expected an expression, found `>=`
+ops	>>=	py,rs,js,go,java	line_end	rejected	expected an expression, found `>=`
+ops	>>=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `>=`
+ops	>>>	js,java	infix	rejected	expected an expression, found `>`
+ops	>>>	js,java	prefix	rejected	expected an expression, found `>`
+ops	>>>	js,java	postfix	rejected	expected an expression, found `>`
+ops	>>>	js,java	statement	rejected	expected an expression, found `>`
+ops	>>>	js,java	line_start	rejected	expected an expression, found `>`
+ops	>>>	js,java	line_end	rejected	expected an expression, found `>`
+ops	>>>	js,java	stmt_start	rejected	expected an expression, found `>`
+ops	>>>=	js,java	infix	rejected	expected an expression, found `>`
+ops	>>>=	js,java	prefix	rejected	expected an expression, found `>`
+ops	>>>=	js,java	postfix	rejected	expected an expression, found `>`
+ops	>>>=	js,java	statement	rejected	expected an expression, found `>`
+ops	>>>=	js,java	line_start	rejected	expected an expression, found `>`
+ops	>>>=	js,java	line_end	rejected	expected an expression, found `>`
+ops	>>>=	js,java	stmt_start	rejected	expected an expression, found `>`
+ops	?	rs,js,java	infix	rejected	expected a new line or `;`, found `?`
+ops	?	rs,js,java	prefix	rejected	expected a new line or `;`, found `a`
+ops	?	rs,js,java	postfix	rejected	expected a new line or `;`, found `?`
+ops	?	rs,js,java	statement	rejected	expected a new line or `;`, found `?`
+ops	?	rs,js,java	line_start	rejected	expected a new line or `;`, found `b`
+ops	?	rs,js,java	line_end	rejected	expected a new line or `;`, found `?`
+ops	?	rs,js,java	stmt_start	rejected	expected a new line or `;`, found `a`
+ops	?.	js	infix	rejected	expected a new line or `;`, found `?`
+ops	?.	js	prefix	other	[(assign = x (literal 1)); (assign = x (field (hole ?) a))]
+ops	?.	js	postfix	rejected	expected a new line or `;`, found `?`
+ops	?.	js	statement	rejected	expected a new line or `;`, found `?`
+ops	?.	js	line_start	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr (field (hole ?) b))]
+ops	?.	js	line_end	rejected	expected a new line or `;`, found `?`
+ops	?.	js	stmt_start	other_dropped	[(assign = x (literal 1)); (expr (field (hole ?) a))]
+ops	??	js	infix	rejected	expected a new line or `;`, found `?`
+ops	??	js	prefix	rejected	expected a new line or `;`, found `?`
+ops	??	js	postfix	rejected	expected a new line or `;`, found `?`
+ops	??	js	statement	rejected	expected a new line or `;`, found `?`
+ops	??	js	line_start	rejected	expected a new line or `;`, found `?`
+ops	??	js	line_end	rejected	expected a new line or `;`, found `?`
+ops	??	js	stmt_start	rejected	expected a new line or `;`, found `?`
+ops	??=	js	infix	rejected	expected a new line or `;`, found `?`
+ops	??=	js	prefix	rejected	expected a new line or `;`, found `?`
+ops	??=	js	postfix	rejected	expected a new line or `;`, found `?`
+ops	??=	js	statement	rejected	expected a new line or `;`, found `?`
+ops	??=	js	line_start	rejected	expected a new line or `;`, found `?`
+ops	??=	js	line_end	rejected	expected a new line or `;`, found `?`
+ops	??=	js	stmt_start	rejected	expected a new line or `;`, found `?`
+ops	@	py,rs,js,java	infix	rejected	expected a new line or `;`, found `@`
+ops	@	py,rs,js,java	prefix	rejected	expected an expression, found `@`
+ops	@	py,rs,js,java	postfix	rejected	expected a new line or `;`, found `@`
+ops	@	py,rs,js,java	statement	rejected	expected a new line or `;`, found `@`
+ops	@	py,rs,js,java	line_start	rejected	expected an expression, found `@`
+ops	@	py,rs,js,java	line_end	rejected	expected a new line or `;`, found `@`
+ops	@	py,rs,js,java	stmt_start	rejected	expected an expression, found `@`
+ops	@=	py	infix	rejected	expected a new line or `;`, found `@`
+ops	@=	py	prefix	rejected	expected an expression, found `@`
+ops	@=	py	postfix	rejected	expected a new line or `;`, found `@`
+ops	@=	py	statement	rejected	expected a new line or `;`, found `@`
+ops	@=	py	line_start	rejected	expected an expression, found `@`
+ops	@=	py	line_end	rejected	expected a new line or `;`, found `@`
+ops	@=	py	stmt_start	rejected	expected an expression, found `@`
+ops	[	py,rs,js,go,java	infix	rejected	expected `]`, found `return`
+ops	[	py,rs,js,go,java	prefix	rejected	expected `]`, found `return`
+ops	[	py,rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	[	py,rs,js,go,java	statement	rejected	expected `]`, found `return`
+ops	[	py,rs,js,go,java	line_start	rejected	expected `]`, found `return`
+ops	[	py,rs,js,go,java	line_end	rejected	expected `]`, found `return`
+ops	[	py,rs,js,go,java	stmt_start	rejected	expected `]`, found `return`
+ops	]	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `]`
+ops	]	py,rs,js,go,java	prefix	rejected	expected an expression, found `]`
+ops	]	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `]`
+ops	]	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `]`
+ops	]	py,rs,js,go,java	line_start	rejected	expected an expression, found `]`
+ops	]	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `]`
+ops	]	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `]`
+ops	^	py,rs,js,go,java	infix	rejected	unexpected character `^`
+ops	^	py,rs,js,go,java	prefix	rejected	unexpected character `^`
+ops	^	py,rs,js,go,java	postfix	rejected	unexpected character `^`
+ops	^	py,rs,js,go,java	statement	rejected	unexpected character `^`
+ops	^	py,rs,js,go,java	line_start	rejected	unexpected character `^`
+ops	^	py,rs,js,go,java	line_end	rejected	unexpected character `^`
+ops	^	py,rs,js,go,java	stmt_start	rejected	unexpected character `^`
+ops	^=	py,rs,js,go,java	infix	rejected	unexpected character `^`
+ops	^=	py,rs,js,go,java	prefix	rejected	unexpected character `^`
+ops	^=	py,rs,js,go,java	postfix	rejected	unexpected character `^`
+ops	^=	py,rs,js,go,java	statement	rejected	unexpected character `^`
+ops	^=	py,rs,js,go,java	line_start	rejected	unexpected character `^`
+ops	^=	py,rs,js,go,java	line_end	rejected	unexpected character `^`
+ops	^=	py,rs,js,go,java	stmt_start	rejected	unexpected character `^`
+ops	`	js	infix	rejected	unexpected character ```
+ops	`	js	prefix	rejected	unexpected character ```
+ops	`	js	postfix	rejected	unexpected character ```
+ops	`	js	statement	rejected	unexpected character ```
+ops	`	js	line_start	rejected	unexpected character ```
+ops	`	js	line_end	rejected	unexpected character ```
+ops	`	js	stmt_start	rejected	unexpected character ```
+ops	{	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `{`
+ops	{	py,rs,js,go,java	prefix	rejected	unclosed block
+ops	{	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `{`
+ops	{	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `{`
+ops	{	py,rs,js,go,java	line_start	rejected	unclosed block
+ops	{	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `{`
+ops	{	py,rs,js,go,java	stmt_start	rejected	unclosed block
+ops	|	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `|`
+ops	|	py,rs,js,go,java	prefix	rejected	expected an expression, found `|`
+ops	|	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `|`
+ops	|	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `|`
+ops	|	py,rs,js,go,java	line_start	rejected	expected an expression, found `|`
+ops	|	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `|`
+ops	|	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `|`
+ops	|=	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `|`
+ops	|=	py,rs,js,go,java	prefix	rejected	expected an expression, found `|`
+ops	|=	py,rs,js,go,java	postfix	rejected	expected a new line or `;`, found `|`
+ops	|=	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `|`
+ops	|=	py,rs,js,go,java	line_start	rejected	expected an expression, found `|`
+ops	|=	py,rs,js,go,java	line_end	rejected	expected a new line or `;`, found `|`
+ops	|=	py,rs,js,go,java	stmt_start	rejected	expected an expression, found `|`
+ops	||	rs,js,go,java	infix	same	[(assign = x (literal 1)); (assign = x (binary || a b))]
+ops	||	rs,js,go,java	prefix	rejected	expected an expression, found `||`
+ops	||	rs,js,go,java	postfix	rejected	`return` cannot start an expression
+ops	||	rs,js,go,java	statement	other_dropped	[(assign = x (literal 1)); (expr (binary || x b))]
+ops	||	rs,js,go,java	line_start	same	[(assign = x (literal 1)); (assign = x (binary || a b))]
+ops	||	rs,js,go,java	line_end	same	[(assign = x (literal 1)); (assign = x (binary || a b))]
+ops	||	rs,js,go,java	stmt_start	same	[(assign = x (binary || (literal 1) a))]
+ops	||=	js	infix	rejected	expected an expression, found `=`
+ops	||=	js	prefix	rejected	expected an expression, found `||`
+ops	||=	js	postfix	rejected	expected an expression, found `=`
+ops	||=	js	statement	rejected	expected an expression, found `=`
+ops	||=	js	line_start	rejected	expected an expression, found `=`
+ops	||=	js	line_end	rejected	expected an expression, found `=`
+ops	||=	js	stmt_start	rejected	expected an expression, found `=`
+ops	}	py,rs,js,go,java	infix	rejected	expected a new line or `;`, found `b`
+ops	}	py,rs,js,go,java	prefix	rejected	expected an expression, found `}`
+ops	}	py,rs,js,go,java	postfix	rejected	expected an expression, found `}`
+ops	}	py,rs,js,go,java	statement	rejected	expected a new line or `;`, found `b`
+ops	}	py,rs,js,go,java	line_start	rejected	expected a new line or `;`, found `b`
+ops	}	py,rs,js,go,java	line_end	rejected	expected an expression, found `}`
+ops	}	py,rs,js,go,java	stmt_start	rejected	expected a new line or `;`, found `a`
+ops	~	py,rs,js,go,java	infix	rejected	unexpected character `~`
+ops	~	py,rs,js,go,java	prefix	rejected	unexpected character `~`
+ops	~	py,rs,js,go,java	postfix	rejected	unexpected character `~`
+ops	~	py,rs,js,go,java	statement	rejected	unexpected character `~`
+ops	~	py,rs,js,go,java	line_start	rejected	unexpected character `~`
+ops	~	py,rs,js,go,java	line_end	rejected	unexpected character `~`
+ops	~	py,rs,js,go,java	stmt_start	rejected	unexpected character `~`
+literals	0x1F	py,rs,js,go,java	hexadecimal 31	rejected	expected a new line or `;`, found `x1`
+literals	0o17	py,rs,js,go	octal 15	rejected	expected a new line or `;`, found `o17`
+literals	0b101	py,rs,js,go,java	binary 5	rejected	expected a new line or `;`, found `b101`
+literals	017	go,java,c	octal 15 (an error in Python 3 and JS modules)	same	[(assign = x (literal 1)); (assign = x (literal 017))]
+literals	08	go,java,c	an error (8 is not an octal digit)	same	[(assign = x (literal 1)); (assign = x (literal 08))]
+literals	1e3	py,rs,js,go,java	float 1000	rejected	expected a new line or `;`, found `e3`
+literals	1E3	py,rs,js,go,java	float 1000	rejected	expected a new line or `;`, found `E3`
+literals	1.5e-3	py,rs,js,go,java	float 0.0015	same	[(assign = x (literal 1)); (assign = x (literal 1.5e-3))]
+literals	.5	py,js,go,java	float 0.5	rejected	a leading `.` is only valid at the start of a call argument
+literals	5.	py,js,go,java	float 5.0	rejected	expected a field name or a tuple index after `.`
+literals	1_000	py,rs,js,go,java	1000	same	[(assign = x (literal 1)); (assign = x (literal 1_000))]
+literals	1000_	rs	1000	same	[(assign = x (literal 1)); (assign = x (literal 1000_))]
+literals	5u8	rs	5 as u8	rejected	expected a new line or `;`, found `u8`
+literals	5i64	rs	5 as i64	rejected	expected a new line or `;`, found `i64`
+literals	5usize	rs	5 as usize	rejected	expected a new line or `;`, found `usize`
+literals	2.5f32	rs	2.5 as f32	rejected	expected a new line or `;`, found `f32`
+literals	5L	java	5 as long	rejected	expected a new line or `;`, found `L`
+literals	5l	java	5 as long	rejected	expected a new line or `;`, found `l`
+literals	5f	java	5.0 as float	rejected	expected a new line or `;`, found `f`
+literals	5d	java	5.0 as double	same	[(assign = x (literal 1)); (assign = x (literal 5d))]
+literals	5D	java	5.0 as double	rejected	expected a new line or `;`, found `D`
+literals	10n	js	BigInt 10	rejected	expected a new line or `;`, found `n`
+literals	5j	py	imaginary 5j	rejected	expected a new line or `;`, found `j`
+literals	5i	go	imaginary 5i	rejected	expected a new line or `;`, found `i`
+literals	'a'	rs,go,java	the character a (a string in Python and JS)	rejected	unexpected character `'`
+literals	'abc'	py,js	the string abc	rejected	unexpected character `'`
+literals	"a\x41"	py,rs,js,go	the string aA	same	[(assign = x (literal 1)); (assign = x (literal "a\x41"))]
+literals	"\u0041"	py,js,go,java	the string A	same	[(assign = x (literal 1)); (assign = x (literal "\u0041"))]
+literals	"\u{41}"	rs,js	the string A	same	[(assign = x (literal 1)); (assign = x (literal "\u{41}"))]
+literals	"a\qb"	-	an unknown escape: an error in Rust and Go	same	[(assign = x (literal 1)); (assign = x (literal "a\qb"))]
+literals	r"a\d"	py,rs	the raw string a\d	rejected	expected a new line or `;`, found `"a\d"`
+literals	b"ab"	py,rs	bytes ab	rejected	expected a new line or `;`, found `"ab"`
+literals	f"{a}"	py	the string of a	rejected	expected a new line or `;`, found `"{a}"`
+literals	`ab`	js,go	the string ab	rejected	unexpected character ```
+literals	"""ab"""	py,java	the string ab	rejected	expected a new line or `;`, found `"ab"`
+literals	"a" "b"	py,c	the string ab (adjacent literals join)	rejected	expected a new line or `;`, found `"b"`
+literals	"{a}"	py,rs,js,go,java	the text {a}, braces included	same	[(assign = x (literal 1)); (assign = x (literal "{a}"))]
+literals	"${a}"	js	inside backticks only; in double quotes the text ${a}	same	[(assign = x (literal 1)); (assign = x (literal "${a}"))]
+comments	# note	py	end_of_line	rejected	expected a new line or `;`, found `#`
+comments	# note	py	inside	rejected	expected a new line or `;`, found `#`
+comments	// note	rs,js,go,java	end_of_line	same	[(assign = x (literal 1)); (assign = x (binary + a b))]
+comments	// note	rs,js,go,java	inside	same	[(assign = x (literal 1)); (assign = x (binary + a b))]
+comments	/// note	rs	end_of_line	same	[(assign = x (literal 1)); (assign = x (binary + a b))]
+comments	/// note	rs	inside	same	[(assign = x (literal 1)); (assign = x (binary + a b))]
+comments	/* note */	rs,js,go,java	end_of_line	rejected	expected an expression, found `*`
+comments	/* note */	rs,js,go,java	inside	rejected	expected an expression, found `*`
+comments	/** note */	js,java	end_of_line	rejected	expected an expression, found `*`
+comments	/** note */	js,java	inside	rejected	expected an expression, found `*`
+comments	-- note	sql	end_of_line	other	[(assign = x (literal 1)); (assign = x (binary - (binary + a b) (unary - note)))]
+comments	-- note	sql	inside	other	[(assign = x (literal 1)); (assign = x (binary + (binary - a (unary - note)) b))]
+shapes	'if a > b: x = a'	py	if	rejected	expected `{`, found `:`
+shapes	'x = a if a > b else b'	py	if	rejected	expected a new line or `;`, found `if`
+shapes	'while a > 0: x += 1'	py	while	rejected	expected `{`, found `:`
+shapes	'for v in xs: x += v'	py	for	rejected	expected `{`, found `:`
+shapes	'with a as v: x = v'	py	with	rejected	expected `(`, found `a`
+shapes	'match a:\n    case 1: x = 2'	py	match	rejected	expected `{`, found `:`
+shapes	'x = a in xs'	py	in	rejected	expected a new line or `;`, found `in`
+shapes	'return a, b'	py	return	rejected	expected a new line or `;`, found `,`
+shapes	'x = not a'	py	-	rejected	expected a new line or `;`, found `a`
+shapes	'x = a and b'	py	-	rejected	expected a new line or `;`, found `and`
+shapes	'x = a or b'	py	-	rejected	expected a new line or `;`, found `or`
+shapes	'x = a is b'	py	-	rejected	expected a new line or `;`, found `is`
+shapes	'x = a ** 2'	py	-	rejected	expected an expression, found `*`
+shapes	'x = a // b'	py	-	other	[(assign = x (literal 1)); (assign = x a)]
+shapes	'x = -a ** 2'	py	-	rejected	expected an expression, found `*`
+shapes	'x = a < b < 9'	py	-	rejected	comparisons do not chain; combine them with `&&`
+shapes	'x = xs[-1]'	py	-	other	[(assign = x (literal 1)); (assign = x (index xs))]
+shapes	'x = xs[1:]'	py	-	rejected	expected `]`, found `:`
+shapes	'a, b = b, a'	py	-	rejected	expected a new line or `;`, found `,`
+shapes	'x = (a\n    - b)'	py	-	other	[(assign = x (literal 1)); (assign = x (binary - a b))]
+shapes	'x = [v for v in xs]'	py	-	rejected	expected `]`, found `for`
+shapes	'let x = a;'	rs	let	rejected	expected a new line or `;`, found `x`
+shapes	'x = if a > b { a } else { b };'	rs	if	other	[(assign = x (literal 1)); (assign = x (if if a > b { a } else { b }))]
+shapes	'x = match a { 1 => 2, _ => 3 };'	rs	match	rejected	expected a new line or `;`, found `,`
+shapes	'for v in 0..9 { x += v }'	rs	for	rejected	expected a field name or a tuple index after `.`
+shapes	'return a;'	rs	return	other	[(assign = x (literal 1)); (return a)]
+shapes	'x = a as Int'	rs	-	rejected	expected a new line or `;`, found `as`
+shapes	'x = a.max(b)'	rs	-	other	[(assign = x (literal 1)); (assign = x (call (field a max) [(None b)]))]
+shapes	'x = -a.abs()'	rs	-	other	[(assign = x (literal 1)); (assign = x (unary - (call (field a abs) [])))]
+shapes	'x = xs.len()'	rs	-	other	[(assign = x (literal 1)); (assign = x (call (field xs len) []))]
+shapes	'for (const v of xs) { x += v }'	js	for	rejected	expected `)`, found `v`
+shapes	'try { x = a } catch (e) { x = b }'	js	try	rejected	expected `{`, found `(`
+shapes	'x = a === b ? a : b'	js	-	rejected	expected an expression, found `=`
+shapes	'x = a ?? b'	js	-	rejected	expected a new line or `;`, found `?`
+shapes	'x = a\n  (b)'	js	-	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr b)]
+shapes	'x = a\n  [b]'	js	-	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr (collection [ b ]))]
+shapes	'x = a\n  ;[1, 2]'	js	-	other_dropped	[(assign = x (literal 1)); (assign = x a); (expr (collection [ 1 , 2 ]))]
+shapes	'x = typeof a'	js	-	rejected	expected a new line or `;`, found `a`
+shapes	'x++'	js	-	rejected	expected an expression, found `+`
+shapes	'--x'	js	-	other_dropped	[(assign = x (literal 1)); (expr (unary - (unary - x)))]
+shapes	'++x'	js	-	rejected	expected an expression, found `+`
+shapes	'for i := 0; i < 9; i++ { x += i }'	go	for	rejected	expected `in`, found `:`
+shapes	'if v := a; v > b { x = v }'	go	if	rejected	expected `{`, found `:`
+shapes	'x := a'	go	-	rejected	expected a new line or `;`, found `:`
+shapes	'for (int i = 0; i < 9; i++) { x += i; }'	java	for	rejected	expected `)`, found `i`
+shapes	'x = (int) a'	java	-	rejected	expected a new line or `;`, found `a`
+shapes	'x = a >>> 1'	java	-	rejected	expected an expression, found `>`
+shapes	'x = a & 1'	java	-	rejected	unexpected character `&`
