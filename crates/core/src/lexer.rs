@@ -27,6 +27,9 @@ const OPERATORS_2: &[&str] = &[
 const OPERATORS_1: &[u8] = b"()[]{},:.=+-*/%<>!|;#@";
 const DURATION_UNITS: &[&str] = &["ms", "min", "s", "h", "d"];
 const ESCAPES: &[char] = &['"', '\\', 'n', 't', 'r', '{', '}'];
+/// What may come where a character starts no token: what starts a token, or what separates two.
+const EXPECTED_TOKEN: &str =
+    "an ASCII letter or digit, `_`, `\"`, `?`, `@`, an operator, a space or a line end";
 const ESCAPE_LIST: &str = "`\\\"` `\\\\` `\\n` `\\t` `\\r` `\\{` `\\}` `\\u{XXXX}`";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -425,12 +428,15 @@ impl<'a> Lexer<'a> {
             Code(1001),
             Span::new(pos, pos + c.len_utf8()),
             format!("`{c}`"),
-            "a token",
+            EXPECTED_TOKEN,
             if c.is_ascii() && !c.is_ascii_control() {
-                format!("unexpected character `{c}`")
+                format!("unexpected character `{c}`; expected {EXPECTED_TOKEN}")
             } else {
                 // A character that may not show, or may look like another, is named by its code too.
-                format!("unexpected character `{c}` (U+{:04X})", c as u32)
+                format!(
+                    "unexpected character `{c}` (U+{:04X}); expected {EXPECTED_TOKEN}",
+                    c as u32
+                )
             },
         )
     }
@@ -465,7 +471,7 @@ fn unclosed_string(pos: usize) -> Diagnostic {
         Span::new(pos, pos + 1),
         "`\"`",
         "a string closed on the same line",
-        "unexpected character `\"`: the string that starts here is not closed on its line",
+        "string not closed on its line: expected `\"` before the line ends",
     )
 }
 
@@ -580,11 +586,15 @@ mod tests {
         assert_eq!(error("x = ٣"), ("T1001".into(), 1, 5));
         assert_eq!(
             lex("x = ٣").diagnostics[0].message,
-            "unexpected character `٣` (U+0663)"
+            "unexpected character `٣` (U+0663); expected an ASCII letter or digit, `_`, `\"`, `?`, `@`, an operator, a space or a line end"
         );
         assert_eq!(
             lex("a & b").diagnostics[0].message,
-            "unexpected character `&`"
+            "unexpected character `&`; expected an ASCII letter or digit, `_`, `\"`, `?`, `@`, an operator, a space or a line end"
+        );
+        assert_eq!(
+            lex("x = \"abc").diagnostics[0].message,
+            "string not closed on its line: expected `\"` before the line ends"
         );
         assert_eq!(error("x = \"abc"), ("T1001".into(), 1, 5));
         assert_eq!(error("é"), ("T1001".into(), 1, 1));

@@ -8,7 +8,7 @@ The Rust lexer follows the reference lexer in `tools/check_examples.py`, and `to
 |---|---|---|---|
 | `x = ٣` | an integer is `[0-9][0-9_]*` | read `٣` as an `int`: its `\d` took every Unicode digit | corrected in the reference by T-002 (`re.ASCII`); both lexers give T1001 at `1:5`. No sample, probe or task changed its result |
 
-No other disagreement was found. The comparison ran over the 66 samples, the 58 probes, 91 edge texts and 10,000 mutants. A trial with 200,000 mutants from another seed also gave none.
+No other disagreement was found. The comparison ran over the 66 samples, the 58 probes, 95 edge texts and 10,000 mutants. A trial with 200,000 mutants from another seed also gave none.
 
 ## Where the reference decides what §2 leaves open
 

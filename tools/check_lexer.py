@@ -6,8 +6,8 @@ docs/research/data/census/probes, the edges below, and 10,000 mutants of all of 
 seed at the level of characters: delete one, duplicate one, swap two neighbours, or insert one drawn from every character
 that appears in a sample or a probe, plus a few that sit on the edges between kinds of token. The
 reference runs in this process; `trama lex --batch` runs once for all of them. Two results agree when
-they have the same tokens, with the same kind, text, line, column and `newline_before`, or an error at
-the same line and column.
+they have the same tokens, with the same kind, text, line, column and `newline_before`, or an error with
+the same code at the same line and column. The reference has no codes; its message gives the code.
 
 Usage: python3 tools/check_lexer.py [repo_root] [--bin PATH]
 The binary defaults to target/release/trama (build it with `cargo build --release`).
@@ -47,20 +47,28 @@ EDGES = [
     "017", "0_1", "05.5s", "0x10", "0", "0.5", "00", "0.05", "x.007",
     "?x ?_a ?A ? ?fn", "fn let Some T_x _ __", "|> || | &", "a&&b", "a & b", "=> == = ! !=",
     "+= -= *= /= %", "a $ b", "a ~ b", "a ' b", "a ` b", "\u00e9", "\u00a0", "",
+    "\"a\u2028b\"", "\"a\u2029b\u0085c\"", "x \u2028", "\"\\\u2028\"",
 ]
+
+
+# The code of each of the reference's lexical errors, by the start of its message (TRAMA-03 §4.2).
+CODES = [("`--`", "T1013"), ("a number cannot start", "T1014"), ("unknown escape", "T1015"),
+         ("`\\u` takes", "T1015"), ("`\\u{", "T1015"), ("unexpected character", "T1001")]
 
 
 def reference(text: str):
     try:
         tokens = check_examples.tokenize(text)
     except check_examples.SyntaxProblem as problem:
-        return ("error", problem.line, problem.col)
+        code = next((code for start, code in CODES if problem.message.startswith(start)), "none")
+        return ("error", code, problem.line, problem.col)
     return ("tokens", [(t.kind, t.text, t.line, t.col, t.newline_before) for t in tokens])
 
 
 def rust(record: dict):
     if "error" in record:
-        return ("error", record["error"]["line"], record["error"]["column"])
+        error = record["error"]
+        return ("error", error["code"], error["line"], error["column"])
     return ("tokens", [tuple(t) for t in record["tokens"]])
 
 
@@ -83,7 +91,7 @@ def first_difference(want, got) -> str:
     if want[0] != got[0]:
         return f"reference {describe(want)}, rust {describe(got)}"
     if want[0] == "error":
-        return f"error at {want[1]}:{want[2]} in the reference, {got[1]}:{got[2]} in rust"
+        return f"{want[1]} at {want[2]}:{want[3]} in the reference, {got[1]} at {got[2]}:{got[3]} in rust"
     for i, (a, b) in enumerate(zip(want[1], got[1])):
         if a != b:
             return f"token {i}: reference {a}, rust {b}"
@@ -91,7 +99,7 @@ def first_difference(want, got) -> str:
 
 
 def describe(result) -> str:
-    return f"an error at {result[1]}:{result[2]}" if result[0] == "error" else f"{len(result[1])} tokens"
+    return f"{result[1]} at {result[2]}:{result[3]}" if result[0] == "error" else f"{len(result[1])} tokens"
 
 
 def main(argv: list[str]) -> int:
@@ -123,7 +131,8 @@ def main(argv: list[str]) -> int:
     if run.returncode not in (0, 1):
         print(f"`trama lex --batch` failed with exit code {run.returncode}: {run.stderr.strip()}")
         return 2
-    records = {r["id"]: r for r in map(json.loads, run.stdout.splitlines())}
+    # Split on `\n` only: `splitlines` also splits on U+2028, U+0085 and others, which JSON leaves raw.
+    records = {r["id"]: r for r in map(json.loads, filter(None, run.stdout.split("\n")))}
 
     differences = []
     for i, (label, text) in enumerate(inputs):
