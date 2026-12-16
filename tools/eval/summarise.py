@@ -12,13 +12,15 @@ log ratios), whether that interval resolves a quarter, and how many tasks the sp
 (T-009, "Reading the result"): the fewest tasks whose interval, at that spread, would be no wider
 than a quarter, about (2 sd / ln 1.25) squared. Then the ratio between the samples of one language, as the run's own
 noise; the floor at the start and the end; the pilot's projection against what the run took.
-For the held-back set, totals only.
+For the held-back set, totals only, and the SHA-256 of every raw file of the run directory, which
+stays outside the repository: the summary is what goes into it.
 
 --simulate runs the same analysis on simulated cells with a known ratio, and prints the range of the
 ratio it observes. The model of a cell is round 13's (research/claude/round-13.md): the per-task
 spread of the log ratio is 0.41, the spread between samples 0.09, a first attempt costs 1,000
 output tokens, and one cell in three needs a correction that costs 1,450.
 """
+import hashlib
 import json
 import math
 import random
@@ -160,7 +162,16 @@ def summary(run: Path) -> str:
     lines.append("")
 
     if held_back:
-        lines += ["The held-back set is reported as totals only.", ""]
+        lines += ["The held-back set is reported as totals only.", "",
+                  "## Raw files", "",
+                  "The run directory of the held-back set stays outside the repository, on the machine that ran it "
+                  "and in a copy, since it holds the model's answers to those tasks. This summary goes into the "
+                  "repository; the SHA-256 of each raw file lets the numbers above be checked against them.", "",
+                  "| File | Bytes | SHA-256 |", "|---|---:|---|"]
+        for path in sorted(p for p in run.iterdir() if p.is_file() and p.name != "SUMMARY.md"):
+            data = path.read_bytes()
+            lines.append(f"| {path.name} | {len(data):,} | `{hashlib.sha256(data).hexdigest()}` |")
+        lines.append("")
     elif languages == ["python", "rust"]:
         lines += ["## Rust over Python", "",
                   "The geometric mean over tasks of the per-task ratio, with its 95% interval (Student's t on the "

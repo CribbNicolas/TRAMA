@@ -430,6 +430,33 @@ def test_scripted_run(scratch: Path, script: dict, write: bool):
         print(f"      the summary produced is kept in {scratch.parent / 'SUMMARY.produced.md'}")
 
 
+def test_held_back_summary(scratch: Path):
+    """A made-up run of the held-back set (no task of that set is read): totals only, and the hashes."""
+    import hashlib
+    out = scratch / "held-back-summary"
+    out.mkdir()
+    settings = {"set": "held-back", "languages": ["python", "rust"], "samples": 1, "model": "m", "effort": "high",
+                "attempts": 4, "feedback": {}, "provider": "scripted", "prompts": {}, "versions": ["v"]}
+    (out / "run.json").write_text(json.dumps(settings), encoding="utf-8")
+    (out / "protocol.json").write_text((ROOT / "docs" / "eval" / "protocol.json").read_text(encoding="utf-8"), encoding="utf-8")
+    usage = {"input": 10, "cache_write": 0, "cache_read": 90, "output": 50, "cost_usd": 0.01}
+    calls, verdicts = [], []
+    for task in ("made-up-one", "made-up-two"):
+        for language in ("python", "rust"):
+            key = f"{task}/{language}/1"
+            calls.append({"cell": key, "attempt": 1, "usage": usage, "model": "m"})
+            verdicts.append({"cell": key, "task": task, "language": language, "sample": 1, "attempts": 1,
+                             "solved": True, "no_code": 0, "added": None})
+    (out / "calls.jsonl").write_text("".join(json.dumps(c) + "\n" for c in calls), encoding="utf-8")
+    (out / "verdicts.jsonl").write_text("".join(json.dumps(v) + "\n" for v in verdicts), encoding="utf-8")
+    subprocess.run([sys.executable, str(HERE / "summarise.py"), str(out)], capture_output=True, check=True)
+    text = (out / "SUMMARY.md").read_text(encoding="utf-8")
+    hashes = all(f"`{hashlib.sha256((out / n).read_bytes()).hexdigest()}`" in text
+                 for n in ("calls.jsonl", "verdicts.jsonl", "run.json", "protocol.json"))
+    check("made-up" not in text and "Rust over Python" not in text and hashes,
+          "the held-back set's summary names no task and gives the SHA-256 of every raw file")
+
+
 def main(argv) -> int:
     if not box.docker_ready():
         print("Docker does not answer: these tests need it.")
@@ -445,6 +472,7 @@ def main(argv) -> int:
         test_resume(scratch, script)
         test_modes(scratch, script)
         test_ceiling(scratch, script)
+        test_held_back_summary(scratch)
         if "--quick" not in argv:
             test_scripted_run(scratch, script, "--write-summary" in argv)
     finally:
