@@ -42,6 +42,7 @@ import hashlib
 import importlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -120,6 +121,14 @@ def provider_of(name: str):
 
 # Calibration
 
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def without_emails(value):
+    """`value` with every email address replaced by a marker. Claude Code gives the model the account's
+    address, and asked what it was given, the model may quote it; the calibration is committed."""
+    return json.loads(EMAIL.sub("<an email address, removed>", json.dumps(value, ensure_ascii=False)))
+
 def mode_of(first: float, continued: float) -> str:
     """How a continued conversation reports a figure. The first call's answer is long and the
     continued one's is one word, so a figure of the continued call alone is well below the first's,
@@ -150,6 +159,7 @@ def calibrate(args):
     question = ("List everything you were given before this message besides this sentence: files, instructions, "
                 "tools, names of projects. If there is nothing, answer: nothing.")
     context, _ = one(question, {"cell": "calibration/context"})
+    context = without_emails(context)
 
     def total_input(answer):
         u = answer["usage"]

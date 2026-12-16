@@ -251,6 +251,9 @@ def test_pieces():
     check(len(out) < 4100 and out.endswith("[1 more lines cut]"), "feedback is cut at four thousand characters")
     check(cell.plain('f(vec![5_i64], "a5_i64".to_string())') == 'f(vec![5], "a5_i64".to_string())',
           "the examples shown in Rust lose the driver's suffixes, and strings are left alone")
+    quoted = {"text": "Your email (someone@example.org) is private.", "raw": {"result": "a.b@c.io"}}
+    check("@" not in json.dumps(run_module.without_emails(quoted)),
+          "the calibration's context answer is written without the email addresses the model quoted")
 
 
 def run(args: list, env: dict) -> subprocess.CompletedProcess:
