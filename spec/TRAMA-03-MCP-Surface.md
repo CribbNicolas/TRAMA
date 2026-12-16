@@ -239,6 +239,7 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | Code | What it is |
 |---|---|
 | T1001 | Unexpected token |
+| T1002 | Nesting deeper than the limit of 256 levels. An expression, type or pattern inside another is one level, and so is each link of a chain: a field, a call, an index, an operator, a pipeline stage, a `catch`, a `with`, an `else if`. It bounds the depth of the tree, so that no text overflows the stack of the parser or of a pass over the tree; the message says to lift the inner part into a binding or a function |
 | T1011 | Chained comparisons |
 | T1012 | Arithmetic after a pipeline stage without parentheses |
 | T1013 | `--`: two adjacent `-`, which the grammar would read as a double negation or a subtraction joined to the next line; the message names the decrement and SQL's comment, and the fixes `x -= 1` and `-(-x)` |

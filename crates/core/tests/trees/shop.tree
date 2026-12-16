@@ -1,0 +1,201 @@
+Program
+  TypeDefinition 5:1-5:58
+    Namespace "shop" 5:6-5:10
+    Name "Status" 5:11-5:17
+    Sum
+      Variant "Pending" 5:20-5:27
+      Variant "Paid" 5:30-5:34
+      Variant "Refunded" 5:37-5:58
+        Fields
+          Field 5:46-5:57
+            Name "reason" 5:46-5:52
+            NamedType "Str" 5:54-5:57
+  TypeDefinition 6:1-6:36
+    Namespace "shop" 6:6-6:10
+    Name "CustomerId" 6:11-6:21
+    Distinct
+      NamedType "Str" 6:33-6:36
+  TypeDefinition 7:1-7:22
+    Namespace "shop" 7:6-7:10
+    Name "Money" 7:11-7:16
+    Alias
+      NamedType "Int" 7:19-7:22
+  TypeDefinition 8:1-8:77
+    Namespace "shop" 8:6-8:10
+    Name "Order" 8:11-8:16
+    Record
+      Field 8:17-8:24
+        Name "id" 8:17-8:19
+        NamedType "Nat" 8:21-8:24
+      Field 8:26-8:46
+        Name "customer" 8:26-8:34
+        NamedType "CustomerId" 8:36-8:46
+      Field 8:48-8:60
+        Name "total" 8:48-8:53
+        NamedType "Money" 8:55-8:60
+      Field 8:62-8:76
+        Name "status" 8:62-8:68
+        NamedType "Status" 8:70-8:76
+  Function 11:1-17:13
+    Doc " The `n` customers who paid the most, highest first."
+    Name "shop" 11:4-11:8
+    Name "top" 11:9-11:12
+    Param 11:13-11:28
+      Name "orders" 11:13-11:19
+      ListType 11:21-11:28
+        NamedType "Order" 11:22-11:27
+    Param 11:30-11:36
+      Name "n" 11:30-11:31
+      NamedType "Nat" 11:33-11:36
+    Result
+      ListType 11:41-11:62
+        TupleType 11:42-11:61
+          NamedType "CustomerId" 11:43-11:53
+          NamedType "Money" 11:55-11:60
+    Body
+      Pipeline 12:3-17:13
+        Pipeline 12:3-16:19
+          Pipeline 12:3-15:45
+            Pipeline 12:3-14:25
+              Pipeline 12:3-13:29
+                Reference "orders" 12:3-12:9
+                Stage 13:6-13:29
+                  Name "filter" 13:6-13:12
+                  Arguments
+                    Argument implicit 13:13-13:28
+                      Binary Equal 13:13-13:28
+                        LeadingMember "status" 13:13-13:20
+                        Constructor "Paid" 13:24-13:28
+              Stage 14:6-14:25
+                Name "group_by" 14:6-14:14
+                Arguments
+                  Argument implicit 14:15-14:24
+                    LeadingMember "customer" 14:15-14:24
+            Stage 15:6-15:45
+              Name "map" 15:6-15:9
+              Arguments
+                Argument 15:10-15:44
+                  Lambda 15:10-15:44
+                    Params
+                      Param "c" 15:11-15:12
+                      Param "os" 15:14-15:16
+                    Tuple 15:21-15:44
+                      Reference "c" 15:22-15:23
+                      Call 15:25-15:43
+                        Reference "sum_by" 15:25-15:31
+                        Argument 15:32-15:34
+                          Reference "os" 15:32-15:34
+                        Argument implicit 15:36-15:42
+                          LeadingMember "total" 15:36-15:42
+          Stage 16:6-16:19
+            Name "sort_desc" 16:6-16:15
+            Arguments
+              Argument implicit 16:16-16:18
+                LeadingMember #1 16:16-16:18
+        Stage 17:6-17:13
+          Name "take" 17:6-17:10
+          Arguments
+            Argument 17:11-17:12
+              Reference "n" 17:11-17:12
+  Law 19:1-19:76
+    Name "shop" 19:5-19:9
+    Name "top_is_bounded" 19:10-19:24
+    Param 19:25-19:40
+      Name "orders" 19:25-19:31
+      ListType 19:33-19:40
+        NamedType "Order" 19:34-19:39
+    Param 19:42-19:48
+      Name "n" 19:42-19:43
+      NamedType "Nat" 19:45-19:48
+    Body
+      Binary LessOrEqual 19:52-19:76
+        Call 19:52-19:71
+          Reference "len" 19:52-19:55
+          Argument 19:56-19:70
+            Call 19:56-19:70
+              Reference "top" 19:56-19:59
+              Argument 19:60-19:66
+                Reference "orders" 19:60-19:66
+              Argument 19:68-19:69
+                Reference "n" 19:68-19:69
+        Reference "n" 19:75-19:76
+  Law 21:1-24:2
+    Name "shop" 21:5-21:9
+    Name "top_is_sorted" 21:10-21:23
+    Param 21:24-21:39
+      Name "orders" 21:24-21:30
+      ListType 21:32-21:39
+        NamedType "Order" 21:33-21:38
+    Param 21:41-21:47
+      Name "n" 21:41-21:42
+      NamedType "Nat" 21:44-21:47
+    BodyBlock
+      Block 21:49-24:2
+        Binding 22:3-22:41
+          BindingPattern "totals" 22:7-22:13
+          Pipeline 22:16-22:41
+            Call 22:16-22:30
+              Reference "top" 22:16-22:19
+              Argument 22:20-22:26
+                Reference "orders" 22:20-22:26
+              Argument 22:28-22:29
+                Reference "n" 22:28-22:29
+            Stage 22:34-22:41
+              Name "map" 22:34-22:37
+              Arguments
+                Argument implicit 22:38-22:40
+                  LeadingMember #1 22:38-22:40
+        ExpressionStatement 23:3-23:38
+          Binary Equal 23:3-23:38
+            Reference "totals" 23:3-23:9
+            Call 23:13-23:38
+              Reference "sort_desc" 23:13-23:22
+              Argument 23:23-23:29
+                Reference "totals" 23:23-23:29
+              Argument 23:31-23:37
+                Lambda 23:31-23:37
+                  Param "t" 23:31-23:32
+                  Reference "t" 23:36-23:37
+  Law 26:1-26:43
+    Name "shop" 26:5-26:9
+    Name "top_of_empty" 26:10-26:22
+    Body
+      Binary Equal 26:27-26:43
+        Call 26:27-26:37
+          Reference "top" 26:27-26:30
+          Argument 26:31-26:33
+            List 26:31-26:33
+          Argument 26:35-26:36
+            Integer 3 26:35-26:36
+        List 26:41-26:43
+  Law 28:1-29:60
+    Name "shop" 28:5-28:9
+    Name "top_ignores_unpaid" 28:10-28:28
+    Param 28:29-28:44
+      Name "orders" 28:29-28:35
+      ListType 28:37-28:44
+        NamedType "Order" 28:38-28:43
+    Param 28:46-28:52
+      Name "n" 28:46-28:47
+      NamedType "Nat" 28:49-28:52
+    Body
+      Binary Equal 29:3-29:60
+        Call 29:3-29:17
+          Reference "top" 29:3-29:6
+          Argument 29:7-29:13
+            Reference "orders" 29:7-29:13
+          Argument 29:15-29:16
+            Reference "n" 29:15-29:16
+        Call 29:21-29:60
+          Reference "top" 29:21-29:24
+          Argument 29:25-29:56
+            Call 29:25-29:56
+              Reference "filter" 29:25-29:31
+              Argument 29:32-29:38
+                Reference "orders" 29:32-29:38
+              Argument implicit 29:40-29:55
+                Binary Equal 29:40-29:55
+                  LeadingMember "status" 29:40-29:47
+                  Constructor "Paid" 29:51-29:55
+          Argument 29:58-29:59
+            Reference "n" 29:58-29:59

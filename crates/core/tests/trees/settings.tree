@@ -1,0 +1,267 @@
+Program
+  TypeDefinition 3:1-3:75
+    Namespace "settings" 3:6-3:14
+    Name "ConfigError" 3:15-3:26
+    Sum
+      Variant "MissingEquals" 3:29-3:53
+        Fields
+          Field 3:43-3:52
+            Name "line" 3:43-3:47
+            NamedType "Nat" 3:49-3:52
+      Variant "EmptyKey" 3:56-3:75
+        Fields
+          Field 3:65-3:74
+            Name "line" 3:65-3:69
+            NamedType "Nat" 3:71-3:74
+  Function 6:1-20:2
+    Doc " Parses `key=value` lines. Skips blank lines and lines that start with `#`."
+    Name "settings" 6:4-6:12
+    Name "parse" 6:13-6:18
+    Param 6:19-6:28
+      Name "text" 6:19-6:23
+      NamedType "Str" 6:25-6:28
+    Result
+      NamedType "Map" 6:33-6:46
+        NamedType "Str" 6:37-6:40
+        NamedType "Str" 6:42-6:45
+    Effects 6:47-6:67
+      Failure 6:50-6:66
+        NamedType "ConfigError" 6:55-6:66
+    BodyBlock
+      Block 6:68-20:2
+        Binding mutable 7:3-7:16
+          BindingPattern "out" 7:7-7:10
+          Map 7:13-7:16
+        For 8:3-18:4
+          TuplePattern 8:7-8:15
+            BindingPattern "i" 8:8-8:9
+            BindingPattern "raw" 8:11-8:14
+          Call 8:19-8:41
+            Reference "enumerate" 8:19-8:28
+            Argument 8:29-8:40
+              Call 8:29-8:40
+                Reference "lines" 8:29-8:34
+                Argument 8:35-8:39
+                  Reference "text" 8:35-8:39
+          Block 8:42-18:4
+            Binding 9:5-9:25
+              BindingPattern "line" 9:9-9:13
+              Call 9:16-9:25
+                Reference "trim" 9:16-9:20
+                Argument 9:21-9:24
+                  Reference "raw" 9:21-9:24
+            ExpressionStatement 10:5-10:57
+              If 10:5-10:57
+                Binary Or 10:8-10:44
+                  Binary Equal 10:8-10:18
+                    Reference "line" 10:8-10:12
+                    Text 10:16-10:18
+                  Call 10:22-10:44
+                    Reference "starts_with" 10:22-10:33
+                    Argument 10:34-10:38
+                      Reference "line" 10:34-10:38
+                    Argument 10:40-10:43
+                      Text 10:40-10:43
+                        Part "#"
+                Block 10:45-10:57
+                  Continue 10:47-10:55
+            ExpressionStatement 11:5-17:6
+              Match 11:5-17:6
+                Call 11:11-11:32
+                  Reference "split_once" 11:11-11:21
+                  Argument 11:22-11:26
+                    Reference "line" 11:22-11:26
+                  Argument 11:28-11:31
+                    Text 11:28-11:31
+                      Part "="
+                Arm 12:7-12:46
+                  ConstructorPattern 12:7-12:11
+                    Name "None" 12:7-12:11
+                  Fail 12:15-12:46
+                    Call 12:20-12:46
+                      Constructor "MissingEquals" 12:20-12:33
+                      Argument "line" 12:34-12:45
+                        Binary Add 12:40-12:45
+                          Reference "i" 12:40-12:41
+                          Integer 1 12:44-12:45
+                Arm 13:7-16:8
+                  ConstructorPattern 13:7-13:25
+                    Name "Some" 13:7-13:11
+                    Fields
+                      FieldPattern 13:12-13:24
+                        TuplePattern 13:12-13:24
+                          BindingPattern "key" 13:13-13:16
+                          BindingPattern "value" 13:18-13:23
+                  Block 13:29-16:8
+                    ExpressionStatement 14:9-14:58
+                      If 14:9-14:58
+                        Binary Equal 14:12-14:27
+                          Call 14:12-14:21
+                            Reference "trim" 14:12-14:16
+                            Argument 14:17-14:20
+                              Reference "key" 14:17-14:20
+                          Text 14:25-14:27
+                        Block 14:28-14:58
+                          ExpressionStatement 14:30-14:56
+                            Fail 14:30-14:56
+                              Call 14:35-14:56
+                                Constructor "EmptyKey" 14:35-14:43
+                                Argument "line" 14:44-14:55
+                                  Binary Add 14:50-14:55
+                                    Reference "i" 14:50-14:51
+                                    Integer 1 14:54-14:55
+                    Assignment Replace 15:9-15:37
+                      Index 15:9-15:23
+                        Reference "out" 15:9-15:12
+                        Call 15:13-15:22
+                          Reference "trim" 15:13-15:17
+                          Argument 15:18-15:21
+                            Reference "key" 15:18-15:21
+                      Call 15:26-15:37
+                        Reference "trim" 15:26-15:30
+                        Argument 15:31-15:36
+                          Reference "value" 15:31-15:36
+        ExpressionStatement 19:3-19:6
+          Reference "out" 19:3-19:6
+  Function 23:1-27:4
+    Doc " The configured port, or 8080 when it is missing or not a number."
+    Name "settings" 23:4-23:12
+    Name "port" 23:13-23:17
+    Param 23:18-23:39
+      Name "config" 23:18-23:24
+      NamedType "Map" 23:26-23:39
+        NamedType "Str" 23:30-23:33
+        NamedType "Str" 23:35-23:38
+    Result
+      NamedType "Nat" 23:44-23:47
+    Body
+      Match 24:3-27:4
+        Call 24:9-24:28
+          Reference "get" 24:9-24:12
+          Argument 24:13-24:19
+            Reference "config" 24:13-24:19
+          Argument 24:21-24:27
+            Text 24:21-24:27
+              Part "port"
+        Arm 25:5-25:54
+          ConstructorPattern 25:5-25:15
+            Name "Some" 25:5-25:9
+            Fields
+              FieldPattern 25:10-25:14
+                BindingPattern "text" 25:10-25:14
+          Catch 25:19-25:54
+            Call 25:19-25:34
+              Reference "parse_nat" 25:19-25:28
+              Argument 25:29-25:33
+                Reference "text" 25:29-25:33
+            Arm 25:43-25:52
+              BindingPattern "_" 25:43-25:44
+              Integer 8080 25:48-25:52
+        Arm 26:5-26:17
+          ConstructorPattern 26:5-26:9
+            Name "None" 26:5-26:9
+          Integer 8080 26:13-26:17
+  Function 31:1-34:2
+    Doc " Reads the port straight from the text. The failure of `parse` passes through"
+    Doc " without a mark; the row of the signature says it can."
+    Name "settings" 31:4-31:12
+    Name "port_of" 31:13-31:20
+    Param 31:21-31:30
+      Name "text" 31:21-31:25
+      NamedType "Str" 31:27-31:30
+    Result
+      NamedType "Nat" 31:35-31:38
+    Effects 31:39-31:59
+      Failure 31:42-31:58
+        NamedType "ConfigError" 31:47-31:58
+    BodyBlock
+      Block 31:60-34:2
+        Binding 32:3-32:27
+          BindingPattern "config" 32:7-32:13
+          Call 32:16-32:27
+            Reference "parse" 32:16-32:21
+            Argument 32:22-32:26
+              Reference "text" 32:22-32:26
+        ExpressionStatement 33:3-33:15
+          Call 33:3-33:15
+            Reference "port" 33:3-33:7
+            Argument 33:8-33:14
+              Reference "config" 33:8-33:14
+  Law 36:1-37:56
+    Name "settings" 36:5-36:13
+    Name "parse_skips_blanks_and_comments" 36:14-36:45
+    Body
+      Binary Equal 37:3-37:56
+        Call 37:3-37:32
+          Reference "parse" 37:3-37:8
+          Argument 37:9-37:31
+            Text 37:9-37:31
+              Part "a=1\n\n# note\nb = 2"
+        Map 37:36-37:56
+          Entry
+            Text 37:37-37:40
+              Part "a"
+            Text 37:42-37:45
+              Part "1"
+          Entry
+            Text 37:47-37:50
+              Part "b"
+            Text 37:52-37:55
+              Part "2"
+  Law 39:1-41:21
+    Name "settings" 39:5-39:13
+    Name "parse_reports_the_line" 39:14-39:36
+    Body
+      Binary Equal 40:3-41:21
+        Parenthesised 40:3-40:79
+          Catch 40:4-40:78
+            Call 40:4-40:22
+              Reference "parse" 40:4-40:9
+              Argument 40:10-40:21
+                Text 40:10-40:21
+                  Part "a=1\noops"
+            Arm 40:31-40:76
+              ConstructorPattern 40:31-40:53
+                Name "MissingEquals" 40:31-40:44
+                Fields
+                  FieldPattern 40:45-40:52
+                    Label "line" 40:45-40:49
+                    BindingPattern "l" 40:51-40:52
+              Map 40:57-40:76
+                Entry
+                  Text 40:58-40:64
+                    Part "line"
+                  Call 40:66-40:75
+                    Reference "to_str" 40:66-40:72
+                    Argument 40:73-40:74
+                      Reference "l" 40:73-40:74
+        Map 41:8-41:21
+          Entry
+            Text 41:9-41:15
+              Part "line"
+            Text 41:17-41:20
+              Part "2"
+  Law 43:1-44:52
+    Name "settings" 43:5-43:13
+    Name "port_has_a_default" 43:14-43:32
+    Param 43:33-43:54
+      Name "config" 43:33-43:39
+      NamedType "Map" 43:41-43:54
+        NamedType "Str" 43:45-43:48
+        NamedType "Str" 43:50-43:53
+    Body
+      Implies 44:3-44:52
+        Unary Not 44:3-44:23
+          Call 44:4-44:23
+            Reference "has" 44:4-44:7
+            Argument 44:8-44:14
+              Reference "config" 44:8-44:14
+            Argument 44:16-44:22
+              Text 44:16-44:22
+                Part "port"
+        Binary Equal 44:32-44:52
+          Call 44:32-44:44
+            Reference "port" 44:32-44:36
+            Argument 44:37-44:43
+              Reference "config" 44:37-44:43
+          Integer 8080 44:48-44:52

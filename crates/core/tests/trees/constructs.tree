@@ -1,0 +1,180 @@
+Program
+  Tool 2:1-2:72
+    Doc " Sends one message."
+    Name "mail" 2:6-2:10
+    Name "send" 2:11-2:15
+    Param 2:16-2:23
+      Name "to" 2:16-2:18
+      NamedType "Str" 2:20-2:23
+    Param 2:25-2:34
+      Name "body" 2:25-2:29
+      NamedType "Str" 2:31-2:34
+    Result
+      TupleType 2:39-2:41
+    Effects 2:42-2:72
+      Capability 2:45-2:55
+        Name "mail" 2:45-2:49
+        Name "write" 2:50-2:55
+      Failure 2:57-2:71
+        NamedType "MailError" 2:62-2:71
+  TypeDefinition 4:1-4:37
+    Name "Pair" 4:6-4:10
+    TypeParam "a" 4:11-4:12
+    TypeParam "b" 4:14-4:15
+    Record
+      Field 4:17-4:25
+        Name "first" 4:17-4:22
+        TypeVariable 4:24-4:25
+          Name "a" 4:24-4:25
+      Field 4:27-4:36
+        Name "second" 4:27-4:33
+        TypeVariable 4:35-4:36
+          Name "b" 4:35-4:36
+  TypeDefinition 5:1-5:57
+    Name "Shape" 5:6-5:11
+    Sum
+      Variant "Circle" 5:14-5:27
+        Positional
+          NamedType "Float" 5:21-5:26
+      Variant "Square" 5:30-5:49
+        Fields
+          Field 5:37-5:48
+            Name "side" 5:37-5:41
+            NamedType "Float" 5:43-5:48
+      Variant "Empty" 5:52-5:57
+  TypeDefinition 6:1-6:36
+    Name "Handler" 6:6-6:13
+    Alias
+      FunctionType 6:16-6:36
+        NamedType "Str" 6:17-6:20
+        Result
+          NamedType "Bool" 6:25-6:29
+        Effects 6:30-6:36
+          Capability 6:33-6:35
+            Name "io" 6:33-6:35
+  Function 8:1-27:2
+    Name "walk" 8:4-8:8
+    Param 8:9-8:18
+      Name "xs" 8:9-8:11
+      ListType 8:13-8:18
+        NamedType "Int" 8:14-8:17
+    Param 8:20-8:30
+      Name "limit" 8:20-8:25
+      NamedType "Int" 8:27-8:30
+    Result
+      NamedType "Int" 8:35-8:38
+    Effects 8:39-8:52
+      Failure 8:42-8:51
+        NamedType "Stop" 8:47-8:51
+    BodyBlock
+      Block 8:53-27:2
+        Binding mutable 9:3-9:16
+          BindingPattern "total" 9:7-9:12
+          Integer 0 9:15-9:16
+        While 10:3-15:4
+          Binary Less 10:9-10:22
+            Reference "total" 10:9-10:14
+            Reference "limit" 10:17-10:22
+          Block 10:23-15:4
+            For 11:5-13:6
+              TuplePattern 11:9-11:15
+                BindingPattern "i" 11:10-11:11
+                BindingPattern "x" 11:13-11:14
+              Call 11:19-11:32
+                Reference "enumerate" 11:19-11:28
+                Argument 11:29-11:31
+                  Reference "xs" 11:29-11:31
+              Block 11:33-13:6
+                ExpressionStatement 12:7-12:73
+                  If 12:7-12:73
+                    Binary Equal 12:10-12:16
+                      Reference "x" 12:10-12:11
+                      Integer 0 12:15-12:16
+                    Block 12:17-12:26
+                      Break 12:19-12:24
+                    Else
+                      If 12:32-12:73
+                        Binary Less 12:35-12:40
+                          Reference "x" 12:35-12:36
+                          Integer 0 12:39-12:40
+                        Block 12:41-12:53
+                          Continue 12:43-12:51
+                        Else
+                          Block 12:59-12:73
+                            Assignment Add 12:61-12:71
+                              Reference "total" 12:61-12:66
+                              Reference "x" 12:70-12:71
+            Return 14:5-14:17
+              Reference "total" 14:12-14:17
+        Binding 16:3-16:16
+          BindingPattern "ok" 16:7-16:9
+          Boolean true 16:12-16:16
+        Binding 17:3-17:60
+          BindingPattern "n" 17:7-17:8
+          Try 17:11-17:60
+            Catch 17:15-17:60
+              Call 17:15-17:27
+                Reference "parse" 17:15-17:20
+                Argument 17:21-17:26
+                  Reference "total" 17:21-17:26
+              Arm 17:36-17:58
+                ConstructorPattern 17:36-17:42
+                  Name "Bad" 17:36-17:39
+                  Fields
+                    FieldPattern 17:40-17:41
+                      BindingPattern "m" 17:40-17:41
+                Fail 17:46-17:58
+                  Call 17:51-17:58
+                    Constructor "Stop" 17:51-17:55
+                    Argument 17:56-17:57
+                      Reference "m" 17:56-17:57
+        Binding 18:3-18:40
+          BindingPattern "s" 18:7-18:8
+          Pipeline 18:11-18:40
+            Pipeline 18:11-18:18
+              Reference "xs" 18:11-18:13
+              StageHole 18:17-18:18
+            Stage 18:22-18:40
+              Name "map" 18:22-18:25
+              Arguments
+                Argument 18:26-18:39
+                  Lambda 18:26-18:39
+                    Params
+                      TupleParam 18:27-18:33
+                        Param "a" 18:28-18:29
+                        Param "b" 18:31-18:32
+                    Reference "a" 18:38-18:39
+        Binding 19:3-19:28
+          BindingPattern "p" 19:7-19:8
+          With 19:11-19:28
+            Reference "point" 19:11-19:16
+            Argument "x" 19:23-19:27
+              Integer 1 19:26-19:27
+        Binding 20:3-20:21
+          BindingPattern "q" 20:7-20:8
+          Lambda 20:11-20:21
+            Params
+              ParenthesisedParam 20:12-20:15
+                Param "a" 20:13-20:14
+            Reference "a" 20:20-20:21
+        ExpressionStatement 21:3-26:4
+          Match 21:3-26:4
+            Reference "total" 21:9-21:14
+            Arm 22:5-22:15
+              LiteralPattern 22:5-22:6
+                Integer 0 22:5-22:6
+              Hole "todo" 22:10-22:15
+            Arm 23:5-23:16
+              LiteralPattern 23:5-23:7
+                Integer -1 23:5-23:7
+              Boolean false 23:11-23:16
+            Arm 24:5-24:20
+              BindingPattern "k" 24:5-24:6
+              Guard
+                Binary Greater 24:10-24:15
+                  Reference "k" 24:10-24:11
+                  Integer 9 24:14-24:15
+              Reference "k" 24:19-24:20
+            Arm 25:5-25:11
+              BindingPattern "_" 25:5-25:6
+              Hole 25:10-25:11

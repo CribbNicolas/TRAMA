@@ -63,7 +63,8 @@ jobs:
 
   # The Rust workspace (T-002). The toolchain is the one rust-toolchain.toml pins, with its components and
   # the WebAssembly target; the core is built for that target so that a dependency on the machine is
-  # caught the day it is added (ADR-0008). check_lexer compares the lexer with the reference.
+  # caught the day it is added (ADR-0008). check_lexer and check_parser compare the lexer and the parser
+  # with the reference (T-003); the trees of the canonical programs are compared by cargo test.
   rust:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -90,6 +91,8 @@ jobs:
         run: cargo build --locked --release
       - name: check_lexer
         run: python3 tools/check_lexer.py .
+      - name: check_parser
+        run: python3 tools/check_parser.py .
 
   # The runner of the coarse tests (T-009), with the scripted provider: it calls no model. The box is
   # tested (no network, an empty environment, nothing of the machine, the time limit), the refusals and

@@ -1,0 +1,95 @@
+Program
+  Function 4:1-4:65
+    Doc " Squared norm of a vector."
+    Name "kernel" 4:4-4:10
+    Name "norm2" 4:11-4:16
+    Param 4:17-4:26
+      Name "xs" 4:17-4:19
+      ListType 4:21-4:26
+        NamedType "F32" 4:22-4:25
+    Result
+      NamedType "F32" 4:31-4:34
+    Body
+      Pipeline 4:37-4:65
+        Pipeline 4:37-4:58
+          Reference "xs" 4:37-4:39
+          Stage 4:43-4:58
+            Name "map" 4:43-4:46
+            Arguments
+              Argument 4:47-4:57
+                Lambda 4:47-4:57
+                  Param "x" 4:47-4:48
+                  Binary Multiply 4:52-4:57
+                    Reference "x" 4:52-4:53
+                    Reference "x" 4:56-4:57
+        Stage 4:62-4:65
+          Name "sum" 4:62-4:65
+  Law 6:1-6:63
+    Name "kernel" 6:5-6:11
+    Name "norm2_is_non_negative" 6:12-6:33
+    Param 6:34-6:43
+      Name "xs" 6:34-6:36
+      ListType 6:38-6:43
+        NamedType "F32" 6:39-6:42
+    Body
+      Binary GreaterOrEqual 6:47-6:63
+        Call 6:47-6:56
+          Reference "norm2" 6:47-6:52
+          Argument 6:53-6:55
+            Reference "xs" 6:53-6:55
+        Decimal 0.0 6:60-6:63
+  Function 9:1-13:2
+    Doc " Byte histogram."
+    Name "kernel" 9:4-9:10
+    Name "histogram" 9:11-9:20
+    Param 9:21-9:31
+      Name "data" 9:21-9:25
+      ListType 9:27-9:31
+        NamedType "U8" 9:28-9:30
+    Result
+      ListType 9:36-9:41
+        NamedType "Nat" 9:37-9:40
+    BodyBlock
+      Block 9:42-13:2
+        Binding mutable 10:3-10:30
+          BindingPattern "counts" 10:7-10:13
+          Call 10:16-10:30
+            Reference "repeat" 10:16-10:22
+            Argument 10:23-10:24
+              Integer 0 10:23-10:24
+            Argument 10:26-10:29
+              Integer 256 10:26-10:29
+        For 11:3-11:49
+          BindingPattern "byte" 11:7-11:11
+          Reference "data" 11:15-11:19
+          Block 11:20-11:49
+            Assignment Add 11:22-11:47
+              Index 11:22-11:42
+                Reference "counts" 11:22-11:28
+                Call 11:29-11:41
+                  Reference "to_nat" 11:29-11:35
+                  Argument 11:36-11:40
+                    Reference "byte" 11:36-11:40
+              Integer 1 11:46-11:47
+        ExpressionStatement 12:3-12:9
+          Reference "counts" 12:3-12:9
+  Law 15:1-15:87
+    Name "kernel" 15:5-15:11
+    Name "histogram_counts_everything" 15:12-15:39
+    Param 15:40-15:50
+      Name "data" 15:40-15:44
+      ListType 15:46-15:50
+        NamedType "U8" 15:47-15:49
+    Body
+      Binary Equal 15:54-15:87
+        Call 15:54-15:74
+          Reference "sum" 15:54-15:57
+          Argument 15:58-15:73
+            Call 15:58-15:73
+              Reference "histogram" 15:58-15:67
+              Argument 15:68-15:72
+                Reference "data" 15:68-15:72
+        Call 15:78-15:87
+          Reference "len" 15:78-15:81
+          Argument 15:82-15:86
+            Reference "data" 15:82-15:86
