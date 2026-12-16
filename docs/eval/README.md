@@ -44,6 +44,17 @@ The numbers below are the prior. They are not favourable, and the plan is built 
 
 What would have to be true for the pillars to hold is therefore narrow and can be said in advance: fewer turns and fewer failed attempts than the fast language, on programs large enough for those to matter, with a reference that costs less to carry than it saves.
 
+## The first run of the yardsticks
+
+MEASURED: run `first` ([docs/eval/runs/first](runs/first/SUMMARY.md)), at commit `ddffed2`, through Claude Code 2.1.349, Opus 5.5 at high effort ([T-009](../tasks/T-009-runner-and-yardsticks.md)). The fixed set, 11 tasks, Python and Rust, two samples: 44 cells, 44 calls, 30,197 output tokens of a ceiling of 150,000. The expectation was committed before the first call.
+
+- **Every cell was solved at its first attempt**, 22 of 22 in each language, with no answer lacking code. So no correction happened, and what a correction adds to the context was not measured at all. **On these tasks the loop that leads the project is never exercised**: a set that measures it needs tasks whose first attempts fail.
+- **Tokens generated, Rust over Python: 1.15, with a 95% interval of 0.96 to 1.38.** That is inside the published 1.16 to 1.36 and inside the 0.90 to 1.88 a true 1.3 gives at this size. The interval reaches past a quarter and holds 1, so there is nothing to act on.
+- **The interval is narrower than round 13 expected.** The per-task spread of the log ratio was 0.28 against the 0.41 assumed, and the interval's half-width is within a quarter: at this spread, 11 tasks resolve a quarter, where only 1% of simulated runs did.
+- **The controls held.** The known answer, above. Sample 1 over sample 2: 1.14 in Python and 1.02 in Rust. The floor was 591 tokens at the start and at the end. The context check was clean.
+- **The instrument needed one correction before it was trusted.** The first calibration failed its own context check: every call ran in a directory named `trama-call-<random>`, which Claude Code shows the model, and the random part moved the floor by a token or two. Calls now run at one fixed path that names nothing; the rejected calibration is kept in the run directory.
+- **The pilot overestimated.** It projected 104,655 output tokens from its first task, `alphametics`, one of the two longest; the run took 30,197.
+
 ## Stage 0.5: the census, in two phases
 
 The census needs no translator. It needs more than a parser, and that is said here so that nobody starts it thinking otherwise: prompts with hidden vectors, a pass that resolves names, a small evaluator used only as the judge of the census, a runner for three vendors, a protocol file and an analysis script. A pilot kit written in review, with 24 prompts, 167 vectors, a translation scheme and an analysis script, is in [`census/kit`](census/README.md).

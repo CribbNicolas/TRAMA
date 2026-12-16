@@ -2,7 +2,8 @@
 
 Every call:
   - starts in a new, empty directory outside the repository, so that no CLAUDE.md, skill or file of
-    the project is loaded and nothing of the tasks can be read;
+    the project is loaded and nothing of the tasks can be read. Its path is the same for every call
+    and names nothing (`_empty_directory`), since Claude Code shows it to the model;
   - runs `claude -p` with no tools (`--tools ""`), no servers (`--strict-mcp-config`), one turn, the
     system text replaced (`--system-prompt`), and `--safe-mode`, which leaves out every customisation
     of the machine (the user's CLAUDE.md, skills, plugins, hooks, servers, commands, agents) while
@@ -32,6 +33,7 @@ TIMEOUT = 900
 REPOSITORY = Path(__file__).resolve().parents[3]
 KEPT = {"CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"}
 LEFT_OUT = ("CLAUDE", "ANTHROPIC_", "DISABLE_", "MCP_", "MAX_THINKING_TOKENS")
+CALL_DIRECTORY = "call"
 
 
 class ProviderError(Exception):
@@ -60,15 +62,31 @@ def _cumulative(raw: dict) -> dict:
             "cost_usd": raw.get("total_cost_usd", 0.0)}
 
 
+def _empty_directory() -> Path:
+    """A new, empty directory for one call, at a path that is the same for every call.
+
+    Claude Code shows the model its working directory. A name made at random would tell the model
+    nothing useful but would change the floor by a token or two from one call to the next, and a
+    name that says where it comes from (the calibration first found `trama-call-…`) tells the model
+    the project. So the name is fixed and says nothing: `call`, in the system's directory for
+    temporary files, removed and made again before each call. Calls are made one at a time."""
+    empty = Path(tempfile.gettempdir()) / CALL_DIRECTORY
+    if empty.resolve().is_relative_to(REPOSITORY):
+        raise ProviderError(f"the directory for the call, {empty}, is inside the repository: set TMPDIR elsewhere")
+    if empty.is_symlink() or empty.is_file():
+        empty.unlink()
+    elif empty.exists():
+        shutil.rmtree(empty)
+    empty.mkdir(mode=0o700)
+    return empty
+
+
 def call(model, effort, system, prompt, state, usage_mode="per call", cost_mode="running total"):
     command = ["claude", "-p", "--safe-mode", "--output-format", "json", "--model", model, "--effort", effort,
                "--tools", "", "--strict-mcp-config", "--max-turns", "1", "--system-prompt", system]
     if state.get("session"):
         command += ["--resume", state["session"]]
-    empty = tempfile.mkdtemp(prefix="trama-call-")
-    if Path(empty).resolve().is_relative_to(REPOSITORY):
-        shutil.rmtree(empty, ignore_errors=True)
-        raise ProviderError(f"the directory for the call, {empty}, is inside the repository: set TMPDIR elsewhere")
+    empty = _empty_directory()
     env, _ = environment()
     started = time.monotonic()
     try:
