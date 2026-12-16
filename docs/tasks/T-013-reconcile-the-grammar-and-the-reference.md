@@ -112,7 +112,7 @@ One pull request, the specification first.
 3. Change TRAMA-01. Then the reference, row by row, with its probe or edge text first, failing.
 4. Change the Rust lexer and parser until both comparison scripts are at zero.
 5. Remove the named rules that are no longer needed; confirm the scripts still fail when a parser is broken on purpose, as T-002 and T-003 did.
-6. The stack test, `REFERENCE.md`, TRAMA-03, §12.
+6. The stack test, `REFERENCE.md`, the rows of TRAMA-03, and item 15 of the open decisions of TRAMA-01.
 7. Run every check, and the fuzzers of T-002 and T-003 at their larger sizes once.
 
 ## Done when
