@@ -50,7 +50,7 @@ What that holds for, so that no figure is read for more than it says:
   - **The pages do not say** whether CLAUDE.md, memory, hooks and plugins still load under `-p` with `--system-prompt` and without that flag.
   - `--tools ""` removes the built-in tools, but not tools from servers; `--strict-mcp-config` leaves those out.
   - `total_cost_usd` under `--resume` is the conversation's running total. The pages say nothing of `usage`. The calibration settles both by trial: a long answer, then a one-word answer that continues it. A figure of the second call alone is well below the first's, and a running total cannot be.
-  - `--max-turns` is no longer listed in `claude --help`. The runner still passes it, as the pilot did; if the installed version refused it, the calibration's first call would fail.
+  - `--max-turns` is no longer listed in `claude --help`. The runner still passes it, as the pilot did; if the installed version refused it, the calibration's first call would fail, at no cost. It is then removed: with no tools the model has no way to take a second turn (the creator).
   - `--resume` finds a session by its id from any directory.
 - About Claude Code, VERIFIED at `code.claude.com/docs/en/headless` and `code.claude.com/docs/en/cli-reference` when this file was written (version 2.1.347 was the one at hand):
   - `claude -p` runs one prompt without a terminal; `--output-format json` returns one object with the answer in `result`, the session's id, usage, and `total_cost_usd` with a breakdown per model. The cost is an estimate made by the client. **When a conversation is continued, the cost reported is the total of the whole conversation**, earlier calls included.
