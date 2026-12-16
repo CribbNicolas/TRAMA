@@ -1,0 +1,46 @@
+Program
+  Plan 7:1-11:2
+    Name "kernel" 7:6-7:12
+    Name "norm2" 7:13-7:18
+    PlanEntry 8:3-8:12
+      Target "map" 8:3-8:6
+      Directive "simd" 8:8-8:12
+    PlanEntry 9:3-9:27
+      Target "sum" 9:3-9:6
+      Directive "simd" 9:8-9:12
+      Directive "approx" 9:13-9:27
+        Arguments
+          Argument 9:20-9:26
+            Decimal 1.0e-5 9:20-9:26
+    PlanEntry 10:3-10:20
+      Target "self" 10:3-10:7
+      Directive "par" 10:9-10:20
+        Arguments
+          Argument 10:13-10:19
+            Integer 65_536 10:13-10:19
+  Plan 16:1-19:2
+    Name "kernel" 16:6-16:12
+    Name "histogram" 16:13-16:22
+    PlanEntry 17:3-17:12
+      Target "loop" 17:3-17:7
+      Directive "par" 17:9-17:12
+    PlanEntry 18:3-18:28
+      Target "counts" 18:3-18:9
+      Directive "per_chunk" 18:11-18:20
+      Directive "inplace" 18:21-18:28
+  Plan 23:1-28:2
+    Name "shop" 23:6-23:10
+    Name "top" 23:11-23:14
+    PlanEntry 24:3-24:18
+      Target "orders" 24:3-24:9
+      Directive "columns" 24:11-24:18
+    PlanEntry 25:3-25:23
+      Target "filter" 25:3-25:9
+      Target "sum_by" 25:11-25:17
+      Directive "simd" 25:19-25:23
+    PlanEntry 26:3-26:21
+      Target "group_by" 26:3-26:11
+      Directive "presized" 26:13-26:21
+    PlanEntry 27:3-27:12
+      Target "self" 27:3-27:7
+      Directive "par" 27:9-27:12
