@@ -1,12 +1,72 @@
 {
-  "note": "How the coarse tests are run (docs/eval, 'How measuring starts'). T-008 started this file with the toolchains and the time limit; T-009 adds the model and the rest.",
+  "note": "How the coarse tests are run (docs/eval, 'How measuring starts'). T-008 started this file with the toolchains and the time limit; T-009 added the box, the model, the loop and the size of a run.",
   "python": {
     "version": "3.14.4",
     "command": "python3"
   },
   "rust": {
     "version": "1.100.1",
-    "flags": ["--edition", "2024", "-C", "overflow-checks=on"]
+    "flags": [
+      "--edition",
+      "2024",
+      "-C",
+      "overflow-checks=on"
+    ]
   },
-  "time_limit_seconds_per_case": 10
+  "time_limit_seconds_per_case": 10,
+  "box": {
+    "note": "Where model-written code runs (T-009, tools/eval/box.py). The images are the official ones for the versions above, pinned by digest for linux/amd64; `path` is the whole environment a candidate sees.",
+    "images": {
+      "python": "python@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727",
+      "rust": "rust@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578"
+    },
+    "image_tags": {
+      "python": "python:3.14.4-slim-trixie",
+      "rust": "rust:1.100.1-slim-trixie"
+    },
+    "path": {
+      "python": "/usr/local/bin:/usr/bin:/bin",
+      "rust": "/usr/local/rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin:/usr/bin:/bin"
+    },
+    "memory": "512m",
+    "pids": 64,
+    "cpus": 1,
+    "work_size": "64m",
+    "build_seconds": 60
+  },
+  "model": {
+    "way": "claude_code",
+    "claude_code_version": "2.1.348",
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "flags": [
+      "-p",
+      "--safe-mode",
+      "--output-format",
+      "json",
+      "--tools",
+      "",
+      "--strict-mcp-config",
+      "--max-turns",
+      "1",
+      "--system-prompt"
+    ],
+    "docs": [
+      "https://code.claude.com/docs/en/headless",
+      "https://code.claude.com/docs/en/cli-reference"
+    ],
+    "note": "The version is the one installed when the runner was written; a run records the version it called, and stops if it changes. The flags are in tools/eval/providers/claude_code.py."
+  },
+  "loop": {
+    "attempts": 4,
+    "feedback": {
+      "lines": 60,
+      "chars": 4000
+    }
+  },
+  "run": {
+    "samples": 2,
+    "ceiling_output_tokens": 150000,
+    "calls_per_sitting": 35
+  }
 }

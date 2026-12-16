@@ -33,11 +33,25 @@ What that holds for, so that no figure is read for more than it says:
 
 ## What exists today
 
+- **The runner is built** (steps 1 to 3, 5 and 6). It calls no model in its tests.
+  - `tools/eval/run.py` has the commands `calibrate` and `cells`. It uses `tools/eval/cell.py` for one cell, `tools/eval/box.py` for the box, `tools/eval/providers/` for `claude_code` and `scripted`, and `tools/eval/summarise.py`.
+  - The prompts are in `docs/eval/prompts/`, and the box, model, loop and size of a run are in `protocol.json`.
+  - Inside the box, a program called the reporter runs the candidate and prints what came back. The box holds no expected value: the verdict is given outside it, by `drive.py`, which works the same way since. A candidate that prints a verdict, writes to the box's output or rewrites the reporter can only change the values reported, and never sees the ones they are compared with.
+  - A wrong example is shown with the value it got, as each language's tests show it (`repr` in Python, `{:?}` in Rust). A Rust candidate's own `fn main` is renamed, since the reporter brings one.
+  - `tools/eval/test_runner.py` checks, in the CI job `runner`, every item of "Done when" that needs no model. It also checks the provider `claude_code` against a stand-in for `claude`.
+  - What is left is the creator's machine: the calibration (step 4), the expectation and the run (steps 7 to 9).
 - After T-008: twenty tasks in two sets (eleven fixed, nine held back; [SELECTION.md](../eval/tasks/SELECTION.md) says why not twelve and twelve), a driver that judges a candidate file case by case without printing expected values, reference solutions in both languages, and a protocol file with the toolchains.
 - No code that calls a model. No recorded run. No prompt texts for a plain conversation.
 - The creator's decisions that bind this task ([TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md), "Measuring"): one frontier model to start, Opus 5.5 at high effort or Fable 5.2 at normal; Python and Rust first; the expectation written before each run; only differences above a quarter acted on.
 - **A pilot that needs nothing built**: `tools/eval/pilot.py`. Twelve calls through Claude Code (four of calibration, then two small tasks in Python and Rust, a first attempt and one change each); it runs no code the model writes, so it needs no Docker. It prints what a call costs, whether usage on a continued conversation is per call or a running total, the floor, and the projection of the first run against its ceiling. The creator asked for it so that the size of the first run is decided on a measurement. It was tested against a stand-in for the command; it could not be run where this file was written, because Claude Code was not signed in there.
 - What a call costs at those settings, as the pilot measured it on the creator's machine: about 1,000 output tokens for a first attempt and 1,450 for a correction, 11 seconds a call, a floor of 1,913 input tokens (see "The size of the first run"). The plan's figure of 1,500 output tokens per call was an assumption and is replaced by these.
+- Read again for version 2.1.348 when the runner was written (step 3), at the same two pages and in `claude --help`:
+  - **`--safe-mode`** starts with every customisation of the machine left out: CLAUDE.md, skills, installed plugins, hooks, MCP servers, custom commands and agents. The login, the model and the built-in parts work as usual. `claude_code` uses it, so that nothing of the user's own setup reaches the model.
+  - **The pages do not say** whether CLAUDE.md, memory, hooks and plugins still load under `-p` with `--system-prompt` and without that flag.
+  - `--tools ""` removes the built-in tools, but not tools from servers; `--strict-mcp-config` leaves those out.
+  - `total_cost_usd` under `--resume` is the conversation's running total. The pages say nothing of `usage`. The calibration settles both by trial: a long answer, then a one-word answer that continues it. A figure of the second call alone is well below the first's, and a running total cannot be.
+  - `--max-turns` is no longer listed in `claude --help`. The runner still passes it, as the pilot did; if the installed version refused it, the calibration's first call would fail.
+  - `--resume` finds a session by its id from any directory.
 - About Claude Code, VERIFIED at `code.claude.com/docs/en/headless` and `code.claude.com/docs/en/cli-reference` when this file was written (version 2.1.347 was the one at hand):
   - `claude -p` runs one prompt without a terminal; `--output-format json` returns one object with the answer in `result`, the session's id, usage, and `total_cost_usd` with a breakdown per model. The cost is an estimate made by the client. **When a conversation is continued, the cost reported is the total of the whole conversation**, earlier calls included.
   - `--resume <session id>` continues a given conversation, from any directory.
@@ -98,7 +112,7 @@ Decided by the creator after [round 13](../../research/claude/round-13.md), whic
 
 - **The ratio is reported with an interval**, made from the same cells at no extra call. The interval is the geometric mean over tasks of the per-task ratios, times or divided by the factor that Student's t with ten degrees of freedom gives for their spread.
 - **A difference of more than a quarter is acted on only when the interval lies wholly on one side of 1.**
-- **When the interval is wider than a quarter either side**, the report says that this size does not resolve the creator's rule. It also says how many tasks the spread asks for: twice the standard deviation of the per-task log ratios, over the logarithm of 1.25, squared.
+- **When the interval is wider than a quarter either side**, the report says that this size does not resolve the creator's rule. It also says how many tasks the spread asks for: twice the standard deviation of the per-task log ratios, over the logarithm of 1.25, squared. `summarise.py` computes it with the same Student's t as the interval: the fewest tasks whose interval, at that spread, would be no wider than a quarter. This is the same figure for many tasks, and it never asks for fewer tasks than a run that did not resolve has.
 - **More is bought with tasks, not samples.** A third sample would cost 22 cells and leave the interval almost where it was; nine more tasks narrow it clearly (round 13). Tasks are scarce, though: T-008 found 20 in all. So the first run may measure the instrument more than the languages. When it does, its report says so in those words, and a larger run is the creator's to approve.
 
 ## Choices made here, and why
@@ -142,7 +156,7 @@ Decided by the creator after [round 13](../../research/claude/round-13.md), whic
 - With the scripted provider, `python3 tools/eval/run.py` on the fixed set reproduces a committed summary byte for byte.
 - The test of the box passes: no network, an empty environment, nothing readable outside its directory, and a loop that never ends is stopped by the limit and reported as `crashed`.
 - Each of the three refusals is shown to refuse.
-- A call made by `claude_code` from inside a checkout of the repository still starts in an empty directory elsewhere; the test asks the model to list the files it can see and none is of the project.
+- A call made by `claude_code` from inside a checkout of the repository still starts in an empty directory elsewhere; the test asks the model to list the files it can see and none is of the project. This is the calibration's context check. It asks the model for everything it was given besides the question, and the runner refuses a calibration whose answer names this project or this machine's setup.
 - The calibration's file states, for the version used, how usage is reported on a continued conversation, and the floor.
 - The run directory holds one line in `calls.jsonl` for every call made, and the sum of output tokens is under the ceiling.
 - `SUMMARY.md` is regenerated from the committed files with one command and does not change.

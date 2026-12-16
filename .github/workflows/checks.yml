@@ -91,6 +91,27 @@ jobs:
       - name: check_lexer
         run: python3 tools/check_lexer.py .
 
+  # The runner of the coarse tests (T-009), with the scripted provider: it calls no model. The box is
+  # tested (no network, an empty environment, nothing of the machine, the time limit), the refusals and
+  # resuming are shown, and the scripted run of the fixed set reproduces its committed summary.
+  runner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: images, by the digests of docs/eval/protocol.json
+        run: |
+          for image in $(python3 -c 'import json; print(" ".join(json.load(open("docs/eval/protocol.json"))["box"]["images"].values()))'); do
+            docker pull -q "$image"
+          done
+      - name: test_runner
+        run: python3 tools/eval/test_runner.py
+
   tokens:
     runs-on: ubuntu-latest
     timeout-minutes: 5
