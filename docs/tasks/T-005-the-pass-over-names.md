@@ -35,6 +35,7 @@ After the parser, this is the first pass that knows what a program refers to. It
    - T2002 lists the closest names that are visible there, with their signatures, at most five;
    - two definitions with one qualified name, and a definition named like a prelude name, are errors. If TRAMA-03 §4.2 has no code for them, the row is added in the same pull request;
    - T2011, which T-012 added: `=` on a name never declared, with the fix that adds `let`.
+   - a variant named like a visible type, as in `type T = Int | Str`, which an author from TypeScript or Python reads as a union and TRAMA reads as a sum of two new variants: an error that says TRAMA has no unions and shows the sum, `| AnInt(Int) | AStr(Str)`. Found in the review of T-013. If TRAMA-03 §4.2 has no code for it, the row is added in the same pull request.
 3. **Fixes as data**, the first in the project: T2004 (the first binding becomes a variable), T2002 (replace with the closest name) and T2011 (add `let`), each with the span, the replacement text and its level of confidence. Nothing applies a fix in this task.
 4. **A third rendering in `tools/prelude.py`**: `crates/core/src/prelude_table.rs`, generated from the data file and covered by `render --check`.
 5. **`trama names <files>`**: the diagnostics. `--table` prints the resolution, one use per line. `--unknown` prints only the names called that resolve to nothing, one per line with a count, which is what T-010 reads. `--batch` as before.
