@@ -227,6 +227,9 @@ def test_claude_code(scratch: Path):
           "claude_code: a call that fails is raised with what is known of its usage")
     check(all(c["files"] == [] and not Path(c["cwd"]).resolve().is_relative_to(ROOT) for c in calls),
           "claude_code: every call starts in an empty directory outside the repository")
+    places = {c["cwd"] for c in calls}
+    check(len(places) == 1 and not any(m.lower() in p.lower() for p in places for m in ("trama", "eval", "call-")),
+          "claude_code: every call starts at the same path, whose name says nothing of the project")
     gone = {"CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_EFFORT", "MAX_THINKING_TOKENS"}
     check(all(not gone & set(c["env"]) and "CLAUDE_CONFIG_DIR" in c["env"] for c in calls),
           "claude_code: the caller's Claude Code variables are left out, and the login's directory kept")
