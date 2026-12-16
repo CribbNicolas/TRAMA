@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 1 |
 | Depends on | T-002, T-003 and T-012, all merged |
-| Needs the creator | a yes or a correction to the twenty points under "Needs the creator". Each has a proposal; a yes to all is enough |
+| Needs the creator | nothing more: he answered, under "Needs the creator" |
 | Size | medium: one session, one change to the grammar |
 
 ## Why
@@ -35,6 +35,8 @@ Checked on `main` at `4a1e165`.
 
 ## Needs the creator
 
+**The creator's answers.** Yes to all twenty rows, as they stand in commit `f2195b5`. And a decision of his own, for comments, which becomes row 21 below: U+2028 and U+2029 (Zl, Zp), every character of Cc except the tab, and the characters of row 11 are errors inside a comment; the rest of Cf is allowed there, so that a comment can be written in Persian or carry an emoji. His reason: an editor shows U+2028 as a line break, so what follows looks like code and is not compiled.
+
 Three kinds of answer appear below. **Text**: the text of TRAMA-01 is right and both parsers change. **Reference**: the behaviour is right and the text is written to say so. **Error**: the form becomes an error with a message that says what to write.
 
 The principle behind the proposals, so that it can be disagreed with once and not twenty times: a form that an author from another language would read differently becomes an error; a form every such author writes and that can mean only one thing is accepted on input; where neither applies, the stricter reading wins, because loosening later breaks nothing and tightening later breaks programs.
@@ -59,6 +61,7 @@ The principle behind the proposals, so that it can be disagreed with once and no
 |---|---|---|
 | 10 | May a string hold a raw character a reviewer cannot see: a control character (NUL, a raw tab, U+007F, U+0085), U+2028 and U+2029, a zero-width or direction mark (U+200B to U+200F, U+2060, U+061C, U+FEFF)? | **No, by Unicode category: in a string every character of Cc, Cf, Zl and Zp is written as an escape.** A reviewer cannot see them, and two tools already disagreed on U+2028 as a line end (T-002's review). A rule by category is shorter to state and to test than a list. Its known cost: Cf holds U+200C and U+200D, which join emoji sequences and are ordinary spelling in Persian and several Indic scripts, so such text must be written with escapes. §12 records that cost, to be revisited when a real program needs it; only Cf may be loosened, never Cc, Zl, Zp or the characters of row 11 |
 | 11 | May a string or a comment hold the characters that reorder text on screen (U+202A to U+202E, U+2066 to U+2069)? | **No, anywhere in a program.** They make what a reviewer sees differ from what is compiled, and this language exists to be reviewed. In a string they are written as escapes; in a comment they are an error. (The attack is known for other languages; the task cites its source, read there, before the row enters TRAMA-01) |
+| 21 | May a comment hold U+2028, U+2029 or a control character? | **No, decided by the creator.** In a comment, Zl, Zp, every Cc except the tab, and the characters of row 11 are errors; the rest of Cf is allowed. An editor shows U+2028 as a line break, so what follows looks like code and is still read as the comment |
 
 ### The parser
 
@@ -95,7 +98,7 @@ One pull request, the specification first.
 
 ## Choices made here, and why
 
-- **One change for all twenty.** The rule forbids closing the grammar's gaps one at a time, and these are the remains of one audit.
+- **One change for every row.** The rule forbids closing the grammar's gaps one at a time, and these are the remains of one audit.
 - **Stricter where in doubt.** At this point there are a few dozen TRAMA programs in the world. Every form refused today can be allowed tomorrow at no cost; every form allowed today is in someone's program tomorrow.
 - **Errors carry the fix.** Each new error is a correction a model will pay for. The cost is one round trip when the message says exactly what to write, and several when it does not.
 - **Row 3 goes the other way, on purpose.** `1e5` is the one form here that every author writes and that cannot be misread. Refusing it would be strictness for its own sake, which ADR-0015 already decided against.
@@ -109,7 +112,7 @@ One pull request, the specification first.
 
 ## Steps
 
-1. Put the twenty rows to the creator; write his answers into this file.
+1. Put the twenty rows to the creator; write his answers into this file. Done: see "Needs the creator".
 2. Record the starting point: the outputs of every check, and for each row what both parsers do today.
 3. Change TRAMA-01. Then the reference, row by row, with its probe or edge text first, failing.
 4. Change the Rust lexer and parser until both comparison scripts are at zero.
@@ -122,7 +125,7 @@ One pull request, the specification first.
 - Every row has a test that failed before its change and passes after.
 - `check_lexer.py` and `check_parser.py` report zero differences, with fewer named rules than before or the reason each remains.
 - No entry of `REFERENCE.md` describes a behaviour that TRAMA-01 does not state.
-- A text with a raw U+202E in a string, and one with it in a comment, are refused, each with a message that names the character by its code. So is a string with a raw U+200D, with the escape as its fix.
+- A text with a raw U+202E in a string, and one with it in a comment, are refused, each with a message that names the character by its code. So is a string with a raw U+200D, with the escape as its fix, and a comment with a raw U+2028; a comment with U+200D is accepted.
 - Every rule used in the EBNF of TRAMA-01 is defined exactly once, and a check says so.
 - The samples, probes and tasks that parsed before still parse, or the pull request lists each that changed and why.
 - The checks pass in CI.
