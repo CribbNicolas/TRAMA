@@ -31,6 +31,7 @@ Checked on `main` at `4a1e165`.
 - `check_parser.py` carries named rules that make the comparison pass over known differences: "interpolation positions", "leading bar", "strings by value".
 - `check_examples.py` is still the definition of "every example parses".
 - The lexer accepts any character inside a string as itself, a NUL or U+2028 included, and §2 does not say whether it may.
+- §12 item 15 names two faults of the EBNF besides the parsers: `target` is defined twice, for a plan in §4 and for an assignment in §6, with different meanings; and `if_expr` is used in `primary` (§7) and defined nowhere. Neither needs the creator: each is a fault of the text, corrected under "What to deliver".
 
 ## Needs the creator
 
@@ -56,7 +57,7 @@ The principle behind the proposals, so that it can be disagreed with once and no
 
 | # | Question | Proposal |
 |---|---|---|
-| 10 | May a string hold a raw control character (NUL, U+0001 to U+001F, U+007F, U+0085), a raw tab, or U+2028 and U+2029? | **No.** Each is written as an escape. A reviewer cannot see them, and two tools already disagreed on U+2028 as a line end (T-002's review) |
+| 10 | May a string hold a raw character a reviewer cannot see: a control character (NUL, a raw tab, U+007F, U+0085), U+2028 and U+2029, a zero-width or direction mark (U+200B to U+200F, U+2060, U+061C, U+FEFF)? | **No, by Unicode category: in a string every character of Cc, Cf, Zl and Zp is written as an escape.** A reviewer cannot see them, and two tools already disagreed on U+2028 as a line end (T-002's review). A rule by category is shorter to state and to test than a list. Its known cost: Cf holds U+200C and U+200D, which join emoji sequences and are ordinary spelling in Persian and several Indic scripts, so such text must be written with escapes. §12 records that cost, to be revisited when a real program needs it; only Cf may be loosened, never Cc, Zl, Zp or the characters of row 11 |
 | 11 | May a string or a comment hold the characters that reorder text on screen (U+202A to U+202E, U+2066 to U+2069)? | **No, anywhere in a program.** They make what a reviewer sees differ from what is compiled, and this language exists to be reviewed. In a string they are written as escapes; in a comment they are an error. (The attack is known for other languages; the task cites its source, read there, before the row enters TRAMA-01) |
 
 ### The parser
@@ -65,7 +66,7 @@ The principle behind the proposals, so that it can be disagreed with once and no
 |---|---|---|---|
 | 12 | `type T = …` | the reference saves its position, tries a type, goes back | **Text, corrected to two tokens.** After `=`: a `\|` starts a sum; a type name followed by `(` or `\|` starts a sum; anything else is an alias. No saved position in either parser. §11's "one token" becomes "two" |
 | 13 | `x = a catch { e => b } \|> f` | accepted as `(a catch {…}) \|> f` | **Reference.** The arms are closed by a brace, so it can be read one way only. §7 is written to allow it |
-| 14 | `a \|> f[0]`, `a \|> f(b)(c)`, `a \|> f with (c: d)` | accepted, and applied to the whole pipeline: `(a \|> f)[0]` | **Text: an error**, with the fix that adds the parentheses. An author reads `f[0]` as the stage. A qualified name as a stage (`orders \|> shop.top(3)`) keeps working and gets a case |
+| 14 | `a \|> f[0]`, `a \|> f(b).g`, `a \|> f(b).len()`, `a \|> f(b)(c)`, `a \|> f with (c: d)` | accepted, and applied to the whole pipeline: `(a \|> f)[0]`, `(a \|> f(b)).len()` | **Text: an error**, with the fix that adds the parentheses. An author reads `f[0]` and `f(b).len()` as the stage. `a \|> f(b).len()` matters most, since `x.f(a)` is decided syntax, and gets an edge text of its own. A qualified name as a stage (`a \|> f.g`, `orders \|> shop.top(3)`) is already read as the stage, keeps working and gets a case |
 | 15 | `(a,)` | the grouping `(a)` | **Error.** Python and Rust read a tuple of one, and TRAMA has none. `(a, b,)` stays a tuple of two |
 | 16 | `match s { "{x}" => 1 }` | a string in a pattern is not read for interpolations | **One rule for every string.** Braces are escaped in a pattern as anywhere else, and an interpolation in a pattern is an error that says a pattern cannot compute |
 | 17 | an error inside an interpolation | reported at the string's first character | **At the character itself**, with the string's start as a note. A model corrects what it is pointed at. Both parsers change, and the rule "interpolation positions" leaves `check_parser.py` |
@@ -82,7 +83,8 @@ The principle behind the proposals, so that it can be disagreed with once and no
 
 One pull request, the specification first.
 
-1. **TRAMA-01**: §2, §7, §9 and §11 say what was decided, each sentence written so that it can be tested; §12 item 15 says it is closed and points here.
+1. **TRAMA-01**: §2, §7, §9 and §11 say what was decided, each sentence written so that it can be tested; §12 item 15 says it is closed and points here, and §12 records the known cost of row 10 for Cf.
+   - **The two faults of the EBNF**, with no change to what is accepted: the plan's `target` of §4 takes another name (`plan_target`), and the conditional in `primary` becomes a rule `if_expr` of its own, which `primary` and the `else` branch both use. A few lines added to an existing check confirm that every rule used in the EBNF of TRAMA-01 is defined exactly once.
 2. **`tools/check_examples.py` and the Rust lexer and parser**, changed together, with `check_lexer.py` and `check_parser.py` at zero differences.
 3. **A probe or an edge text for every row**, so that each decision is held by a check.
 4. **The examples**, if any uses a form that became an error.
@@ -120,7 +122,8 @@ One pull request, the specification first.
 - Every row has a test that failed before its change and passes after.
 - `check_lexer.py` and `check_parser.py` report zero differences, with fewer named rules than before or the reason each remains.
 - No entry of `REFERENCE.md` describes a behaviour that TRAMA-01 does not state.
-- A text with a raw U+202E in a string, and one with it in a comment, are refused, each with a message that names the character by its code.
+- A text with a raw U+202E in a string, and one with it in a comment, are refused, each with a message that names the character by its code. So is a string with a raw U+200D, with the escape as its fix.
+- Every rule used in the EBNF of TRAMA-01 is defined exactly once, and a check says so.
 - The samples, probes and tasks that parsed before still parse, or the pull request lists each that changed and why.
 - The checks pass in CI.
 
