@@ -426,6 +426,14 @@ impl Printer {
             ExprKind::LeadingMember(m) => self.member(m),
             ExprKind::Member { subject, member } => {
                 self.expr(subject);
+                // `1 .0` written `1.0` would be a decimal, and `1.5 .0` written `1.5.0` is lexed
+                // otherwise too: a number keeps a space before its `.`.
+                if matches!(
+                    subject.kind,
+                    ExprKind::Literal(Literal::Integer(_) | Literal::Decimal(_))
+                ) {
+                    self.push(" ");
+                }
                 self.member(member);
             }
             ExprKind::Call { callee, args } => {

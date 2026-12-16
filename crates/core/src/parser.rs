@@ -717,18 +717,22 @@ impl<'a> Parser<'a> {
             return Ok(definition(TypeBody::Sum(self.sum_type()?)));
         }
         // The reference saves its position, tries a type, and reads a sum if that fails or is
-        // followed by more than the end of the statement (REFERENCE.md).
+        // followed by more than the end of the statement (REFERENCE.md). Only the position matters
+        // to it; the id, the depth and the stacks are restored here too, so that the attempt leaves
+        // nothing behind. A text too deep is too deep whichever way it is read: T1002 is not
+        // a failed attempt, and the reference, whose limit is a `RecursionError`, never catches it.
         let (saved, saved_id, saved_depth) = (self.i, self.next_id, self.depth);
         let saved_stacks = (
             self.flat.clone(),
             self.implicit.clone(),
             self.no_lambda.clone(),
         );
-        if let Ok(ty) = self.type_()
-            && self.statement_ends()
-            && !self.at("|")
-        {
-            return Ok(definition(TypeBody::Alias(ty)));
+        match self.type_() {
+            Ok(ty) if self.statement_ends() && !self.at("|") => {
+                return Ok(definition(TypeBody::Alias(ty)));
+            }
+            Err(diagnostic) if diagnostic.code.0 == 1002 => return Err(diagnostic),
+            _ => {}
         }
         (self.i, self.next_id, self.depth) = (saved, saved_id, saved_depth);
         (self.flat, self.implicit, self.no_lambda) = saved_stacks;
@@ -1037,14 +1041,25 @@ impl<'a> Parser<'a> {
             }
             self.next();
         }
-        let mut left = self.prefix()?;
+        let left = self.prefix()?;
+        let depth = self.depth;
+        let chained = self.chain(left, min_bp);
+        self.depth = depth;
+        let mut left = chained?;
+        if marked {
+            left = self.node(start, ExprKind::Try(Box::new(left)));
+        }
+        Ok(left)
+    }
+
+    /// The reference's loop in `expr`: what follows `left`. Each link wraps the tree built so far,
+    /// so each counts one level of nesting, or a long chain would build a tree deeper than the
+    /// limit; the caller restores the depth.
+    fn chain(&mut self, mut left: Expr, min_bp: u8) -> PResult<Expr> {
         let mut after_pipe = false;
         loop {
             match self.suffix(left, min_bp, after_pipe)? {
-                Step::Stop(done) => {
-                    left = done;
-                    break;
-                }
+                Step::Stop(done) => return Ok(done),
                 Step::Piped(next) => {
                     left = next;
                     after_pipe = true;
@@ -1054,11 +1069,8 @@ impl<'a> Parser<'a> {
                     after_pipe = false;
                 }
             }
+            self.enter()?;
         }
-        if marked {
-            left = self.node(start, ExprKind::Try(Box::new(left)));
-        }
-        Ok(left)
     }
 
     /// One turn of the reference's loop in `expr`: what follows `left`, if anything does. Each case
@@ -1575,7 +1587,11 @@ impl<'a> Parser<'a> {
         if self.at("else") {
             self.next();
             otherwise = Some(if self.at("if") {
-                Otherwise::If(Box::new(self.if_expr()?))
+                // A link of a chain, counted as `chain` counts one.
+                self.enter()?;
+                let inner = self.if_expr();
+                self.depth -= 1;
+                Otherwise::If(Box::new(inner?))
             } else {
                 Otherwise::Block(self.block()?)
             });
@@ -1838,14 +1854,10 @@ impl<'a> Parser<'a> {
         let inner = &self.text[start..end];
         let mut lexed = lex(inner);
         if let Some(mut diagnostic) = lexed.diagnostics.pop() {
-            // The reference reports it at the inner text's own line 1 and column.
-            let column = inner[..diagnostic.span.start].chars().count();
-            let line_one = self.text.split('\n').next().unwrap_or("");
-            let offset = line_one
-                .char_indices()
-                .nth(column)
-                .map_or(line_one.len(), |(at, _)| at);
-            diagnostic.span = Span::new(offset, offset);
+            // The reference reports it at line 1 and the column within the interpolated text,
+            // which is no place in this text. It is reported at the string, where a syntax error
+            // inside an interpolation is (REFERENCE.md, the rule "interpolation positions").
+            diagnostic.span = string.span;
             return Err(Box::new(diagnostic));
         }
         for token in &mut lexed.tokens {

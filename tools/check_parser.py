@@ -18,6 +18,8 @@ Five counts must be zero:
              expression ends shows here and nowhere else;
   tokens     the Rust parser accepts it, and the tokens of the printed tree differ from the text's;
   tree       parsing the printed text gives another tree, or fails.
+A T1002 of the Rust parser and a RecursionError of the reference count as the same verdict, wherever
+each stops: the two limits differ (crates/core/REFERENCE.md), and no input here comes near either.
 
 Tokens are compared by kind and text, leaving out `newline_before`, `;`, and a comma before a closing
 bracket, which the printer's layout decides. Two more rules, each a place where the language has two
@@ -25,9 +27,13 @@ spellings for one thing, are named here and recorded in crates/core/REFERENCE.md
   strings by value  a string is compared by what it denotes: its text with the escapes decoded, and
                     the tokens of each interpolated expression. In a pattern a string is not read
                     for interpolations, so two strings that denote the same text when every brace is
-                    taken as text are equal too;
+                    taken as text are equal too. Tokens do not say whether a string is in a pattern,
+                    so this holds for every string: an interpolation printed as text is caught by
+                    the counts of shape and tree instead;
   leading bar       a `|` right after `=` starts the first variant of a sum, where it may be written
                     or left out when there are two variants or more; the printer always writes it.
+One rule moves a position of the reference before it is compared, and is recorded there too:
+  interpolation positions  a lexical error inside an interpolation is taken to be at the string.
 
 Usage: python3 tools/check_parser.py [repo_root] [--bin PATH]
 The binary defaults to target/release/trama (build it with `cargo build --release`).
@@ -49,6 +55,23 @@ MUTANTS = 10_000
 SHOWN = 20
 CLOSING = {")", "]", "}"}
 
+
+_interpolations = check_examples.Parser.interpolations
+
+
+def _interpolations_at_the_string(self, tok):
+    """The rule "interpolation positions": a lexical error inside an interpolation, which the
+    reference reports at line 1 and the column within the interpolated text, is moved to the string,
+    where both parsers report a syntax error inside an interpolation (crates/core/REFERENCE.md)."""
+    try:
+        return _interpolations(self, tok)
+    except check_examples.SyntaxProblem as problem:
+        if (problem.line, problem.col) != (tok.line, tok.col):
+            raise check_examples.SyntaxProblem(problem.message, tok.line, tok.col) from problem
+        raise
+
+
+check_examples.Parser.interpolations = _interpolations_at_the_string
 
 RECORDED: list[str] = []
 _expr = check_examples.Parser.expr
@@ -146,7 +169,10 @@ def edges() -> list[str]:
             "x = - - a", "x = !!a", "x = a.0.1", "x = try a |> f catch { e => b }",
             "x = a catch { e => b } catch { f => c }", "x = fail fail a", "x = (a, b) => a + b",
             "x = ((a, b)) => a", "x = ((a)) => a", "x = () => 1", "x = [a: b + c, d: e]",
-            "x = a(b)(c)[d].e", "x = -a.b(c)", "x = a |> ?", "x = a |> b.c(d) + e"]
+            "x = a(b)(c)[d].e", "x = -a.b(c)", "x = a |> ?", "x = a |> b.c(d) + e",
+            # A member of a number: the printer once wrote `1 .0` as `1.0` (the fresh review).
+            "x = 1 .0", "x = 0 .0 .1", "x = a / -1 .0", "x = 2.5 .0", "x = 5s .0", "x = 1 .a",
+            "x = (1).0", "x = 1. 0"]
     return out
 
 
