@@ -151,3 +151,14 @@ A pattern that can fail to match would need a meaning for the case where it does
 | `let Point(x: a, y: b) = p`, with `type Point(x: Int, y: Int)` | binds `a` and `b` | | A record has one constructor |
 | `let Some(a) = g()`, with `g() -> Option[Nat]` | T3012: "a `let` pattern must always match: write `match g() { Some(a) => … None => … }`" | — / E0005 / — | Rust refuses it at compile time. Python and JavaScript have no `Option`; their nearest form, unpacking a sequence of the wrong length, is a `ValueError` at run time in Python and an `undefined` bound in silence in JavaScript |
 | `let (a, 0) = pair` | T3012 | | A literal in the pattern can fail |
+
+## 10. Lists: ties and repeats (T-016 part C, [round 10](../../research/claude/round-10.md))
+
+Four entries of the prelude that the languages models write read two ways, each split between common spellings. "Py / Rs / JS" here is what round 10 ran (MEASURED there, five donors, on the inputs of its L1 to L4). The tied names in the `sort_desc` row are against alphabetical order, as the round's correction asks, so that one row catches both the reversed reading and a tie broken by key.
+
+| Case | Proposed | Py / Rs / JS | Why |
+|---|---|---|---|
+| `sort_desc([("c", 1), ("b", 2), ("a", 1)], .1)` | `[("b", 2), ("c", 1), ("a", 1)]` | `reverse=True` / `Reverse` key / comparator: keep the tie; sort then reverse, in all three: reverses it | Equal keys keep their input order, as `sort` does (TRAMA-02 §3) |
+| `uniq([3, 1, 3, 2, 1])` | `[3, 1, 2]` | `dict.fromkeys` / seen-set filter / `Set`: same; `dedup`: `[3, 1, 3, 2, 1]`; hash sets: hash order | The first occurrence, in input order |
+| `uniq_by(["ab", "ac", "b"], s => slice(s, 0, 1))` | `["ab", "b"]` | seen-set loops: same; any spelling that builds a map: `["ac", "b"]` | The first element of each key |
+| `group_by(["a1", "b1", "a2"], s => slice(s, 0, 1))` | `["a": ["a1", "a2"], "b": ["b1"]]`, keys in that order | `defaultdict` / map loop / `Map.groupBy`: same; `itertools.groupby` / `chunk_by`: three groups | Every element of a key in one group, not one group per run; its type already says so |

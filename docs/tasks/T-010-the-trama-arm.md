@@ -24,7 +24,7 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 
 - After T-009: a runner, and a recorded run of Python and Rust on the fixed set, run `first`, through Claude Code 2.1.349 ([docs/eval](../eval/README.md), "The first run of the yardsticks"): 44 of 44 cells solved at the first attempt, so no correction occurred, and the noise between samples measured. The held-back set has not been run in any language; its Python and Rust are run with this task.
 - After T-012 and T-004: a grammar with the decided syntax, a reference parser for it, and the prelude as a data file.
-- The only reference text for a model is the skill: 2,849 tokens (o200k_base), and it speaks of `trama_put`, of handles and of answers from tools that a plain conversation does not have.
+- The only reference text for a model is the skill: 3,097 tokens (o200k_base, `node tools/count_tokens.mjs`) since T-004 added the results of the prelude's entries to its block, 2,849 before, and it speaks of `trama_put`, of handles and of answers from tools that a plain conversation does not have.
 - `kit/meaning/items.md`: twelve "what does this return" items written in review against the starting syntax. Three have no answer the specification determines, and the first two test a meaning the creator has since changed (integer `/`).
 - The prior, written before any run (docs/eval): in text, TRAMA cost 1.26 times Python on sixteen tasks and 0.80 times Rust; on a language first released in 2024, the best agent with documentation passed 67% of small tasks.
 

@@ -34,6 +34,8 @@ jobs:
         run: python3 tools/run_probes.py .
       - name: check_tasks
         run: python3 tools/eval/check_tasks.py .
+      - name: prelude
+        run: python3 tools/prelude.py check && python3 tools/prelude.py render --check
 
   # The reference solutions of the task set solve every task, and one-line breaks of them are caught (T-008).
   # The toolchains are those of docs/eval/protocol.json; check_tasks --toolchains fails if they differ,
