@@ -87,6 +87,7 @@ After the parser, this is the first pass that knows what a program refers to. It
 
 ## Risks
 
+- **A sample defines a name the prelude now has.** `docs/research/data/tokens/samples/math4` defines `div`, which T-004 made a prelude name. The pass reports it; the sample's function is renamed and the sample measured again, and the pass makes no exception for it.
 - **The canonical programs do not resolve cleanly.** Likely, and useful: nothing has ever checked their names. A wrong example is corrected in this pull request with the correction listed; a rule that the examples break on purpose is a contradiction for the creator, written down and not settled here.
 - **A sentence of the rules can be read two ways.** Write both readings as cases, implement the one the examples follow, and add the question to [docs/review/IDEAS.md](../review/IDEAS.md).
 - **T2006 fires on names that are read only by something this pass cannot see**, such as a law or a plan. Report it at the level TRAMA-03 gives it and note the cases; do not silence it by guessing.
