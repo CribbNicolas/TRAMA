@@ -20,7 +20,7 @@ type Tree[a] = Leaf | Node(Tree[a], a, Tree[a])      // generic: lowercase type 
 type MeanError = | EmptyInput                        // one variant: leading `|`
 ```
 
-Built in: `Bool Int Nat Float Str Duration Time ()`, sized `I8..I64 U8..U64 F32 F64`, list `[a]`, `Map[k, v]`, `Set[a]`, tuple `(a, b)`, `Option[a]` (`Some(x)` or `None`), function `(a, b) -> c`. There is no null and no implicit numeric conversion. Maps and sets iterate in insertion order. A name has one signature: there is no overloading, except `len`, which works on lists, text, maps and sets. Booleans are `true` and `false`. On integers `/` is an error: write `div(a, b)` or `floor_div(a, b)`, and `rem` or `mod` for the remainder; `range(a, b)` stops before `b`.
+Built in: `Bool Int Nat Float Str Duration Time ()`, sized `I8..I64 U8..U64 F32 F64`, list `[a]`, `Map[k, v]`, `Set[a]`, tuple `(a, b)`, `Option[a]` (`Some(x)` or `None`), function `(a, b) -> c`. There is no null and no implicit numeric conversion. Maps and sets iterate in insertion order. A name has one signature: there is no overloading, except `len`, which works on lists, text, maps and sets. Booleans are `true` and `false`. On integers `/` is an error: write `div(a, b)` or `floor_div(a, b)`; `%` is an error on `Int`: write `rem(a, b)` or `mod(a, b)`; `range(a, b)` stops before `b`.
 
 ## Functions
 

@@ -5,7 +5,7 @@ Expected answers derived from spec/TRAMA-02 (section in brackets). "UNDETERMINED
 ```trama
 fn m1() -> Int = -7 / 2
 ```
-## M2 remainder of a negative  [s3]  expected: -1   habit: 2 (Python)
+## M2 remainder of a negative  [s3]  expected: an error (`%` is refused on `Int`: `rem(-7, 3)` is -1, `mod(-7, 3)` is 2)   habit: 2 (Python)
 ```trama
 fn m2() -> Int = -7 % 3
 ```
