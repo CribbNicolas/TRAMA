@@ -35,9 +35,11 @@ BLOCK_FILES = ["spec/TRAMA-02-Semantics.md", ".agents/skills/trama-syntax/SKILL.
 TABLE_FILE = "spec/prelude/README.md"
 
 GROUPS = {"lists": "lists", "numbers": "numbers", "text": "text", "maps": "maps", "time": "time", "json": "Json"}
-FIELDS = {"name", "group", "call", "sig", "where", "fails", "effects", "doc", "origin", "open"}
+FIELDS = {"name", "group", "call", "sig", "sig_from", "where", "fails", "effects", "doc", "origin", "open"}
 REQUIRED = {"name", "group", "call", "doc", "origin"}
 ORIGINS = {"specification", "decision", "review"}
+SIG_FROM = {"specification": "stated", "decision": "decided", "examples": "by use in the examples",
+            "name": "from the name only"}
 CONSTRAINTS = {"Eq", "Ord", "Hash", "Num"}
 EFFECTS = {"clock"}
 BUILT_IN = {"Bool", "Str", "Int", "Nat", "Float", "Duration", "Time", "Option", "Map", "Set", "Json", "Never",
@@ -167,6 +169,10 @@ def check(entries: list[dict]) -> list[str]:
             problems.append(f"{where} origin `{e.get('origin')}` is not one of {', '.join(sorted(ORIGINS))}")
         if "\n" in e.get("open", ""):
             problems.append(f"{where} `open` is one line")
+        if sigs(e) and e.get("sig_from") not in SIG_FROM:
+            problems.append(f"{where} `sig_from` is one of {', '.join(SIG_FROM)}")
+        if not sigs(e) and "sig_from" in e:
+            problems.append(f"{where} `sig_from` without a `sig`")
         if not sigs(e) and not e.get("open"):
             problems.append(f"{where} no `sig`, and no `open` line saying why")
     return problems
@@ -224,14 +230,17 @@ def signature_cell(e: dict) -> str:
 
 
 def table(entries: list[dict]) -> str:
-    rows = ["| Name | Signature | Fails | What it does | Open |", "|---|---|---|---|---|"]
+    rows = ["| Name | Signature | Signature from | Fails | What it does | Open |", "|---|---|---|---|---|---|"]
     for group in GROUPS:
         for e in (e for e in entries if e["group"] == group):
             fails = "" if "fails" not in e else "yes, type not named" if e["fails"] == "?" else f"`{e['fails']}`"
-            rows.append(f"| `{e['name']}` | {signature_cell(e)} | {fails} | {e['doc']} | {e.get('open', '')} |")
+            basis = SIG_FROM.get(e.get("sig_from"), "")
+            rows.append(f"| `{e['name']}` | {signature_cell(e)} | {basis} | {fails} | {e['doc']} | {e.get('open', '')} |")
     opened = sum(1 for e in entries if e.get("open"))
-    return (f"{len(entries)} names; {sum(1 for e in entries if sigs(e))} with a signature, "
-            f"{opened} with something open.\n\n" + "\n".join(rows))
+    counts = {k: sum(1 for e in entries if e.get("sig_from") == k) for k in SIG_FROM}
+    return (f"{len(entries)} names; {sum(1 for e in entries if sigs(e))} with a signature ("
+            + ", ".join(f"{n} {SIG_FROM[k]}" for k, n in counts.items())
+            + f"), {opened} with something open.\n\n" + "\n".join(rows))
 
 
 def replace_region(text: str, body: str, path: str) -> str:
