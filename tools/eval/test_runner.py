@@ -237,6 +237,12 @@ def test_claude_code(scratch: Path):
     check(all(f in flags for f in ("-p", "--safe-mode", "--strict-mcp-config")) and flags[flags.index("--tools") + 1] == ""
           and "--resume" not in calls[0]["args"] and flags[flags.index("--resume") + 1] == "s1",
           "claude_code: no tools, no servers, safe mode, and a correction continues the same conversation")
+    # This process made calls above, so it holds the directory: a runner started now must refuse.
+    second_runner = run(["calibrate", "busy", "--provider", "claude_code", "--out", str(scratch / "busy")],
+                        {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"})
+    check(second_runner.returncode != 0 and "already calling the model" in second_runner.stdout + second_runner.stderr
+          and not (scratch / "busy" / "calibration.json").exists(),
+          "a second runner refuses to start while another process calls through the same directory, and says why")
 
 
 def test_pieces():

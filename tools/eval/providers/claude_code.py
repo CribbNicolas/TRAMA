@@ -19,6 +19,7 @@ runner refuses to start at all when a variable that would send the calls elsewhe
 The flags were read in `claude --help` of version 2.1.348 and at code.claude.com/docs/en/headless and
 /cli-reference. `--bare` is not used: it does not read the plan's login.
 """
+import fcntl
 import json
 import os
 import shutil
@@ -34,6 +35,11 @@ REPOSITORY = Path(__file__).resolve().parents[3]
 KEPT = {"CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"}
 LEFT_OUT = ("CLAUDE", "ANTHROPIC_", "DISABLE_", "MCP_", "MAX_THINKING_TOKENS")
 CALL_DIRECTORY = "call"
+_held = None  # the open lock file, once this process holds the directory
+
+
+class Busy(Exception):
+    """Another process is calling the model through the same directory."""
 
 
 class ProviderError(Exception):
@@ -62,6 +68,32 @@ def _cumulative(raw: dict) -> dict:
             "cost_usd": raw.get("total_cost_usd", 0.0)}
 
 
+def hold_directory():
+    """Take the lock on the directory of the calls for the rest of this process, or raise Busy.
+
+    Every call starts in the same directory, removed and made again, so two processes calling at
+    once would remove each other's. The runner takes the lock when it starts; a call takes it too,
+    for any other caller. Holding it again is free."""
+    global _held
+    if _held:
+        return
+    path = Path(tempfile.gettempdir()) / (CALL_DIRECTORY + ".lock")
+    lock = open(path, "a+", encoding="utf-8")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        lock.seek(0)
+        holder = lock.read().strip() or "a process"
+        lock.close()
+        raise Busy(f"{holder} is already calling the model through {path.with_suffix('')}; calls share that "
+                   "directory, so only one process may call at a time. Wait for it to end, or stop it.") from None
+    lock.seek(0)
+    lock.truncate()
+    lock.write(f"process {os.getpid()}")
+    lock.flush()
+    _held = lock
+
+
 def _empty_directory() -> Path:
     """A new, empty directory for one call, at a path that is the same for every call.
 
@@ -70,6 +102,10 @@ def _empty_directory() -> Path:
     name that says where it comes from (the calibration first found `trama-call-…`) tells the model
     the project. So the name is fixed and says nothing: `call`, in the system's directory for
     temporary files, removed and made again before each call. Calls are made one at a time."""
+    try:
+        hold_directory()
+    except Busy as error:
+        raise ProviderError(str(error)) from None
     empty = Path(tempfile.gettempdir()) / CALL_DIRECTORY
     if empty.resolve().is_relative_to(REPOSITORY):
         raise ProviderError(f"the directory for the call, {empty}, is inside the repository: set TMPDIR elsewhere")
