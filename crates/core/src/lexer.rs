@@ -546,12 +546,12 @@ impl<'a> Lexer<'a> {
                             escape_of(c)
                         ),
                     );
-                    diagnostic.fix = Some(Fix {
-                        span: Span::new(at, at + c.len_utf8()),
-                        replacement: escape_of(c),
-                        title: format!("write `{}`", escape_of(c)),
-                        applicability: Applicability::Safe,
-                    });
+                    diagnostic.fix = Some(Fix::one(
+                        Span::new(at, at + c.len_utf8()),
+                        escape_of(c),
+                        format!("write `{}`", escape_of(c)),
+                        Applicability::Safe,
+                    ));
                     return fail(diagnostic);
                 }
                 i += 1;
@@ -803,7 +803,10 @@ mod tests {
         assert!(message("// a\u{202E}b").contains("U+202E"));
         assert_eq!(error("x = \"a\u{200D}b\""), ("T1019".into(), 1, 7));
         let fix = lex("x = \"a\u{200D}b\"").diagnostics[0].fix.clone();
-        assert_eq!(fix.map(|f| f.replacement), Some("\\u{200D}".to_string()));
+        assert_eq!(
+            fix.map(|f| f.edits[0].replacement.clone()),
+            Some("\\u{200D}".to_string())
+        );
         assert_eq!(error("x = \"a\tb\""), ("T1019".into(), 1, 7));
         assert_eq!(error("// a\u{2028}b"), ("T1019".into(), 1, 5));
         assert!(lex("// a\u{200D}b \u{00AD}\tc\r\nx").diagnostics.is_empty());

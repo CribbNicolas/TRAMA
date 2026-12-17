@@ -1,0 +1,16 @@
+// TRAMA-02 §2: "On input an agent may write a short name for a definition of another namespace
+// when exactly one has that name; the formatter writes it qualified. With more than one candidate
+// it is T2001, which lists them qualified; with none it is T2002, which lists the closest names
+// with their signatures."
+// Accepted: `rate`, which only `bank` defines. Refused: `fee`, which two namespaces define
+// (T2001), and `fees`, which none does (T2002).
+// expect T2001 11:35
+// expect T2002 12:37
+// use 10:36 definition bank.rate
+fn shop.price(n: Int) -> Int = n * rate()
+fn shop.cost(n: Int) -> Int = n + fee(n)
+fn shop.charge(n: Int) -> Int = n + fees(n)
+// --- text
+fn bank.rate() -> Int = 3
+fn bank.fee(n: Int) -> Int = n / 100
+fn card.fee(n: Int) -> Int = n / 50

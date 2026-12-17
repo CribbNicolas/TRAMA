@@ -1,0 +1,17 @@
+// TRAMA-02 §3, "Rules a first attempt meets": "A lambda cannot assign to a variable of the function
+// around it (T2008): it holds a copy, and the assignment would be lost."
+// Accepted: a lambda that assigns its own `var`. Refused: a lambda that adds to `total` (T2008).
+// expect T2008 13:5
+fn f(xs: [Int]) -> Int {
+  var total = 0
+  let ys = map(xs, x => {
+    var y = x
+    y += 1
+    y
+  })
+  let zs = map(ys, x => {
+    total += x
+    x
+  })
+  total + len(zs)
+}

@@ -1,0 +1,16 @@
+// TRAMA-02 §2: "`x.f(a)`, with `x` any expression that does not name a namespace: if the type of
+// `x` has a field `f`, it is that field, called with `a`; otherwise it is the function `f` with `x`
+// as its first argument, exactly `f(x, a)`, resolved as any short name is."
+// Names alone cannot choose: the pass keeps both, with what `f` names as a short name, and the
+// checker decides with the type. Accepted: `xs.take(2)`, `(xs).len()`, `xs.scale(2)`.
+// Refused: `geo.scale(2)`, where `geo` names a namespace that has no `scale` (T2002).
+// expect T2002 16:19
+// use 13:34 field or prelude take
+// use 14:34 field or prelude len
+// use 15:31 field
+type geo.Box(w: Int)
+fn geo.area(b: Box) -> Int = b.w
+fn lead(xs: [Int]) -> [Int] = xs.take(2)
+fn size(xs: [Int]) -> Nat = (xs).len()
+fn big(xs: [Int]) -> Int = xs.scale(2)
+fn bad() -> Int = geo.scale(2)

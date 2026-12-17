@@ -1170,12 +1170,12 @@ impl<'a> Parser<'a> {
             ),
         );
         let written = &self.text[pipeline.span.start..pipeline.span.end];
-        diagnostic.fix = Some(Fix {
-            span: pipeline.span,
-            replacement: format!("({written})"),
-            title: format!("write `({written})`"),
-            applicability: Applicability::MaybeIncorrect,
-        });
+        diagnostic.fix = Some(Fix::one(
+            pipeline.span,
+            format!("({written})"),
+            format!("write `({written})`"),
+            Applicability::MaybeIncorrect,
+        ));
         diagnostic
     }
 
@@ -1602,12 +1602,12 @@ impl<'a> Parser<'a> {
                 "`(a,)` is not a tuple: TRAMA has no tuple of one, where Python and Rust read one; \
                  remove the comma",
             );
-            diagnostic.fix = Some(Fix {
-                span: comma.span,
-                replacement: String::new(),
-                title: "remove the comma".into(),
-                applicability: Applicability::MaybeIncorrect,
-            });
+            diagnostic.fix = Some(Fix::one(
+                comma.span,
+                String::new(),
+                "remove the comma",
+                Applicability::MaybeIncorrect,
+            ));
             return Err(Box::new(diagnostic));
         }
         let kind = if items.len() == 1 {
@@ -1990,7 +1990,9 @@ impl<'a> Parser<'a> {
             // At its character in this text: the inner text is on one line.
             diagnostic.span = Span::new(diagnostic.span.start + start, diagnostic.span.end + start);
             if let Some(fix) = &mut diagnostic.fix {
-                fix.span = Span::new(fix.span.start + start, fix.span.end + start);
+                for edit in &mut fix.edits {
+                    edit.span = Span::new(edit.span.start + start, edit.span.end + start);
+                }
             }
             diagnostic.notes.push(self.in_string(string));
             return Err(Box::new(diagnostic));

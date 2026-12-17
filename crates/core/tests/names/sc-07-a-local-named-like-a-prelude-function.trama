@@ -1,0 +1,13 @@
+// TRAMA-02 §3, "Scope": "A local named like a prelude function that the same function calls
+// (`let lines = lines(text)`) is T2009 with a rename."
+// Accepted: a local `first` in a function that does not call `first`. Refused: `let lines =
+// lines(text)` (T2009); the fix renames the local where it is bound and where it is read.
+// expect T2009 7:7
+fn tally(text: Str) -> Nat {
+  let lines = lines(text)
+  len(lines)
+}
+fn head(xs: [Int]) -> Int {
+  let first = 0
+  first + sum(xs)
+}

@@ -28,12 +28,13 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Idea | From | Status |
 |---|---|---|
 | `let x = …` for immutable bindings; bare `name = expr` looks like Python and means the opposite | R1-J1 | applied: decided by the creator; TRAMA-01 §6 (T-012) |
-| `type T = Int \| Str` parses as a sum of two new variants named `Int` and `Str`, where TypeScript and Python read a union: a variant named like a visible type is an error that says TRAMA has no unions and shows `\| AnInt(Int) \| AStr(Str)` | T-013 | candidate: T-005 item 2 |
+| `type T = Int \| Str` parses as a sum of two new variants named `Int` and `Str`, where TypeScript and Python read a union: a variant named like a visible type is an error that says TRAMA has no unions and shows `\| AnInt(Int) \| AStr(Str)` | T-013 | applied: T2014, with the fix that writes the sum (T-005) |
 | Accept `x.f(a)` as `f(x, a)`; keep `\|>` only if the census shows equal validity | R4-J2 | applied: decided by the creator, `x.f(a)` is the field called or `f(x, a)`; TRAMA-02 §2 (T-012). `\|>` stays until the census |
 | Hold every decided row of the grammar by a case both parsers must give, code and position (`tools/grammar_cases.py`), and compare codes and the limit of nesting in `check_parser.py` | T-013 | applied (T-013) |
 | Allow U+200C and U+200D raw in a string, for Persian and several Indic scripts and for emoji sequences; the rule by category refuses them today, a known cost (TRAMA-01 §12, item 15) | T-013, row 10 | open, until a real program needs it; only Cf may be loosened |
 | Refutable bindings: `if`/`while Pattern = expr`, and `expr else fallback` on `Option` (22 tokens become 10 in the reviewer's count) | R4-J2 | open: TRAMA-01 §12 item 22, chosen by measurement in T-011. Decided meanwhile by the creator: `let` takes only a pattern that always matches (T3012) |
 | Several patterns in one arm (`A \| B =>`); `return`, `break`, `continue` as the body of an arm | R2-J1, R4-J2 | open: TRAMA-01 §12 item 16 |
+| A `for`, an arm or a lambda that binds a name already visible: TRAMA-02 §3 makes only `let` (or `var`) on a visible name T2004, while TRAMA-01 §12 item 3 says binding again is "forbidden inside a function". The pass over names follows the first and lets those three shadow; both readings are in its cases | T-005 | open, for the creator |
 | A quoted string inside an interpolation; keep bare `{expr}` unless over a tenth of census strings hold literal braces | R2-J1 | open: TRAMA-01 §12 item 16 |
 | Borrow each construct together with its nearest satellites, or reject those by name: every first-attempt failure completed the language a construct came from | R2-J1 | candidate: a rule for ADR-0002 |
 | `//` is also Python's floor division: change the comment lexeme or make it an error | R3-DA | open: TRAMA-01 §12 item 17; probe `c-01` |
@@ -108,6 +109,8 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | Prelude aliases chosen by vote: the census winner is canonical and runners-up are accepted and erased by the formatter | R2-J1 | candidate, within ADR-0015 |
 | Rank an unknown name by the type of the call, not by spelling | R2-J1 | candidate |
 | Editions: a manifest with language, prelude, formatter and step versions, since every prelude addition is a breaking change | R3-J3 | candidate |
+| `spec/cases/cases.trama` calls `floor`, `ceil`, `trunc` and `is_fail`, which the prelude does not have (T-004): the prelude takes them or the cases change. `tools/check_names.py` expects their T2002 and nothing else | T-005 | open, for the creator |
+| The types of the language (`Int`, `Str`, `Option`) cannot be defined again, as a name of the prelude cannot (T2013): TRAMA-02 §2 names the prelude only, and §3 gives the types the same standing | T-005 | applied as a reading; open, for the creator |
 
 ## 7. Tools and answers
 
@@ -123,6 +126,11 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | A cost ledger per diagnostic code: the turns it caused times their price | R3-J4 | applied: docs/eval measures |
 | Retire an accepted spelling or a reference line when two generations of models no longer need it | R4-J3 | applied: docs/eval, the census |
 | Spend the room of the reference on semantic traps, not on fewer rules | R4-J3 | candidate |
+| T2002 shows a signature of the prelude deduced from its name only marked as such, so that a guess never reads like a decision | creator, T-004 review | applied (T-005) |
+| A type in the namespace of a catalogued tool: the catalogue defines its own types there (`github.Issue`), so T2013 refuses only functions and laws in that namespace; the rule for types waits for the catalogue of stage 2 | T-005 | open |
+| The catalogue that `spec/examples/triage.trama` calls lives in its comment, now with the two types it names; `tools/check_names.py` reads it from there until a catalogue file exists | T-005 | applied until the store |
+| T2009 for a namespace only when the chain is called ("a function it calls"), and never for a parameter, whose name is part of the signature; T2006 not for a parameter either | T-005 | applied as a reading |
+| The fixes of T2009 and of T2004 on a parameter rename to `name_`; a name chosen by meaning would read better, and a later pass that knows types can propose one | T-005 | candidate |
 
 ## 8. Repository, text and hashes
 

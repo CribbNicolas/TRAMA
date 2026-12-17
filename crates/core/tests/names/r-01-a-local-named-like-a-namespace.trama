@@ -1,0 +1,14 @@
+// TRAMA-02 §3, "Rules a first attempt meets": "A local named like the namespace of a function it
+// calls is T2009, whatever the namespace."
+// Accepted: a local `shop` in a function that calls nothing of `shop`. Refused: a local `shop`
+// where `shop.top` is called, which then reads as a field of the local (T2009).
+// expect T2009 8:7
+fn shop.top(n: Int) -> Int = n
+fn report(n: Int) -> Int {
+  let shop = n
+  shop.top(shop)
+}
+fn quiet(n: Int) -> Int {
+  let shop = n
+  shop + 1
+}

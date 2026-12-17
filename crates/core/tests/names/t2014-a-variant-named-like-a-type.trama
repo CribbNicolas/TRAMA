@@ -1,0 +1,12 @@
+// T-005: "a variant named like a visible type, as in `type T = Int | Str`, which an author from
+// TypeScript or Python reads as a union and TRAMA reads as a sum of two new variants: an error that
+// says TRAMA has no unions and shows the sum, `| AnInt(Int) | AStr(Str)`."
+// Accepted: the sum written with variants that hold the types. Refused (T2014): `Int` and `Str` as
+// variants, and `Order` where a type `Order` is visible.
+// expect T2014 9:19
+// expect T2014 9:25
+// expect T2014 12:19
+type shop.Value = Int | Str
+type shop.Held = AnInt(Int) | AStr(Str)
+type shop.Order(id: Nat)
+type shop.Event = Order | Refund

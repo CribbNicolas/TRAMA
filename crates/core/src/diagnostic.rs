@@ -48,13 +48,52 @@ impl Applicability {
     }
 }
 
-/// A change that would remove the diagnostic: replace `span` with `replacement`.
+/// One replacement: the text at `span` becomes `replacement`; an empty span inserts it.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Fix {
+pub struct Edit {
     pub span: Span,
     pub replacement: String,
+}
+
+/// A change that would remove the diagnostic: one or more edits of the text, made together. The
+/// edits do not overlap and are in the order of the text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Fix {
+    pub edits: Vec<Edit>,
     pub title: String,
     pub applicability: Applicability,
+}
+
+impl Fix {
+    /// A fix of one edit.
+    pub fn one(
+        span: Span,
+        replacement: impl Into<String>,
+        title: impl Into<String>,
+        applicability: Applicability,
+    ) -> Fix {
+        Fix {
+            edits: vec![Edit {
+                span,
+                replacement: replacement.into(),
+            }],
+            title: title.into(),
+            applicability,
+        }
+    }
+
+    /// The text with the fix applied.
+    pub fn apply(&self, text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        let mut at = 0;
+        for edit in &self.edits {
+            out.push_str(&text[at..edit.span.start]);
+            out.push_str(&edit.replacement);
+            at = edit.span.end;
+        }
+        out.push_str(&text[at..]);
+        out
+    }
 }
 
 /// A stable code: `T` and four digits, the first digit the stage (TRAMA-03 §4.2).
@@ -165,12 +204,12 @@ mod tests {
 
         d.definition = Some("dedupe".into());
         d.notes = vec!["a digit is one of `0` to `9`".into()];
-        d.fix = Some(Fix {
-            span: Span::new(4, 6),
-            replacement: "3".into(),
-            title: "write `3`".into(),
-            applicability: Applicability::MaybeIncorrect,
-        });
+        d.fix = Some(Fix::one(
+            Span::new(4, 6),
+            "3",
+            "write `3`",
+            Applicability::MaybeIncorrect,
+        ));
         assert_eq!(
             d.render(&source, 2),
             "error T1001 dedupe 1:5 unexpected character `٣`\n  a digit is one of `0` to `9`\n  fix 2 (maybe_incorrect): write `3`"

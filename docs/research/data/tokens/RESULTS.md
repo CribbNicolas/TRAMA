@@ -1,6 +1,6 @@
 # Token measurements
 
-Generated on 2026-12-15 by `node tools/measure_tokens.mjs` with js-tiktoken 1.0.21 (`o200k_base`, `cl100k_base`) and @anthropic-ai/tokenizer 0.0.4 (`claude-legacy`).
+Generated on 2026-12-17 by `node tools/measure_tokens.mjs` with js-tiktoken 1.0.21 (`o200k_base`, `cl100k_base`) and @anthropic-ai/tokenizer 0.0.4 (`claude-legacy`).
 
 Every count is for the tokenizer named in its column. `claude-legacy` is the tokenizer Anthropic published for earlier models and is not accurate for Claude 3 or later; it is here as a third opinion. No count in this file is a count for a current Claude model.
 
@@ -12,13 +12,13 @@ The samples are in `samples/` and `third_party/nerd/`. Each file is read with it
 |---|---:|---:|---:|---:|
 | NERD, as published | 100 | 39 | 39 | 42 |
 | TypeScript, as published by NERD (no types, one line each) | 147 | 52 | 52 | 59 |
-| TRAMA, as written | 175 | 67 | 67 | 71 |
-| TRAMA, canonical | 178 | 67 | 67 | 74 |
-| Python | 133 | 47 | 47 | 54 |
-| JavaScript | 158 | 56 | 56 | 70 |
-| TypeScript, typed | 254 | 76 | 76 | 90 |
-| Rust | 178 | 88 | 88 | 98 |
-| Java | 343 | 86 | 86 | 91 |
+| TRAMA, as written | 178 | 67 | 67 | 71 |
+| TRAMA, canonical | 181 | 67 | 67 | 74 |
+| Python | 136 | 47 | 47 | 54 |
+| JavaScript | 161 | 56 | 56 | 70 |
+| TypeScript, typed | 257 | 76 | 76 | 90 |
+| Rust | 181 | 88 | 88 | 98 |
+| Java | 346 | 86 | 86 | 91 |
 
 ### calc: dispatch on an operation code, with an error case
 

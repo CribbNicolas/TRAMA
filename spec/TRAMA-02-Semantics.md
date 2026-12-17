@@ -24,10 +24,10 @@ This document fixes what a program means. It does not fix how it is implemented:
 
 ## 2. Names and resolution
 
-- Qualified names are unique, and there is no `import`. A definition belongs to the namespace written in its header: `fn shop.top` is `top` in `shop`.
+- Qualified names are unique (T2012), and there is no `import`. A definition belongs to the namespace written in its header: `fn shop.top` is `top` in `shop`.
 - In canonical text a short name is a local binding, a definition of the same namespace, or a name of the prelude. Everything else is written qualified. The meaning of a file therefore depends on that file, the prelude and the definitions it names, and never on what else exists in the graph.
 - On input an agent may write a short name for a definition of another namespace when exactly one has that name; the formatter writes it qualified. With more than one candidate it is T2001, which lists them qualified; with none it is T2002, which lists the closest names with their signatures.
-- A prelude name cannot be defined again in any namespace, and neither can the words the tools answer to (`reference`, any diagnostic code) or a name inside the namespace of a catalogued tool. A local binding named like a tool namespace that the same function calls is T2009.
+- A prelude name cannot be defined again in any namespace, and neither can the words the tools answer to (`reference`, any diagnostic code) or a name inside the namespace of a catalogued tool (T2013). A local binding named like a tool namespace that the same function calls is T2009.
 - In `a.b`, if `a` is a local name the dot is field access; otherwise it is qualification. Locals always win, so adding a namespace never changes the meaning of code that already exists.
 - **`x.f(a)`**, with `x` any expression that does not name a namespace: if the type of `x` has a field `f`, it is that field, called with `a`; otherwise it is the function `f` with `x` as its first argument, exactly `f(x, a)`, resolved as any short name is. It never updates `x`; the form that updates in place needs the mark on the first parameter, which [ADR-0019](adr/0019-in-place-update-and-static-ownership.md) keeps out of the grammar until both forms are measured. A field always wins, so adding a function named like a field never changes the meaning of code that already exists.
 - A constructor resolves by unique name or by the type expected at that place. `Type.Variant` disambiguates.

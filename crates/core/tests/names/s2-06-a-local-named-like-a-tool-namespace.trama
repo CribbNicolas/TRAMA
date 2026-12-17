@@ -1,0 +1,15 @@
+// TRAMA-02 §2: "A local binding named like a tool namespace that the same function calls is
+// T2009."
+// Accepted: a local `gh` in a script that calls no tool of `gh`. Refused: a local `gh` where
+// `gh.issues` is called, which then reads as a field of the local (T2009); the fix renames it.
+// expect T2009 8:7
+tool gh.issues(repo: Str) -> [Str] ! {gh.read}
+fn opened(repo: Str) -> Nat {
+  let gh = repo
+  let found = gh.issues(gh)
+  len(found)
+}
+fn quiet(repo: Str) -> Str {
+  let gh = repo
+  gh
+}

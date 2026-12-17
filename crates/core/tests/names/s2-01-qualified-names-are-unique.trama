@@ -1,0 +1,10 @@
+// TRAMA-02 §2: "Qualified names are unique, and there is no `import`."
+// Accepted: one short name in two namespaces. Refused: one qualified name defined twice (T2012),
+// in the same text or in another one.
+// expect T2012 7:4
+fn shop.total(xs: [Int]) -> Int = sum(xs)
+fn stock.total(xs: [Int]) -> Int = sum(xs)
+fn shop.total(xs: [Int]) -> Int = 0
+// --- text
+// expect T2012 2:4
+fn stock.total(xs: [Int]) -> Int = 1

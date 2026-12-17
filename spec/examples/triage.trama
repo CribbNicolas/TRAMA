@@ -1,8 +1,10 @@
 // A script for `trama_run`. A script is not saved, so its rows are never written out.
-// External tools come from the catalogue as `tool` definitions:
+// External tools come from the catalogue as `tool` definitions, with the types they name:
 //
 //   tool github.issues(repo: Str, state: IssueState) -> [Issue] ! {github.read, fail ToolError}
 //   tool slack.post(channel: Str, text: Str) -> () ! {slack.write, fail ToolError}
+//   type github.IssueState = Open | Closed
+//   type github.Issue(title: Str, url: Str, updated: Time)
 //
 // Before anything runs, the inferred type of the script already says what it can touch:
 //   Nat ! {github.read, slack.write, clock, fail ToolError}
