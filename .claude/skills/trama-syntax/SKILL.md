@@ -74,7 +74,7 @@ fn top(orders: [Order], n: Nat) -> [(CustomerId, Money)] =
   |> take(n)
 ```
 
-- `x |> f(a)` is `f(x, a)`, and `x |> f` is `f(x)`. After a stage write only another stage, a comparison, `&&`, `||` or `catch`. Arithmetic needs parentheses: `(xs |> len) + 1`.
+- `x |> f(a)` is `f(x, a)`, and `x |> f` is `f(x)`. After a stage write only another stage, a comparison, `&&`, `||` or `catch`. Arithmetic, a field or a call needs parentheses: `(xs |> len) + 1`, `(xs |> sort).len()`.
 - `x.f(a)` is the field `f`, called, if the type of `x` has one; otherwise it is `f(x, a)`. It never updates `x`.
 - Lambdas: `x => x + 1`, `(a, b) => a + b`, `() => 0`. A lambda with n parameters that receives an n-tuple unpacks it.
 - An argument that **starts** with `.` is a lambda over that whole argument: `filter(xs, .age > 18 && .active)`. When the dot is not at the start, as in `filter(xs, len(.items) > 2)`, write the lambda: `filter(xs, x => len(x.items) > 2)`.

@@ -10,7 +10,7 @@
 //! Like the reference, it stops at the first error. Comments are not tokens, but are kept in order,
 //! with whether each is documentation (`///`), for the formatter and the tool surface.
 
-use crate::diagnostic::{Code, Diagnostic};
+use crate::diagnostic::{Applicability, Code, Diagnostic, Fix};
 use crate::source::Span;
 
 /// The words the parser reads as keywords (TRAMA-01 §2).
@@ -31,6 +31,75 @@ const ESCAPES: &[char] = &['"', '\\', 'n', 't', 'r', '{', '}'];
 const EXPECTED_TOKEN: &str =
     "an ASCII letter or digit, `_`, `\"`, `?`, `@`, an operator, a space or a line end";
 const ESCAPE_LIST: &str = "`\\\"` `\\\\` `\\n` `\\t` `\\r` `\\{` `\\}` `\\u{XXXX}`";
+const UNIT_LIST: &str = "`ms`, `s`, `min`, `h` and `d`";
+
+/// Unicode's category Cf, as of Unicode 16.0, as ranges. The reference holds the same table
+/// (`FORMAT` in `tools/check_examples.py`), and `tools/check_lexer.py` compares the two on every one.
+const FORMAT: &[(u32, u32)] = &[
+    (0x00AD, 0x00AD),
+    (0x0600, 0x0605),
+    (0x061C, 0x061C),
+    (0x06DD, 0x06DD),
+    (0x070F, 0x070F),
+    (0x0890, 0x0891),
+    (0x08E2, 0x08E2),
+    (0x180E, 0x180E),
+    (0x200B, 0x200F),
+    (0x202A, 0x202E),
+    (0x2060, 0x2064),
+    (0x2066, 0x206F),
+    (0xFEFF, 0xFEFF),
+    (0xFFF9, 0xFFFB),
+    (0x110BD, 0x110BD),
+    (0x110CD, 0x110CD),
+    (0x13430, 0x1343F),
+    (0x1BCA0, 0x1BCA3),
+    (0x1D173, 0x1D17A),
+    (0xE0001, 0xE0001),
+    (0xE0020, 0xE007F),
+];
+
+/// Unicode's category Cf.
+pub fn is_format(c: char) -> bool {
+    FORMAT
+        .iter()
+        .any(|&(low, high)| (low..=high).contains(&(c as u32)))
+}
+
+/// The characters that reorder text on screen (TRAMA-01 §2, "Text that reorders").
+pub fn reorders(c: char) -> bool {
+    matches!(c as u32, 0x202A..=0x202E | 0x2066..=0x2069)
+}
+
+/// A character a string holds only as an escape: Cc, Cf, Zl and Zp (TRAMA-01 §2).
+pub fn hidden_in_string(c: char) -> bool {
+    c.is_control() || is_format(c) || matches!(c, '\u{2028}' | '\u{2029}')
+}
+
+/// What a comment may not hold: Cc but the tab, Zl, Zp, and the characters that reorder text.
+fn refused_in_comment(c: char) -> bool {
+    (c.is_control() && c != '\t') || matches!(c, '\u{2028}' | '\u{2029}') || reorders(c)
+}
+
+fn why_refused(c: char) -> &'static str {
+    if reorders(c) {
+        "it reorders the text a reviewer sees"
+    } else if matches!(c, '\u{2028}' | '\u{2029}') {
+        "an editor shows it as a line break"
+    } else {
+        "a reviewer cannot see it"
+    }
+}
+
+/// How a string writes a character it may not hold raw.
+pub fn escape_of(c: char) -> String {
+    match c {
+        '\t' => "\\t".to_string(),
+        '\r' => "\\r".to_string(),
+        '\n' => "\\n".to_string(),
+        c => format!("\\u{{{:X}}}", c as u32),
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TokenKind {
@@ -125,6 +194,16 @@ impl<'a> Lexer<'a> {
 
     fn run(mut self) -> Lexed {
         let mut pos = 0;
+        if self.text.starts_with('\u{FEFF}') {
+            self.out.diagnostics.push(Diagnostic::error(
+                Code(1001),
+                Span::new(0, 3),
+                "`\u{FEFF}` (U+FEFF)",
+                "a text without a byte order mark",
+                "the text starts with a byte order mark (U+FEFF): remove it; TRAMA text is UTF-8 without one",
+            ));
+            return self.out;
+        }
         while pos < self.bytes.len() {
             match self.step(pos) {
                 Ok(next) => pos = next,
@@ -147,9 +226,9 @@ impl<'a> Lexer<'a> {
         let byte = self.bytes[pos];
         let next = self.at(pos + 1);
         match byte {
-            b' ' | b'\t' | b'\r' => {
+            b' ' | b'\t' => {
                 let mut end = pos + 1;
-                while matches!(self.at(end), Some(b' ' | b'\t' | b'\r')) {
+                while matches!(self.at(end), Some(b' ' | b'\t')) {
                     end += 1;
                 }
                 Ok(end)
@@ -158,17 +237,28 @@ impl<'a> Lexer<'a> {
                 self.newline = true;
                 Ok(pos + 1)
             }
-            b'/' if next == Some(b'/') => Ok(self.comment(pos)),
+            b'\r' if next == Some(b'\n') => {
+                self.newline = true;
+                Ok(pos + 2)
+            }
+            b'\r' => fail(Diagnostic::error(
+                Code(1001),
+                Span::new(pos, pos + 1),
+                "`\\r` (U+000D)",
+                "`\\n` or `\\r\\n`",
+                "a carriage return (U+000D) not followed by a line feed: a line ends with `\\n` or `\\r\\n`",
+            )),
+            b'/' if next == Some(b'/') => self.comment(pos),
             b'-' if next == Some(b'-') => fail(double_minus(pos)),
             b'0'..=b'9' => self.number(pos),
             b'"' => match self.string_end(pos) {
                 Some(end) => {
-                    self.check_escapes(pos, end)?;
+                    self.check_string(pos, end)?;
                     Ok(self.push(TokenKind::String, pos, end))
                 }
                 None => fail(unclosed_string(pos)),
             },
-            b'@' => match self.hash_end(pos) {
+            b'@' => match self.hash_end(pos)? {
                 Some(end) => Ok(self.push(TokenKind::Hash, pos, end)),
                 None => Ok(self.push(TokenKind::Op, pos, pos + 1)),
             },
@@ -221,10 +311,30 @@ impl<'a> Lexer<'a> {
         end
     }
 
-    fn comment(&mut self, pos: usize) -> usize {
-        let end = self.text[pos..]
+    fn comment(&mut self, pos: usize) -> Result<usize, Box<Diagnostic>> {
+        let mut end = self.text[pos..]
             .find('\n')
             .map_or(self.bytes.len(), |i| pos + i);
+        if end > pos && self.bytes[end - 1] == b'\r' && self.at(end) == Some(b'\n') {
+            end -= 1; // the `\r` of a `\r\n`
+        }
+        if let Some((i, c)) = self.text[pos..end]
+            .char_indices()
+            .find(|&(_, c)| refused_in_comment(c))
+        {
+            let at = pos + i;
+            return fail(Diagnostic::error(
+                Code(1019),
+                Span::new(at, at + c.len_utf8()),
+                format!("U+{:04X}", c as u32),
+                "a character a reviewer can see",
+                format!(
+                    "U+{:04X} cannot be in a comment: {}; remove it",
+                    c as u32,
+                    why_refused(c)
+                ),
+            ));
+        }
         // Exactly three slashes: four or more are a plain comment, as in Rust, often a separator.
         let body = &self.text[pos..end];
         let doc = body.starts_with("///") && !body.starts_with("////");
@@ -232,7 +342,7 @@ impl<'a> Lexer<'a> {
             span: Span::new(pos, end),
             doc,
         });
-        end
+        Ok(end)
     }
 
     fn name_end(&self, pos: usize) -> usize {
@@ -252,16 +362,37 @@ impl<'a> Lexer<'a> {
         end
     }
 
+    /// A number, a float or a duration (TRAMA-01 §2), or T1014 or T1017.
     fn number(&mut self, pos: usize) -> Result<usize, Box<Diagnostic>> {
-        let digits = self.digits_end(pos);
-        let (mut kind, mut end) = (TokenKind::Int, digits);
-        if let Some(unit) = DURATION_UNITS.iter().find(|u| {
-            self.text[digits..].starts_with(*u) && !is_word(self.bytes.get(digits + u.len()))
-        }) {
-            (kind, end) = (TokenKind::Duration, digits + unit.len());
-        } else if self.at(digits) == Some(b'.') && matches!(self.at(digits + 1), Some(b'0'..=b'9'))
+        let after_dot = matches!(self.out.tokens.last(), Some(t) if t.kind == TokenKind::Op && t.text(self.text) == ".");
+        if after_dot {
+            // A tuple index: digits only, and not refused for a leading zero.
+            let mut end = pos;
+            while matches!(self.at(end), Some(b'0'..=b'9')) {
+                end += 1;
+            }
+            if is_word(self.bytes.get(end)) {
+                return fail(self.number_error(
+                    end,
+                    format!(
+                        "after `.` only a field name or a plain integer is read, and `{}` is followed by `{}`: a tuple index is digits only",
+                        &self.text[pos..end],
+                        self.bytes[end] as char
+                    ),
+                ));
+            }
+            return Ok(self.push(TokenKind::Int, pos, end));
+        }
+        let (mut kind, mut end) = (TokenKind::Int, self.digits_end(pos));
+        if let Some(unit) = DURATION_UNITS
+            .iter()
+            .find(|u| self.text[end..].starts_with(*u))
         {
-            (kind, end) = (TokenKind::Float, self.digits_end(digits + 1));
+            (kind, end) = (TokenKind::Duration, end + unit.len());
+        } else {
+            if self.at(end) == Some(b'.') && matches!(self.at(end + 1), Some(b'0'..=b'9')) {
+                (kind, end) = (TokenKind::Float, self.digits_end(end + 1));
+            }
             if matches!(self.at(end), Some(b'e' | b'E')) {
                 let mut k = end + 1;
                 if matches!(self.at(k), Some(b'+' | b'-')) {
@@ -271,21 +402,67 @@ impl<'a> Lexer<'a> {
                     while matches!(self.at(k), Some(b'0'..=b'9')) {
                         k += 1;
                     }
-                    end = k;
+                    (kind, end) = (TokenKind::Float, k);
                 }
             }
         }
-        let after_dot = matches!(self.out.tokens.last(), Some(t) if t.kind == TokenKind::Op && t.text(self.text) == ".");
-        if after_dot {
-            // After a dot only an integer is read, so `pair.0.1` is two tuple indexes; and a tuple
-            // index is not refused for a leading zero.
-            if kind == TokenKind::Float {
-                (kind, end) = (TokenKind::Int, digits);
-            }
-        } else {
-            self.check_leading_zero(pos, digits, end)?;
+        let digits = self.text[pos..end]
+            .find(|c: char| !c.is_ascii_digit() && c != '_')
+            .map_or(end, |i| pos + i);
+        self.check_leading_zero(pos, digits, end)?;
+        if let Some(k) = (pos..end)
+            .find(|&k| self.bytes[k] == b'_' && !matches!(self.at(k + 1), Some(b'0'..=b'9')))
+        {
+            return fail(self.number_error(
+                k,
+                "`_` stands only between two digits in a number: `1_000`".into(),
+            ));
+        }
+        if is_word(self.bytes.get(end)) {
+            let c = self.bytes[end] as char;
+            let why = if kind == TokenKind::Float
+                && DURATION_UNITS
+                    .iter()
+                    .any(|u| self.text[end..].starts_with(*u))
+            {
+                "a duration is an integer with a unit: `1500ms`, not `1.5s`".to_string()
+            } else if matches!(c, 'e' | 'E') {
+                "an exponent is `e` and digits: `1.5e3`".to_string()
+            } else {
+                format!(
+                    "put a space or an operator between them; the units of a duration are {UNIT_LIST}"
+                )
+            };
+            return fail(
+                self.number_error(end, format!("a number cannot be followed by `{c}`: {why}")),
+            );
+        }
+        if kind == TokenKind::Int
+            && self.at(end) == Some(b'.')
+            && matches!(self.at(end + 1), Some(b'e' | b'E'))
+            && matches!(self.at(end + 2), Some(b'0'..=b'9' | b'+' | b'-'))
+        {
+            let text = &self.text[pos..end];
+            let e = self.bytes[end + 1] as char;
+            return fail(self.number_error(
+                end,
+                format!(
+                    "an exponent needs digits before it, not `.`: write `{text}.0{e}` or `{text}{e}`"
+                ),
+            ));
         }
         Ok(self.push(kind, pos, end))
+    }
+
+    /// T1017 at the character `at`, which is ASCII.
+    fn number_error(&self, at: usize, message: String) -> Diagnostic {
+        Diagnostic::error(
+            Code(1017),
+            Span::new(at, at + 1),
+            format!("`{}`", self.bytes[at] as char),
+            "the end of the number",
+            message,
+        )
     }
 
     /// T1014: a number may not start with `0` followed by a digit or `_`.
@@ -345,8 +522,9 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    /// T1015: every escape in a string is on the list of TRAMA-01 §2.
-    fn check_escapes(&self, start: usize, end: usize) -> Result<(), Box<Diagnostic>> {
+    /// T1015: every escape in a string is on the list of TRAMA-01 §2; T1019: no character is raw
+    /// that must be an escape.
+    fn check_string(&self, start: usize, end: usize) -> Result<(), Box<Diagnostic>> {
         let chars: Vec<(usize, char)> = self.text[start..end]
             .char_indices()
             .map(|(i, c)| (start + i, c))
@@ -354,6 +532,28 @@ impl<'a> Lexer<'a> {
         let mut i = 1;
         while i + 1 < chars.len() {
             if chars[i].1 != '\\' {
+                let (at, c) = chars[i];
+                if hidden_in_string(c) {
+                    let mut diagnostic = Diagnostic::error(
+                        Code(1019),
+                        Span::new(at, at + c.len_utf8()),
+                        format!("U+{:04X}", c as u32),
+                        "an escape",
+                        format!(
+                            "U+{:04X} cannot be written raw in a string: {}; write `{}`",
+                            c as u32,
+                            why_refused(c),
+                            escape_of(c)
+                        ),
+                    );
+                    diagnostic.fix = Some(Fix {
+                        span: Span::new(at, at + c.len_utf8()),
+                        replacement: escape_of(c),
+                        title: format!("write `{}`", escape_of(c)),
+                        applicability: Applicability::Safe,
+                    });
+                    return fail(diagnostic);
+                }
                 i += 1;
                 continue;
             }
@@ -414,14 +614,29 @@ impl<'a> Lexer<'a> {
         Ok(())
     }
 
-    /// The end of a hash `@` and four or more lowercase hexadecimal digits, not followed by a
-    /// letter, a digit or `_`; `None` otherwise, and the `@` is an operator.
-    fn hash_end(&self, pos: usize) -> Option<usize> {
+    /// The end of a hash `@` and four or more lowercase hexadecimal digits; `None` with fewer, and
+    /// the `@` is an operator; T1018 when a letter, a digit or `_` follows them.
+    fn hash_end(&self, pos: usize) -> Result<Option<usize>, Box<Diagnostic>> {
         let mut end = pos + 1;
         while matches!(self.at(end), Some(b'0'..=b'9' | b'a'..=b'f')) {
             end += 1;
         }
-        (end - pos > 4 && !is_word(self.bytes.get(end))).then_some(end)
+        if end - pos <= 4 {
+            return Ok(None);
+        }
+        if is_word(self.bytes.get(end)) {
+            let c = self.bytes[end] as char;
+            return fail(Diagnostic::error(
+                Code(1018),
+                Span::new(end, end + 1),
+                format!("`{c}`"),
+                "the end of the hash",
+                format!(
+                    "a hash is `@` and four or more lowercase hexadecimal digits, and `{c}` follows them"
+                ),
+            ));
+        }
+        Ok(Some(end))
     }
 
     fn unexpected(&self, pos: usize) -> Diagnostic {
@@ -516,9 +731,8 @@ mod tests {
     }
 
     #[test]
-    fn durations_and_hashes_fall_through_without_an_error() {
+    fn a_number_or_a_hash_ends_where_it_should() {
         assert_eq!(kinds("5min"), ["duration:5min"]);
-        assert_eq!(kinds("5minx"), ["int:5", "name:minx"]);
         assert_eq!(
             kinds("250ms 30d 2h 1s"),
             [
@@ -529,25 +743,71 @@ mod tests {
             ]
         );
         assert_eq!(kinds("@7c1e"), ["hash:@7c1e"]);
-        assert_eq!(kinds("@abcx"), ["op:@", "name:abcx"]);
         assert_eq!(kinds("@abc"), ["op:@", "name:abc"]);
-    }
-
-    #[test]
-    fn an_exponent_needs_a_fraction() {
-        assert_eq!(kinds("1e5"), ["int:1", "name:e5"]);
-        assert_eq!(kinds("1."), ["int:1", "op:."]);
-        assert_eq!(
-            kinds("1.0e-5 2.5E3 1.5e"),
-            ["float:1.0e-5", "float:2.5E3", "float:1.5", "name:e"]
+        // TRAMA-01 §2, "End of a number" and "Hash" (T-013, rows 1, 2, 4 and 5).
+        for (text, column) in [
+            ("5minx", 5),
+            ("5ms_", 4),
+            ("3hd", 3),
+            ("0x10", 2),
+            ("1.5s", 4),
+            ("1_", 2),
+            ("1__0", 2),
+            ("1_s", 2),
+            ("x.5s", 4),
+            ("x.1e5", 4),
+            ("1.e5", 2),
+            ("1.5e", 4),
+        ] {
+            assert_eq!(error(text), ("T1017".into(), 1, column), "{text:?}");
+        }
+        assert_eq!(error("@abcdx"), ("T1018".into(), 1, 6));
+        assert!(
+            lex("5minx").diagnostics[0]
+                .message
+                .contains("`ms`, `s`, `min`, `h` and `d`")
         );
     }
 
     #[test]
-    fn a_lone_carriage_return_is_whitespace() {
-        assert_eq!(kinds("a\rb"), ["name:a", "name:b"]);
+    fn an_exponent_without_a_fraction_is_a_float() {
+        assert_eq!(kinds("1e5"), ["float:1e5"]);
+        assert_eq!(kinds("1."), ["int:1", "op:."]);
+        assert_eq!(
+            kinds("1.0e-5 2.5E3 2E+3"),
+            ["float:1.0e-5", "float:2.5E3", "float:2E+3"]
+        );
+    }
+
+    #[test]
+    fn a_carriage_return_only_before_a_line_feed() {
+        assert_eq!(error("a\rb"), ("T1001".into(), 1, 2));
         let lexed = lex("a\r\nb");
         assert!(lexed.tokens[1].newline_before);
+        assert_eq!(error("x = 1\r\ny = 017"), ("T1014".into(), 2, 5));
+        assert_eq!(error("\u{FEFF}x"), ("T1001".into(), 1, 1));
+        assert!(
+            lex("\u{FEFF}x").diagnostics[0]
+                .message
+                .contains("byte order mark")
+        );
+    }
+
+    #[test]
+    fn what_a_reviewer_cannot_see() {
+        // TRAMA-01 §2 (T-013, rows 10, 11 and 21).
+        let message = |text: &str| lex(text).diagnostics[0].message.clone();
+        assert_eq!(error("x = \"a\u{202E}b\""), ("T1019".into(), 1, 7));
+        assert!(message("x = \"a\u{202E}b\"").contains("U+202E"));
+        assert_eq!(error("// a\u{202E}b"), ("T1019".into(), 1, 5));
+        assert!(message("// a\u{202E}b").contains("U+202E"));
+        assert_eq!(error("x = \"a\u{200D}b\""), ("T1019".into(), 1, 7));
+        let fix = lex("x = \"a\u{200D}b\"").diagnostics[0].fix.clone();
+        assert_eq!(fix.map(|f| f.replacement), Some("\\u{200D}".to_string()));
+        assert_eq!(error("x = \"a\tb\""), ("T1019".into(), 1, 7));
+        assert_eq!(error("// a\u{2028}b"), ("T1019".into(), 1, 5));
+        assert!(lex("// a\u{200D}b \u{00AD}\tc\r\nx").diagnostics.is_empty());
+        assert!(lex("x = \"a\u{00A0}b\"").diagnostics.is_empty());
     }
 
     #[test]

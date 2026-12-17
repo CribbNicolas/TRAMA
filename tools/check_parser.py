@@ -10,7 +10,7 @@ or after a token. A mutant keeps the original spacing. The reference runs in thi
 
 Five counts must be zero:
   verdict    the two parsers disagree on whether the text parses;
-  position   both reject it, and the first diagnostic is at another line or column;
+  position   both reject it, and the first diagnostic has another code, or is at another line or column;
   shape      both accept it, and they read its expressions differently: the reference builds a small
              tuple for each, and every one it reads at the lowest binding power is compared, in the
              order it finishes them, with the Rust tree projected onto what the tuple keeps
@@ -18,22 +18,18 @@ Five counts must be zero:
              expression ends shows here and nowhere else;
   tokens     the Rust parser accepts it, and the tokens of the printed tree differ from the text's;
   tree       parsing the printed text gives another tree, or fails.
-A T1002 of the Rust parser and a RecursionError of the reference count as the same verdict, wherever
-each stops: the two limits differ (crates/core/REFERENCE.md), and no input here comes near either.
+Both parsers stop at the limit of nesting of TRAMA-01 §11 with T1002, which is compared as any
+other error; a RecursionError of the reference is a difference of verdict. The cases of
+tools/grammar_cases.py are edges, so each decided row is compared here too.
 
 Tokens are compared by kind and text, leaving out `newline_before`, `;`, and a comma before a closing
-bracket, which the printer's layout decides. Two more rules, each a place where the language has two
-spellings for one thing, are named here and recorded in crates/core/REFERENCE.md:
+bracket, which the printer's layout decides. Two more rules, each a place where TRAMA-01 §2 and §4
+give two spellings for one thing and the printer writes one, are named here and recorded in
+crates/core/REFERENCE.md:
   strings by value  a string is compared by what it denotes: its text with the escapes decoded, and
-                    the tokens of each interpolated expression. In a pattern a string is not read
-                    for interpolations, so two strings that denote the same text when every brace is
-                    taken as text are equal too. Tokens do not say whether a string is in a pattern,
-                    so this holds for every string: an interpolation printed as text is caught by
-                    the counts of shape and tree instead;
+                    the tokens of each interpolated expression. `"A"` and its escape `"\\u{41}"` are equal;
   leading bar       a `|` right after `=` starts the first variant of a sum, where it may be written
                     or left out when there are two variants or more; the printer always writes it.
-One rule moves a position of the reference before it is compared, and is recorded there too:
-  interpolation positions  a lexical error inside an interpolation is taken to be at the string.
 
 Usage: python3 tools/check_parser.py [repo_root] [--bin PATH]
 The binary defaults to target/release/trama (build it with `cargo build --release`).
@@ -49,29 +45,13 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_examples  # noqa: E402
+import grammar_cases  # noqa: E402
 
 SEED = 20261
 MUTANTS = 10_000
 SHOWN = 20
 CLOSING = {")", "]", "}"}
 
-
-_interpolations = check_examples.Parser.interpolations
-
-
-def _interpolations_at_the_string(self, tok):
-    """The rule "interpolation positions": a lexical error inside an interpolation, which the
-    reference reports at line 1 and the column within the interpolated text, is moved to the string,
-    where both parsers report a syntax error inside an interpolation (crates/core/REFERENCE.md)."""
-    try:
-        return _interpolations(self, tok)
-    except check_examples.SyntaxProblem as problem:
-        if (problem.line, problem.col) != (tok.line, tok.col):
-            raise check_examples.SyntaxProblem(problem.message, tok.line, tok.col) from problem
-        raise
-
-
-check_examples.Parser.interpolations = _interpolations_at_the_string
 
 RECORDED: list[str] = []
 _expr = check_examples.Parser.expr
@@ -119,24 +99,22 @@ def argument(value) -> str:
 
 
 def reference(text: str):
-    """("accept",) or ("reject", line, column), or ("deep",) when Python's recursion ran out.
+    """("accept",) or ("reject", code, line, column), or ("crash",) when Python's recursion ran out.
     RECORDED holds the shapes of what it read."""
     RECORDED.clear()
     try:
         check_examples.parse(text)
     except check_examples.SyntaxProblem as problem:
-        return ("reject", problem.line, problem.col)
+        return ("reject", problem.code, problem.line, problem.col)
     except RecursionError:
-        return ("deep",)
+        return ("crash",)
     return ("accept",)
 
 
 def rust(record: dict):
     if record["diagnostics"]:
         first = record["diagnostics"][0]
-        if first["code"] == "T1002":
-            return ("deep",)
-        return ("reject", first["line"], first["column"])
+        return ("reject", first["code"], first["line"], first["column"])
     return ("accept",)
 
 
@@ -173,6 +151,7 @@ def edges() -> list[str]:
             # A member of a number: the printer once wrote `1 .0` as `1.0` (the fresh review).
             "x = 1 .0", "x = 0 .0 .1", "x = a / -1 .0", "x = 2.5 .0", "x = 5s .0", "x = 1 .a",
             "x = (1).0", "x = 1. 0"]
+    out += [text for _, text, _ in grammar_cases.CASES]
     return out
 
 
@@ -269,31 +248,12 @@ class String:
 
     def __init__(self, body: str):
         self.parts = decode(body)
-        self.text = plain(body)
 
     def __eq__(self, other) -> bool:
-        return isinstance(other, String) and (self.parts == other.parts or self.text == other.text)
+        return isinstance(other, String) and self.parts == other.parts
 
     def __repr__(self) -> str:
         return f"string {self.parts!r}"
-
-
-def plain(body: str) -> str:
-    """A string's text with every brace taken as text, as in a pattern."""
-    out, i = [], 0
-    while i < len(body):
-        if body[i] == "\\":
-            if body[i + 1] == "u":
-                end = body.index("}", i)
-                out.append(chr(int(body[i + 3 : end], 16)))
-                i = end + 1
-                continue
-            out.append({"n": "\n", "t": "\t", "r": "\r"}.get(body[i + 1], body[i + 1]))
-            i += 2
-            continue
-        out.append(body[i])
-        i += 1
-    return "".join(out)
 
 
 def significant(tokens) -> list:
@@ -369,7 +329,7 @@ def main(argv: list[str]) -> int:
         if want[0] != got[0]:
             found["verdict"].append(f"{label}: reference {want}, rust {got}; text {text!r:.200}")
         elif want != got:
-            found["position"].append(f"{label}: reference {want[1]}:{want[2]}, rust {got[1]}:{got[2]} "
+            found["position"].append(f"{label}: reference {want[1]} {want[2]}:{want[3]}, rust {got[1]} {got[2]}:{got[3]} "
                                      f"{record['diagnostics'][0]['message']!r}; text {text!r:.200}")
         if got == ("accept",) and want == got and RECORDED != record["shapes"]:
             at = next((n for n, (a, b) in enumerate(zip(RECORDED, record["shapes"])) if a != b),
@@ -377,7 +337,7 @@ def main(argv: list[str]) -> int:
             mine = record["shapes"][at] if at < len(record["shapes"]) else "nothing"
             theirs = RECORDED[at] if at < len(RECORDED) else "nothing"
             found["shape"].append(f"{label}: expression {at}: reference {theirs}, rust {mine}; text {text!r:.200}")
-        if got == ("accept",):
+        if got == ("accept",) and want == got:  # the reference's tokens exist only where it accepts
             reason = tokens_differ(text, record["printed"])
             if reason:
                 found["tokens"].append(f"{label}: {reason}; printed {record['printed']!r:.300}")

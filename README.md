@@ -114,7 +114,7 @@ tools/                checks that need no implementation
 ## Checks
 
 ```sh
-python3 tools/check_examples.py     # every `trama` block and example parses; `trama-invalid` blocks fail
+python3 tools/check_examples.py     # every `trama` block and example parses; `trama-invalid` blocks fail; decided cases hold
 pip install -r tools/requirements.txt
 python3 tools/check_repo.py         # tool definitions, client limits, skill mirror, links
 (cd tools && npm ci)                # the tokenizers, at pinned versions
@@ -132,7 +132,7 @@ python3 tools/eval/test_runner.py   # the runner of the coarse tests, with no mo
 
 The six Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py` and `test_runner.py`.
 
-`check_examples.py` is a single-pass parser for the v0.1 grammar. It parses and does not type-check.
+`check_examples.py` is a single-pass parser for the v0.1 grammar. It parses and does not type-check. It and the Rust parser in `crates/core` together define what the grammar accepts, held to each other by `check_lexer.py` and `check_parser.py` (TRAMA-01 §11).
 
 ## For agents
 

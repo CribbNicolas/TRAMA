@@ -26,7 +26,8 @@ Two of those need no model: whether a spelling means something else in a languag
 - One hazard is documented and decides nothing yet: `//` starts a comment in TRAMA and divides in Python, so `let h = total // 2` parses as `let h = total` (TRAMA-01 §12, item 17). `--` is not a candidate for the comment lexeme: since T-012 it is an error, T1013 ([T-016](T-016-what-the-research-rounds-change.md), part A).
 - The probes: 58 habitual forms, each run through the parser; some parse with another meaning.
 - Data for the precedence of operators, not a change ([round 7](../../research/claude/round-7.md)): today's precedence groups every pair of binary operators as JavaScript does, and as Python does except after `!`. A probe for `!a == b` waits for the census to show it written.
-- Decided already and not reopened here: `let` and `var`; a written return type; no `try` marks in stored text; `x.f(a)` is a call; integer `/` is an error; `--`, a number with a leading zero and an escape not on the list are errors.
+- Decided already and not reopened here: `let` and `var`; a written return type; no `try` marks in stored text; `x.f(a)` is a call; integer `/` is an error, and `%` on `Int`; `--`, a number with a leading zero and an escape not on the list are errors; the lexical and parsing rows of [T-013](T-013-reconcile-the-grammar-and-the-reference.md).
+- A candidate left by T-013 (row 19): a sum of two variants or more may be written with a leading `|` or without one, and the formatter writes it. Whether input keeps both spellings is a choice of spelling, for this task.
 - No list of constructs. No candidates beyond the four of the table.
 
 ## What to deliver
