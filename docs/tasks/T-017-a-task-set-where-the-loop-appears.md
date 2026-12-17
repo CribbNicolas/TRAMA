@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 |
 | Depends on | T-008 and T-009, both done |
-| Needs the creator | a yes to the rule of selection and to the gate, before any task is chosen |
+| Needs the creator | nothing more: he said yes to the rule of selection and to the gate (see "The gate") |
 | Size | medium: one session to extend the driver and choose the tasks, a short one for the gate |
 
 ## Why
@@ -50,6 +50,8 @@ One sample of Python on the twelve fixed tasks, through the runner of T-009: twe
 
 The gate uses the outcome of the whole set and of no single task. No task enters or leaves because of how it did.
 
+**Answered by the creator:** yes to the rule of selection (candidates ordered by the length of the example solution of the source's Python track, longest first) and to the gate, nine or more of twelve at the first attempt to stop.
+
 ## What to deliver
 
 1. **`docs/eval/tasks/SELECTION-loop.md`**: the rule above, the commit of the source and of its Python track, the whole order with lengths, and each exercise taken or passed over with its reason.
@@ -82,7 +84,7 @@ The gate uses the outcome of the whole set and of no single task. No task enters
 
 ## Steps
 
-1. Get the creator's yes to the rule and the gate.
+1. Get the creator's yes to the rule and the gate. Done: see "The gate".
 2. Clone the source and its Python track at pinned commits, outside the repository. Read the track's licence at its file.
 3. Compute the order; commit it as the first column of `SELECTION-loop.md` before reading any exercise.
 4. Extend the schema, the renderer and the driver, with tests, on two or three exercises from the top of the order.
