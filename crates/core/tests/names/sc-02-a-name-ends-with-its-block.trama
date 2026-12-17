@@ -1,0 +1,10 @@
+// TRAMA-02 §3, "Scope": "A name bound inside a block ends with the block."
+// Accepted: `inner` read inside its block. Refused: `inner` read after it (T2002).
+// expect T2002 9:3
+fn f(x: Int) -> Int {
+  if x > 0 {
+    let inner = x * 2
+    return inner
+  }
+  inner
+}

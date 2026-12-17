@@ -1,0 +1,11 @@
+// TRAMA-03 §4.2, T2006: "A binding that is never read."
+// A warning. Accepted: every name read, `_` for one a pattern needs and does not use, a parameter
+// not read. Refused: `unused`, and the `b` of a pair (T2006).
+// expect T2006 7:7
+// expect T2006 8:11
+fn f(xs: [Int], spare: Int) -> Int {
+  let unused = 3
+  let (a, b) = (1, 2)
+  let (c, _) = (3, 4)
+  a + c + sum(xs)
+}

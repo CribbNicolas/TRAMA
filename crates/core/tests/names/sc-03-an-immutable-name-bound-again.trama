@@ -1,0 +1,40 @@
+// TRAMA-02 §3, "Scope": "An immutable name bound again is T2004: `let` on a name that is visible at
+// that point, from the same block or an enclosing one, or `=` on a name bound with `let` or on a
+// parameter; the fix makes the first binding a `var` and the second an assignment."
+// Accepted: `=` on a `var`. Refused (T2004): `let total` twice; `let n` on a parameter; `= `
+// on a name bound with `let`; `=` on a parameter; `let` in an inner block on a name of the outer.
+// expect T2004 18:7
+// expect T2004 22:7
+// expect T2004 27:3
+// expect T2004 31:3
+// expect T2004 37:9
+fn ok(xs: [Int]) -> Int {
+  var acc = 0
+  acc = sum(xs)
+  acc
+}
+fn twice(xs: [Int]) -> Int {
+  let total = 0
+  let total = sum(xs)
+  total
+}
+fn on_a_parameter(n: Int) -> Int {
+  let n = 2
+  n
+}
+fn assigned(xs: [Int]) -> Int {
+  let size = 0
+  size = len(xs)
+  size
+}
+fn assigned_parameter(n: Int) -> Int {
+  n = n + 1
+  n
+}
+fn inner(xs: [Int]) -> Int {
+  let total = 0
+  if len(xs) > 0 {
+    let total = 1
+  }
+  total
+}

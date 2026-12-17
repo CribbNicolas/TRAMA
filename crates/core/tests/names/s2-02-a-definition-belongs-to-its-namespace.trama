@@ -1,0 +1,11 @@
+// TRAMA-02 §2: "A definition belongs to the namespace written in its header: `fn shop.top` is
+// `top` in `shop`."
+// Accepted: `top` inside `shop` and `shop.top` outside it name the same definition. Refused:
+// `stock.top`, since nothing in `stock` is named `top` (T2002).
+// expect T2002 11:37
+// use 9:36 definition shop.top
+// use 10:33 definition shop.top
+fn shop.top(xs: [Int]) -> [Int] = take(xs, 3)
+fn shop.best(xs: [Int]) -> [Int] = top(xs)
+fn report(xs: [Int]) -> [Int] = shop.top(xs)
+fn stock.lead(xs: [Int]) -> [Int] = stock.top(xs)

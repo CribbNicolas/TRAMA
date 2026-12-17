@@ -254,14 +254,17 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | T1022 | `(a,)`: a tuple of one, which TRAMA does not have and Python and Rust read; the fix is `a` |
 | T1023 | An interpolation in a string in a pattern, which cannot compute; the fix compares in a guard: `s if s == "{x}" =>` |
 | T2001 | Ambiguous name; lists the qualified candidates |
-| T2002 | Unknown name; lists the closest names with their signatures |
+| T2002 | Unknown name; lists the closest names visible there, at most five, with their signatures, a signature of the prelude deduced from its name only marked as such; the fix writes the closest |
 | T2004 | An immutable name is bound again: `let` on a visible name, or `=` on a name bound with `let` or on a parameter; the fix makes the first binding a `var` and the second an assignment |
-| T2006 | A binding that is never read |
+| T2006 | A binding that is never read. Level `warning` |
 | T2007 | The value of a pure expression statement is dropped; the fix binds it |
 | T2008 | A lambda assigns to a variable of the function around it |
 | T2009 | A local binding named like a tool namespace that the same function calls |
 | T2010 | The pin of an external tool no longer matches its interface |
 | T2011 | `=` on a name that was never declared; the fix adds `let` |
+| T2012 | Two definitions with one qualified name |
+| T2013 | A definition named like a name of the prelude, a type of the language or a word the tools answer to (`reference`), or a function inside the namespace of a catalogued tool |
+| T2014 | A variant named like a visible type, `type T = Int \| Str`, which reads as a union: TRAMA has none, and the message shows the sum `\| AnInt(Int) \| AStr(Str)`, which the fix writes |
 | T3001 | Incompatible types |
 | T3005 | Non-exhaustive `match`; lists the missing cases |
 | T3009 | A leading-dot lambda where a value was expected |

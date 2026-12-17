@@ -8,6 +8,11 @@
 //!                        text the plain printer makes of it
 //! trama parse --batch    as `lex --batch`; per line out the diagnostics, the printed text, and
 //!                        whether parsing the printed text gives the same tree
+//! trama names PATH...    the pass over names on the texts together, as one program: the
+//!                        diagnostics; with --table every use and what it refers to, one per line;
+//!                        with --unknown the names called that resolve to nothing, with a count
+//! trama names --batch    as `lex --batch`, each text alone; per line out the diagnostics with
+//!                        their notes and fixes, and every use
 //! ```
 //!
 //! Exit code: 0 when every input lexed cleanly, 1 when any had an error, 2 when the command could not
@@ -18,13 +23,17 @@ mod shape;
 
 use std::io::{self, BufRead, Read, Write};
 use std::process::ExitCode;
+use trama_core::diagnostic::{Diagnostic, Level};
 use trama_core::lexer::{Lexed, lex};
+use trama_core::names::{Names, resolve};
 use trama_core::parser::{Parsed, parse};
 use trama_core::print::{outline, print};
 use trama_core::source::Source;
+use trama_core::tree::ItemKind;
 
 const USAGE: &str = "usage: trama lex PATH... (`-` reads standard input)\n       trama lex --batch\n       \
-                     trama parse [--tree | --print] PATH...\n       trama parse --batch";
+                     trama parse [--tree | --print] PATH...\n       trama parse --batch\n       \
+                     trama names [--table | --unknown] PATH...\n       trama names --batch";
 
 /// The stack of the thread that does the work: the parser's bound on nesting needs a few MB
 /// (`trama_core::parser`), and a main thread has 1 MB on some systems.
@@ -64,6 +73,19 @@ fn run() -> ExitCode {
             }
             paths if !paths.is_empty() && !paths.iter().any(|p| p.starts_with("--")) => {
                 parse_paths(paths, Show::Diagnostics)
+            }
+            _ => Err(USAGE.to_string()),
+        },
+        Some((command, rest)) if command == "names" => match rest {
+            [flag] if flag == "--batch" => names_batch(),
+            [flag, paths @ ..] if flag == "--table" && !paths.is_empty() => {
+                names_paths(paths, NamesShow::Table)
+            }
+            [flag, paths @ ..] if flag == "--unknown" && !paths.is_empty() => {
+                names_paths(paths, NamesShow::Unknown)
+            }
+            paths if !paths.is_empty() && !paths.iter().any(|p| p.starts_with("--")) => {
+                names_paths(paths, NamesShow::Diagnostics)
             }
             _ => Err(USAGE.to_string()),
         },
@@ -288,6 +310,217 @@ fn parse_batch() -> Result<bool, String> {
             ));
         }
         record.push('}');
+        writeln!(out, "{record}").map_err(|e| e.to_string())?;
+    }
+    out.flush().map_err(|e| e.to_string())?;
+    Ok(clean)
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum NamesShow {
+    Diagnostics,
+    Table,
+    Unknown,
+}
+
+/// The most diagnostics printed for one text (TRAMA-03 §4.1); the rest are counted.
+const MAX_SHOWN: usize = 20;
+
+/// Parses the paths and, when all parse, resolves them together. A text that does not parse
+/// prints its diagnostics, and the pass does not run. Returns whether there was no error.
+fn names_paths(paths: &[String], show: NamesShow) -> Result<bool, String> {
+    let stdout = io::stdout();
+    let mut out = io::BufWriter::new(stdout.lock());
+    let mut sources = Vec::new();
+    for path in paths {
+        sources.push(Source::new(path.as_str(), read(path)?));
+    }
+    let parsed: Vec<Parsed> = sources.iter().map(|s| parse(s.text())).collect();
+    if parsed.iter().any(|p| !p.diagnostics.is_empty()) {
+        for (source, p) in sources.iter().zip(&parsed) {
+            if !p.diagnostics.is_empty() {
+                writeln!(out, "# {}", source.name()).map_err(|e| e.to_string())?;
+                write!(out, "{}", rendered(source, p)).map_err(|e| e.to_string())?;
+            }
+        }
+        out.flush().map_err(|e| e.to_string())?;
+        return Ok(false);
+    }
+    let inputs: Vec<(&str, &trama_core::tree::Program)> = sources
+        .iter()
+        .zip(&parsed)
+        .map(|(s, p)| (s.text(), &p.program))
+        .collect();
+    let names = resolve(&inputs);
+    let clean = !names
+        .diagnostics
+        .iter()
+        .flatten()
+        .any(|d| d.level == Level::Error);
+    match show {
+        NamesShow::Unknown => {
+            for (name, count) in names.unknown_calls() {
+                writeln!(out, "{name} {count}").map_err(|e| e.to_string())?;
+            }
+        }
+        NamesShow::Table => {
+            for (text, source) in sources.iter().enumerate() {
+                if sources.len() > 1 {
+                    writeln!(out, "# {}", source.name()).map_err(|e| e.to_string())?;
+                }
+                let position = |offset: usize| {
+                    let (l, c) = source.line_col(offset);
+                    format!("{l}:{c}")
+                };
+                for u in names.in_order(text) {
+                    let what = names.describe(text, u, &position);
+                    writeln!(out, "{} {} {what}", position(u.span.start), u.name)
+                        .map_err(|e| e.to_string())?;
+                }
+            }
+        }
+        NamesShow::Diagnostics => {
+            for (text, source) in sources.iter().enumerate() {
+                let diagnostics = &names.diagnostics[text];
+                if sources.len() > 1 && !diagnostics.is_empty() {
+                    writeln!(out, "# {}", source.name()).map_err(|e| e.to_string())?;
+                }
+                for (i, d) in diagnostics.iter().take(MAX_SHOWN).enumerate() {
+                    writeln!(out, "{}", d.render(source, i + 1)).map_err(|e| e.to_string())?;
+                }
+                if diagnostics.len() > MAX_SHOWN {
+                    writeln!(out, "and {} more", diagnostics.len() - MAX_SHOWN)
+                        .map_err(|e| e.to_string())?;
+                }
+            }
+        }
+    }
+    out.flush().map_err(|e| e.to_string())?;
+    Ok(clean)
+}
+
+/// A span as `[line, column, end line, end column]`, columns counted as `Source` counts them.
+fn json_span(source: &Source, span: trama_core::source::Span) -> String {
+    let (l, c) = source.line_col(span.start);
+    let (el, ec) = source.line_col(span.end);
+    format!("[{l},{c},{el},{ec}]")
+}
+
+fn json_diagnostic(source: &Source, d: &Diagnostic) -> String {
+    let notes: Vec<String> = d.notes.iter().map(|n| json::string(n)).collect();
+    let fix = match &d.fix {
+        None => "null".to_string(),
+        Some(f) => {
+            let edits: Vec<String> = f
+                .edits
+                .iter()
+                .map(|e| {
+                    format!(
+                        "[{},{}]",
+                        json_span(source, e.span),
+                        json::string(&e.replacement)
+                    )
+                })
+                .collect();
+            format!(
+                "{{\"title\":{},\"applicability\":\"{}\",\"edits\":[{}]}}",
+                json::string(&f.title),
+                f.applicability.as_str(),
+                edits.join(",")
+            )
+        }
+    };
+    format!(
+        "{{\"code\":\"{}\",\"level\":\"{}\",\"span\":{},\"message\":{},\"notes\":[{}],\"fix\":{fix}}}",
+        d.code,
+        d.level.as_str(),
+        json_span(source, d.span),
+        json::string(&d.message),
+        notes.join(",")
+    )
+}
+
+/// Reads `{"id": ..., "text": ...}` per line and writes, per line, either
+/// `{"id": ..., "parse": [diagnostics]}` when the text does not parse, or
+/// `{"id": ..., "diagnostics": [...], "uses": [[span, name, called, what], ...], "definitions":
+/// [[span, qualified name], ...]}`, where a
+/// diagnostic is `{"code", "level", "span", "message", "notes", "fix"}` and a span is
+/// `[line, column, end line, end column]`.
+fn names_batch() -> Result<bool, String> {
+    let stdout = io::stdout();
+    let mut out = io::BufWriter::new(stdout.lock());
+    let mut clean = true;
+    for (n, line) in io::stdin().lock().lines().enumerate() {
+        let line = line.map_err(|e| format!("standard input: {e}"))?;
+        if line.trim().is_empty() {
+            continue;
+        }
+        let (id, text) = json::batch_input(&line).map_err(|e| format!("line {}: {e}", n + 1))?;
+        let source = Source::new(id.as_str(), text);
+        let parsed = parse(source.text());
+        let record = if !parsed.diagnostics.is_empty() {
+            clean = false;
+            let ds: Vec<String> = parsed
+                .diagnostics
+                .iter()
+                .map(|d| json_diagnostic(&source, d))
+                .collect();
+            format!("{{\"id\":{id},\"parse\":[{}]}}", ds.join(","))
+        } else {
+            let names: Names = resolve(&[(source.text(), &parsed.program)]);
+            clean &= !names.diagnostics[0].iter().any(|d| d.level == Level::Error);
+            let ds: Vec<String> = names.diagnostics[0]
+                .iter()
+                .map(|d| json_diagnostic(&source, d))
+                .collect();
+            let position = |offset: usize| {
+                let (l, c) = source.line_col(offset);
+                format!("{l}:{c}")
+            };
+            let uses: Vec<String> = names
+                .in_order(0)
+                .iter()
+                .map(|u| {
+                    format!(
+                        "[{},{},{},{}]",
+                        json_span(&source, u.span),
+                        json::string(&u.name),
+                        u.called,
+                        json::string(&names.describe(0, u, &position))
+                    )
+                })
+                .collect();
+            let definitions: Vec<String> = parsed
+                .program
+                .items
+                .iter()
+                .filter_map(|item| {
+                    let parts: Vec<&str> = match &item.kind {
+                        ItemKind::Function(c) | ItemKind::Law(c) | ItemKind::Tool(c) => {
+                            c.path.iter().map(|n| n.text.as_str()).collect()
+                        }
+                        ItemKind::Type(t) => t
+                            .namespaces
+                            .iter()
+                            .chain(std::iter::once(&t.name))
+                            .map(|n| n.text.as_str())
+                            .collect(),
+                        _ => return None,
+                    };
+                    Some(format!(
+                        "[{},{}]",
+                        json_span(&source, item.span),
+                        json::string(&parts.join("."))
+                    ))
+                })
+                .collect();
+            format!(
+                "{{\"id\":{id},\"diagnostics\":[{}],\"uses\":[{}],\"definitions\":[{}]}}",
+                ds.join(","),
+                uses.join(","),
+                definitions.join(",")
+            )
+        };
         writeln!(out, "{record}").map_err(|e| e.to_string())?;
     }
     out.flush().map_err(|e| e.to_string())?;

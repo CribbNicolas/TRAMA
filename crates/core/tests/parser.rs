@@ -417,7 +417,10 @@ fn the_decided_forms_are_refused() {
         assert_eq!(source.line_col(d.span.start), at, "{text:?}");
     }
     let fix = parse("x = a |> f(b).len()").diagnostics[0].fix.clone();
-    assert_eq!(fix.map(|f| f.replacement), Some("(a |> f(b))".to_string()));
+    assert_eq!(
+        fix.map(|f| f.edits[0].replacement.clone()),
+        Some("(a |> f(b))".to_string())
+    );
     for text in [
         "x = a |> f.g",
         "x = orders |> shop.top(3)",
@@ -503,5 +506,7 @@ fn deepest() {
             outline(&parsed.program, None),
             "{name}"
         );
+        // The pass over names walks every level too; what it finds here does not matter.
+        let _ = trama_core::names::resolve(&[(text.as_str(), &parsed.program)]);
     }
 }

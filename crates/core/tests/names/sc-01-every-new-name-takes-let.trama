@@ -1,0 +1,18 @@
+// TRAMA-02 §3, "Scope": "Every new name a statement introduces takes `let` (or `var`); `=` on a
+// name never declared is T2011, with the fix that adds `let`."
+// Accepted: `let total`, and `(a, b) = ...` on two `var`s. Refused (T2011): `count = len(xs)`,
+// with the fix; and `c` in `(c, b) = ...`, without one, since `let` there would bind `b` again.
+// expect T2011 9:3
+// expect T2011 16:4
+fn f(xs: [Int]) -> Int {
+  let total = sum(xs)
+  count = len(xs)
+  total + count
+}
+fn swap(xs: [Int]) -> Int {
+  var a = 0
+  var b = 1
+  (a, b) = (b, a + b)
+  (c, b) = (a, len(xs))
+  a + b + c
+}

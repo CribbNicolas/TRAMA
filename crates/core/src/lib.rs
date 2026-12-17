@@ -5,7 +5,9 @@
 
 pub mod diagnostic;
 pub mod lexer;
+pub mod names;
 pub mod parser;
+pub mod prelude_table;
 pub mod print;
 pub mod source;
 pub mod tree;

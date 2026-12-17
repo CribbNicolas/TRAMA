@@ -11,7 +11,7 @@ public class MathOps {
         return a * b;
     }
 
-    public static double div(double a, double b) {
+    public static double divide(double a, double b) {
         return a / b;
     }
 }

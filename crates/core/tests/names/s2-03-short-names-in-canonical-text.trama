@@ -1,0 +1,16 @@
+// TRAMA-02 §2: "In canonical text a short name is a local binding, a definition of the same
+// namespace, or a name of the prelude."
+// Accepted: a parameter, a local, a definition of the namespace, the prelude, each found in that
+// order; a parameter named like a definition hides it. Refused: a name that is none (T2002).
+// expect T2002 16:34
+// use 13:3 local 12:7
+// use 13:10 parameter 11:23
+// use 13:16 prelude len
+// use 15:36 definition shop.tax
+fn shop.tax(n: Int) -> Int = n / 10
+fn shop.price(n: Int, tax: Int) -> Int {
+  let base = n * 2
+  base + tax + len([n])
+}
+fn shop.gross(n: Int) -> Int = n + tax(n)
+fn shop.net(n: Int) -> Int = n - taxes(n)

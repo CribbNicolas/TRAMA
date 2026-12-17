@@ -1,0 +1,23 @@
+// TRAMA-02 §3, "Scope": "A name whose block has ended may be used again, so two loops may each bind
+// `x`."
+// Accepted: two `for` loops that each bind `x`, and two blocks that each bind `y`. Refused: a `let x`
+// inside the first loop, where its `x` is still visible (T2004).
+// expect T2004 19:9
+fn f(xs: [Int]) -> Int {
+  var total = 0
+  for x in xs { total += x }
+  for x in xs { total -= x }
+  if total > 0 { let y = 1
+    total += y }
+  if total < 0 { let y = 2
+    total += y }
+  total
+}
+fn g(xs: [Int]) -> Int {
+  var total = 0
+  for x in xs {
+    let x = 1
+    total += x
+  }
+  total
+}

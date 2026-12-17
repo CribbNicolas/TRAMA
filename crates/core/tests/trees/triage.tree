@@ -1,66 +1,66 @@
 Program
-  StatementItem 10:1-10:25
-    Binding 10:1-10:25
-      BindingPattern "cutoff" 10:5-10:11
-      Binary Subtract 10:14-10:25
-        Call 10:14-10:19
-          Reference "now" 10:14-10:17
-        Duration 30d 10:22-10:25
-  StatementItem 11:1-13:23
-    Binding 11:1-13:23
-      BindingPattern "stale" 11:5-11:10
-      Pipeline 11:13-13:23
-        Pipeline 11:13-12:31
-          Call 11:13-11:44
-            Member "issues" 11:13-11:26
-              Reference "github" 11:13-11:19
-            Argument 11:27-11:37
-              Text 11:27-11:37
+  StatementItem 12:1-12:25
+    Binding 12:1-12:25
+      BindingPattern "cutoff" 12:5-12:11
+      Binary Subtract 12:14-12:25
+        Call 12:14-12:19
+          Reference "now" 12:14-12:17
+        Duration 30d 12:22-12:25
+  StatementItem 13:1-15:23
+    Binding 13:1-15:23
+      BindingPattern "stale" 13:5-13:10
+      Pipeline 13:13-15:23
+        Pipeline 13:13-14:31
+          Call 13:13-13:44
+            Member "issues" 13:13-13:26
+              Reference "github" 13:13-13:19
+            Argument 13:27-13:37
+              Text 13:27-13:37
                 Part "acme/web"
-            Argument 11:39-11:43
-              Constructor "Open" 11:39-11:43
-          Stage 12:6-12:31
-            Name "filter" 12:6-12:12
+            Argument 13:39-13:43
+              Constructor "Open" 13:39-13:43
+          Stage 14:6-14:31
+            Name "filter" 14:6-14:12
             Arguments
-              Argument implicit 12:13-12:30
-                Binary Less 12:13-12:30
-                  LeadingMember "updated" 12:13-12:21
-                  Reference "cutoff" 12:24-12:30
-        Stage 13:6-13:23
-          Name "sort_by" 13:6-13:13
+              Argument implicit 14:13-14:30
+                Binary Less 14:13-14:30
+                  LeadingMember "updated" 14:13-14:21
+                  Reference "cutoff" 14:24-14:30
+        Stage 15:6-15:23
+          Name "sort_by" 15:6-15:13
           Arguments
-            Argument implicit 13:14-13:22
-              LeadingMember "updated" 13:14-13:22
-  StatementItem 15:1-17:2
-    For 15:1-17:2
-      BindingPattern "issue" 15:5-15:10
-      Call 15:14-15:29
-        Reference "take" 15:14-15:18
-        Argument 15:19-15:24
-          Reference "stale" 15:19-15:24
-        Argument 15:26-15:28
-          Integer 20 15:26-15:28
-      Block 15:30-17:2
-        ExpressionStatement 16:3-16:55
-          Call 16:3-16:55
-            Member "post" 16:3-16:13
-              Reference "slack" 16:3-16:8
-            Argument 16:14-16:23
-              Text 16:14-16:23
+            Argument implicit 15:14-15:22
+              LeadingMember "updated" 15:14-15:22
+  StatementItem 17:1-19:2
+    For 17:1-19:2
+      BindingPattern "issue" 17:5-17:10
+      Call 17:14-17:29
+        Reference "take" 17:14-17:18
+        Argument 17:19-17:24
+          Reference "stale" 17:19-17:24
+        Argument 17:26-17:28
+          Integer 20 17:26-17:28
+      Block 17:30-19:2
+        ExpressionStatement 18:3-18:55
+          Call 18:3-18:55
+            Member "post" 18:3-18:13
+              Reference "slack" 18:3-18:8
+            Argument 18:14-18:23
+              Text 18:14-18:23
                 Part "#triage"
-            Argument 16:25-16:54
-              Text 16:25-16:54
+            Argument 18:25-18:54
+              Text 18:25-18:54
                 Interpolation
-                  Member "title" 16:27-16:38
-                    Reference "issue" 16:27-16:32
+                  Member "title" 18:27-18:38
+                    Reference "issue" 18:27-18:32
                 Part " ("
                 Interpolation
-                  Member "url" 16:42-16:51
-                    Reference "issue" 16:42-16:47
+                  Member "url" 18:42-18:51
+                    Reference "issue" 18:42-18:47
                 Part ")"
-  StatementItem 19:1-19:11
-    ExpressionStatement 19:1-19:11
-      Call 19:1-19:11
-        Reference "len" 19:1-19:4
-        Argument 19:5-19:10
-          Reference "stale" 19:5-19:10
+  StatementItem 21:1-21:11
+    ExpressionStatement 21:1-21:11
+      Call 21:1-21:11
+        Reference "len" 21:1-21:4
+        Argument 21:5-21:10
+          Reference "stale" 21:5-21:10

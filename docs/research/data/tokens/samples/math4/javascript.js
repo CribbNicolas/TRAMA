@@ -10,6 +10,6 @@ function mul(a, b) {
   return a * b;
 }
 
-function div(a, b) {
+function divide(a, b) {
   return a / b;
 }

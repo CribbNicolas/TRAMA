@@ -4,4 +4,4 @@ fn sub(a: Float, b: Float) -> Float = a - b
 
 fn mul(a: Float, b: Float) -> Float = a * b
 
-fn div(a: Float, b: Float) -> Float = a / b
+fn divide(a: Float, b: Float) -> Float = a / b

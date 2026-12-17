@@ -32,6 +32,33 @@ pub fn print(program: &Program) -> String {
     printer.out
 }
 
+/// The header of a function, a law or a tool, without its body:
+/// `fn shop.top(orders: [Order], n: Nat) -> [(CustomerId, Money)]`.
+pub fn header(keyword: &str, callable: &Callable) -> String {
+    let mut printer = Printer {
+        out: String::new(),
+        depth: 0,
+        inline: true,
+    };
+    let bare = Callable {
+        body: None,
+        ..callable.clone()
+    };
+    printer.callable(keyword, &bare);
+    printer.out
+}
+
+/// A type as text: `Map[Str, [Nat]]`.
+pub fn type_text(t: &Type) -> String {
+    let mut printer = Printer {
+        out: String::new(),
+        depth: 0,
+        inline: true,
+    };
+    printer.ty(t);
+    printer.out
+}
+
 struct Printer {
     out: String,
     depth: usize,

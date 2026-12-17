@@ -1,0 +1,20 @@
+// TRAMA-02 §2: "A constructor resolves by unique name or by the type expected at that place.
+// `Type.Variant` disambiguates."
+// Accepted: `Paid`, which one type has; `Open`, which two have, kept with both candidates for the
+// checker; `Door.Open`, disambiguated; `Some`, of the language. Refused: `Payed`, which no type
+// has (T2002), and `Door.Shut`, which `Door` does not have (T2002).
+// expect T2002 19:28
+// expect T2002 20:26
+// use 15:28 variant shop.Status.Paid
+// use 16:26 one of variant shop.Door.Open, variant shop.Shop.Open
+// use 17:26 variant shop.Door.Open
+// use 18:33 variant Option.Some
+type shop.Status = Pending | Paid
+type shop.Door = Open | Closed
+type shop.Shop = Open | Gone
+fn shop.paid() -> Status = Paid
+fn shop.open() -> Door = Open
+fn shop.door() -> Door = Door.Open
+fn shop.some() -> Option[Int] = Some(1)
+fn shop.typo() -> Status = Payed
+fn shop.shut() -> Door = Door.Shut

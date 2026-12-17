@@ -1,0 +1,15 @@
+// TRAMA-02 §3, "Scope": "A `let` pattern must always match (TRAMA-01 §6): one that can fail, such
+// as `let Some(a) = g()`, is T3012, with the fix that rewrites it as a `match`."
+// Whether a pattern can fail depends on the type of the value, which is the checker's (T3012); the
+// pass over names only binds the names of the pattern, refused or not. Accepted here: both lets
+// bind `a`, and `a` is read.
+// use 10:3 local 9:12
+// use 14:3 local 13:8
+fn f(o: Option[Int]) -> Int {
+  let Some(a) = o
+  a
+}
+fn g(p: (Int, Int)) -> Int {
+  let (a, _) = p
+  a
+}

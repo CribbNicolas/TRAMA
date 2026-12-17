@@ -14,7 +14,7 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-002 | [The Rust workspace and the lexer](T-002-rust-workspace-and-lexer.md), compared token by token with the reference | 1 | T-001 | done |
 | T-003 | [The tree and the parser](T-003-tree-and-parser.md), agreeing with `tools/check_examples.py` on every sample, probe and mutant, and a printer that proves the tree lost nothing | 1 | T-002 | done |
 | T-004 | [The prelude as one data file](T-004-the-prelude-as-one-data-file.md), from which the block in TRAMA-02 and the skill are generated | 0.5 | T-001 | done |
-| T-005 | [The pass over names](T-005-the-pass-over-names.md): scopes, every name resolved against the prelude, the first fixes; it runs over every canonical program, and over every sample for a binding without `let` | 1 | T-003, T-004 | ready |
+| T-005 | [The pass over names](T-005-the-pass-over-names.md): scopes, every name resolved against the prelude, the first fixes; it runs over every canonical program, and over every sample for a binding without `let` | 1 | T-003, T-004 | done |
 | T-006 | [Study: prior work for a code-first tool surface](T-006-study-prior-work-for-the-tool-surface.md) ([ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md)) | 0.5 | — | ready |
 | T-007 | [Study: the ceiling of what reading less can save](T-007-study-the-ceiling-of-reading-less.md), from public agent trajectories | 0.5 | T-001 | done |
 | T-008 | [The task set of the coarse tests](T-008-the-task-set.md): eleven fixed tasks from outside the project and nine held back, solved in Python and Rust | 0.5 | T-001; a yes from the creator to the source | done |

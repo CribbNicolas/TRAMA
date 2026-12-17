@@ -1,0 +1,17 @@
+// TRAMA-02 §2: "A prelude name cannot be defined again in any namespace, and neither can the words
+// the tools answer to (`reference`, any diagnostic code) or a name inside the namespace of a
+// catalogued tool."
+// Accepted: `shop.length`, `shop.Total`. Refused (T2013): `shop.len`, a name of the prelude;
+// `shop.reference`; `gh.mine`, in the namespace of the tool `gh.issues`; and, read the same way
+// (TRAMA-02 §3 gives the language's types as the prelude gives its functions), `shop.Str`.
+// expect T2013 13:4
+// expect T2013 14:4
+// expect T2013 16:4
+// expect T2013 17:6
+fn shop.length(xs: [Int]) -> Nat = len(xs)
+type shop.Total = Int
+fn shop.len(xs: [Int]) -> Nat = 0
+fn shop.reference() -> Int = 1
+tool gh.issues(repo: Str) -> [Str] ! {gh.read}
+fn gh.mine() -> [Str] = gh.issues("me")
+type shop.Str = Int

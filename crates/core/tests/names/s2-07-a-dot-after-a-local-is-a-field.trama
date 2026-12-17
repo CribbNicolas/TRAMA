@@ -1,0 +1,14 @@
+// TRAMA-02 §2: "In `a.b`, if `a` is a local name the dot is field access; otherwise it is
+// qualification. Locals always win, so adding a namespace never changes the meaning of code that
+// already exists."
+// Accepted: `p.x` is a field of the parameter `p` even though a namespace `p` defines `x`;
+// `geo.origin` is a qualified name. Refused: `geo.centre`, which `geo` does not define (T2002).
+// expect T2002 14:24
+// use 12:31 field
+// use 13:23 definition geo.origin
+type geo.Point(x: Int, y: Int)
+fn geo.origin() -> Point = Point(x: 0, y: 0)
+fn p.x() -> Int = 0
+fn width(p: Point) -> Int = p.x
+fn start() -> Point = geo.origin()
+fn middle() -> Point = geo.centre()

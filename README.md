@@ -4,7 +4,7 @@ A typed language for programs that AI agents write and people review. It lives i
 
 It is judged against three pillars: a model reaches a solution in less of its own time writing TRAMA than writing an existing language (thinking and writing; translating and compiling do not count), with significantly fewer tokens in and out, and the code that results is fast and of a high standard. What leads is the cost of the correction loop: the least input that is precise and readable, failures that are fast and cheap, answers built for a model. Nothing measured so far shows that the pillars are met; the first things built are the ones that can show it.
 
-**Status: stage 0, specification.** Nothing executes TRAMA; the pieces implemented are the lexer and the parser (`crates/`). The creator has decided what the language is, how the pillars are read, the first target and how work proceeds ([TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md)); each record says whether it is *accepted*, a *working assumption*, *proposed*, *open* or *parked*. What exists today is a grammar that parses its own examples, the semantics, the research behind them and five rounds of blind review. The syntax shown below is the starting point with the creator's first decisions in it (`let`, a required return type, no `try` marks): the spelling of each construct is still to be chosen by measurement among those of existing languages.
+**Status: stage 0, specification.** Nothing executes TRAMA; the pieces implemented are the lexer, the parser and the pass over names (`crates/`). The creator has decided what the language is, how the pillars are read, the first target and how work proceeds ([TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md)); each record says whether it is *accepted*, a *working assumption*, *proposed*, *open* or *parked*. What exists today is a grammar that parses its own examples, the semantics, the research behind them and five rounds of blind review. The syntax shown below is the starting point with the creator's first decisions in it (`let`, a required return type, no `try` marks): the spelling of each construct is still to be chosen by measurement among those of existing languages.
 
 ## The idea in one example
 
@@ -127,10 +127,11 @@ python3 tools/prelude.py check && python3 tools/prelude.py render --check   # th
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test   # the Rust workspace
 cargo build --release && python3 tools/check_lexer.py   # the Rust lexer agrees with the reference, token by token
 python3 tools/check_parser.py        # the Rust parser agrees with the reference, and the printed tree gives back the text
+python3 tools/check_names.py         # the pass over names: the canonical programs resolve, no use or definition escapes it
 python3 tools/eval/test_runner.py   # the runner of the coarse tests, with no model; needs Docker
 ```
 
-The six Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py` and `test_runner.py`.
+The six Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py`, `check_names.py` and `test_runner.py`.
 
 `check_examples.py` is a single-pass parser for the v0.1 grammar. It parses and does not type-check. It and the Rust parser in `crates/core` together define what the grammar accepts, held to each other by `check_lexer.py` and `check_parser.py` (TRAMA-01 §11).
 
