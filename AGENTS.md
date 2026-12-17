@@ -50,10 +50,11 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 - **The specification comes first.** A change to grammar, semantics or tools starts in `spec/`; if it changes a decision, in an ADR. A change of grammar changes TRAMA-01, `tools/check_examples.py` and the examples together.
 - **Every example parses.** Blocks tagged `trama` and every `.trama` file go through `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. `spec/examples` is canonical text.
-- **The v0.1 texts lag some decisions.** TRAMA-01 to TRAMA-03, the tool definitions and the skill carry the decided syntax ([T-012](docs/tasks/T-012-the-decided-syntax.md)), but not yet every decided meaning, such as integer `/` (T-004). The decisions of TRAMA-00 and the accepted records win where they differ, and the texts are brought up to date as each stage needs them.
+- **The v0.1 texts lag some decisions.** TRAMA-01 to TRAMA-03, the tool definitions and the skill carry the decided syntax ([T-012](docs/tasks/T-012-the-decided-syntax.md)), and the prelude carries integer division by named functions (T-004), but not yet every decided meaning. The decisions of TRAMA-00 and the accepted records win where they differ, and the texts are brought up to date as each stage needs them.
 - **Evidence is tagged.** VERIFIED (source fetched, URL given), MEASURED (by a script in `tools/`) or INFERRED. A number from a paper is read at its source before it enters an ADR. A count of tokens names its tokenizer.
 - **Other people's work is credited**: in the annex that uses it and in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md) when a decision rests on it. Paraphrase; one short quotation per source at most.
 - **Safety is a floor**: no ambient effects, every effect visible in a type, bounded execution, the same result from the same inputs.
+- **The prelude is edited in [spec/prelude/prelude.toml](spec/prelude/prelude.toml) and nowhere else.** `python3 tools/prelude.py render` writes the block of TRAMA-02 §3, the skill's and the table of `spec/prelude`.
 - **Model-facing texts have budgets**, enforced by `tools/check_repo.py`. Skills are edited in `.agents/skills/` and copied to `.claude/skills/`.
 - **English everywhere.** Diagnostics have a stable code, a position, what was found and expected, and a fix when one exists.
 - **History lives in Git.** No dated logs in documents.
@@ -68,13 +69,14 @@ python3 tools/check_repo.py          # links, budgets, mirrored skills (needs: p
 python3 tools/check_sections.py      # every "§n" reference exists
 python3 tools/run_probes.py          # forms from other languages against the parser
 python3 tools/eval/check_tasks.py .  # every task file of the coarse tests is valid
+python3 tools/prelude.py check && python3 tools/prelude.py render --check   # the prelude's data file, and what it generates
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 cargo build --release && python3 tools/check_lexer.py   # the Rust lexer agrees with the reference
 python3 tools/check_parser.py        # the Rust parser agrees with the reference; its tree loses nothing
 python3 tools/eval/test_runner.py    # the runner of the coarse tests, with no model (needs Docker)
 ```
 
-The five Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py` and `test_runner.py`. The Rust release is pinned in `rust-toolchain.toml`.
+The six Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py` and `test_runner.py`. The Rust release is pinned in `rust-toolchain.toml`.
 
 Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` (need `npm ci` in `tools/`, which installs the pinned tokenizers).
 

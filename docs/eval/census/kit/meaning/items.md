@@ -1,7 +1,7 @@
 # Check of meaning: 12 "what does this return" items
 Expected answers derived from spec/TRAMA-02 (section in brackets). "UNDETERMINED" = the specification does not fix the answer; such an item cannot be scored and must be closed or dropped before the run. "Habit" is the answer a Python or Rust habit gives.
 
-## M1 division of a negative  [s3 Operators]  expected: -3   habit: -4 (Python)
+## M1 division of a negative  [s3 Operators]  expected: an error (integer `/` is refused: `div(-7, 2)` is -3, `floor_div(-7, 2)` is -4)   habit: -4 (Python)
 ```trama
 fn m1() -> Int = -7 / 2
 ```
@@ -67,7 +67,7 @@ fn small(x: Int) -> Int {
   if x > 5 { fail TooBig }
   x
 }
-fn m10() -> [Int] = [1, 0] |> map(x => 10 / x) |> map(small) catch { _ => [] }
+fn m10() -> [Int] = [1, 0] |> map(x => div(10, x)) |> map(small) catch { _ => [] }
 ```
 ## M11 the end of a range  [nowhere]  UNDETERMINED: [1, 2] or [1, 2, 3]
 TRAMA-02 s3 says only that `range(a, b)` "is a list as far as a program can tell". Neither the reference nor the semantics says whether `b` is included.

@@ -123,13 +123,14 @@ node tools/measure_tokens.mjs       # the measurements of annex D, written to do
 python3 tools/check_sections.py     # every "§n" reference names a section that exists
 python3 tools/run_probes.py         # what the parser does with forms that other languages make habitual
 python3 tools/eval/check_tasks.py . # the task set of the coarse tests is valid; add --solve --break to run its reference solutions (needs rustc)
+python3 tools/prelude.py check && python3 tools/prelude.py render --check   # the prelude's data file is valid, and what it generates is up to date
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test   # the Rust workspace
 cargo build --release && python3 tools/check_lexer.py   # the Rust lexer agrees with the reference, token by token
 python3 tools/check_parser.py        # the Rust parser agrees with the reference, and the printed tree gives back the text
 python3 tools/eval/test_runner.py   # the runner of the coarse tests, with no model; needs Docker
 ```
 
-The five Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py` and `test_runner.py`.
+The six Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py` and `test_runner.py`.
 
 `check_examples.py` is a single-pass parser for the v0.1 grammar. It parses and does not type-check.
 

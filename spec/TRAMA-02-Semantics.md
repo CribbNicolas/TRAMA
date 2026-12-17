@@ -53,7 +53,7 @@ This document fixes what a program means. It does not fix how it is implemented:
 - **Inference.** Checking is bidirectional: a type that is known at a place (a parameter, a written return type, the argument position of a known function) is pushed into the expression, and otherwise the type is synthesised. Unknowns are unification variables that live inside one function body and must all be solved by its end. A local lambda is not generalised. Functions that call each other are inferred together and are monomorphic inside their group; polymorphic recursion and types that grow at each recursive use are refused.
 - **The return type.** Written by the author on every `fn` (TRAMA-01 §4). It is an annotation: the body is checked against it, and it steers the inference of literals and empty collections in the body. A return type that no longer fits is T3010 with a fix. No tool applies it unasked, because the return type is asserted text (§1).
 - **Literals.** An integer literal has a type variable that may become `Int`, `Nat` or a fixed size, and defaults to `Int` when the body leaves it free; a literal with a point or an exponent likewise defaults to `Float`. `[]`, `[:]` and `None` have a variable for their element type that the rest of the body must solve; where nothing does it is T3011.
-- **Operators.** Both operands of an arithmetic or comparison operator have the same type. The exceptions are fixed: `Time - Time` is a `Duration`, `Time ± Duration` is a `Time`, `Duration * Int` and `Duration / Int` are a `Duration`. Integer `/` truncates towards zero and `%` takes the sign of the dividend, as in the languages TRAMA is translated to and unlike Python, where both round down; dividing by zero is a panic. This is a place where a model's habit and the language disagree in silence. The proposal to close it: `/` and `%` on `Nat` only, and `div`, `rem` and `mod` as named functions on `Int`, so that the choice is written. It is decided with the census (TRAMA-01 §12).
+- **Operators.** Both operands of an arithmetic or comparison operator have the same type. The exceptions are fixed: `Time - Time` is a `Duration`, `Time ± Duration` is a `Time`, `Duration * Int` and `Duration / Int` are a `Duration`. Integer `/` is an error, decided by the creator (TRAMA-00, "Decisions"): an integer division is written with a named function, `div(a, b)` and its remainder `rem(a, b)`, which round towards zero, or `floor_div(a, b)` and `mod(a, b)`, which round down; `divmod(a, b)` gives the pair and takes `Nat` only for now. `%` on integers takes the sign of the dividend, as `rem` does. Dividing by zero is a panic. The languages models write disagree here in silence, Python rounding down where the others truncate, and a name makes the choice written. Whether `%` stays on signed integers is decided with the census (TRAMA-01 §12, item 24).
 - **`Never`.** `fail`, `return`, `break`, `continue` and `unreachable()` have the type `Never`, which fits any place, so an arm that fails can sit next to an arm that returns a value.
 - **Ordering and equality.** `Str` orders by code point. Two maps are equal when they hold the same pairs, in any order; `sort` is stable.
 - **Floats.** `==`, `!=`, `<` and the rest are those of IEEE 754 everywhere: a NaN equals nothing, itself included, and `is_nan(x)` tests for one. No operation on floats panics: dividing by zero gives an infinity or a NaN. Where a total order is needed (`sort`, `min`, `max`, keys of maps, members of sets) the language uses one in which `-0.0` is below `0.0` and every NaN is one class above all numbers; `same(a, b)` asks whether two values are equal in that order, which is what a law about floats should use.
@@ -62,30 +62,40 @@ This document fixes what a program means. It does not fix how it is implemented:
 - **Rules a first attempt meets.** `len` is defined on lists, text, maps and sets; it is the one prelude name with a signature per collection. `range(a, b)` is the list from `a` up to and not including `b`, as far as a program can tell. A literal `[]`, `[:]` or `None` given as an argument of a constructor or of a function takes its type from the parameter. A use of an empty collection that needs its type before anything has fixed it (a field of an element, say) is T3011, and the fix is the annotation that TRAMA-01 §12 still has to give a spelling. A local named like the namespace of a function it calls is T2009, whatever the namespace. A lambda cannot assign to a variable of the function around it (T2008): it holds a copy, and the assignment would be lost.
 - **No** subtyping, no user overloading (a name has one signature) and no implicit conversions: `Int` becomes `Float` through `to_float`.
 
-The prelude is small and its signatures are part of the reference, because a model writes code before it searches (TRAMA-03 §2). Its names and the order of its arguments are fixed from what models write unprompted in the census of stage 0.5 ([docs/eval](../docs/eval/README.md)); the names used in this specification are provisional until then. The rest of the library is found with `trama_find`, by name or by type shape.
+The prelude is large, about eighty to a hundred and twenty names, as the creator decided (TRAMA-00, "Decisions"), and its signatures are part of the reference, because a model writes code before it searches (TRAMA-03 §2). Its names and the order of its arguments are fixed from what models write unprompted in the census of stage 0.5 ([docs/eval](../docs/eval/README.md)); the names used in this specification are provisional until then. The rest of the library is found with `trama_find`, by name or by type shape.
 
-The provisional prelude, as the reference serves it. The prelude combinators that take a function (`map`, `filter`, `sum_by` and the rest) are intrinsics: the translator emits them as loops, which is what lets the row and the failures of the argument pass through and gives the order of §4.4.
+The provisional prelude, as the reference serves it, generated from its one data file, [spec/prelude/prelude.toml](prelude/prelude.toml), where every name has its signature, what it does and what is still open ([spec/prelude](prelude/README.md)). The prelude combinators that take a function (`map`, `filter`, `sum_by` and the rest) are intrinsics: the translator emits them as loops, which is what lets the row and the failures of the argument pass through and gives the order of §4.4.
 
 It holds the names this specification uses, the ones a reviewer reached for while writing two dozen scripts from the reference alone, and their counterparts (`max` next to `min`); a name on this list costs tokens in every conversation, so the census removes the ones nobody writes and adds the ones the baselines' answers call. Asked for in review and waiting for that count: searching and inserting into a sorted list, removing at an index, `pop`, removing a key and listing keys and values of a map, counting occurrences, splitting text once, classes of characters, a `range` with one argument or a step, aggregation by key without building groups, and bit operations and wrapping arithmetic as named functions:
 
+<!-- prelude: generated by tools/prelude.py from spec/prelude/prelude.toml; edit that file, not this region -->
 ```text
-lists    len(xs) is_empty(xs) contains(xs, x) push(xs, x) concat(a, b) flatten(xss)
-         take(xs, n) drop(xs, n) drop_last(xs, n) range(from, to) enumerate(xs) uniq(xs)
-         repeat(x, n) sum(xs) filter(xs, f) map(xs, f) group_by(xs, f) sum_by(xs, f)
-         sort(xs) sort_by(xs, f) sort_desc(xs, f)
-         reverse(xs) uniq_by(xs, f) any(xs, f) all(xs, f) count(xs, f)
-         first(xs) last(xs) minimum(xs) maximum(xs)      -> Option[a]
-numbers  min(a, b) max(a, b) to_float(n) to_nat(n) to_int(n) round(x) -> Int   is_nan(x) same(a, b)
-         divmod(a, b) -> (q, r)   unreachable() -> Never
-text     to_str(x) lower(s) upper(s) trim(s) lines(s) words(s) chars(s) split(s, sep) join(xs, sep)
-         slice(s, from, to) starts_with(s, p) ends_with(s, p) pad_left(s, width, fill)
-         find(s, sub) -> Option[Nat]   split_once(s, sep) -> Option[(Str, Str)]
-maps     get(m, k) -> Option[v]   get_or(m, k, default)   has(m, k)   put(m, k, v)
-text     parse_nat(s) parse_int(s) parse_float(s)        each can fail
-time     now() today()
-Json     field(j, name) at(j, i) as_str(j) as_int(j) as_float(j) as_bool(j) as_list(j) as_map(j)
-         is_null(j)                                      each as_ and field/at can fail
+lists    len(xs) -> Nat   is_empty(xs) -> Bool   contains(xs, x) -> Bool   push(xs, x)
+         concat(a, b)   flatten(xss)   take(xs, n)   drop(xs, n)   drop_last(xs, n)
+         range(from, to)   enumerate(xs)   uniq(xs)   repeat(x, n)   sum(xs)   filter(xs, f)
+         map(xs, f)   group_by(xs, f)   sum_by(xs, f)   sort(xs)   sort_by(xs, f)
+         sort_desc(xs, f)   reverse(xs)   uniq_by(xs, f)   any(xs, f) -> Bool
+         all(xs, f) -> Bool   count(xs, f) -> Nat   first(xs) -> Option[a]
+         last(xs) -> Option[a]   minimum(xs) -> Option[a]   maximum(xs) -> Option[a]
+numbers  min(a, b)   max(a, b)   to_float(n)   to_nat(n)   to_int(n)   round(x) -> Int
+         is_nan(x) -> Bool   same(a, b) -> Bool   div(a, b) -> Int   rem(a, b) -> Int
+         floor_div(a, b) -> Int   mod(a, b) -> Int   divmod(a, b) -> (Nat, Nat)
+         unreachable() -> Never
+text     to_str(x) -> Str   lower(s) -> Str   upper(s) -> Str   trim(s) -> Str
+         lines(s) -> [Str]   words(s) -> [Str]   chars(s) -> [Str]   split(s, sep) -> [Str]
+         join(xs, sep) -> Str   slice(s, from, to) -> Str   starts_with(s, p) -> Bool
+         ends_with(s, p) -> Bool   pad_left(s, width, fill) -> Str   find(s, sub) -> Option[Nat]
+         split_once(s, sep) -> Option[(Str, Str)]
+         parse_nat(s) -> Nat   parse_int(s) -> Int   parse_float(s) -> Float   each can fail
+maps     get(m, k) -> Option[val]   get_or(m, k, default)   has(m, k) -> Bool   put(m, k, v)
+         counts(xs)
+time     now() -> Time   today()
+Json     is_null(j) -> Bool
+         field(j, name) -> Json   at(j, i) -> Json   as_str(j) -> Str   as_int(j) -> Int
+         as_float(j) -> Float   as_bool(j) -> Bool   as_list(j) -> [Json]
+         as_map(j) -> Map[Str, Json]   each can fail
 ```
+<!-- prelude: end of the generated region -->
 
 Still open, and needed before stage 2: a way to state the type of a binding and of a lambda parameter, the `where` clause as input, a form that turns a failure into a value, and strings that hold braces and quotes without escapes (TRAMA-01 §12).
 
