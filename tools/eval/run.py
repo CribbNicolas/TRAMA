@@ -117,7 +117,15 @@ def refusals(run_id: str):
 
 
 def provider_of(name: str):
-    return importlib.import_module(f"providers.{name}")
+    """The provider, holding what it needs for this whole process: claude_code takes the lock on the
+    directory its calls share, so that a second runner, or the tests, fail here and say why."""
+    provider = importlib.import_module(f"providers.{name}")
+    if hasattr(provider, "hold_directory"):
+        try:
+            provider.hold_directory()
+        except provider.Busy as error:
+            fail(f"refused: {error}")
+    return provider
 
 
 # Calibration
