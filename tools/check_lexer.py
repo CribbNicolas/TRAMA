@@ -107,11 +107,11 @@ def describe(result) -> str:
 
 
 def format_table_problems() -> list[str]:
-    """The table of Cf against Python's own, when Python's Unicode is the version the table names."""
+    """The table of Cf against Python's own. Python's Unicode must be the version the table names: the
+    Python of docs/eval/protocol.json, which CI uses, so that a change to the table is always compared."""
     if unicodedata.unidata_version != check_examples.UNICODE_VERSION:
-        print(f"the table of Cf is for Unicode {check_examples.UNICODE_VERSION} and this Python has "
-              f"{unicodedata.unidata_version}: not compared")
-        return []
+        return [f"the table of Cf is for Unicode {check_examples.UNICODE_VERSION} and this Python has "
+                f"{unicodedata.unidata_version}: run it with the Python of docs/eval/protocol.json"]
     want = {cp for cp in range(0x110000) if unicodedata.category(chr(cp)) == "Cf"}
     have = {cp for low, high in check_examples.FORMAT for cp in range(low, high + 1)}
     return [f"Cf: U+{cp:04X} is {'missing from' if cp in want else 'wrongly in'} the table" for cp in sorted(want ^ have)]
