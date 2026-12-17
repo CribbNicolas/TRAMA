@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # the Python of the protocol, 3.14.4, has no build for later images
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,7 +68,7 @@ jobs:
   # caught the day it is added (ADR-0008). check_lexer and check_parser compare the lexer and the parser
   # with the reference (T-003); the trees of the canonical programs are compared by cargo test.
   rust:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # the Python of the protocol, 3.14.4, has no build for later images
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
