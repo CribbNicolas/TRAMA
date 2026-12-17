@@ -254,6 +254,11 @@ def test_pieces():
     quoted = {"text": "Your email (someone@example.org) is private.", "raw": {"result": "a.b@c.io"}}
     check("@" not in json.dumps(run_module.without_emails(quoted)),
           "the calibration's context answer is written without the email addresses the model quoted")
+    answer = "Here it is:\n- **Working directory**: /tmp/call\n- Account email: someone@example.org\n* date: 2026-12-17\nno colon here"
+    check(run_module.context_kinds(answer) == ["working directory", "account email", "date"],
+          "the calibration records the kinds of thing the model was given, and not their values")
+    check("/tmp/call" not in json.dumps(run_module.without_answer({"result": answer, "usage": {"output_tokens": 9}})),
+          "the raw object of the context call is kept without its answer")
 
 
 def run(args: list, env: dict) -> subprocess.CompletedProcess:
