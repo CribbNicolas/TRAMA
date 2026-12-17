@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # the Python of the protocol, 3.14.4, has no build for later images
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.13"
+          python-version: "3.14.4"
       - name: install
         run: pip install -r tools/requirements.txt
       - name: check_examples
@@ -68,7 +68,7 @@ jobs:
   # caught the day it is added (ADR-0008). check_lexer and check_parser compare the lexer and the parser
   # with the reference (T-003); the trees of the canonical programs are compared by cargo test.
   rust:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # the Python of the protocol, 3.14.4, has no build for later images
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,7 +76,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.13"
+          python-version: "3.14.4"
       - name: toolchain, from rust-toolchain.toml
         run: |
           rustup toolchain install
@@ -108,7 +108,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.13"
+          python-version: "3.14.4"
       - name: images, by the digests of docs/eval/protocol.json
         run: |
           for image in $(python3 -c 'import json; print(" ".join(json.load(open("docs/eval/protocol.json"))["box"]["images"].values()))'); do
