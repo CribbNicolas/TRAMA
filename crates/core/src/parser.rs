@@ -14,9 +14,9 @@
 //! 1 MB in a release build and under 4 MB in a debug build. `trama` parses on a thread of its own
 //! with 64 MB; a host that embeds the core, as WebAssembly or otherwise, gives at least 4 MB.
 
-use crate::diagnostic::{Code, Diagnostic};
+use crate::diagnostic::{Applicability, Code, Diagnostic, Fix};
 use crate::lexer::{Comment, Token, TokenKind, lex};
-use crate::source::Span;
+use crate::source::{Source, Span};
 use crate::tree::*;
 
 /// The most diagnostics kept; the rest are counted (TRAMA-03 §4.1).
@@ -127,6 +127,8 @@ struct Parser<'a> {
     no_lambda: Vec<bool>,
     next_id: u32,
     depth: usize,
+    /// How many of the levels in `depth` are links of a chain, for the message of T1002.
+    links: usize,
     diagnostics: Vec<Diagnostic>,
     more: usize,
 }
@@ -142,6 +144,7 @@ impl<'a> Parser<'a> {
             no_lambda: vec![false],
             next_id,
             depth: 0,
+            links: 0,
             diagnostics: Vec::new(),
             more: 0,
         }
@@ -290,17 +293,27 @@ impl<'a> Parser<'a> {
     fn enter(&mut self) -> PResult<()> {
         self.depth += 1;
         if self.depth > MAX_NESTING {
-            return self.fail_at(
-                1002,
-                self.peek(0),
-                "less nesting",
+            let message = if self.links > 0 {
                 format!(
-                    "nesting deeper than the limit of {MAX_NESTING} levels; lift the inner part \
-                     into a binding or a function"
-                ),
-            );
+                    "nesting deeper than the limit of {MAX_NESTING} levels, {} of them the links of \
+                     a chain, each of which wraps what is before it; bind part of the chain with `let`",
+                    self.links
+                )
+            } else {
+                format!(
+                    "nesting deeper than the limit of {MAX_NESTING} levels; lift the inner part into \
+                     a binding or a function"
+                )
+            };
+            return self.fail_at(1002, self.peek(0), "less nesting", message);
         }
         Ok(())
+    }
+
+    /// One more link of a chain, which wraps what was read before it (TRAMA-01 §11).
+    fn enter_link(&mut self) -> PResult<()> {
+        self.links += 1;
+        self.enter()
     }
 
     fn report(&mut self, diagnostic: Diagnostic) {
@@ -335,7 +348,7 @@ impl<'a> Parser<'a> {
                     self.report(*diagnostic);
                     (self.flat, self.implicit, self.no_lambda) =
                         (vec![false], vec![false], vec![false]);
-                    self.depth = 0;
+                    (self.depth, self.links) = (0, 0);
                     let resume = self.resume_point(first);
                     let start = self.toks[first].span.start;
                     let end = self.toks[resume - 1].span.end;
@@ -716,27 +729,36 @@ impl<'a> Parser<'a> {
         if self.at("|") {
             return Ok(definition(TypeBody::Sum(self.sum_type()?)));
         }
-        // The reference saves its position, tries a type, and reads a sum if that fails or is
-        // followed by more than the end of the statement (REFERENCE.md). Only the position matters
-        // to it; the id, the depth and the stacks are restored here too, so that the attempt leaves
-        // nothing behind. A text too deep is too deep whichever way it is read: T1002 is not
-        // a failed attempt, and the reference, whose limit is a `RecursionError`, never catches it.
-        let (saved, saved_id, saved_depth) = (self.i, self.next_id, self.depth);
-        let saved_stacks = (
-            self.flat.clone(),
-            self.implicit.clone(),
-            self.no_lambda.clone(),
-        );
-        match self.type_() {
-            Ok(ty) if self.statement_ends() && !self.at("|") => {
-                return Ok(definition(TypeBody::Alias(ty)));
-            }
-            Err(diagnostic) if diagnostic.code.0 == 1002 => return Err(diagnostic),
-            _ => {}
+        // Two tokens decide, and no position is saved (TRAMA-01 §11): a type name followed by `|`,
+        // or by `(` on its line, starts a sum; anything else is an alias.
+        let (first, second) = (self.peek(0), self.peek(1));
+        let second_text = self.text_of(second);
+        if first.kind == TokenKind::TypeName
+            && second.kind == TokenKind::Op
+            && (second_text == "|" || (second_text == "(" && !self.starts_new_line(second)))
+        {
+            return Ok(definition(TypeBody::Sum(self.sum_type()?)));
         }
-        (self.i, self.next_id, self.depth) = (saved, saved_id, saved_depth);
-        (self.flat, self.implicit, self.no_lambda) = saved_stacks;
-        Ok(definition(TypeBody::Sum(self.sum_type()?)))
+        let alias = self.type_()?;
+        if self.at("|") {
+            return self.fail(
+                "a variant name",
+                "a variant of a sum is a type name, with its fields in `( )`, and what is before this \
+                 `|` is a type: give it a variant, as in `| V(Map[Str, Int])`"
+                    .into(),
+            );
+        }
+        if !self.statement_ends() {
+            let found = self.found(self.peek(0));
+            return self.fail(
+                "the end of the definition",
+                format!(
+                    "an alias ends after its type, and `{found}` follows it: a sum separates its \
+                     variants with `|`, as in `type T = A | B`"
+                ),
+            );
+        }
+        Ok(definition(TypeBody::Alias(alias)))
     }
 
     fn fields(&mut self) -> PResult<Vec<Field>> {
@@ -1042,9 +1064,9 @@ impl<'a> Parser<'a> {
             self.next();
         }
         let left = self.prefix()?;
-        let depth = self.depth;
+        let (depth, links) = (self.depth, self.links);
         let chained = self.chain(left, min_bp);
-        self.depth = depth;
+        (self.depth, self.links) = (depth, links);
         let mut left = chained?;
         if marked {
             left = self.node(start, ExprKind::Try(Box::new(left)));
@@ -1069,7 +1091,7 @@ impl<'a> Parser<'a> {
                     after_pipe = false;
                 }
             }
-            self.enter()?;
+            self.enter_link()?;
         }
     }
 
@@ -1086,6 +1108,12 @@ impl<'a> Parser<'a> {
             return Ok(Step::Stop(left));
         }
         let op = tok.kind == TokenKind::Op;
+        if after_pipe
+            && ((op && matches!(text, "(" | "[" | "."))
+                || (tok.kind == TokenKind::Kw && text == "with"))
+        {
+            return Err(Box::new(self.after_stage(&left, tok, text)));
+        }
         if op && text == "(" {
             return self.call_suffix(left).map(Step::Went);
         }
@@ -1119,6 +1147,36 @@ impl<'a> Parser<'a> {
             }
             _ => Ok(Step::Stop(left)),
         }
+    }
+
+    /// T1021: a call, an index, a field or `with` right after a pipeline stage, which a reader
+    /// takes as part of the stage. The fix puts the pipeline in parentheses.
+    #[inline(never)]
+    fn after_stage(&self, pipeline: &Expr, tok: Token, text: &str) -> Diagnostic {
+        let example = match text {
+            "(" => "(c)",
+            "[" => "[0]",
+            "." => ".len()",
+            _ => " with (c: d)",
+        };
+        let mut diagnostic = Diagnostic::error(
+            Code(1021),
+            tok.span,
+            format!("`{text}`"),
+            "parentheses around the pipeline",
+            format!(
+                "`{text}` after a pipeline stage would apply to the whole pipeline, not to the stage: \
+                 put the pipeline in parentheses, as in `(a |> f(b)){example}`"
+            ),
+        );
+        let written = &self.text[pipeline.span.start..pipeline.span.end];
+        diagnostic.fix = Some(Fix {
+            span: pipeline.span,
+            replacement: format!("({written})"),
+            title: format!("write `({written})`"),
+            applicability: Applicability::MaybeIncorrect,
+        });
+        diagnostic
     }
 
     #[inline(never)]
@@ -1289,7 +1347,11 @@ impl<'a> Parser<'a> {
         }
         self.next();
         let mut path = vec![self.name_of(tok)];
-        while self.at(".") && matches!(self.peek(1).kind, TokenKind::Name | TokenKind::TypeName) {
+        // A qualified name stays on its line, as in `qname`.
+        while self.at(".")
+            && matches!(self.peek(1).kind, TokenKind::Name | TokenKind::TypeName)
+            && !self.starts_new_line(self.peek(0))
+        {
             self.next();
             let part = self.next();
             path.push(self.name_of(part));
@@ -1499,10 +1561,12 @@ impl<'a> Parser<'a> {
         let implicit = self.implicit[self.implicit.len() - 1];
         self.push(true, implicit);
         let mut items = Vec::new();
+        let mut comma = None;
         while !self.at(")") {
             items.push(self.expr(0)?);
+            comma = None;
             if self.at(",") {
-                self.next();
+                comma = Some(self.next());
             } else {
                 break;
             }
@@ -1528,6 +1592,23 @@ impl<'a> Parser<'a> {
                     body: Box::new(body),
                 },
             ));
+        }
+        if let (1, Some(comma)) = (items.len(), comma) {
+            let mut diagnostic = Diagnostic::error(
+                Code(1022),
+                comma.span,
+                "`,`",
+                "`)` or a second item",
+                "`(a,)` is not a tuple: TRAMA has no tuple of one, where Python and Rust read one; \
+                 remove the comma",
+            );
+            diagnostic.fix = Some(Fix {
+                span: comma.span,
+                replacement: String::new(),
+                title: "remove the comma".into(),
+                applicability: Applicability::MaybeIncorrect,
+            });
+            return Err(Box::new(diagnostic));
         }
         let kind = if items.len() == 1 {
             ExprKind::Parenthesised(Box::new(items.pop().expect("one item")))
@@ -1588,9 +1669,10 @@ impl<'a> Parser<'a> {
             self.next();
             otherwise = Some(if self.at("if") {
                 // A link of a chain, counted as `chain` counts one.
-                self.enter()?;
+                self.enter_link()?;
                 let inner = self.if_expr();
                 self.depth -= 1;
+                self.links -= 1;
                 Otherwise::If(Box::new(inner?))
             } else {
                 Otherwise::Block(self.block()?)
@@ -1661,6 +1743,9 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Int | TokenKind::Float | TokenKind::Duration | TokenKind::String => {
                 self.next();
+                if tok.kind == TokenKind::String {
+                    self.pattern_string(tok)?;
+                }
                 PatternKind::Literal {
                     negative: false,
                     value: self.literal_of(tok),
@@ -1763,8 +1848,60 @@ impl<'a> Parser<'a> {
         })
     }
 
-    /// A literal in a pattern. The reference does not read a string in a pattern for
-    /// interpolations, so every brace in it is text (REFERENCE.md).
+    /// A string in a pattern is read as any string is (TRAMA-01 §9): a brace in it is escaped, and
+    /// an interpolation is T1023, since a pattern cannot compute.
+    fn pattern_string(&self, tok: Token) -> PResult<()> {
+        let base = tok.span.start + 1;
+        let bytes = &self.text.as_bytes()[base..tok.span.end - 1];
+        let mut i = 0;
+        while i < bytes.len() {
+            match bytes[i] {
+                b'\\' if bytes[i + 1..].starts_with(b"u{") => {
+                    i += bytes[i..]
+                        .iter()
+                        .position(|&b| b == b'}')
+                        .expect("checked by the lexer")
+                        + 1;
+                }
+                b'\\' => i += 2,
+                b'}' => return Err(Box::new(self.unescaped_close(tok, base + i))),
+                b'{' => {
+                    let mut diagnostic = Diagnostic::error(
+                        Code(1023),
+                        Span::new(base + i, base + i + 1),
+                        "`{`",
+                        "`\\{`, or a guard",
+                        "a pattern cannot compute, so a string in it has no interpolation: write `\\{` \
+                         for a brace, or bind the value and compare it in a guard, `s if s == \"{x}\" =>`",
+                    );
+                    diagnostic.notes.push(self.in_string(tok));
+                    return Err(Box::new(diagnostic));
+                }
+                _ => i += 1,
+            }
+        }
+        Ok(())
+    }
+
+    /// The note that says where the string around an error starts.
+    fn in_string(&self, tok: Token) -> String {
+        let (line, column) = Source::new("", self.text).line_col(tok.span.start);
+        format!("in the string that starts at {line}:{column}")
+    }
+
+    fn unescaped_close(&self, tok: Token, at: usize) -> Diagnostic {
+        let mut diagnostic = Diagnostic::error(
+            Code(1001),
+            Span::new(at, at + 1),
+            "`}`",
+            "`\\}`",
+            "unescaped `}` in a string; write `\\}`",
+        );
+        diagnostic.notes.push(self.in_string(tok));
+        diagnostic
+    }
+
+    /// A literal in a pattern; a string in it has no interpolation, which `pattern_string` checked.
     fn literal_of(&self, tok: Token) -> Literal {
         let text = self.text_of(tok).to_string();
         match tok.kind {
@@ -1785,8 +1922,8 @@ impl<'a> Parser<'a> {
     }
 
     /// The parts of a string. An interpolated expression is parsed on its own, as the reference
-    /// does: a lexical error in it is reported where its own lexer saw it, on line 1 at its own
-    /// column, and any other error at the string, after `in string interpolation: `.
+    /// does, and an error in it is reported at its character, with the start of the string as a
+    /// note; a syntax error after `in string interpolation: `.
     fn interpolations(&mut self, tok: Token) -> PResult<Vec<TextPart>> {
         let base = tok.span.start + 1;
         let body = &self.text[base..tok.span.end - 1];
@@ -1804,14 +1941,7 @@ impl<'a> Parser<'a> {
                         i += 2;
                     }
                 }
-                b'}' => {
-                    return self.fail_at(
-                        1001,
-                        tok,
-                        "`\\}`",
-                        "unescaped `}` in a string; write `\\}`".into(),
-                    );
-                }
+                b'}' => return Err(Box::new(self.unescaped_close(tok, base + i))),
                 b'{' => {
                     let (mut depth, mut j) = (1, i + 1);
                     while j < bytes.len() && depth > 0 {
@@ -1824,12 +1954,15 @@ impl<'a> Parser<'a> {
                         j += 1;
                     }
                     if depth > 0 {
-                        return self.fail_at(
-                            1001,
-                            tok,
+                        let mut diagnostic = Diagnostic::error(
+                            Code(1001),
+                            Span::new(base + i, base + i + 1),
+                            "`{`",
                             "`}`, or `\\{` for a literal brace",
-                            "unclosed `{` in a string; write `\\{` for a literal brace".into(),
+                            "unclosed `{` in a string; write `\\{` for a literal brace",
                         );
+                        diagnostic.notes.push(self.in_string(tok));
+                        return Err(Box::new(diagnostic));
                     }
                     decode_into(&body[run..i], &mut text);
                     if !text.is_empty() {
@@ -1854,17 +1987,19 @@ impl<'a> Parser<'a> {
         let inner = &self.text[start..end];
         let mut lexed = lex(inner);
         if let Some(mut diagnostic) = lexed.diagnostics.pop() {
-            // The reference reports it at line 1 and the column within the interpolated text,
-            // which is no place in this text. It is reported at the string, where a syntax error
-            // inside an interpolation is (REFERENCE.md, the rule "interpolation positions").
-            diagnostic.span = string.span;
+            // At its character in this text: the inner text is on one line.
+            diagnostic.span = Span::new(diagnostic.span.start + start, diagnostic.span.end + start);
+            if let Some(fix) = &mut diagnostic.fix {
+                fix.span = Span::new(fix.span.start + start, fix.span.end + start);
+            }
+            diagnostic.notes.push(self.in_string(string));
             return Err(Box::new(diagnostic));
         }
         for token in &mut lexed.tokens {
             token.span = Span::new(token.span.start + start, token.span.end + start);
         }
         let mut parser = Parser::new(self.text, lexed.tokens, self.next_id);
-        parser.depth = self.depth;
+        (parser.depth, parser.links) = (self.depth, self.links);
         let result = parser.expr(0).and_then(|expr| {
             if parser.peek(0).kind != TokenKind::Eof {
                 parser.fail(
@@ -1878,8 +2013,7 @@ impl<'a> Parser<'a> {
         self.next_id = parser.next_id;
         result.map_err(|mut diagnostic| {
             diagnostic.message = format!("in string interpolation: {}", diagnostic.message);
-            diagnostic.span = string.span;
-            diagnostic.found = format!("`{}`", self.text_of(string));
+            diagnostic.notes.push(self.in_string(string));
             diagnostic
         })
     }

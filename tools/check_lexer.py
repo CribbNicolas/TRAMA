@@ -7,7 +7,7 @@ seed at the level of characters: delete one, duplicate one, swap two neighbours,
 that appears in a sample or a probe, plus a few that sit on the edges between kinds of token. The
 reference runs in this process; `trama lex --batch` runs once for all of them. Two results agree when
 they have the same tokens, with the same kind, text, line, column and `newline_before`, or an error with
-the same code at the same line and column. The reference has no codes; its message gives the code.
+the same code at the same line and column.
 
 Usage: python3 tools/check_lexer.py [repo_root] [--bin PATH]
 The binary defaults to target/release/trama (build it with `cargo build --release`).
@@ -20,9 +20,11 @@ import pathlib
 import random
 import subprocess
 import sys
+import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_examples  # noqa: E402
+import grammar_cases  # noqa: E402
 
 SEED = 20260
 MUTANTS = 10_000
@@ -48,20 +50,22 @@ EDGES = [
     "?x ?_a ?A ? ?fn", "fn let Some T_x _ __", "|> || | &", "a&&b", "a & b", "=> == = ! !=",
     "+= -= *= /= %", "a $ b", "a ~ b", "a ' b", "a ` b", "\u00e9", "\u00a0", "",
     "\"a\u2028b\"", "\"a\u2029b\u0085c\"", "x \u2028", "\"\\\u2028\"",
+    "@abcd_", "@abcdx", "@deadline", "1e5", "1E+5", "1e", "1e+", "x.1_0", "1_", "1__0", "1_000.0_1", "1.5_",
+    "1.5s", "0x10", "\ufeffx", "x\ufeff", "a\rb", "// a\rb", "// a\r", "// a\r\n", "\r", "\r\r\n",
 ]
-
-
-# The code of each of the reference's lexical errors, by the start of its message (TRAMA-03 §4.2).
-CODES = [("`--`", "T1013"), ("a number cannot start", "T1014"), ("unknown escape", "T1015"),
-         ("`\\u` takes", "T1015"), ("`\\u{", "T1015"), ("unexpected character", "T1001")]
+# Every character of Cf, every control character and both separators, raw in a string and in a comment, so
+# that the two tables of Cf, and the rules over them, are compared character by character.
+EDGES += [text for c in sorted({chr(cp) for low, high in check_examples.FORMAT for cp in range(low, high + 1)}
+                               | {chr(cp) for cp in [*range(0x20), *range(0x7F, 0xA0), 0x2028, 0x2029]})
+          for text in (f'"a{c}b"', f"// a{c}b\nx")]
+EDGES += [text for _, text, _ in grammar_cases.CASES]
 
 
 def reference(text: str):
     try:
         tokens = check_examples.tokenize(text)
     except check_examples.SyntaxProblem as problem:
-        code = next((code for start, code in CODES if problem.message.startswith(start)), "none")
-        return ("error", code, problem.line, problem.col)
+        return ("error", problem.code, problem.line, problem.col)
     return ("tokens", [(t.kind, t.text, t.line, t.col, t.newline_before) for t in tokens])
 
 
@@ -102,6 +106,17 @@ def describe(result) -> str:
     return f"{result[1]} at {result[2]}:{result[3]}" if result[0] == "error" else f"{len(result[1])} tokens"
 
 
+def format_table_problems() -> list[str]:
+    """The table of Cf against Python's own, when Python's Unicode is the version the table names."""
+    if unicodedata.unidata_version != check_examples.UNICODE_VERSION:
+        print(f"the table of Cf is for Unicode {check_examples.UNICODE_VERSION} and this Python has "
+              f"{unicodedata.unidata_version}: not compared")
+        return []
+    want = {cp for cp in range(0x110000) if unicodedata.category(chr(cp)) == "Cf"}
+    have = {cp for low, high in check_examples.FORMAT for cp in range(low, high + 1)}
+    return [f"Cf: U+{cp:04X} is {'missing from' if cp in want else 'wrongly in'} the table" for cp in sorted(want ^ have)]
+
+
 def main(argv: list[str]) -> int:
     args = argv[1:]
     binary = None
@@ -134,7 +149,7 @@ def main(argv: list[str]) -> int:
     # Split on `\n` only: `splitlines` also splits on U+2028, U+0085 and others, which JSON leaves raw.
     records = {r["id"]: r for r in map(json.loads, filter(None, run.stdout.split("\n")))}
 
-    differences = []
+    differences = format_table_problems()
     for i, (label, text) in enumerate(inputs):
         want = reference(text)
         got = rust(records[i]) if i in records else ("missing",)

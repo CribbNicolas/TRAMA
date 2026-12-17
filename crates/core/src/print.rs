@@ -10,6 +10,7 @@
 //! when a source is given, its span; without one it is the tree's content alone, which is how two
 //! trees are compared.
 
+use crate::lexer::{escape_of, hidden_in_string};
 use crate::source::{Cursor, Source};
 use crate::tree::*;
 
@@ -665,18 +666,17 @@ fn binary_text(op: Binary) -> &'static str {
     }
 }
 
-/// Text of a string, with the escapes a string needs.
+/// Text of a string, with the escapes a string needs: the character itself, unless TRAMA-01 §2
+/// says a string holds it only as an escape.
 fn escape(text: &str) -> String {
     let mut out = String::new();
     for c in text.chars() {
         match c {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\t' => out.push_str("\\t"),
-            '\r' => out.push_str("\\r"),
             '{' => out.push_str("\\{"),
             '}' => out.push_str("\\}"),
+            c if hidden_in_string(c) => out.push_str(&escape_of(c)),
             c => out.push(c),
         }
     }

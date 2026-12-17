@@ -67,9 +67,10 @@ law text_order_is_by_code_point() = "ab" < "aç" && "Z" < "a" && "" < "a"
 law pad_counts_scalars() = pad_left("ñ", 3, "0") == "00ñ" && pad_left("abcd", 3, "0") == "abcd"
 
 // --- trim, lower, upper, words ---
-// The first string below has a no-break space (U+00A0) on each side of x; the second a zero-width space (U+200B).
+// The first string below has a no-break space (U+00A0) on each side of x; the second a zero-width space,
+// written as its escape, since a string holds no raw character a reviewer cannot see (TRAMA-01 §2).
 law trim_unicode_white_space() = trim(" x ") == "x" && trim("\t\r\n x") == "x" && trim("") == ""
-law trim_leaves_zero_width() = len(trim("​x")) == 2
+law trim_leaves_zero_width() = len(trim("\u{200B}x")) == 2
 law lower_upper_full_mapping() = lower("ÀÉ") == "àé" && upper("ß") == "SS" && lower("ΌΣΟΣ") == "όσος"
 law lower_may_change_length() = len(lower("İ")) == 2
 law words_never_empty() = words(" a  b\n") == ["a", "b"] && is_empty(words("   "))

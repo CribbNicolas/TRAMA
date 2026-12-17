@@ -5,7 +5,8 @@ syntax the creator decided for a first implementation (T-012): `let`, a required
 
 It parses, and does not type-check, every `.trama` file in the repository and every
 fenced block tagged `trama` in the repository's Markdown files. Blocks tagged
-`trama-invalid` must fail to parse. It is a single-pass recursive-descent and Pratt
+`trama-invalid` must fail to parse. Every case of tools/grammar_cases.py must give what it
+says, and every rule used in the EBNF of TRAMA-01 must be defined there exactly once. It is a single-pass recursive-descent and Pratt
 parser, written the way the real one is meant to be (ADR-0002), so that the grammar
 in the spec is known to be parseable that way.
 
@@ -26,26 +27,75 @@ KEYWORDS = {
 
 TOKEN_RE = re.compile(
     r"""
-    (?P<ws>[ \t\r]+)
-  | (?P<nl>\n)
+    (?P<ws>[ \t]+)
+  | (?P<nl>\r?\n)
   | (?P<comment>//[^\n]*)
   | (?P<dminus>--)
-  | (?P<duration>\d[\d_]*(?:ms|min|s|h|d)(?![A-Za-z0-9_]))
-  | (?P<float>\d[\d_]*\.\d[\d_]*(?:[eE][+-]?\d+)?)
-  | (?P<int>\d[\d_]*)
   | (?P<string>"(?:\\.|[^"\\\n])*")
-  | (?P<hash>@[0-9a-f]{4,}(?![A-Za-z0-9_]))
   | (?P<hole>\?(?:[a-z_][a-z0-9_]*)?)
   | (?P<name>[a-z_][a-z0-9_]*)
   | (?P<typename>[A-Z][A-Za-z0-9]*)
   | (?P<op>\|>|=>|->|==|!=|<=|>=|&&|\|\||\+=|-=|\*=|/=|[()\[\]{},:.=+\-*/%<>!|;\#@])
     """,
-    re.X | re.ASCII,  # `\d` is [0-9], as TRAMA-01 §2 says; without ASCII it accepts every Unicode digit
+    re.X | re.ASCII,
 )
 INT_RE = re.compile(r"\d[\d_]*", re.ASCII)
 LEADING_ZERO_RE = re.compile(r"0[\d_]", re.ASCII)
+DIGITS = set("0123456789")
+WORD = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")
+HEX = set("0123456789abcdef")
+UNITS = ("ms", "min", "s", "h", "d")
+UNIT_LIST = "`ms`, `s`, `min`, `h` and `d`"
 ESCAPES = {'"', "\\", "n", "t", "r", "{", "}"}
 ESCAPE_LIST = '`\\"` `\\\\` `\\n` `\\t` `\\r` `\\{` `\\}` `\\u{XXXX}`'
+
+# Unicode's category Cf, as of Unicode 16.0, as ranges; the Rust lexer holds the same table
+# (crates/core/src/lexer.rs), and tools/check_lexer.py compares the two on every one of them.
+FORMAT = [
+    (0x00AD, 0x00AD), (0x0600, 0x0605), (0x061C, 0x061C), (0x06DD, 0x06DD), (0x070F, 0x070F),
+    (0x0890, 0x0891), (0x08E2, 0x08E2), (0x180E, 0x180E), (0x200B, 0x200F), (0x202A, 0x202E),
+    (0x2060, 0x2064), (0x2066, 0x206F), (0xFEFF, 0xFEFF), (0xFFF9, 0xFFFB), (0x110BD, 0x110BD),
+    (0x110CD, 0x110CD), (0x13430, 0x1343F), (0x1BCA0, 0x1BCA3), (0x1D173, 0x1D17A),
+    (0xE0001, 0xE0001), (0xE0020, 0xE007F),
+]
+UNICODE_VERSION = "16.0.0"
+
+
+def is_control(c: str) -> bool:
+    """Unicode's category Cc."""
+    return ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F
+
+
+def is_format(c: str) -> bool:
+    """Unicode's category Cf."""
+    return any(low <= ord(c) <= high for low, high in FORMAT)
+
+
+def reorders(c: str) -> bool:
+    """The characters that reorder text on screen (TRAMA-01 §2, "Text that reorders")."""
+    return 0x202A <= ord(c) <= 0x202E or 0x2066 <= ord(c) <= 0x2069
+
+
+def hidden_in_string(c: str) -> bool:
+    """A character a string holds only as an escape: Cc, Cf, Zl and Zp (TRAMA-01 §2)."""
+    return is_control(c) or is_format(c) or c in "  "
+
+
+def refused_in_comment(c: str) -> bool:
+    """Cc but the tab, Zl, Zp, and the characters that reorder text (TRAMA-01 §2)."""
+    return (is_control(c) and c != "\t") or c in "  " or reorders(c)
+
+
+def why_refused(c: str) -> str:
+    if reorders(c):
+        return "it reorders the text a reviewer sees"
+    if c in "  ":
+        return "an editor shows it as a line break"
+    return "a reviewer cannot see it"
+
+
+def escape_of(c: str) -> str:
+    return {"\t": "\\t", "\r": "\\r", "\n": "\\n"}.get(c, f"\\u{{{ord(c):X}}}")
 
 
 def check_number(text: str, line: int, col: int):
@@ -59,25 +109,88 @@ def check_number(text: str, line: int, col: int):
         meaning = f"could mean {decimal}{octal}" if octal else f"reads as {decimal}"
         rest = text[len(digits):]
         raise SyntaxProblem(f"a number cannot start with `0` followed by a digit or `_`: `{digits}` {meaning}; "
-                            f"write `{decimal}{rest}`", line, col)
+                            f"write `{decimal}{rest}`", line, col, "T1014")
 
 
-def check_escapes(text: str, line: int, col: int):
-    """Every escape in a string is on the list of TRAMA-01 §2 (T1015)."""
+def scan_digits(src: str, pos: int) -> int:
+    """The end of `[0-9][0-9_]*` from `pos`, where a digit is."""
+    end = pos + 1
+    while end < len(src) and (src[end] in DIGITS or src[end] == "_"):
+        end += 1
+    return end
+
+
+def read_number(src: str, pos: int, after_dot: bool, line: int, line_start: int) -> tuple[str, int]:
+    """The kind and end of the number at `pos` (TRAMA-01 §2), or T1014 or T1017."""
+    def col(at: int) -> int:
+        return at - line_start + 1
+
+    if after_dot:
+        end = pos
+        while end < len(src) and src[end] in DIGITS:
+            end += 1
+        if end < len(src) and src[end] in WORD:
+            raise SyntaxProblem(f"after `.` only a field name or a plain integer is read, and `{src[pos:end]}` "
+                                f"is followed by `{src[end]}`: a tuple index is digits only", line, col(end), "T1017")
+        return "int", end
+    kind, end = "int", scan_digits(src, pos)
+    unit = next((u for u in UNITS if src.startswith(u, end)), None)
+    if unit:
+        kind, end = "duration", end + len(unit)
+    else:
+        if src[end : end + 1] == "." and src[end + 1 : end + 2] in DIGITS and end + 1 < len(src):
+            kind, end = "float", scan_digits(src, end + 1)
+        if src[end : end + 1] in ("e", "E") and end < len(src):
+            k = end + 1
+            if src[k : k + 1] in ("+", "-") and k < len(src):
+                k += 1
+            if k < len(src) and src[k] in DIGITS:
+                while k < len(src) and src[k] in DIGITS:
+                    k += 1
+                kind, end = "float", k
+    text = src[pos:end]
+    check_number(text, line, col(pos))
+    for k in range(pos, end):
+        if src[k] == "_" and not (k + 1 < len(src) and src[k + 1] in DIGITS):
+            raise SyntaxProblem("`_` stands only between two digits in a number: `1_000`", line, col(k), "T1017")
+    if end < len(src) and src[end] in WORD:
+        c = src[end]
+        if kind == "float" and src.startswith(UNITS, end):
+            why = "a duration is an integer with a unit: `1500ms`, not `1.5s`"
+        elif c in "eE":
+            why = "an exponent is `e` and digits: `1.5e3`"
+        else:
+            why = f"put a space or an operator between them; the units of a duration are {UNIT_LIST}"
+        raise SyntaxProblem(f"a number cannot be followed by `{c}`: {why}", line, col(end), "T1017")
+    if (kind == "int" and src[end : end + 1] == "." and src[end + 1 : end + 2] in ("e", "E")
+            and src[end + 2 : end + 3] and src[end + 2] in "0123456789+-"):
+        raise SyntaxProblem(f"an exponent needs digits before it, not `.`: write `{text}.0{src[end + 1]}` or "
+                            f"`{text}{src[end + 1]}`", line, col(end), "T1017")
+    return kind, end
+
+
+def check_string(text: str, line: int, col: int):
+    """Every escape is on the list of TRAMA-01 §2 (T1015), and no character is raw that must be an
+    escape (T1019)."""
     i = 1
     while i < len(text) - 1:
         if text[i] != "\\":
+            if hidden_in_string(text[i]):
+                c = text[i]
+                raise SyntaxProblem(f"U+{ord(c):04X} cannot be written raw in a string: {why_refused(c)}; "
+                                    f"write `{escape_of(c)}`", line, col + i, "T1019")
             i += 1
             continue
         nxt = text[i + 1]
         if nxt == "u":
             m = re.match(r"u\{[0-9A-Fa-f]{1,6}\}", text[i + 1 :])
             if not m:
-                raise SyntaxProblem("`\\u` takes one to six hexadecimal digits in braces: `\\u{41}`", line, col + i)
+                raise SyntaxProblem("`\\u` takes one to six hexadecimal digits in braces: `\\u{41}`", line, col + i,
+                                    "T1015")
             value = int(m.group()[2:-1], 16)
             if value > 0x10FFFF or 0xD800 <= value <= 0xDFFF:
                 raise SyntaxProblem(f"`\\{m.group()}` is not a Unicode scalar value: text holds U+0000 to U+D7FF "
-                                    f"and U+E000 to U+10FFFF", line, col + i)
+                                    f"and U+E000 to U+10FFFF", line, col + i, "T1015")
             i += 1 + len(m.group())
             continue
         if nxt not in ESCAPES:
@@ -86,8 +199,16 @@ def check_escapes(text: str, line: int, col: int):
             if hexa:
                 fix = f"; for this character write `\\u{{{hexa.group(1).upper()}}}`"
             raise SyntaxProblem(f"unknown escape `\\{nxt}` in a string: the escapes are {ESCAPE_LIST}{fix}",
-                                line, col + i)
+                                line, col + i, "T1015")
         i += 2
+
+
+def check_comment(text: str, line: int, col: int):
+    """A comment holds no character that TRAMA-01 §2 refuses there (T1019)."""
+    for i, c in enumerate(text):
+        if refused_in_comment(c):
+            raise SyntaxProblem(f"U+{ord(c):04X} cannot be in a comment: {why_refused(c)}; remove it",
+                                line, col + i, "T1019")
 
 # A token that starts a line continues the previous expression only if it is one of these.
 CONTINUATION = {
@@ -102,15 +223,20 @@ BINDING_POWER = {
 COMPARISON = {"==", "!=", "<", "<=", ">", ">="}
 ARITHMETIC = {"+", "-", "*", "/", "%"}
 UNARY_BP = 9
+MAX_NESTING = 256  # TRAMA-01 §11
+# The limit is reached long before Python's own, which a deep text would otherwise hit first.
+sys.setrecursionlimit(max(sys.getrecursionlimit(), 50_000))
 POSTFIX_BP = 10
 ASSIGN_OPS = {"=", "+=", "-=", "*=", "/="}
 LITERAL_KINDS = {"int", "float", "string", "duration"}
 
 
 class SyntaxProblem(Exception):
-    def __init__(self, message: str, line: int, col: int):
+    """An error, with its code of TRAMA-03 §4.2 and its position."""
+
+    def __init__(self, message: str, line: int, col: int, code: str = "T1001"):
         super().__init__(message)
-        self.message, self.line, self.col = message, line, col
+        self.message, self.line, self.col, self.code = message, line, col, code
 
 
 class Token:
@@ -127,31 +253,51 @@ class Token:
 def tokenize(src: str) -> list[Token]:
     tokens: list[Token] = []
     pos, line, line_start, newline = 0, 1, 0, False
+    if src.startswith("﻿"):
+        raise SyntaxProblem("the text starts with a byte order mark (U+FEFF): remove it; TRAMA text is UTF-8 "
+                            "without one", 1, 1)
     while pos < len(src):
-        m = TOKEN_RE.match(src, pos)
-        if not m:
-            raise SyntaxProblem(f"unexpected character `{src[pos]}`", line, pos - line_start + 1)
-        kind, text = m.lastgroup, m.group()
         col = pos - line_start + 1
+        ch = src[pos]
+        after_dot = bool(tokens) and tokens[-1].text == "." and tokens[-1].kind == "op"
+        if ch in DIGITS:
+            kind, end = read_number(src, pos, after_dot, line, line_start)
+            text = src[pos:end]
+        elif ch == "@" and len(src) - pos > 4 and all(c in HEX for c in src[pos + 1 : pos + 5]):
+            end = pos + 1
+            while end < len(src) and src[end] in HEX:
+                end += 1
+            if end < len(src) and src[end] in WORD:
+                raise SyntaxProblem(f"a hash is `@` and four or more lowercase hexadecimal digits, and `{src[end]}` "
+                                    f"follows them", line, end - line_start + 1, "T1018")
+            kind, text = "hash", src[pos:end]
+        elif ch == "\r" and src[pos + 1 : pos + 2] != "\n":
+            raise SyntaxProblem("a carriage return (U+000D) not followed by a line feed: a line ends with `\\n` "
+                                "or `\\r\\n`", line, col)
+        else:
+            m = TOKEN_RE.match(src, pos)
+            if not m:
+                c = src[pos]
+                named = "" if c.isascii() and c.isprintable() else f" (U+{ord(c):04X})"
+                raise SyntaxProblem(f"unexpected character `{c}`{named}", line, col)
+            kind, text = m.lastgroup, m.group()
         if kind == "dminus":
             raise SyntaxProblem("`--` is not an operator: TRAMA has no decrement, prefix or postfix, and `--` "
                                 "is not a comment as in SQL; write `x -= 1` or `x - 1`, or `-(-x)` for a "
-                                "double negation", line, col)
-        if kind == "float" and tokens and tokens[-1].text == ".":
-            # After a dot only an integer is read, so `pair.0.1` is two tuple indexes.
-            text = INT_RE.match(src, pos).group()
-            kind = "int"
-        if kind in ("int", "float", "duration") and not (tokens and tokens[-1].text == "."):
-            check_number(text, line, col)
+                                "double negation", line, col, "T1013")
+        if kind == "comment":
+            if text.endswith("\r") and src[pos + len(text) : pos + len(text) + 1] == "\n":
+                text = text[:-1]  # the `\r` of a `\r\n`
+            check_comment(text, line, col)
         if kind == "string":
-            check_escapes(text, line, col)
+            check_string(text, line, col)
         end = pos + len(text)
         if kind == "nl":
             newline, line, line_start = True, line + 1, end
         elif kind not in ("ws", "comment"):
             if kind == "name" and text in KEYWORDS:
                 kind = "kw"
-            tokens.append(Token(kind, text, line, pos - line_start + 1, newline))
+            tokens.append(Token(kind, text, line, col, newline))
             newline = False
         pos = end
     tokens.append(Token("eof", "", line, pos - line_start + 1, True))
@@ -159,9 +305,11 @@ def tokenize(src: str) -> list[Token]:
 
 
 class Parser:
-    def __init__(self, src: str):
+    def __init__(self, src: str, depth: int = 0, links: int = 0):
         self.toks = tokenize(src)
         self.i = 0
+        self.depth = depth        # levels of nesting, counted as TRAMA-01 §11 says
+        self.links = links        # how many of them are links of a chain
         self.flat = [False]       # newlines are insignificant inside ( ) and [ ]
         self.implicit = [False]   # inside an argument that started with `.`
         self.no_lambda = [False]  # inside a match guard
@@ -180,9 +328,21 @@ class Parser:
         tok = self.peek()
         return tok.kind in ("op", "kw") and tok.text == text
 
-    def fail(self, message: str, tok: Token | None = None):
+    def fail(self, message: str, tok: Token | None = None, code: str = "T1001"):
         tok = tok or self.peek()
-        raise SyntaxProblem(message, tok.line, tok.col)
+        raise SyntaxProblem(message, tok.line, tok.col, code)
+
+    def enter(self, link: bool = False):
+        """One more level of nesting, or T1002. A link of a chain wraps what was read before it."""
+        self.depth += 1
+        self.links += link
+        if self.depth > MAX_NESTING:
+            if self.links:
+                self.fail(f"nesting deeper than the limit of {MAX_NESTING} levels, {self.links} of them the links "
+                          f"of a chain, each of which wraps what is before it; bind part of the chain with `let`",
+                          code="T1002")
+            self.fail(f"nesting deeper than the limit of {MAX_NESTING} levels; lift the inner part into a "
+                      f"binding or a function", code="T1002")
 
     def expect(self, text: str) -> Token:
         if not self.at(text):
@@ -265,7 +425,7 @@ class Parser:
             if not self.at("->"):
                 found = self.peek().text or "end of input"
                 self.fail(f"a `fn` needs its return type after the parameters, found `{found}`: write "
-                          f"`-> Type`, or `-> ()` when it returns nothing")
+                          f"`-> Type`, or `-> ()` when it returns nothing", code="T1016")
             self.next()
             self.type()
             if self.at("!"):
@@ -310,6 +470,11 @@ class Parser:
         self.expect("}")
 
     def type(self):
+        self.enter()
+        self.type_inner()
+        self.depth -= 1
+
+    def type_inner(self):
         tok = self.peek()
         if self.at("("):
             self.next()
@@ -391,17 +556,17 @@ class Parser:
             self.next()
             self.type()
             return
-        if self.at("|"):
+        first, second = self.peek(), self.peek(1)
+        if self.at("|") or (first.kind == "typename" and second.kind == "op" and (
+                second.text == "|" or (second.text == "(" and not self.starts_new_line(second)))):
             return self.sum_type()
-        saved = self.i
-        try:
-            self.type()
-            is_alias = self.statement_ends() and not self.at("|")
-        except SyntaxProblem:
-            is_alias = False
-        if not is_alias:
-            self.i = saved
-            self.sum_type()
+        self.type()
+        if self.at("|"):
+            self.fail("a variant of a sum is a type name, with its fields in `( )`, and what is before this `|` "
+                      "is a type: give it a variant, as in `| V(Map[Str, Int])`")
+        if not self.statement_ends():
+            self.fail(f"an alias ends after its type, and `{self.peek().text}` follows it: a sum separates its "
+                      f"variants with `|`, as in `type T = A | B`")
 
     def fields(self):
         self.push(flat=True)
@@ -539,12 +704,14 @@ class Parser:
 
     # --- expressions ---------------------------------------------------------------------
     def expr(self, min_bp: int = 0):
+        self.enter()
         marked = self.at("try")
         if marked:
             if min_bp != 0:
                 self.fail("`try` must start the expression; put the operand in parentheses")
             self.next()
         left = self.prefix()
+        depth, links = self.depth, self.links
         after_pipe = False
         while True:
             tok = self.peek()
@@ -553,6 +720,10 @@ class Parser:
             text = tok.text
             if self.starts_new_line(tok) and text not in CONTINUATION:
                 break
+            if after_pipe and ((tok.kind == "op" and text in ("(", "[", ".")) or (tok.kind == "kw" and text == "with")):
+                example = {"(": "(c)", "[": "[0]", ".": ".len()", "with": " with (c: d)"}[text]
+                self.fail(f"`{text}` after a pipeline stage would apply to the whole pipeline, not to the stage: "
+                          f"put the pipeline in parentheses, as in `(a |> f(b)){example}`", tok, "T1021")
             if tok.kind == "op" and text == "(":
                 self.next()
                 left = ("call", left, self.arguments(")"))
@@ -582,11 +753,12 @@ class Parser:
                 if power < min_bp:
                     break
                 if after_pipe and text in ARITHMETIC:
-                    self.fail("arithmetic after a pipeline stage needs parentheses", tok)
+                    self.fail("arithmetic after a pipeline stage needs parentheses", tok, "T1012")
                 self.next()
                 if text == "|>":
                     left = ("pipe", left, self.pipe_stage())
                     after_pipe = True
+                    self.enter(link=True)
                     continue
                 if text == "catch":
                     self.arms()
@@ -599,12 +771,14 @@ class Parser:
                     if follow.text in COMPARISON and follow.kind == "op" and not (
                         self.starts_new_line(follow) and follow.text not in CONTINUATION
                     ):
-                        self.fail("comparisons do not chain; combine them with `&&`", follow)
+                        self.fail("comparisons do not chain; combine them with `&&`", follow, "T1011")
                 else:
                     left = ("binary", text, left, self.expr(power + 1))
             else:
                 break
             after_pipe = False
+            self.enter(link=True)
+        self.depth, self.links = depth - 1, links
         return ("try", left) if marked else left
 
     def pipe_stage(self):
@@ -615,7 +789,8 @@ class Parser:
         if tok.kind not in ("name", "typename"):
             self.fail("the right side of `|>` must be a function call")
         self.next()
-        while self.at(".") and self.peek(1).kind in ("name", "typename"):
+        while (self.at(".") and self.peek(1).kind in ("name", "typename")
+               and not self.starts_new_line(self.peek())):  # a qualified name stays on its line, as `qname`
             self.next()
             self.next()
         if self.at("(") and not self.starts_new_line(self.peek()):
@@ -694,7 +869,7 @@ class Parser:
                 return ("unary", self.expr(UNARY_BP))
             if text == ".":
                 if not self.implicit[-1]:
-                    self.fail("a leading `.` is only valid at the start of a call argument")
+                    self.fail("a leading `.` is only valid at the start of a call argument", code="T1020")
                 self.next()
                 member = self.peek()
                 if member.kind not in ("name", "int"):
@@ -706,11 +881,12 @@ class Parser:
     def parenthesised(self):
         opening = self.next()
         self.push(flat=True, implicit=self.implicit[-1])
-        items = []
+        items, comma = [], None
         while not self.at(")"):
             items.append(self.expr())
+            comma = None
             if self.at(","):
-                self.next()
+                comma = self.next()
             else:
                 break
         self.pop()
@@ -721,6 +897,9 @@ class Parser:
             self.next()
             return ("lambda", self.expr())
         if len(items) == 1:
+            if comma:
+                self.fail("`(a,)` is not a tuple: TRAMA has no tuple of one, where Python and Rust read one; "
+                          "remove the comma", comma, "T1022")
             return items[0]
         return ("tuple", items)
 
@@ -759,7 +938,10 @@ class Parser:
         if self.at("else"):
             self.next()
             if self.at("if"):
+                self.enter(link=True)
                 self.if_expr()
+                self.depth -= 1
+                self.links -= 1
             else:
                 self.block()
         return ("if",)
@@ -787,12 +969,19 @@ class Parser:
         self.expect("}")
 
     def pattern(self):
+        self.enter()
+        self.pattern_inner()
+        self.depth -= 1
+
+    def pattern_inner(self):
         tok = self.peek()
         if tok.kind == "name":
             self.next()
             return
         if tok.kind in LITERAL_KINDS or self.at("true") or self.at("false"):
             self.next()
+            if tok.kind == "string":
+                self.interpolations(tok, in_pattern=True)
             return
         if self.at("-") and self.peek(1).kind in ("int", "float", "duration"):
             self.next()
@@ -836,8 +1025,13 @@ class Parser:
             return
         self.fail(f"expected a pattern, found `{tok.text or 'end of input'}`")
 
-    def interpolations(self, tok: Token):
+    def interpolations(self, tok: Token, in_pattern: bool = False):
+        """Reads the interpolations of a string. An error inside it is reported at its character."""
         body = tok.text[1:-1]
+
+        def at(i: int) -> Token:  # a token for the character `i` of the body, for its position
+            return Token("op", body[i], tok.line, tok.col + 1 + i, False)
+
         i = 0
         while i < len(body):
             ch = body[i]
@@ -848,8 +1042,12 @@ class Parser:
                     i += 2
                 continue
             if ch == "}":
-                self.fail("unescaped `}` in a string; write `\\}`", tok)
+                self.fail("unescaped `}` in a string; write `\\}`", at(i))
             if ch == "{":
+                if in_pattern:
+                    self.fail("a pattern cannot compute, so a string in it has no interpolation: write `\\{` "
+                              "for a brace, or bind the value and compare it in a guard, `s if s == \"{x}\" =>`",
+                              at(i), "T1023")
                 depth, j = 1, i + 1
                 while j < len(body) and depth:
                     if body[j] == "\\":
@@ -860,14 +1058,17 @@ class Parser:
                         depth -= 1
                     j += 1
                 if depth:
-                    self.fail("unclosed `{` in a string; write `\\{` for a literal brace", tok)
-                inner = Parser(body[i + 1 : j - 1])
+                    self.fail("unclosed `{` in a string; write `\\{` for a literal brace", at(i))
                 try:
+                    inner = Parser(body[i + 1 : j - 1], self.depth, self.links)
                     inner.expr()
                     if inner.peek().kind != "eof":
                         inner.fail("unexpected text after the interpolated expression")
                 except SyntaxProblem as problem:
-                    self.fail(f"in string interpolation: {problem.message}", tok)
+                    # Inside a string there is one line, so the inner column is moved by where it starts.
+                    message = problem.message if problem.code in ("T1013", "T1014", "T1015", "T1017", "T1018") \
+                        else f"in string interpolation: {problem.message}"
+                    raise SyntaxProblem(message, tok.line, tok.col + 1 + i + problem.col, problem.code) from problem
                 i = j
                 continue
             i += 1
@@ -911,6 +1112,39 @@ def collect_samples(root: pathlib.Path) -> list[tuple[str, str, bool]]:
     return samples
 
 
+# The names of §2's lexical table that the EBNF uses as terminals.
+LEXICAL = {"name", "TypeName", "integer", "float", "duration", "string", "hole", "newline"}
+
+
+def check_ebnf(root: pathlib.Path) -> list[str]:
+    """Every rule used in the EBNF of TRAMA-01 is defined there exactly once."""
+    text = (root / "spec/TRAMA-01-Grammar.md").read_text(encoding="utf-8")
+    source = "\n".join(re.findall(r"```ebnf\n(.*?)```", text, re.S))
+    source = re.sub(r'"[^"]*"', "", re.sub(r"\(\*.*?\*\)", "", source, flags=re.S))
+    defined = re.findall(r"^\s*([A-Za-z_]+)\s*=", source, re.M)
+    used = set(re.findall(r"\b([A-Za-z_]+)\b", source))
+    problems = [f"the EBNF defines `{rule}` {defined.count(rule)} times" for rule in sorted(set(defined))
+                if defined.count(rule) > 1]
+    problems += [f"the EBNF uses `{rule}` and does not define it" for rule in sorted(used - set(defined) - LEXICAL)]
+    problems += [f"the EBNF defines `{rule}`, a lexical class of §2" for rule in sorted(set(defined) & LEXICAL)]
+    return problems
+
+
+def check_cases() -> list[str]:
+    """Each case of tools/grammar_cases.py gives what it says."""
+    import grammar_cases
+    problems = []
+    for row, text, expected in grammar_cases.CASES:
+        try:
+            parse(text)
+            got = "parses"
+        except SyntaxProblem as problem:
+            got = f"{problem.code} {problem.line}:{problem.col}"
+        if got != expected and not (expected == "T1002" and got.startswith("T1002 ")):
+            problems.append(f"row {row}: {text[:60]!r} gives {got}, and the row says {expected}")
+    return problems
+
+
 def main(argv: list[str]) -> int:
     root = pathlib.Path(argv[1] if len(argv) > 1 else ".").resolve()
     samples = collect_samples(root)
@@ -929,7 +1163,16 @@ def main(argv: list[str]) -> int:
             print(f"FAIL {label}: tagged trama-invalid but it parses")
     valid = sum(1 for _, _, must in samples if must)
     print(f"{len(samples)} samples ({valid} valid, {len(samples) - valid} invalid), {failures} failed")
-    return 1 if failures else 0
+    import grammar_cases
+    cases = check_cases()
+    for line in cases:
+        print(f"FAIL {line}")
+    print(f"{len(grammar_cases.CASES)} decided cases, {len(cases)} failed")
+    rules = check_ebnf(root)
+    for line in rules:
+        print(f"FAIL {line}")
+    print(f"the EBNF of TRAMA-01: {len(rules)} problems")
+    return 1 if failures or cases or rules else 0
 
 
 if __name__ == "__main__":

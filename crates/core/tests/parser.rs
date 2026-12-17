@@ -368,22 +368,140 @@ fn a_deep_alias_is_too_deep_and_not_a_sum() {
     assert_eq!(parsed, "T1002");
 }
 
-/// A lexical error inside an interpolation is reported at the string, as a syntax error there is:
-/// the reference's `1:<column within the interpolation>` is no place in the text.
+/// An error inside a string is reported at its character, and the start of the string is a note
+/// (TRAMA-01 §2; T-013, row 17).
 #[test]
-fn a_lexical_error_in_an_interpolation_is_at_the_string() {
-    for (text, at) in [
-        ("\nx = \"{a $}\"", (2, 5)),
-        ("ab\nx = \"{a b c d $}\"", (2, 5)),
-        ("a = 1\nb = 2\nx = \"abc {010}\"", (3, 5)),
-        ("x = \"{010}\"", (1, 5)),
+fn an_error_in_a_string_is_at_its_character() {
+    for (text, code, at) in [
+        ("\nx = \"{a $}\"", "T1001", (2, 9)),
+        ("ab\nx = \"{a b c d $}\"", "T1001", (2, 15)),
+        ("a = 1\nb = 2\nx = \"abc {010}\"", "T1014", (3, 11)),
+        ("x = \"{010}\"", "T1014", (1, 7)),
+        ("x = \"{a +}\"", "T1001", (1, 10)),
+        ("x = \"{a < b < c}\"", "T1011", (1, 13)),
+        ("x = \"a}\"", "T1001", (1, 7)),
+        ("x = \"a{b\"", "T1001", (1, 7)),
     ] {
         let source = Source::new("t", text);
         let parsed = parse(text);
-        assert_eq!(
-            source.line_col(parsed.diagnostics[0].span.start),
-            at,
+        let d = &parsed.diagnostics[0];
+        assert_eq!(d.code.to_string(), code, "{text:?}");
+        assert_eq!(source.line_col(d.span.start), at, "{text:?}");
+        assert!(
+            d.notes
+                .iter()
+                .any(|n| n.starts_with("in the string that starts at ")),
             "{text:?}"
+        );
+    }
+}
+
+/// The parser's rows of T-013: each form refused with its own code, at the place to correct.
+#[test]
+fn the_decided_forms_are_refused() {
+    for (text, code, at) in [
+        ("x = a |> f[0]", "T1021", (1, 11)),
+        ("x = a |> f(b).len()", "T1021", (1, 14)),
+        ("x = a |> f(b)(c)", "T1021", (1, 14)),
+        ("x = a |> f with (c: d)", "T1021", (1, 12)),
+        ("x = a |> f\n  .g", "T1021", (2, 3)),
+        ("x = (a,)", "T1022", (1, 7)),
+        ("match s { \"{x}\" => 1 }", "T1023", (1, 12)),
+        ("match s { \"}\" => 1 }", "T1001", (1, 12)),
+        ("type T = Map[Str, Int] | B", "T1001", (1, 24)),
+    ] {
+        let source = Source::new("t", text);
+        let parsed = parse(text);
+        let d = &parsed.diagnostics[0];
+        assert_eq!(d.code.to_string(), code, "{text:?}");
+        assert_eq!(source.line_col(d.span.start), at, "{text:?}");
+    }
+    let fix = parse("x = a |> f(b).len()").diagnostics[0].fix.clone();
+    assert_eq!(fix.map(|f| f.replacement), Some("(a |> f(b))".to_string()));
+    for text in [
+        "x = a |> f.g",
+        "x = orders |> shop.top(3)",
+        "x = (a |> f(b)).len()",
+        "x = (a, b,)",
+        "x = (a,) => a",
+        "x = a catch { e => b } |> f",
+        "match s { \"\\{x\\}\" => 1 }",
+        "match s { \"\\u{7B}\" => 1 }",
+        "type T = A(x: Int) | B",
+        "type T = A\n  | B",
+        "type T = Map[Str, Int]",
+    ] {
+        assert!(parse(text).diagnostics.is_empty(), "{text:?}");
+    }
+    let chain = format!("x = a{}", " + a".repeat(300));
+    assert!(
+        parse(&chain).diagnostics[0]
+            .message
+            .contains("bind part of the chain with `let`")
+    );
+}
+
+/// The deepest text the limit allows, of every kind of level, parses, prints and is read again on a
+/// thread of 4 MB in a debug build: the stack an embedder must give the core (crates/core/README.md).
+#[test]
+fn the_deepest_text_fits_in_four_megabytes() {
+    std::thread::Builder::new()
+        .stack_size(4 << 20)
+        .spawn(deepest)
+        .expect("a thread")
+        .join()
+        .expect("no crash");
+}
+
+fn deepest() {
+    let n = 255;
+    let kinds: Vec<(&str, String)> = vec![
+        (
+            "parentheses",
+            format!("x = {}a{}", "(".repeat(n), ")".repeat(n)),
+        ),
+        ("lists", format!("x = {}a{}", "[".repeat(n), "]".repeat(n))),
+        (
+            "blocks",
+            format!("x = {}a{}", "{ ".repeat(n), " }".repeat(n)),
+        ),
+        (
+            "ifs",
+            format!("x = {}1{}", "if a { ".repeat(n), " } else { 2 }".repeat(n)),
+        ),
+        ("negations", format!("x = {}a", "!".repeat(n))),
+        ("operators", format!("x = a{}", " + a".repeat(n))),
+        ("fields", format!("x = a{}", ".b".repeat(n))),
+        ("calls", format!("x = a{}", "(b)".repeat(n))),
+        ("stages", format!("x = a{}", " |> f".repeat(n))),
+        (
+            "else ifs",
+            format!(
+                "x = if a {{ 1 }}{} else {{ 2 }}",
+                " else if a { 1 }".repeat(n - 1)
+            ),
+        ),
+        (
+            "types",
+            format!("fn f(x: {}Int{}) -> () = ()", "[".repeat(n), "]".repeat(n)),
+        ),
+        (
+            "patterns",
+            format!("let {}a{} = x", "(".repeat(n), ", b)".repeat(n)),
+        ),
+    ];
+    for (name, text) in kinds {
+        let parsed = parse(&text);
+        assert!(
+            parsed.diagnostics.is_empty(),
+            "{name}: {:?}",
+            parsed.diagnostics.first()
+        );
+        let again = parse(&print(&parsed.program));
+        assert_eq!(
+            outline(&again.program, None),
+            outline(&parsed.program, None),
+            "{name}"
         );
     }
 }

@@ -48,7 +48,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 ## Rules
 
-- **The specification comes first.** A change to grammar, semantics or tools starts in `spec/`; if it changes a decision, in an ADR. A change of grammar changes TRAMA-01, `tools/check_examples.py` and the examples together.
+- **The specification comes first.** A change to grammar, semantics or tools starts in `spec/`; if it changes a decision, in an ADR. A change of grammar changes TRAMA-01, `tools/check_examples.py`, the Rust lexer and parser, `tools/grammar_cases.py` and the examples together.
 - **Every example parses.** Blocks tagged `trama` and every `.trama` file go through `tools/check_examples.py`; blocks tagged `trama-invalid` must fail. `spec/examples` is canonical text.
 - **The v0.1 texts lag some decisions.** TRAMA-01 to TRAMA-03, the tool definitions and the skill carry the decided syntax ([T-012](docs/tasks/T-012-the-decided-syntax.md)), and the prelude carries integer division by named functions (T-004), but not yet every decided meaning. The decisions of TRAMA-00 and the accepted records win where they differ, and the texts are brought up to date as each stage needs them.
 - **Evidence is tagged.** VERIFIED (source fetched, URL given), MEASURED (by a script in `tools/`) or INFERRED. A number from a paper is read at its source before it enters an ADR. A count of tokens names its tokenizer.
@@ -64,7 +64,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 ## Checks
 
 ```sh
-python3 tools/check_examples.py      # every example parses
+python3 tools/check_examples.py      # every example parses, every decided case of the grammar holds
 python3 tools/check_repo.py          # links, budgets, mirrored skills (needs: pip install -r tools/requirements.txt)
 python3 tools/check_sections.py      # every "§n" reference exists
 python3 tools/run_probes.py          # forms from other languages against the parser

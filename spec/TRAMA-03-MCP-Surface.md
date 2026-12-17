@@ -239,14 +239,20 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 | Code | What it is |
 |---|---|
 | T1001 | Unexpected token |
-| T1002 | Nesting deeper than the limit of 256 levels. An expression, type or pattern inside another is one level, and so is each link of a chain: a field, a call, an index, an operator, a pipeline stage, a `catch`, a `with`, an `else if`. It bounds the depth of the tree, so that no text overflows the stack of the parser or of a pass over the tree; the message says to lift the inner part into a binding or a function |
+| T1002 | Nesting deeper than the limit of 256 levels. An expression, type or pattern inside another is one level, and so is each link of a chain: a field, a call, an index, an operator, a pipeline stage, a `catch`, a `with`, an `else if`. It bounds the depth of the tree, so that no text overflows the stack of the parser or of a pass over the tree; the message says to lift the inner part into a binding or a function, or, when the limit is reached by the links of a chain, that it is a chain and to bind part of it with `let` |
 | T1011 | Chained comparisons |
 | T1012 | Arithmetic after a pipeline stage without parentheses |
 | T1013 | `--`: two adjacent `-`, which the grammar would read as a double negation or a subtraction joined to the next line; the message names the decrement and SQL's comment, and the fixes `x -= 1` and `-(-x)` |
 | T1014 | A number with a leading `0` followed by a digit or `_`: the message gives its decimal value and, where it differs, the octal one; the fix is the decimal |
 | T1015 | An escape in a string that is not on the list of TRAMA-01 §2, or a `\u{…}` that names no Unicode scalar value; the fix for `\x41` is `\u{41}` |
 | T1016 | A `fn` without a return type; the fix writes the type of the body when the checker can find it |
+| T1017 | A number that does not end where it should: a letter, a digit or `_` directly after it (`5minx`, `0x10`, `1.5s`), a `_` not between two digits (`1_`), an exponent without a fraction or without digits (`1.e5`, `1.5e`), or more than a plain integer after a `.` (`x.5s`). The message lists the units of a duration (TRAMA-01 §2) |
+| T1018 | A hash followed by a letter, a digit or `_` (`@abcx`) |
+| T1019 | A character a reviewer cannot see, or one that reorders text, raw where TRAMA-01 §2 refuses it: in a string, any character of Cc, Cf, Zl or Zp, with its escape as the fix; in a comment, a control character other than the tab, U+2028, U+2029 or one that reorders text, with the fix that removes it. The message names the character by its code |
 | T1020 | A leading `.` outside an argument |
+| T1021 | A call, an index, a field or `with` right after a pipeline stage, which a reader takes as part of the stage; the fix puts the pipeline in parentheses: `(a \|> f(b)).len()` |
+| T1022 | `(a,)`: a tuple of one, which TRAMA does not have and Python and Rust read; the fix is `a` |
+| T1023 | An interpolation in a string in a pattern, which cannot compute; the fix compares in a guard: `s if s == "{x}" =>` |
 | T2001 | Ambiguous name; lists the qualified candidates |
 | T2002 | Unknown name; lists the closest names with their signatures |
 | T2004 | An immutable name is bound again: `let` on a visible name, or `=` on a name bound with `let` or on a parameter; the fix makes the first binding a `var` and the second an assignment |
