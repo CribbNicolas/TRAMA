@@ -10,7 +10,8 @@ A run directory is docs/eval/runs/<RUN_ID>, or DIR. It holds:
   run.json          the settings, the versions called, the hashes of the prompts
   protocol.json     the protocol as it was when the run started
   calibration.json  how usage and cost are reported on a continued conversation, the floor, the
-                    model, the context check; calibration-end.json is the same, taken at the end with
+                    model, the context check (the kinds of thing the model says it was given besides
+                    the prompt, never their values); calibration-end.json is the same, taken at the end with
                     --end, and calibration-<version>.json one taken when the version changed
   calls.jsonl       one line per call: cell, attempt, hash of what was sent, the feedback sent,
                     usage, model, the raw object; a call that failed, with what is known of it
@@ -124,6 +125,24 @@ def provider_of(name: str):
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
+def context_kinds(text: str) -> list:
+    """The kinds of thing the model says it was given, without their values: the part before the colon
+    of each line written as `kind: value`, lower case, markdown and list marks left out. The values
+    are read for the context check and never written, since they include the account's details."""
+    kinds = []
+    for line in text.splitlines():
+        head, colon, value = line.strip().lstrip("-*• ").partition(":")
+        head = head.strip("*_` ").lower()
+        if colon and value.strip("*_` ") and head and len(head) <= 40 and head not in kinds:
+            kinds.append(head)
+    return kinds
+
+
+def without_answer(raw: dict) -> dict:
+    """The raw object of the context call with the answer left out: its usage and model are kept."""
+    return {k: ("<left out: only its kinds are recorded>" if k == "result" else v) for k, v in raw.items()}
+
+
 def without_emails(value):
     """`value` with every email address replaced by a marker. Claude Code gives the model the account's
     address, and asked what it was given, the model may quote it; the calibration is committed."""
@@ -157,9 +176,10 @@ def calibrate(args):
     a2, _ = one(short, state)
     b1, _ = one(long, {"cell": "calibration/b"})
     question = ("List everything you were given before this message besides this sentence: files, instructions, "
-                "tools, names of projects. If there is nothing, answer: nothing.")
+                "tools, names of projects, details of the user, the machine or the date. Write one line for each, "
+                "as `kind: value`, where the kind is a short name such as `working directory`. "
+                "If there is nothing, answer: nothing.")
     context, _ = one(question, {"cell": "calibration/context"})
-    context = without_emails(context)
 
     def total_input(answer):
         u = answer["usage"]
@@ -178,9 +198,9 @@ def calibrate(args):
               "output_first_then_continued": [a1["usage"]["output"], a2["usage"]["output"]],
               "cost_first_then_continued": [a1["usage"]["cost_usd"], a2["usage"]["cost_usd"]],
               "floor": floor_a, "floor_again": floor_b, "floor_steady": floor_a == floor_b,
-              "context_answer": context["text"], "context_markers_found": markers,
+              "context_kinds": without_emails(context_kinds(context["text"])), "context_markers_found": markers,
               "environment_left_out": left_out,
-              "raw": {"a1": a1["raw"], "a2": a2["raw"], "b1": b1["raw"], "context": context["raw"]}}
+              "raw": {"a1": a1["raw"], "a2": a2["raw"], "b1": b1["raw"], "context": without_answer(context["raw"])}}
     name = calibration_name(out, version, args.end)
     (out / name).write_text(json.dumps(result, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     say(f"{version}: on a continued conversation, usage is {usage_mode.upper()} and cost is {cost_mode.upper()}; "
