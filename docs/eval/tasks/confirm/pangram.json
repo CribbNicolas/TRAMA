@@ -1,0 +1,102 @@
+{
+  "id": "pangram",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/pangram",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "text",
+  "prose": "Your task is to figure out if a sentence is a pangram.\n\nA pangram is a sentence using every letter of the alphabet at least once.\nIt is case insensitive, so it doesn't matter if a letter is lower-case (e.g. `k`) or upper-case (e.g. `K`).\n\nFor this exercise, a sentence is a pangram if it contains each of the 26 letters in the English alphabet.\n",
+  "prose_removed": [],
+  "function": {
+    "name": "is_pangram",
+    "params": [
+      {
+        "name": "sentence",
+        "type": "str"
+      }
+    ],
+    "result": "bool",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "empty sentence",
+      "input": {
+        "sentence": ""
+      },
+      "expected": false
+    },
+    {
+      "description": "perfect lower case",
+      "input": {
+        "sentence": "abcdefghijklmnopqrstuvwxyz"
+      },
+      "expected": true
+    }
+  ],
+  "vectors": [
+    {
+      "description": "only lower case",
+      "input": {
+        "sentence": "the quick brown fox jumps over the lazy dog"
+      },
+      "expected": true
+    },
+    {
+      "description": "missing the letter 'x'",
+      "input": {
+        "sentence": "a quick movement of the enemy will jeopardize five gunboats"
+      },
+      "expected": false
+    },
+    {
+      "description": "missing the letter 'h'",
+      "input": {
+        "sentence": "five boxing wizards jump quickly at it"
+      },
+      "expected": false
+    },
+    {
+      "description": "with underscores",
+      "input": {
+        "sentence": "the_quick_brown_fox_jumps_over_the_lazy_dog"
+      },
+      "expected": true
+    },
+    {
+      "description": "with numbers",
+      "input": {
+        "sentence": "the 1 quick brown fox jumps over the 2 lazy dogs"
+      },
+      "expected": true
+    },
+    {
+      "description": "missing letters replaced by numbers",
+      "input": {
+        "sentence": "7h3 qu1ck brown fox jumps ov3r 7h3 lazy dog"
+      },
+      "expected": false
+    },
+    {
+      "description": "mixed case and punctuation",
+      "input": {
+        "sentence": "\"Five quacking Zephyrs jolt my wax bed.\""
+      },
+      "expected": true
+    },
+    {
+      "description": "a-m and A-M are 26 different characters but not a pangram",
+      "input": {
+        "sentence": "abcdefghijklm ABCDEFGHIJKLM"
+      },
+      "expected": false
+    }
+  ],
+  "left_out": []
+}

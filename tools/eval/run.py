@@ -342,7 +342,12 @@ def projection(out: Path, cells_total: int, share: float = 1.0) -> dict:
 
 def cells(args):
     refusals(args.run_id)
-    if "trama" in args.languages and not cell.trama.BINARY.exists():
+    for name in args.languages:
+        try:
+            cell.variant_of(name)
+        except ValueError as error:
+            fail(str(error))
+    if any(name.startswith("trama") for name in args.languages) and not cell.trama.BINARY.exists():
         fail("target/release/trama is not built: run `cargo build --release`.")
     provider = provider_of(args.provider)
     out = run_dir(args)
@@ -384,7 +389,7 @@ def cells(args):
     ceiling = PROTOCOL["run"]["ceiling_output_tokens"]
     attempts = settings["attempts"]
     budget = args.calls if args.calls is not None else PROTOCOL["run"]["calls_per_sitting"]
-    pilot_path = out / "pilot.json"
+    pilot_path, talks_path = out / "pilot.json", out / "conversations.json"
     pilot_keys = order[:len(args.languages)]
     made = 0
 
@@ -435,8 +440,11 @@ def cells(args):
             if answer["model"] != calibration["model"]:
                 raise ModelChanged(answer["model"])
 
+        talk = None
+        if cell.variant_of(language)[1].get("conversation"):   # it goes on from where its last finished cell left it
+            talk = json.loads(talks_path.read_text(encoding="utf-8")).get(language, {}) if talks_path.exists() else {}
         try:
-            verdict = cell.play(provider, key, tasks[task_id], language, settings, record)
+            verdict = cell.play(provider, key, tasks[task_id], language, settings, record, talk)
         except ModelChanged as error:
             fail(f"the model that answered in {where} is {error}, not {calibration['model']!r} as in the calibration: "
                  "the run stops, and the cell will be thrown away.")
@@ -449,6 +457,9 @@ def cells(args):
                                                "model": None, "version": version, "raw": error.raw})
             fail(f"a call failed in {where}: {error}. The cell will be thrown away and started over at the next sitting.")
         refuse_when_busy(args, "after a cell")
+        if talk is not None:
+            talks = json.loads(talks_path.read_text(encoding="utf-8")) if talks_path.exists() else {}
+            talks_path.write_text(json.dumps(dict(talks, **{language: talk}), indent=1, sort_keys=True) + "\n", encoding="utf-8")
         verdict.update(cell=key, task=task_id, language=language, sample=int(sample))
         append_jsonl(out / "verdicts.jsonl", verdict)
         done.add(key)
@@ -467,8 +478,9 @@ def main(argv):
     c.add_argument("--end", action="store_true")
     r = sub.add_parser("cells")
     r.add_argument("run_id")
-    r.add_argument("--set", default="fixed", choices=["fixed", "held-back", "loop/fixed", "loop/held-back"])
-    r.add_argument("--languages", nargs="+", default=["python", "rust"], choices=["python", "rust", "trama"])
+    r.add_argument("--set", default="fixed", choices=["fixed", "held-back", "confirm", "loop/fixed", "loop/held-back"])
+    r.add_argument("--languages", nargs="+", default=["python", "rust"], metavar="LANGUAGE",
+                   help="python, rust or trama, each alone or with a variant of docs/eval/variants: python@low")
     r.add_argument("--samples", type=int, default=PROTOCOL["run"]["samples"])
     r.add_argument("--calls", type=int, default=None)
     r.add_argument("--accept-projection", action="store_true")

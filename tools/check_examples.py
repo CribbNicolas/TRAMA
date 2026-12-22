@@ -1081,6 +1081,9 @@ def parse(src: str):
 
 FENCE_RE = re.compile(r"^(?P<indent>[ \t]*)```(?P<lang>[A-Za-z0-9_-]*)[ \t]*$")
 SKIP_DIRS = {".git", "node_modules", ".trama", "_records"}
+# The reference of a trial whose language is not the grammar's (T-027, part 3): a run records its hash, so
+# it stays as the model saw it. `trama-lean.md` is not here: what it shows is in the grammar.
+SKIP_FILES = {"docs/eval/variants/trama-typed.md"}
 
 
 def markdown_blocks(path: pathlib.Path):
@@ -1104,7 +1107,7 @@ def collect_samples(root: pathlib.Path) -> list[tuple[str, str, bool]]:
         if not SKIP_DIRS.intersection(path.parts):
             samples.append((str(path.relative_to(root)), path.read_text(encoding="utf-8"), True))
     for path in sorted(root.rglob("*.md")):
-        if SKIP_DIRS.intersection(path.parts):
+        if SKIP_DIRS.intersection(path.parts) or path.relative_to(root).as_posix() in SKIP_FILES:
             continue
         for lang, line, text in markdown_blocks(path):
             if lang in ("trama", "trama-invalid"):

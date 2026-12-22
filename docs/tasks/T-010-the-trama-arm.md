@@ -42,7 +42,7 @@ The creator put the fixed set first, to have a signal early: 11 tasks, two sampl
   - **`Nat` against `Int`**: `to_int(...)` 20 times in 10 answers, 12 of them around a literal, as in `var tricks = to_int(0)`;
   - **the empty list whose element type is not visible**: `take(guesses, 0)` or the like to start a list, instead of `[]`, 4 times in 3 answers.
 
-  The parser would have accepted the plain form. The model guarded against a checker that does not exist yet, so what the checker infers from a literal decides whether this text is needed.
+  Around a literal, and for the empty list, the plain form is right by TRAMA-02 §3 as it stands: the answers rewritten with it still type and pass (MEASURED, T-027). The reference does not say so. Around a count, such as `len(xs)`, the conversion is needed.
 - **To the reference**: laws nobody asked for, 83 in 16 answers, a fifth of the text. Whether it should say when to write one is for the next run's expectation, not a change after seeing this one.
 
 **Left for later**: the held-back set, the check of meaning (point 5) and the small third set.

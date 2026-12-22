@@ -1,0 +1,255 @@
+{
+  "id": "change",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/change",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "numbers",
+  "prose": "Determine the fewest number of coins to give a customer so that the sum of their values equals the correct amount of change.\n\n## Examples\n\n- An amount of 15 with available coin values [1, 5, 10, 25, 100] should return one coin of value 5 and one coin of value 10, or [5, 10].\n- An amount of 40 with available coin values [1, 5, 10, 25, 100] should return one coin of value 5, one coin of value 10, and one coin of value 25, or [5, 10, 25].\n",
+  "prose_removed": [],
+  "function": {
+    "name": "find_fewest_coins",
+    "params": [
+      {
+        "name": "coins",
+        "type": "list<int>"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      }
+    ],
+    "result": "list<int>",
+    "fails": true,
+    "records": {}
+  },
+  "compare": {
+    "any_order": true
+  },
+  "examples": [
+    {
+      "description": "change for 1 cent",
+      "input": {
+        "coins": [
+          1,
+          5,
+          10,
+          25
+        ],
+        "target": 1
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "description": "single coin change",
+      "input": {
+        "coins": [
+          1,
+          5,
+          10,
+          25,
+          100
+        ],
+        "target": 25
+      },
+      "expected": [
+        25
+      ]
+    },
+    {
+      "description": "error testing for change smaller than the smallest of coins",
+      "input": {
+        "coins": [
+          5,
+          10
+        ],
+        "target": 3
+      },
+      "fails": "can't make target with given coins"
+    }
+  ],
+  "vectors": [
+    {
+      "description": "multiple coin change",
+      "input": {
+        "coins": [
+          1,
+          5,
+          10,
+          25,
+          100
+        ],
+        "target": 15
+      },
+      "expected": [
+        5,
+        10
+      ]
+    },
+    {
+      "description": "change with Lilliputian Coins",
+      "input": {
+        "coins": [
+          1,
+          4,
+          15,
+          20,
+          50
+        ],
+        "target": 23
+      },
+      "expected": [
+        4,
+        4,
+        15
+      ]
+    },
+    {
+      "description": "change with Lower Elbonia Coins",
+      "input": {
+        "coins": [
+          1,
+          5,
+          10,
+          21,
+          25
+        ],
+        "target": 63
+      },
+      "expected": [
+        21,
+        21,
+        21
+      ]
+    },
+    {
+      "description": "large target values",
+      "input": {
+        "coins": [
+          1,
+          2,
+          5,
+          10,
+          20,
+          50,
+          100
+        ],
+        "target": 999
+      },
+      "expected": [
+        2,
+        2,
+        5,
+        20,
+        20,
+        50,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "description": "possible change without unit coins available",
+      "input": {
+        "coins": [
+          2,
+          5,
+          10,
+          20,
+          50
+        ],
+        "target": 21
+      },
+      "expected": [
+        2,
+        2,
+        2,
+        5,
+        10
+      ]
+    },
+    {
+      "description": "another possible change without unit coins available",
+      "input": {
+        "coins": [
+          4,
+          5
+        ],
+        "target": 27
+      },
+      "expected": [
+        4,
+        4,
+        4,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "description": "a greedy approach is not optimal",
+      "input": {
+        "coins": [
+          1,
+          10,
+          11
+        ],
+        "target": 20
+      },
+      "expected": [
+        10,
+        10
+      ]
+    },
+    {
+      "description": "no coins make 0 change",
+      "input": {
+        "coins": [
+          1,
+          5,
+          10,
+          21,
+          25
+        ],
+        "target": 0
+      },
+      "expected": []
+    },
+    {
+      "description": "error if no combination can add up to target",
+      "input": {
+        "coins": [
+          5,
+          10
+        ],
+        "target": 94
+      },
+      "fails": "can't make target with given coins"
+    },
+    {
+      "description": "cannot find negative change values",
+      "input": {
+        "coins": [
+          1,
+          2,
+          5
+        ],
+        "target": -5
+      },
+      "fails": "target can't be negative"
+    }
+  ],
+  "left_out": []
+}

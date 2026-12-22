@@ -15,7 +15,7 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-003 | [The tree and the parser](T-003-tree-and-parser.md), agreeing with `tools/check_examples.py` on every sample, probe and mutant, and a printer that proves the tree lost nothing | 1 | T-002 | done |
 | T-004 | [The prelude as one data file](T-004-the-prelude-as-one-data-file.md), from which the block in TRAMA-02 and the skill are generated | 0.5 | T-001 | done |
 | T-005 | [The pass over names](T-005-the-pass-over-names.md): scopes, every name resolved against the prelude, the first fixes; it runs over every canonical program, and over every sample for a binding without `let` | 1 | T-003, T-004 | done |
-| T-006 | [Study: prior work for a code-first tool surface](T-006-study-prior-work-for-the-tool-surface.md) ([ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md)) | 0.5 | — | ready |
+| T-006 | [Study: prior work for a code-first tool surface](T-006-study-prior-work-for-the-tool-surface.md) ([ADR-0020](../../spec/adr/0020-a-code-first-tool-surface.md)) | 0.5 | T-027 | waits: the language has to show its worth first (the creator) |
 | T-007 | [Study: the ceiling of what reading less can save](T-007-study-the-ceiling-of-reading-less.md), from public agent trajectories | 0.5 | T-001 | done |
 | T-008 | [The task set of the coarse tests](T-008-the-task-set.md): eleven fixed tasks from outside the project and nine held back, solved in Python and Rust | 0.5 | T-001; a yes from the creator to the source | done |
 | T-009 | [The runner, and the first run of the yardsticks](T-009-runner-and-yardsticks.md): Opus 5.5 at high effort, called through Claude Code under the creator's plan; Python and Rust on the fixed set, two samples; every call recorded, the expectation written first | 0.5 | T-008; T-016 part B before its first run (done) | done: run `first`, Claude Code 2.1.349 ([docs/eval](../eval/README.md), "The first run of the yardsticks") |
@@ -35,6 +35,7 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-024 | The naive translator to Rust, with the prelude, and failures at run time in TRAMA's terms | 1 | T-021 | to write |
 | T-025 | A TRAMA arm that runs its programs, on the coarse tests | 1 | T-024 | to write |
 | T-026 | Tasks that change a repository, where the loop is measured: Python and Rust first, TRAMA when it runs | 1 | T-017 (done); the creator decides the source of the tasks | to write, next |
+| T-027 | [The cost of writing TRAMA](T-027-the-cost-of-writing.md): a judge that runs the answers, the reading that must be saved to pay for it, the cause, and changes tried one at a time | 0.5 | T-010 | done: Hebra, the lighter language, at 1.28 and 1.22 times Python; errors and iterations come next |
 
 Statuses: **to write** (a line here, no file), **ready** (the file is complete and nothing blocks it), **needs the creator** (a decision is asked for in the file), **in progress**, **done**. A status changes in the same pull request as the work.
 

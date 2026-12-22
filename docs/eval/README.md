@@ -67,11 +67,14 @@ MEASURED: run `loop-gate` ([docs/eval/runs/loop-gate](runs/loop-gate/SUMMARY.md)
 
 MEASURED: run `trama-first` ([docs/eval/runs/trama-first](runs/trama-first/SUMMARY.md)), Claude Code 2.1.355, Opus 5.5 at high effort ([T-010](../tasks/T-010-the-trama-arm.md)). The fixed set, 11 tasks, in Python, Rust and TRAMA, two samples: 66 cells, 66 calls, 61,809 output tokens. The expectation was committed before the first call.
 
-**The answers in TRAMA were judged by the parser alone.** Nothing executes them or checks their types, so nothing here says that one is right. Python and Rust solved 44 of 44 at the first attempt, so on this set TRAMA could tie on the loop and could not win.
+**The run judged the answers in TRAMA by the parser alone.** An evaluator built afterwards ([T-027](../tasks/T-027-the-cost-of-writing.md)) checked their types and ran them: **22 of 22 are right**, every case of the source and every added one (`python3 tools/evaluator/judge.py docs/eval/runs/trama-first`). It is a judge for measurements, with its own tests, and takes what `spec/cases` proposes where the specification is open. Python and Rust solved 44 of 44 at the first attempt, so on this set TRAMA could tie on the loop and could not win.
 
 - **The language can be written from a short reference.** 22 of 22 first attempts parse, and none uses a name that nothing defines. 15 and 10 were expected. With no failure in 22, the true share that does not parse can still be as high as 13% (95%, one-sided), and the two samples of a task are not independent.
 - **It cost far more to generate than expected**: 2.73 times Python (95% interval 2.01 to 3.70) and 2.08 times Rust (1.60 to 2.71); 1.6 and 1.35 were expected. The reference adds 3,311 input tokens to a first call, against Python's.
 - **Most of the excess is thinking, not text** (`node tools/measure_run.mjs docs/eval/runs/trama-first`). Thinking is 61% of what TRAMA generated and 36% in Python, and makes 79% of the difference between the two.
+- **It can be cut and is not yet cut enough** ([run `cost-cause`](runs/cost-cause/RESULT.md)): over Python at the same effort, 2.21 at medium and 1.72 at low, with every answer right. A long system text is not a cause; doubts, drafting in the thinking and effort are.
+- **A leaner trial reaches 1.20 and 1.22 times Python** at high and low effort ([run `lean`](runs/lean/RESULT.md)), all right and none refused: laws only when asked, one type for whole numbers, `pow` and `abs`, habits accepted. On the tasks it was made from, and with a line against drafting that Python was not given: tried then on eleven others ([run `confirm`](runs/confirm/RESULT.md)), where Python gains nothing from that line.
+- **Where the stage closes**: Hebra, the lighter language, generates 1.28 times Python at high effort and 1.22 at low, on 22 tasks and two samples, and as much as Rust; all right ([run `library`](runs/library/RESULT.md)). These figures replace the earlier ones, of one sample.
 
 | Ratio of TRAMA, geometric mean over 11 tasks | over Python | over Rust |
 |---|---|---|
@@ -84,7 +87,7 @@ MEASURED: run `trama-first` ([docs/eval/runs/trama-first](runs/trama-first/SUMMA
 - **What the programs work around** is in T-010, "What it hands on".
 - **The controls held.** Rust over Python was 1.31 (1.05 to 1.63), inside the interval of run `first`; the floor was 635 tokens at the start and at the end; the context check was clean.
 
-**What it means for the pillars.** On small tasks TRAMA costs more than both languages in tokens generated, and in the seconds the calls took. That was expected in direction and is worse in size. It does not test the claim, which is about changes inside a repository, but it sets what the claim has to pay back.
+**What it means for the pillars.** On small tasks TRAMA costs more than both languages in tokens generated, and in the seconds the calls took. That was expected in direction and is worse in size. It does not test the claim, which is about changes inside a repository, but it sets what the claim has to pay back: on the runs of annex K, between 27% and 45% of the reading at the median, if only the code written costs more, and more than all of it if everything the agent generates does (T-027, "What part 1 found").
 
 ## Stage 0.5: the census, in two phases
 

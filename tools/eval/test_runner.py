@@ -50,8 +50,8 @@ def check(condition: bool, what: str):
         failures.append(what)
 
 
-def task(name: str) -> dict:
-    path = ROOT / "docs" / "eval" / "tasks" / "fixed" / f"{name}.json"
+def task(name: str, kind="fixed") -> dict:
+    path = ROOT / "docs" / "eval" / "tasks" / kind / f"{name}.json"
     return drive.with_added(json.loads(path.read_text(encoding="utf-8")), path)
 
 
@@ -345,8 +345,8 @@ def test_trama(scratch: Path):
         check(False, "target/release/trama is built (cargo build --release)")
         return
     problems = []
-    for path in run_module.task_paths("fixed"):
-        one = task(path.stem)
+    for path in run_module.task_paths("fixed") + run_module.task_paths("confirm"):
+        one = json.loads(path.read_text(encoding="utf-8"))
         shown = [line[3:].split("` ")[0] for line in trama.example_lines(one).split("\n")]
         if trama.errors(trama.header(one["function"]) + "law shown() = " + " && ".join(f"0 == {s}" for s in shown) + "\n"):
             problems.append(path.stem)
@@ -377,6 +377,73 @@ def test_trama(scratch: Path):
           and "| no code block | 11 | 11 |" in text, "the names reached for and the errors are counted by task and by answer")
     check(json.loads((folder / "run" / "run.json").read_text())["prompts"].get("reference") is not None,
           "the run records the hash of the reference")
+
+
+def test_variants(scratch: Path):
+    """The variants of T-027: what each changes, the judge that runs TRAMA, and a conversation over several tasks."""
+    plain = cell.system_text("trama")
+    texts = {name: cell.system_text(*cell.variant_of(name)) for name in ("trama@settled", "trama@direct", "trama@checked", "python@long", "python@low")}
+    check(texts["python@low"] == cell.system_text("python") and texts["trama@direct"].endswith(plain.split("\n\n", 1)[1])
+          and texts["trama@settled"] != plain and len(texts["python@long"]) > 6000, "a variant changes the system text it says and no other")
+    refused = []
+    for name in ("python@settled", "trama@nothing", "cobol", "python@note"):
+        try:
+            cell.variant_of(name) if "@" in name else cell.variant_of(name + "@low")
+        except ValueError:
+            refused.append(name)
+    check(len(refused) == 4, "a variant that does not exist, or not for that language, is refused")
+    one = task("isogram")
+    good = ("fn is_isogram(phrase: Str) -> Bool {\n  let cs = phrase |> lower |> chars |> filter(c => c != \" \" && c != \"-\")\n"
+            "  len(uniq(cs)) == len(cs)\n}\n")
+    judged = [trama.judge_running(text, one, len(one["examples"])) for text in
+              (good, good.replace("==", "!="), good.replace("len(cs)", "to_int(len(cs))"), good.replace("lower", ""), good.replace("len(uniq(cs)) ==", "[1][3] =="))]
+    kinds = [("refused" if not r["built"] else ",".join(sorted({c["verdict"] for c in r["cases"]}))) for r in judged]
+    check(kinds == ["ok", "wrong", "refused", "refused", "crashed"] and len(judged[0]["cases"]) == len(one["examples"]),
+          f"the evaluator judges the examples alone: right, wrong, ill typed, not parsed, out of range {kinds}")
+    typed = [trama.judge_running(good.replace("let cs =", f"let cs: {t} ="), one, len(one["examples"]), True) for t in ("[Str]", "[Int]", "[")]
+    check([t["built"] for t in typed] == [True, False, False] and "T3001 2:" in typed[1]["build_output"] and "is not a type" in typed[2]["build_output"]
+          and cell.variant_of("trama@typed+low")[1] == {**cell.variant_of("trama@typed")[1], "effort": "low"},
+          "a type written on a variable is checked, and two variants join")
+    arm = task("armstrong-numbers")
+    lean = ("fn is_armstrong_number(number: Int) -> Bool {\n  let ds = chars(to_str(number)) |> map(parse_int)\n"
+            "  let n: Nat = len(ds)\n  number >= 0 && abs(number) == sum_by(ds, d => pow(d, n)) && n - 20 < 0\n}\n")
+    got = [trama.judge_running(text, arm, len(arm["examples"]), True, trial) for text, trial in
+           ((lean, "lean"), (lean, None), (lean.replace("n - 20 < 0", "len(take(ds, n - 20)) == 0"), "lean"))]
+    check([g["built"] for g in got] == [True, False, True] and {c["verdict"] for c in got[0]["cases"]} == {"ok"}
+          and any("negative" in str(c["stderr"]) for c in got[2]["cases"]), "the lean trial has one whole number, `pow` and `abs`, and only there")
+    apart = lean.replace(" && n - 20 < 0", "")
+    got = [trama.judge_running(text, arm, len(arm["examples"]), True, "lean-nat")["built"] for text in (apart, apart.replace("number >= 0", "number >= n"))]
+    cipher = task("rotational-cipher", "confirm")
+    shift = ("fn shift(c: Str, first: Str, key: Int) -> Str = chr(ord(first) + to_nat(mod(to_int(ord(c) - ord(first)) + key, 26)))\n"
+             "fn rotate(text: Str, shift_key: Int) -> Str {\n  var out = \"\"\n  for (c, l) in zip(chars(text), chars(lower(text))) {\n"
+             "    out += if l >= \"a\" && l <= \"z\" { shift(c, if c == l { \"a\" } else { \"A\" }, shift_key) } else { c }\n  }\n"
+             "  match index_of(slice([4, 5, 6], 1, 3), 6) {\n    Some(i) => replace(out, \"~\", to_str(i + to_nat(round(sqrt(4.0)))))\n    None => \"\"\n  }\n}\n")
+    lib = trama.judge_running(shift, dict(cipher, examples=cipher["examples"] + cipher["vectors"]), 99, True, "hebra-lib")
+    check(lib["built"] and {c["verdict"] for c in lib["cases"]} == {"ok"} and not trama.judge_running(shift, cipher, 2, True, "lean-nat")["built"],
+          "`hebra-lib` has the functions added, and only it")
+    check(got == [True, False], "with `lean-nat`, `pow` takes either and `Nat` and `Int` stay apart")
+    pig = task("pig-latin")
+    habit = ("fn joined(xs: [Str]) -> Str {\n  var out = \"\"\n  for x in xs {\n    match find(x, \"!\") {\n      Some(i) => return out + \"(\" // stop\n"
+             "      None => { out += x + \"ay\" }\n    }\n  }\n  out\n}\n\nfn translate(phrase: Str) -> Str = joined(words(phrase))\n")
+    got = [trama.judge_running(text, pig, len(pig["examples"]), True, trial) for text, trial in
+           ((habit, "lean"), (habit, None), (habit.replace('x + \"ay\"', 'x + 1'), "lean"))]
+    check([g["built"] for g in got] == [True, False, False] and "T3001" in got[2]["build_output"],
+          "the lean trial takes `=> return x` and `+` between texts, and not a text plus a number")
+    folder = scratch / "variants"
+    folder.mkdir()
+    cells = {"calibration/a": ["1 2 3", "ok"], "calibration/b": ["1 2 3"], "calibration/context": ["nothing"]}
+    for path in run_module.task_paths("fixed"):
+        cells[f"{path.stem}/trama@conversation/1"] = ["no code", f"```trama\n{good}```"]
+    env = base_env(script_file(folder, {"version": "scripted 1", "cells": cells}))
+    args = ["--provider", "scripted", "--out", str(folder / "run")]
+    run(["calibrate", "scripted"] + args, env)
+    more = ["--languages", "trama@conversation", "--samples", "1", "--accept-projection"]
+    first = run(["cells", "scripted", "--calls", "8"] + more + args, env)
+    done = run(["cells", "scripted", "--calls", "100"] + more + args, env)
+    calls = [json.loads(l) for l in (folder / "run" / "calls.jsonl").read_text().split("\n") if l]
+    seen = [c["usage"]["cache_read"] for c in calls]
+    check(first.returncode == 2 and done.returncode == 0 and len(calls) == 22 and seen == sorted(seen) and seen[-1] > seen[0],
+          "a conversation goes on from task to task, and from one sitting to the next")
 
 
 def run(args: list, env: dict) -> subprocess.CompletedProcess:
@@ -602,6 +669,7 @@ def main(argv) -> int:
             test_forgery()
         if "--runs" in only:
             test_trama(scratch)
+            test_variants(scratch)
             test_refusals(scratch, script)
             test_resume(scratch, script)
             test_modes(scratch, script)

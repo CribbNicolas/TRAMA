@@ -14,7 +14,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 ## Where it stands
 
-- **Stage 0, specification. Nothing executes TRAMA yet.** There is a grammar with a parser that checks every example, semantics, records of decisions, research with sources, and five rounds of blind review.
+- **Stage 0, specification. Nothing translates TRAMA yet**; a small evaluator (`tools/evaluator`) judges the answers of the coarse tests and is no engine. There is a grammar with a parser that checks every example, semantics, records of decisions, research with sources, and five rounds of blind review.
 - **The creator has decided the foundations**: [TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md). Each record is accepted, a working assumption, proposed, open or parked.
 - **The syntax of today is a starting point.** No language is its model: the spelling of each construct is to be chosen among those of existing languages, by measurement.
 - **The thesis is unproven.** On small tasks nothing measured so far shows a saving, and none is expected there; the claim is about the loop and about work inside a repository. Do not soften this and do not argue it away: measure, coarsely first.
@@ -44,7 +44,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 1. Run the checks below. All pass today.
 2. Read [docs/before-implementation.md](docs/before-implementation.md): what was settled with the creator and what an implementation plan still needs.
 3. Take the next task that is ready from [docs/tasks](docs/tasks/README.md): the work of stages 0.5 and 1, one file per task, each written to be read cold. The list there is the implementation plan as far as it has been written with the creator.
-4. Work that waits for nothing: the short study of prior work for the tool surface ([ADR-0020](spec/adr/0020-a-code-first-tool-surface.md)). The ceiling of what reading less can save is measured: [annex K](docs/research/annexes/K-The-ceiling-of-reading-less.md).
+4. The tool surface ([ADR-0020](spec/adr/0020-a-code-first-tool-surface.md)) and its study wait: the creator wants the language to show fewer tokens or more quality first ([T-027](docs/tasks/T-027-the-cost-of-writing.md)). The ceiling of what reading less can save is measured: [annex K](docs/research/annexes/K-The-ceiling-of-reading-less.md).
 
 ## Rules
 
@@ -74,10 +74,11 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 cargo build --release && python3 tools/check_lexer.py   # the Rust lexer agrees with the reference
 python3 tools/check_parser.py        # the Rust parser agrees with the reference; its tree loses nothing
 python3 tools/check_names.py         # the pass over names: the canonical programs resolve, no use or definition escapes it
+python3 tools/evaluator/test_evaluator.py   # the judge of TRAMA answers: what it accepts and what it refuses (needs the release build)
 python3 tools/eval/test_runner.py    # the runner of the coarse tests, with no model (needs Docker, and the release build)
 ```
 
-The six Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py`, `check_names.py` and `test_runner.py`. The Rust release is pinned in `rust-toolchain.toml`.
+The six Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py`, `check_names.py`, `test_evaluator.py` and `test_runner.py`. The Rust release is pinned in `rust-toolchain.toml`.
 
 Token counts: `node tools/count_tokens.mjs` and `node tools/measure_tokens.mjs` (need `npm ci` in `tools/`, which installs the pinned tokenizers).
 

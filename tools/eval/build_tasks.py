@@ -69,6 +69,31 @@ SPECS = [
 ] + held_back_specs.SPECS
 
 
+# The confirmation set (T-027): docs/eval/tasks/SELECTION-confirm.md.
+CONFIRM = [
+    {"id": "word-count", "family": "text", "function": fn("count_words", [("sentence", "str")], "map<str, int>")},
+    {"id": "house", "family": "text", "function": fn("recite", [("start_verse", "int"), ("end_verse", "int")], "list<str>")},
+    {"id": "rotational-cipher", "family": "text", "function": fn("rotate", [("text", "str"), ("shift_key", "int")], "str")},
+    {"id": "pangram", "family": "text", "function": fn("is_pangram", [("sentence", "str")], "bool")},
+    {"id": "change", "family": "numbers",
+     "function": fn("find_fewest_coins", [("coins", "list<int>"), ("target", "int")], "list<int>", fails=True),
+     "compare": {"any_order": True}},
+    {"id": "perfect-numbers", "family": "numbers", "function": fn("classify", [("number", "int")], "str", fails=True),
+     "remove": ["Depending on your language track, you may also need to implement a way to determine whether a given number is "
+                "[abundant](#abundant) or [deficient](#deficient).\n"]},
+    {"id": "leap", "family": "numbers", "function": fn("leap_year", [("year", "int")], "bool")},
+    {"id": "largest-series-product", "family": "numbers",
+     "function": fn("largest_product", [("digits", "str"), ("span", "int")], "int", fails=True)},
+    {"id": "binary-search", "family": "collections",
+     "function": fn("find", [("array", "list<int>"), ("value", "int")], "int", fails=True)},
+    {"id": "saddle-points", "family": "collections",
+     "function": fn("saddle_points", [("matrix", "list<list<int>>")], "list<Point>", records={"Point": [("row", "int"), ("column", "int")]}),
+     "compare": {"any_order": True}},
+    {"id": "dominoes", "family": "collections", "function": fn("can_chain", [("dominoes", "list<tuple<int, int>>")], "bool")},
+]
+SPECS += [dict(spec, set="confirm") for spec in CONFIRM]
+
+
 def statement(folder: Path, removals):
     path = folder / "instructions.md"
     if not path.exists():

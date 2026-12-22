@@ -119,6 +119,8 @@ jobs:
           done
       - name: the parser, which judges the TRAMA arm
         run: rustup toolchain install && cargo build --locked --release
+      - name: test_evaluator, the judge of TRAMA answers
+        run: python3 tools/evaluator/test_evaluator.py
       - name: test_runner, its three parts at once
         run: |
           for part in box runs scripted; do

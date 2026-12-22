@@ -14,6 +14,7 @@ can quote a hidden value.
 """
 
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -32,12 +33,32 @@ NAMES = {"python": "Python", "rust": "Rust", "trama": "TRAMA"}
 FENCE = re.compile(r"```[^\n`]*\n(.*?)```", re.S)
 
 
+VARIANTS = HERE.parents[1] / "docs" / "eval" / "variants" / "variants.json"
+
+
+def variant_of(language: str) -> tuple:
+    """(the language, its variant) of a language as a run names it: `python`, `python@low`, or two
+    variants at once, `trama@typed+low` (T-027)."""
+    base, _, name = language.partition("@")
+    if not name:
+        return base, {}
+    known = json.loads(VARIANTS.read_text(encoding="utf-8"))
+    parts = name.split("+")
+    if base not in NAMES or any(p == "note" or p not in known or base not in known[p].get("languages", [base]) for p in parts):
+        raise ValueError(f"no variant {language!r}: the variants are in docs/eval/variants/variants.json")
+    return base, {k: v for p in parts for k, v in known[p].items() if k != "languages"}
+
+
 def prompt_texts() -> dict:
     return {name: (PROMPTS / f"{name}.txt").read_text(encoding="utf-8") for name in ("system", "first", "correction")}
 
 
 def prompt_hashes(languages=()) -> dict:
-    texts = prompt_texts() | ({"reference": trama.reference()} if "trama" in languages else {})
+    texts = prompt_texts() | ({"reference": trama.reference()} if any(l.startswith("trama") for l in languages) else {})
+    for name in languages:
+        if "@" in name:   # what the variant says and the whole system text it makes
+            base, variant = variant_of(name)
+            texts[name] = json.dumps(variant, sort_keys=True) + system_text(base, variant)
     return {name: hashlib.sha256(text.encode()).hexdigest() for name, text in texts.items()}
 
 
@@ -85,9 +106,16 @@ def notes(task: dict) -> str:
     return "".join(f"\n{line}\n" for line in out)
 
 
-def system_text(language: str) -> str:
+def system_text(language: str, variant=None) -> str:
+    variant = variant or {}
     said = prompt_texts()["system"].format(language=NAMES[language])
-    return said if language != "trama" else said.strip() + "\n\n" + trama.reference()
+    if "line" in variant:
+        said = said.strip() + " " + variant["line"] + "\n"
+    if "reference" in variant:
+        reference = trama.reference(HERE.parents[1] / variant["reference"])
+    else:
+        reference = trama.reference() if language == "trama" else None
+    return said if reference is None else said.strip() + "\n\n" + reference
 
 
 def first_prompt(task: dict, language: str) -> str:
@@ -128,7 +156,7 @@ def cut(text: str, bound: dict) -> str:
 def feedback(result: dict, language: str) -> str:
     """What running the examples gave, in plain lines, for the model."""
     if not result["built"] and language == "trama":
-        return "The file does not parse:\n" + result["build_output"].strip()
+        return result.get("said", "The file does not parse:") + "\n" + result["build_output"].strip()
     if not result["built"]:
         return "The file does not build:\n" + result["build_output"].strip()
     lines, seen = ["Running the examples gave:"], {}
@@ -154,24 +182,31 @@ def feedback(result: dict, language: str) -> str:
 NO_CODE = "The answer has no code block."
 
 
-def play(provider, key: str, task: dict, language: str, settings: dict, record_call) -> dict:
-    """Plays one cell. `record_call(attempt, sent_text, feedback, answer)` is called after every call.
+def play(provider, key: str, task: dict, language: str, settings: dict, record_call, talk=None) -> dict:
+    """Plays one cell. `language` may name a variant; `talk`, when given, is the state of the conversation
+    the cell goes on with, and is left as the cell leaves it. `record_call(attempt, sent_text, feedback, answer)` is called after every call.
     Returns the cell's verdict."""
-    system = system_text(language)
+    language, variant = variant_of(language)
+    system = system_text(language, variant)
     prompt = first_prompt(task, language)
     examples = drive.cases_of(task)[:len(task["examples"])]
-    state, code, attempts, no_code, passed, sent_feedback = {"cell": key}, None, 0, 0, False, None
+    state, code, attempts, no_code, passed, sent_feedback = dict(talk or {}, cell=key), None, 0, 0, False, None
     for attempt in range(1, settings["attempts"] + 1):
-        answer, state = provider.call(settings["model"], settings["effort"], system, prompt, state,
+        answer, state = provider.call(settings["model"], variant.get("effort", settings["effort"]), system, prompt, state,
                                       settings["usage_mode"], settings["cost_mode"])
         attempts = attempt
+        if talk is not None:
+            talk.update(state)
         record_call(attempt, system + "\n\n" + prompt, sent_feedback, answer)
         code = extract_code(answer["text"])
         if code is None:
             no_code += 1
             said = NO_CODE
         else:
-            result = trama.judge(code) if language == "trama" else box.run(task, language, code, examples)
+            if variant.get("judge") == "evaluator":
+                result = trama.judge_running(code, task, len(examples), variant.get("typed", False), variant.get("trial"))
+            else:
+                result = trama.judge(code) if language == "trama" else box.run(task, language, code, examples)
             passed = result["built"] and all(c["verdict"] == "ok" for c in result["cases"])
             if passed:
                 break

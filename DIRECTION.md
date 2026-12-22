@@ -29,7 +29,7 @@ This is the question that decides whether the project is worth anything, and the
 
 1. **The gain is in the input.** The least that is precise and readable. A model given exact, short input answers better and faster and keeps a clean context. Everything else follows from this.
 2. **The language is the medium, not the engine.** Source of truth in the repository; translated by a command; specified without reference to any target.
-3. **The author and first reader is a model; the reviewer is a person.** Every choice is made for that pair, not for a person at a keyboard.
+3. **The author and the reader is a model.** The text is made to be practical for it, and need not be tidy or readable for a person. A person reviews through a view generated from the text, which must say faithfully what the program does. Practical is what makes a model spend less and err less, by measurement; it is not the same as short.
 4. **Failures are fast and cheap.** What leads the project is the cost of the correction loop: how many iterations a solution takes and what each adds to the context.
 5. **Read less.** A signature that says everything; a program that can be asked; nothing shown twice.
 6. **New meaning, the best existing spelling.** Novelty goes into what programs mean. The syntax is a merge of the best of every language, decided by measurement in this order: it cannot silently mean something else; models write and read it reliably; it costs fewest tokens.
@@ -45,7 +45,7 @@ The three pillars of [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md) are how t
 
 Said plainly, so that nobody mistakes the direction for a result.
 
-- Nothing executes TRAMA. What has been measured is text, public trajectories of agents in Python (annex K) and small runs of one model. In the first where it wrote TRAMA, all 22 answers parse, at 2.7 times the tokens of Python, most of it thinking ([docs/eval](docs/eval/README.md)); whether they are right is not known.
+- Nothing translates TRAMA; a small evaluator runs the answers of the coarse tests and is only their judge. What has been measured is text, public trajectories of agents in Python (annex K) and small runs of one model. In the first where it wrote TRAMA, all 22 answers parse, at 2.7 times the tokens of Python, most of it thinking ([docs/eval](docs/eval/README.md)); all 22 are right. Hebra, the lighter language that came out of it, generates 1.28 times Python at high effort and 1.22 at low, on 22 small tasks, as much as Rust where both were measured, with every answer right ([T-027](docs/tasks/T-027-the-cost-of-writing.md)). That is still more than Python, and says nothing yet of errors or iterations.
 - On small tasks current models solve almost everything in Rust for a little more than Python costs them. TRAMA's text was shorter than Rust's where a program is a pipeline or carries a law, and longer where it needs arithmetic the prelude lacks.
 - The claim is therefore made where a language has leverage: in the correction loop and inside a repository. Whether it holds there is what stages 1 and 2 measure.
 - The project stops after three months without a favourable measurement on some pillar, or after two reviews of its foundations each followed by a failed gate.

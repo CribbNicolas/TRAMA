@@ -1,0 +1,191 @@
+{
+  "id": "house",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/house",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "text",
+  "prose": "Recite the nursery rhyme 'This is the House that Jack Built'.\n\n> [The] process of placing a phrase of clause within another phrase of clause is called embedding.\n> It is through the processes of recursion and embedding that we are able to take a finite number of forms (words and phrases) and construct an infinite number of expressions.\n> Furthermore, embedding also allows us to construct an infinitely long structure, in theory anyway.\n\n- [papyr.com][papyr]\n\nThe nursery rhyme reads as follows:\n\n```text\nThis is the house that Jack built.\n\nThis is the malt\nthat lay in the house that Jack built.\n\nThis is the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the dog\nthat worried the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the cow with the crumpled horn\nthat tossed the dog\nthat worried the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the maiden all forlorn\nthat milked the cow with the crumpled horn\nthat tossed the dog\nthat worried the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the man all tattered and torn\nthat kissed the maiden all forlorn\nthat milked the cow with the crumpled horn\nthat tossed the dog\nthat worried the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the priest all shaven and shorn\nthat married the man all tattered and torn\nthat kissed the maiden all forlorn\nthat milked the cow with the crumpled horn\nthat tossed the dog\nthat worried the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the rooster that crowed in the morn\nthat woke the priest all shaven and shorn\nthat married the man all tattered and torn\nthat kissed the maiden all forlorn\nthat milked the cow with the crumpled horn\nthat tossed the dog\nthat worried the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the farmer sowing his corn\nthat kept the rooster that crowed in the morn\nthat woke the priest all shaven and shorn\nthat married the man all tattered and torn\nthat kissed the maiden all forlorn\nthat milked the cow with the crumpled horn\nthat tossed the dog\nthat worried the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n\nThis is the horse and the hound and the horn\nthat belonged to the farmer sowing his corn\nthat kept the rooster that crowed in the morn\nthat woke the priest all shaven and shorn\nthat married the man all tattered and torn\nthat kissed the maiden all forlorn\nthat milked the cow with the crumpled horn\nthat tossed the dog\nthat worried the cat\nthat killed the rat\nthat ate the malt\nthat lay in the house that Jack built.\n```\n\n[papyr]: https://papyr.com/hypertextbooks/grammar/ph_noun.htm\n",
+  "prose_removed": [],
+  "function": {
+    "name": "recite",
+    "params": [
+      {
+        "name": "start_verse",
+        "type": "int"
+      },
+      {
+        "name": "end_verse",
+        "type": "int"
+      }
+    ],
+    "result": "list<str>",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "verse one - the house that jack built",
+      "input": {
+        "start_verse": 1,
+        "end_verse": 1
+      },
+      "expected": [
+        "This is the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse two - the malt that lay",
+      "input": {
+        "start_verse": 2,
+        "end_verse": 2
+      },
+      "expected": [
+        "This is the malt that lay in the house that Jack built."
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "description": "verse three - the rat that ate",
+      "input": {
+        "start_verse": 3,
+        "end_verse": 3
+      },
+      "expected": [
+        "This is the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse four - the cat that killed",
+      "input": {
+        "start_verse": 4,
+        "end_verse": 4
+      },
+      "expected": [
+        "This is the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse five - the dog that worried",
+      "input": {
+        "start_verse": 5,
+        "end_verse": 5
+      },
+      "expected": [
+        "This is the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse six - the cow with the crumpled horn",
+      "input": {
+        "start_verse": 6,
+        "end_verse": 6
+      },
+      "expected": [
+        "This is the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse seven - the maiden all forlorn",
+      "input": {
+        "start_verse": 7,
+        "end_verse": 7
+      },
+      "expected": [
+        "This is the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse eight - the man all tattered and torn",
+      "input": {
+        "start_verse": 8,
+        "end_verse": 8
+      },
+      "expected": [
+        "This is the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse nine - the priest all shaven and shorn",
+      "input": {
+        "start_verse": 9,
+        "end_verse": 9
+      },
+      "expected": [
+        "This is the priest all shaven and shorn that married the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse 10 - the rooster that crowed in the morn",
+      "input": {
+        "start_verse": 10,
+        "end_verse": 10
+      },
+      "expected": [
+        "This is the rooster that crowed in the morn that woke the priest all shaven and shorn that married the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse 11 - the farmer sowing his corn",
+      "input": {
+        "start_verse": 11,
+        "end_verse": 11
+      },
+      "expected": [
+        "This is the farmer sowing his corn that kept the rooster that crowed in the morn that woke the priest all shaven and shorn that married the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "verse 12 - the horse and the hound and the horn",
+      "input": {
+        "start_verse": 12,
+        "end_verse": 12
+      },
+      "expected": [
+        "This is the horse and the hound and the horn that belonged to the farmer sowing his corn that kept the rooster that crowed in the morn that woke the priest all shaven and shorn that married the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "multiple verses",
+      "input": {
+        "start_verse": 4,
+        "end_verse": 8
+      },
+      "expected": [
+        "This is the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    },
+    {
+      "description": "full rhyme",
+      "input": {
+        "start_verse": 1,
+        "end_verse": 12
+      },
+      "expected": [
+        "This is the house that Jack built.",
+        "This is the malt that lay in the house that Jack built.",
+        "This is the rat that ate the malt that lay in the house that Jack built.",
+        "This is the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the priest all shaven and shorn that married the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the rooster that crowed in the morn that woke the priest all shaven and shorn that married the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the farmer sowing his corn that kept the rooster that crowed in the morn that woke the priest all shaven and shorn that married the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built.",
+        "This is the horse and the hound and the horn that belonged to the farmer sowing his corn that kept the rooster that crowed in the morn that woke the priest all shaven and shorn that married the man all tattered and torn that kissed the maiden all forlorn that milked the cow with the crumpled horn that tossed the dog that worried the cat that killed the rat that ate the malt that lay in the house that Jack built."
+      ]
+    }
+  ],
+  "left_out": []
+}
