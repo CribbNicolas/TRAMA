@@ -264,6 +264,8 @@ def operator(name, whole, at):
                 return a / b
             return math.nan if a == 0 or math.isnan(a) else math.copysign(math.inf, a) * math.copysign(1, b)
         return divide if name == "Divide" else raw[name]
+    if LEAN and name == "Add" and t == "Str":
+        return raw[name]
     if t not in LIMITS:
         raise Unsupported(f"arithmetic on {t} at {at}")
     if name == "Remainder":

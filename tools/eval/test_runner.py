@@ -411,6 +411,13 @@ def test_variants(scratch: Path):
            ((lean, "lean"), (lean, None), (lean.replace("n - 20 < 0", "len(take(ds, n - 20)) == 0"), "lean"))]
     check([g["built"] for g in got] == [True, False, True] and {c["verdict"] for c in got[0]["cases"]} == {"ok"}
           and any("negative" in str(c["stderr"]) for c in got[2]["cases"]), "the lean trial has one whole number, `pow` and `abs`, and only there")
+    pig = task("pig-latin")
+    habit = ("fn joined(xs: [Str]) -> Str {\n  var out = \"\"\n  for x in xs {\n    match find(x, \"!\") {\n      Some(i) => return out + \"(\" // stop\n"
+             "      None => { out += x + \"ay\" }\n    }\n  }\n  out\n}\n\nfn translate(phrase: Str) -> Str = joined(words(phrase))\n")
+    got = [trama.judge_running(text, pig, len(pig["examples"]), True, trial) for text, trial in
+           ((habit, "lean"), (habit, None), (habit.replace('x + \"ay\"', 'x + 1'), "lean"))]
+    check([g["built"] for g in got] == [True, False, False] and "T3001" in got[2]["build_output"],
+          "the lean trial takes `=> return x` and `+` between texts, and not a text plus a number")
     folder = scratch / "variants"
     folder.mkdir()
     cells = {"calibration/a": ["1 2 3", "ok"], "calibration/b": ["1 2 3"], "calibration/context": ["nothing"]}

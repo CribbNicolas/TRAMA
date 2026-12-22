@@ -1,5 +1,6 @@
 """The tree of a TRAMA text, read from `trama parse --tree` (docs/tasks/T-027)."""
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -64,8 +65,22 @@ def lift(source: str) -> tuple:
     return "".join(out) + source[at:], notes
 
 
+LEAVES = re.compile(r"(=> *)((?:return|break|continue)\b[^\n]*?)( *(?://[^\n]*)?)$", re.M)
+
+
+def arms(source: str) -> str:
+    """`Pattern => return x` as `Pattern => { return x }`, when the value ends on its line (the lean trial)."""
+    def braced(m):
+        code = STRING.sub("", m[2])
+        whole = all(code.count(a) == code.count(b) for a, b in ("()", "[]", "{}"))
+        return f"{m[1]}{{ {m[2]} }}{m[3]}" if whole else m[0]
+    return LEAVES.sub(braced, source)
+
+
 def parse_typed(source: str) -> Node:
     """The tree of a text that may write the type of a `let` or a `var`: its Binding has it in `aux`."""
+    if os.environ.get("TRAMA_TRIAL") == "lean":
+        source = arms(source)
     text, notes = lift(source)
     tree, types = parse(text), {}
     for at, written in notes:

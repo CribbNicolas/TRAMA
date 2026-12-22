@@ -106,6 +106,7 @@ A change is kept when it lowers the total by at least 10% and loses no correct p
 | `pow` and `abs`, which the prelude lacks | written by hand in 7 of 8 answers to `armstrong-numbers` and 5 of 8 to `alphametics` | in the prelude |
 | `if c { return x }` spread over three lines | 192 `if` of this kind | the reference shows it on one line |
 | An empty list as `take(xs, 0)` | 14 | already settled in the first trial |
+| `return` as an arm of a `match`, and `+` between texts: habits that cost a whole second answer | 4 and 3 first answers refused, in `cost-cause` and the first 14 cells of `combined` | both accepted |
 
 Without laws TRAMA's text is shorter than Python's in 5 of 11 tasks. What is left is in the other six: `armstrong-numbers` (2.2 times), and `alphametics`, `camicia`, `yacht`, `pig-latin` and `sum-of-multiples` (1.2 to 1.35).
 

@@ -44,7 +44,7 @@ class Var:
 INT, NAT, FLOAT, BOOL, STR, NEVER, UNIT = (Con(n) for n in ("Int", "Nat", "Float", "Bool", "Str", "Never", "Tuple"))
 INTEGERS, NUMBERS = ("Int", "Nat"), ("Int", "Nat", "Float")
 # A trial of T-027, part 3, and not the language: one type for whole numbers, `Nat` being another name
-# of `Int`, and `pow` and `abs` in the prelude.
+# of `Int`; `pow` and `abs` in the prelude; `+` between texts; and `=> return x` as an arm (tree.py).
 LEAN = os.environ.get("TRAMA_TRIAL") == "lean"
 if LEAN:
     NAT = INT
@@ -622,6 +622,8 @@ class Checker:
         return t
 
     def arithmetic(self, operator, node, t):
+        if LEAN and operator == "Add" and getattr(prune(t), "name", None) == "Str":
+            return
         if operator == "Divide":
             p = prune(t)
             if isinstance(p, Con) and p.name in INTEGERS or isinstance(p, Var) and p.needs == "int":

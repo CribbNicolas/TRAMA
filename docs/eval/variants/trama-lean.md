@@ -114,7 +114,7 @@ fn port_of(text: Str) -> Int {
 
 ## Strings
 
-`"{name} has {len(xs)}"` interpolates; the expression inside cannot hold quotes. Escapes: `\" \\ \n \t \r \{ \} \u{41}`, and no other. There are no multi-line strings and no single quotes.
+`"{name} has {len(xs)}"` interpolates; the expression inside cannot hold quotes. `a + b` joins two texts. Escapes: `\" \\ \n \t \r \{ \} \u{41}`, and no other. There are no multi-line strings and no single quotes.
 
 ## Laws
 
