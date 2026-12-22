@@ -1,6 +1,7 @@
 """Compare the arms of a run (T-027): languages with a variant, `trama@low`, against the same tasks elsewhere.
 
-Usage:  python3 tools/eval/arms.py RUN --base BASE_RUN [MORE]       (two run directories; it calls no model)
+Usage:  python3 tools/eval/arms.py RUN --base BASE_RUN [MORE]       (run directories; it calls no model)
+        python3 tools/eval/arms.py RUN --against python python@direct
 
 Tokens are those of a cell, corrections included. A ratio is the geometric mean over tasks of the
 ratio of the means over samples, with its 95% interval (Student's t). Thinking is compared by its sum, since an
@@ -61,20 +62,38 @@ def table(run: dict, base: dict, lent=()) -> str:
         cells = [c for task in arm.values() for c in task]
         language, _, variant = name.removesuffix(" (base)").partition("@")
         is_base = name.endswith("(base)")
-        python = base.get("python") if is_base else next((pythons[f"python@{v}"] for v in [variant, *variant.split("+")] if f"python@{v}" in pythons), base.get("python"))
+        python = base.get("python") if is_base else next((pythons[f"python@{v}"] for v in [variant, *variant.split("+")] if f"python@{v}" in pythons), run.get("python") or base.get("python"))
         right = "not judged" if any(c["right"] is None for c in cells) else f"{sum(c['right'] for c in cells)} of {len(cells)}"
         rows.append(f"| {name} | {right} | {sum(c['attempts'] > 1 for c in cells)} | {sum(c['silent'] for c in cells)} of {len(cells)} | "
                     f"{mean(cells, 'generated'):,.0f} | {mean(cells, 'thinking'):,.0f} | {mean(cells, 'seconds'):.0f} | "
-                    f"{'–' if is_base else ratio(arm, base[language])} | {'–' if language == 'python' else ratio(arm, python)} |")
+                    f"{'–' if is_base or language not in base else ratio(arm, base[language])} | {'–' if language == 'python' or not python else ratio(arm, python)} |")
+    return "\n".join(rows)
+
+
+def against(run: dict, others: list) -> str:
+    """Every TRAMA arm over other arms of the same run at its own effort: `python@direct` for `trama@light`,
+    and `python@direct+low` for `trama@light+low`."""
+    def name_at(other, effort):
+        return other if not effort else f"{other}{'+' if '@' in other else '@'}{effort}"
+    rows = ["| Generated, over | " + " | ".join(others) + " |", "|---|" + "---|" * len(others)]
+    for name, arm in run.items():
+        effort = next((e for e in ("low", "medium") if e in name.partition("@")[2].split("+")), "")
+        cells = [run.get(name_at(other, effort)) for other in others]
+        if name not in [name_at(other, effort) for other in others]:
+            rows.append(f"| {name} | " + " | ".join(ratio(arm, c) if c else "–" for c in cells) + " |")
     return "\n".join(rows)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("run", type=Path)
-    parser.add_argument("--base", type=Path, required=True, nargs="+", help="the first is the base; the rest only lend their Python arms")
+    parser.add_argument("--base", type=Path, default=None, nargs="+", help="the first is the base; the rest only lend their Python arms")
+    parser.add_argument("--against", nargs="+", help="other arms of the same run, without their effort: python python@direct")
     args = parser.parse_args()
-    print(table(read(args.run), read(args.base[0]), [read(more) for more in args.base[1:]]))
+    if args.against:
+        print(against(read(args.run), args.against))
+        return
+    print(table(read(args.run), read(args.base[0]) if args.base else {}, [read(more) for more in (args.base or [])[1:]]))
 
 
 if __name__ == "__main__":

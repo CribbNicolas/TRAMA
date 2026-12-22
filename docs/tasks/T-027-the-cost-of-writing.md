@@ -116,7 +116,7 @@ The trial exists in the evaluator only (`TRAMA_TRIAL=lean`, `tools/evaluator/che
 
 **Results**: the first trial, [`combined`](../eval/runs/combined/RESULT.md), gave 1.98 and 1.68 times Python at high and low effort, no better than its parts. The second, [`lean`](../eval/runs/lean/RESULT.md), gave **1.20 and 1.22**, with every first answer accepted and every program right. The target is met on the tasks the changes were made from, against a Python that was not told to draft less.
 
-**Next, before any of it enters the specification**: new tasks of one function, from outside the project, with four arms at each effort: Python, Python with the same line against drafting, `trama@lean`, and `trama@lean` with `Nat` and `Int` apart. That settles at once whether the gain holds, whether it is of the language, and whether one type for whole numbers is worth its price.
+**Next, before any of it enters the specification** (ready; needs a yes: 88 calls, up to about 60,000 output tokens): the eleven tasks of the [confirmation set](../eval/tasks/SELECTION-confirm.md), with four arms at each effort: Python, Python with the same line against drafting, `trama@light` (`lean` under a name that is not that of another language), and `trama@light-nat`, with `Nat` and `Int` apart. What each result decides is in its [expectation](../eval/runs/confirm/expectation.md). That settles at once whether the gain holds, whether it is of the language, and whether one type for whole numbers is worth its price.
 
 ## What follows from each result
 

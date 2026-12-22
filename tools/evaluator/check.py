@@ -45,8 +45,10 @@ INT, NAT, FLOAT, BOOL, STR, NEVER, UNIT = (Con(n) for n in ("Int", "Nat", "Float
 INTEGERS, NUMBERS = ("Int", "Nat"), ("Int", "Nat", "Float")
 # A trial of T-027, part 3, and not the language: one type for whole numbers, `Nat` being another name
 # of `Int`; `pow` and `abs` in the prelude; `+` between texts; and `=> return x` as an arm (tree.py).
-LEAN = os.environ.get("TRAMA_TRIAL") == "lean"
-if LEAN:
+# With `lean-nat`, `Nat` and `Int` stay apart, and the rest is the same.
+LEAN = os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat")
+ONE_INTEGER = os.environ.get("TRAMA_TRIAL") == "lean"
+if ONE_INTEGER:
     NAT = INT
 
 
@@ -166,7 +168,7 @@ class Types:
         if kind != "NamedType":
             raise Unsupported(f"a type of kind {kind}")
         args = [self.read(k) for k in node.kids if k.kind != "Namespace"]
-        if LEAN and node.text == "Nat" and not args:
+        if ONE_INTEGER and node.text == "Nat" and not args:
             return INT
         if node.text in self.aliases:
             names, body = self.aliases[node.text]
@@ -222,7 +224,7 @@ OPEN = {"range": Scheme([Con("'a"), Con("'a")], lst(Con("'a")), {"'a": "int"}),
         "to_float": Scheme([Con("'a")], FLOAT, {"'a": "num"}),
         "counts": Scheme([lst(Con("'a"))], Con("Map", Con("'a"), NAT))}
 if LEAN:
-    OPEN |= {"pow": Scheme([INT, INT], INT), "abs": Scheme([Con("'a")], Con("'a"), {"'a": "num"})}
+    OPEN |= {"pow": Scheme([Con("'a"), Con("'b")], Con("'a"), {"'a": "int", "'b": "int"}), "abs": Scheme([Con("'a")], Con("'a"), {"'a": "num"})}
 
 
 def prelude():

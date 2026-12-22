@@ -345,8 +345,8 @@ def test_trama(scratch: Path):
         check(False, "target/release/trama is built (cargo build --release)")
         return
     problems = []
-    for path in run_module.task_paths("fixed"):
-        one = task(path.stem)
+    for path in run_module.task_paths("fixed") + run_module.task_paths("confirm"):
+        one = json.loads(path.read_text(encoding="utf-8"))
         shown = [line[3:].split("` ")[0] for line in trama.example_lines(one).split("\n")]
         if trama.errors(trama.header(one["function"]) + "law shown() = " + " && ".join(f"0 == {s}" for s in shown) + "\n"):
             problems.append(path.stem)
@@ -411,6 +411,9 @@ def test_variants(scratch: Path):
            ((lean, "lean"), (lean, None), (lean.replace("n - 20 < 0", "len(take(ds, n - 20)) == 0"), "lean"))]
     check([g["built"] for g in got] == [True, False, True] and {c["verdict"] for c in got[0]["cases"]} == {"ok"}
           and any("negative" in str(c["stderr"]) for c in got[2]["cases"]), "the lean trial has one whole number, `pow` and `abs`, and only there")
+    apart = lean.replace(" && n - 20 < 0", "")
+    got = [trama.judge_running(text, arm, len(arm["examples"]), True, "lean-nat")["built"] for text in (apart, apart.replace("number >= 0", "number >= n"))]
+    check(got == [True, False], "with `lean-nat`, `pow` takes either and `Nat` and `Int` stay apart")
     pig = task("pig-latin")
     habit = ("fn joined(xs: [Str]) -> Str {\n  var out = \"\"\n  for x in xs {\n    match find(x, \"!\") {\n      Some(i) => return out + \"(\" // stop\n"
              "      None => { out += x + \"ay\" }\n    }\n  }\n  out\n}\n\nfn translate(phrase: Str) -> Str = joined(words(phrase))\n")

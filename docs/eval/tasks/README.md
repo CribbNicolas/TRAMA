@@ -6,6 +6,7 @@ Made by [T-008](../../tasks/T-008-the-task-set.md). Every figure of the coarse t
 |---|---|
 | [SELECTION.md](SELECTION.md) | The source, the rule, and the whole walk: every exercise looked at, its family and its verdict |
 | `fixed/` | The eleven tasks the language is measured on, version after version |
+| `confirm/` | Eleven tasks more, to confirm a gain on tasks it was not made from: [SELECTION-confirm.md](SELECTION-confirm.md) |
 | `held-back/` | Nine tasks kept apart so that the language is not shaped to the fixed set. **A session that works on the language does not open this folder**; the runner reports this set as totals only |
 | `solutions/` | One reference solution per task in Python and in Rust; `--solve` proves the vectors with them |
 | `added/` | Vectors added to a fixed task where mutants of its reference found a gap the statement decides (below); [added.schema.json](added.schema.json) is their form |

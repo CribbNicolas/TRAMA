@@ -1,0 +1,323 @@
+{
+  "id": "dominoes",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/dominoes",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "collections",
+  "prose": "Make a chain of dominoes.\n\nCompute a way to order a given set of domino stones so that they form a correct domino chain.\nIn the chain, the dots on one half of a stone must match the dots on the neighboring half of an adjacent stone.\nAdditionally, the dots on the halves of the stones without neighbors (the first and last stone) must match each other.\n\nFor example given the stones `[2|1]`, `[2|3]` and `[1|3]` you should compute something\nlike `[1|2] [2|3] [3|1]` or `[3|2] [2|1] [1|3]` or `[1|3] [3|2] [2|1]` etc, where the first and last numbers are the same.\n\nFor stones `[1|2]`, `[4|1]` and `[2|3]` the resulting chain is not valid: `[4|1] [1|2] [2|3]`'s first and last numbers are not the same.\n4 != 3\n\nSome test cases may use duplicate stones in a chain solution, assume that multiple Domino sets are being used.\n",
+  "prose_removed": [],
+  "function": {
+    "name": "can_chain",
+    "params": [
+      {
+        "name": "dominoes",
+        "type": "list<tuple<int, int>>"
+      }
+    ],
+    "result": "bool",
+    "fails": false,
+    "records": {}
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "empty input = empty output",
+      "input": {
+        "dominoes": []
+      },
+      "expected": true
+    },
+    {
+      "description": "singleton input = singleton output",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": true
+    }
+  ],
+  "vectors": [
+    {
+      "description": "singleton that can't be chained",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "three elements",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "can reverse dominoes",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "can't be chained",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "disconnected - simple",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "disconnected - double loop",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "disconnected - single isolated",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "need backtrack",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "separate loops",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "nine elements",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "separate three-domino loops",
+      "input": {
+        "dominoes": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            4
+          ]
+        ]
+      },
+      "expected": false
+    }
+  ],
+  "left_out": []
+}

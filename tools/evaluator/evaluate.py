@@ -6,7 +6,7 @@ tuples and maps are dictionaries that are never changed in place, so a value beh
 
 import math
 
-from check import LEAN, PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
+from check import LEAN, ONE_INTEGER, PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
 from tree import parse, parse_typed
 
 
@@ -233,8 +233,9 @@ def no_negative(name, f, first):
     return lambda *args: f(*args) if all(n >= 0 for n in args[first:first + (2 if name == "slice" else 1)]) else panic(f"{name}: a negative number")
 
 
-if LEAN:
+if ONE_INTEGER:
     LIBRARY |= {name: no_negative(name, LIBRARY[name], 1) for name in ("take", "drop", "drop_last", "repeat", "slice", "pad_left")}
+if LEAN:
     LIBRARY |= {"pow": power, "abs": lambda x: fits(abs(x), "Int") if isinstance(x, int) else abs(x)}
 
 
