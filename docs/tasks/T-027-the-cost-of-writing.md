@@ -11,6 +11,19 @@
 
 In run `trama-first` TRAMA generated 2.73 times the tokens of Python, and 79% of the excess was thinking ([docs/eval](../eval/README.md), "The first time a model writes TRAMA"). Fewer tokens is the second pillar. **The target of this task is 1.25 times Python in tokens generated on the fixed set, without losing correct programs.** A quarter is what the project acts on, and it is a target of this task, not a threshold of the project.
 
+## What the language has to show
+
+Decided by the creator ([TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-and-Scope.md)): at least one of the two, and better both, before the tool surface is worked on. The state is MEASURED on the eleven fixed tasks, against Python.
+
+| | Topic | State | What would show it |
+|---|---|---|---|
+| Fewer tokens | The text | Not shown: 1.61 times as written, 1.12 (0.90 to 1.39) without the laws nobody asked for | Less than Python, with the interval below 1 |
+| | The thinking | Not shown: 4.1 times at high effort | All that is generated, at most 1.25 times Python (proposed) |
+| More quality | Errors | **Cannot be seen here**: the final answers in Python, Rust and TRAMA are all right | Tasks on which Python's answers fail often enough to do better |
+| | Iterations | **Cannot be seen here**: Python needs no correction | The same tasks |
+
+So the second half needs other tasks before it needs a better language. The twelve longer ones of [T-017](T-017-a-task-set-where-the-loop-appears.md) did not provide them either: 12 of 12 at the first attempt.
+
 ## Part 1: measure better, with no model (done)
 
 1. **A judge that runs TRAMA** (`tools/evaluator`): the types by TRAMA-02 §3, then every case of the task. It is an instrument, like the evaluator the census plans; it is not the checker nor the engine of the language, and nothing is built on it.
@@ -75,7 +88,7 @@ The settled reference answers these doubts, seen in five of the eleven tasks it 
 
 **Decided by the creator, to enter the specification if the trial holds**: a type on a `let` or a `var` is optional; one that is written is checked, and a wrong one is an error; one that is not is inferred, as today. The formatter keeps one form: the type stays on an empty list or map and is dropped where the value shows it. That last part is the least supported, since whether types on variables help a model read or change code has not been measured.
 
- A gain has then to hold on tasks the reference was not made with. The twelve of T-017 all ask for an interface, which the TRAMA arm cannot play yet: either it learns to, or new tasks of one function are written.
+A gain has then to hold on tasks the reference was not made with. The twelve of T-017 all ask for an interface, which the TRAMA arm cannot play yet: either it learns to, or new tasks of one function are written.
 
 - **A**: the reference asks for a law only when the task does.
 - **B**: the reference says that a literal and an empty list take their type from their use.
