@@ -6,7 +6,7 @@ tuples and maps are dictionaries that are never changed in place, so a value beh
 
 import math
 
-from check import LEAN, ONE_INTEGER, PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
+from check import LEAN, ONE_INTEGER, WIDE, PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
 from tree import parse, parse_typed
 
 
@@ -235,6 +235,19 @@ def no_negative(name, f, first):
 
 if ONE_INTEGER:
     LIBRARY |= {name: no_negative(name, LIBRARY[name], 1) for name in ("take", "drop", "drop_last", "repeat", "slice", "pad_left")}
+def character(n):
+    return chr(n) if 0 <= n < 0x110000 and not 0xD800 <= n < 0xE000 else panic(f"chr: {n} is no character")
+
+
+def position(xs, x):
+    return next((some(i) for i, y in enumerate(seq(xs)) if equal(x, y)), NONE)
+
+
+if WIDE:
+    LIBRARY |= {"zip": lambda a, b: tuple(zip(seq(a), seq(b))), "index_of": position,
+                "replace": lambda s, old, new: s.replace(old, new) if old else panic("replace: an empty text"),
+                "sqrt": lambda x: math.sqrt(x) if x >= 0 else math.nan, "chr": character,
+                "ord": lambda c: ord(c) if len(c) == 1 else panic(f"ord: a text of {len(c)}")}
 if LEAN:
     LIBRARY |= {"pow": power, "abs": lambda x: fits(abs(x), "Int") if isinstance(x, int) else abs(x)}
 

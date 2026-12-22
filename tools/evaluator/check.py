@@ -46,7 +46,10 @@ INTEGERS, NUMBERS = ("Int", "Nat"), ("Int", "Nat", "Float")
 # A trial of T-027, part 3, and not the language: one type for whole numbers, `Nat` being another name
 # of `Int`; `pow` and `abs` in the prelude; `+` between texts; and `=> return x` as an arm (tree.py).
 # With `lean-nat`, `Nat` and `Int` stay apart, and the rest is the same.
-LEAN = os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat")
+# `hebra-lib` is `lean-nat` with the functions that short programs use most and the prelude lacks
+# (tools/studies/library/used.py).
+LEAN = os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat", "hebra-lib")
+WIDE = os.environ.get("TRAMA_TRIAL") == "hebra-lib"
 ONE_INTEGER = os.environ.get("TRAMA_TRIAL") == "lean"
 if ONE_INTEGER:
     NAT = INT
@@ -225,6 +228,10 @@ OPEN = {"range": Scheme([Con("'a"), Con("'a")], lst(Con("'a")), {"'a": "int"}),
         "counts": Scheme([lst(Con("'a"))], Con("Map", Con("'a"), NAT))}
 if LEAN:
     OPEN |= {"pow": Scheme([Con("'a"), Con("'b")], Con("'a"), {"'a": "int", "'b": "int"}), "abs": Scheme([Con("'a")], Con("'a"), {"'a": "num"})}
+if WIDE:
+    OPEN |= {"zip": Scheme([lst(Con("'a")), lst(Con("'b"))], lst(Con("Tuple", Con("'a"), Con("'b")))),
+             "index_of": Scheme([lst(Con("'a")), Con("'a")], Con("Option", NAT)), "replace": Scheme([STR, STR, STR], STR),
+             "sqrt": Scheme([FLOAT], FLOAT), "ord": Scheme([STR], NAT), "chr": Scheme([Con("'a")], STR, {"'a": "int"})}
 
 
 def prelude():
@@ -856,6 +863,14 @@ class Checker:
             if not (isinstance(t, Con) and t.name in ("List", "Str", "Map", "Set")):
                 self.problem("T3001", node, f"`len` does not take {show(t)}")
             return NAT
+        if WIDE and name == "slice" and name not in self.functions and len(args) == 3:   # of a list too, as `len`
+            t = prune(known or self.argument(args[0], scope, None))
+            if isinstance(t, Con) and t.name == "List":
+                self.called.add(name)
+                for a in args[1:]:
+                    self.same(NAT, self.argument(a, scope, NAT), a, "`slice`")
+                return t
+            known = t
         params, result = self.named(name, node).fresh()
         if len(params) != len(args):
             self.problem("T3001", node, f"`{name}` takes {len(params)} arguments, found {len(args)}")

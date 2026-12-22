@@ -1,0 +1,38 @@
+{
+ "attempts": 4,
+ "effort": "high",
+ "feedback": {
+  "chars": 4000,
+  "lines": 60
+ },
+ "languages": [
+  "python",
+  "python@direct",
+  "trama@hebra",
+  "trama@hebra-nat",
+  "python@low",
+  "python@direct+low",
+  "trama@hebra+low",
+  "trama@hebra-nat+low"
+ ],
+ "model": "claude-opus-5-5",
+ "prompts": {
+  "correction": "c49d2d6270555ef87f7a149383bcf60477e811905ac6b7972a1ab19c195a9481",
+  "first": "5eb5ac12c50961993292fc556423c564e4a568e2f835afb385e0d12837a323d9",
+  "python@direct": "e85596897fd4af51beaf4e62527778214e3d46dd0bb33543cc6728b89375215d",
+  "python@direct+low": "5926bfe3df45da546d32d763e8cc331d16d75a8a4a3cb4e92f6db4be80dc5429",
+  "python@low": "392ae99b3273274fb2aeab10f38d4929d9cd5ef56d19bb0337d5daa8a7a7ab9b",
+  "reference": "d2373b6cd2c3df4a075d6578deb25e35be47082601b4727fd8e213b921cfb6b1",
+  "system": "5c95752d6e484cbfe5b60b36ef7fe3b6f2bb127ea02ba01d694d73850d0757f0",
+  "trama@hebra": "eae291770660328126228b408ac8988592ae16f679fdd9487713d63a3b5f0173",
+  "trama@hebra+low": "95112c3dd8edfeb1ee41df775b8ffedfb958e1ac9a46d9eec2cf9f7ba0d1a1cf",
+  "trama@hebra-nat": "63e62bb8278a7abff53c63b0b85230d7cd5c55713302215060c4fdc749c57a3a",
+  "trama@hebra-nat+low": "33bf2300630b26466fce48a544b94c48546c0709d917bf1f9ccdc8f4b4824ac7"
+ },
+ "provider": "claude_code",
+ "samples": 1,
+ "set": "confirm",
+ "versions": [
+  "2.1.356 (Claude Code)"
+ ]
+}

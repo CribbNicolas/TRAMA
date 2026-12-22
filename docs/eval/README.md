@@ -73,7 +73,7 @@ MEASURED: run `trama-first` ([docs/eval/runs/trama-first](runs/trama-first/SUMMA
 - **It cost far more to generate than expected**: 2.73 times Python (95% interval 2.01 to 3.70) and 2.08 times Rust (1.60 to 2.71); 1.6 and 1.35 were expected. The reference adds 3,311 input tokens to a first call, against Python's.
 - **Most of the excess is thinking, not text** (`node tools/measure_run.mjs docs/eval/runs/trama-first`). Thinking is 61% of what TRAMA generated and 36% in Python, and makes 79% of the difference between the two.
 - **It can be cut and is not yet cut enough** ([run `cost-cause`](runs/cost-cause/RESULT.md)): over Python at the same effort, 2.21 at medium and 1.72 at low, with every answer right. A long system text is not a cause; doubts, drafting in the thinking and effort are.
-- **A leaner trial reaches 1.20 and 1.22 times Python** at high and low effort ([run `lean`](runs/lean/RESULT.md)), all right and none refused: laws only when asked, one type for whole numbers, `pow` and `abs`, habits accepted. On the tasks it was made from, and with a line against drafting that Python was not given: to be confirmed on new ones.
+- **A leaner trial reaches 1.20 and 1.22 times Python** at high and low effort ([run `lean`](runs/lean/RESULT.md)), all right and none refused: laws only when asked, one type for whole numbers, `pow` and `abs`, habits accepted. On the tasks it was made from, and with a line against drafting that Python was not given: confirmed on eleven others at 1.18 and 1.21 ([run `confirm`](runs/confirm/RESULT.md)), where Python gains nothing from that line and keeping `Nat` and `Int` apart costs nothing clear.
 
 | Ratio of TRAMA, geometric mean over 11 tasks | over Python | over Rust |
 |---|---|---|

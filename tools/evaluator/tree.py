@@ -79,7 +79,7 @@ def arms(source: str) -> str:
 
 def parse_typed(source: str) -> Node:
     """The tree of a text that may write the type of a `let` or a `var`: its Binding has it in `aux`."""
-    if os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat"):
+    if os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat", "hebra-lib"):
         source = arms(source)
     text, notes = lift(source)
     tree, types = parse(text), {}

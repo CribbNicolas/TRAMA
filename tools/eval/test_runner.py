@@ -50,8 +50,8 @@ def check(condition: bool, what: str):
         failures.append(what)
 
 
-def task(name: str) -> dict:
-    path = ROOT / "docs" / "eval" / "tasks" / "fixed" / f"{name}.json"
+def task(name: str, kind="fixed") -> dict:
+    path = ROOT / "docs" / "eval" / "tasks" / kind / f"{name}.json"
     return drive.with_added(json.loads(path.read_text(encoding="utf-8")), path)
 
 
@@ -413,6 +413,14 @@ def test_variants(scratch: Path):
           and any("negative" in str(c["stderr"]) for c in got[2]["cases"]), "the lean trial has one whole number, `pow` and `abs`, and only there")
     apart = lean.replace(" && n - 20 < 0", "")
     got = [trama.judge_running(text, arm, len(arm["examples"]), True, "lean-nat")["built"] for text in (apart, apart.replace("number >= 0", "number >= n"))]
+    cipher = task("rotational-cipher", "confirm")
+    shift = ("fn shift(c: Str, first: Str, key: Int) -> Str = chr(ord(first) + to_nat(mod(to_int(ord(c) - ord(first)) + key, 26)))\n"
+             "fn rotate(text: Str, shift_key: Int) -> Str {\n  var out = \"\"\n  for (c, l) in zip(chars(text), chars(lower(text))) {\n"
+             "    out += if l >= \"a\" && l <= \"z\" { shift(c, if c == l { \"a\" } else { \"A\" }, shift_key) } else { c }\n  }\n"
+             "  match index_of(slice([4, 5, 6], 1, 3), 6) {\n    Some(i) => replace(out, \"~\", to_str(i + to_nat(round(sqrt(4.0)))))\n    None => \"\"\n  }\n}\n")
+    lib = trama.judge_running(shift, dict(cipher, examples=cipher["examples"] + cipher["vectors"]), 99, True, "hebra-lib")
+    check(lib["built"] and {c["verdict"] for c in lib["cases"]} == {"ok"} and not trama.judge_running(shift, cipher, 2, True, "lean-nat")["built"],
+          "`hebra-lib` has the functions added, and only it")
     check(got == [True, False], "with `lean-nat`, `pow` takes either and `Nat` and `Int` stay apart")
     pig = task("pig-latin")
     habit = ("fn joined(xs: [Str]) -> Str {\n  var out = \"\"\n  for x in xs {\n    match find(x, \"!\") {\n      Some(i) => return out + \"(\" // stop\n"
