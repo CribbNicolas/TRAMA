@@ -1,0 +1,10 @@
+{
+ "note": "The arms of T-027, part 2. A language written `python@low` in a run is that language with one of these changes. `effort` replaces the protocol's; `reference` is the text after the system line, in place of the language's own; `line` is added to the system line; `judge` is what answers the model after each attempt; `conversation` plays the tasks one after another in one conversation.",
+ "medium": {"effort": "medium"},
+ "low": {"effort": "low"},
+ "long": {"reference": "docs/eval/variants/python-long.md", "languages": ["python"]},
+ "settled": {"reference": "docs/eval/variants/trama-settled.md", "languages": ["trama"]},
+ "checked": {"line": "A checker reads your answer, checks its types and runs the examples. If something is wrong you get its messages and can answer again, so there is no need to verify the program yourself first.", "judge": "evaluator", "languages": ["trama"]},
+ "direct": {"line": "Do not draft the program while thinking: write it once, in the answer. Thinking adds latency and should only be used when it will meaningfully improve answer quality. When in doubt, respond directly.", "languages": ["trama"]},
+ "conversation": {"conversation": true}
+}

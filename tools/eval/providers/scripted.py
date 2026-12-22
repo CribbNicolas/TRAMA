@@ -44,6 +44,8 @@ def call(model, effort, system, prompt, state, usage_mode="per call", cost_mode=
     script = _script()
     state = {"turn": 0, "seen": len(system) // 4 + FLOOR} | dict(state)
     key = state["cell"]
+    if state.get("last") != key:   # a conversation that goes on to another cell
+        state.update(turn=0, last=key)
     answers = script["cells"].get(key)
     if answers is None or state["turn"] >= len(answers):
         raise ProviderError(f"the script has no answer {state['turn'] + 1} for {key!r}")

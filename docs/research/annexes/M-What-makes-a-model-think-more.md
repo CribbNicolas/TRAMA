@@ -46,6 +46,7 @@ Each has a prediction that another does not make, so that a test can discard it.
 | C4 | **Rules against habit**: 22 sentences of the reference forbid something or make it conditional; each is a doubt while writing | A reference that shows and does not forbid costs less, with the same language |
 | C5 | **Decisions the language asks for** and Python does not: `Nat` or `Int`, `let` or `var`, laws, layout | Fewer decisions cost less, with the same reference style; the excess grows with the program |
 | C6 | **Unfamiliarity itself** | It falls along a conversation, task after task, faster than in Python |
+| C7 | **The program is written twice**, drafted in the thinking and copied in the answer. Added after reading five summaries of the thinking (T-027, part 2) | Told not to draft, it thinks less, by about the size of the program |
 
 The growth with the task fits C3, C4 and C5, which act on every line, better than C2 and C6, which would act once (INFERRED).
 

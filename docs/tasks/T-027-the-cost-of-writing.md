@@ -54,13 +54,18 @@ Ten arms of the eleven fixed tasks, one sample each, against the two samples of 
 | TRAMA and Python at `low` (2) | the same at `high` | C1 |
 | Python with a reference of Python as long as TRAMA's | Python | C2, the long system text |
 | TRAMA, told that a parser and the examples will check the answer and that errors come back | TRAMA | C3, no verifier |
-| TRAMA, the same content shown by examples, with the rules that forbid cut to those that change a result | TRAMA | C4, rules against habit |
-| TRAMA with the provider's line for less thinking | TRAMA | whether wording is enough |
+| TRAMA with a reference that settles the doubts seen (below), shows them by example, and forbids less; 74 tokens longer | TRAMA | C4, rules against habit and rules left unsaid |
+| TRAMA, told not to draft the program while thinking, with the provider's line for less thinking | TRAMA | C7, the program written twice |
 | TRAMA and Python, the eleven tasks in one conversation (2) | the same apart | C6, habit |
 
 C5, the decisions the language asks for, is tested in part 3, since it changes what the model is told of the language.
 
-**First, one thing that costs a single call**: whether Claude Code returns a summary of the thinking. If it does not, a dozen calls through the API with `display: "summarized"` would show what the model doubts about, which no count can. That needs a key of the creator's and is his to decide.
+**What the thinking says.** Claude Code gives a summary of it with `--thinking-display summarized`, an option its help does not list. Five answers in TRAMA were read this way before the arms were fixed (`armstrong-numbers`, `camicia`, `alphametics`, `pig-latin`, `sublist`: 5 calls, 11,060 output tokens). A summary is the provider's text and not the thinking itself. Two things stand out, and changed two arms:
+
+- **C7, a cause annex M did not have: the program is drafted whole in the thinking and written again in the answer.** Most lines of the summaries are of this kind: "still writing the game loop", "still writing the search function's body".
+- **Doubts about what the reference leaves unsaid**, each of which the language already answers: whether a `match` takes texts; which type `0`, `[]` and `[:]` have; how one element of a list is replaced; whether a function can be passed by its name; whether `range(0, n)` works with a `Nat`. The model wrote around each to be safe.
+
+The settled reference answers these doubts, seen in five of the eleven tasks it is then tried on. So a gain there is partly made to measure, and it counts only once it holds on the twelve tasks of T-017 (part 3).
 
 ## Part 3: try changes, one at a time (needs a yes: about 22 calls and up to 31,000 output tokens each)
 

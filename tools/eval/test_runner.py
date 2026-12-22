@@ -379,6 +379,44 @@ def test_trama(scratch: Path):
           "the run records the hash of the reference")
 
 
+def test_variants(scratch: Path):
+    """The variants of T-027: what each changes, the judge that runs TRAMA, and a conversation over several tasks."""
+    plain = cell.system_text("trama")
+    texts = {name: cell.system_text(*cell.variant_of(name)) for name in ("trama@settled", "trama@direct", "trama@checked", "python@long", "python@low")}
+    check(texts["python@low"] == cell.system_text("python") and texts["trama@direct"].endswith(plain.split("\n\n", 1)[1])
+          and texts["trama@settled"] != plain and len(texts["python@long"]) > 6000, "a variant changes the system text it says and no other")
+    refused = []
+    for name in ("python@settled", "trama@nothing", "cobol", "python@note"):
+        try:
+            cell.variant_of(name) if "@" in name else cell.variant_of(name + "@low")
+        except ValueError:
+            refused.append(name)
+    check(len(refused) == 4, "a variant that does not exist, or not for that language, is refused")
+    one = task("isogram")
+    good = ("fn is_isogram(phrase: Str) -> Bool {\n  let cs = phrase |> lower |> chars |> filter(c => c != \" \" && c != \"-\")\n"
+            "  len(uniq(cs)) == len(cs)\n}\n")
+    judged = [trama.judge_running(text, one, len(one["examples"])) for text in
+              (good, good.replace("==", "!="), good.replace("len(cs)", "to_int(len(cs))"), good.replace("lower", ""), good.replace("len(uniq(cs)) ==", "[1][3] =="))]
+    kinds = [("refused" if not r["built"] else ",".join(sorted({c["verdict"] for c in r["cases"]}))) for r in judged]
+    check(kinds == ["ok", "wrong", "refused", "refused", "crashed"] and len(judged[0]["cases"]) == len(one["examples"]),
+          f"the evaluator judges the examples alone: right, wrong, ill typed, not parsed, out of range {kinds}")
+    folder = scratch / "variants"
+    folder.mkdir()
+    cells = {"calibration/a": ["1 2 3", "ok"], "calibration/b": ["1 2 3"], "calibration/context": ["nothing"]}
+    for path in run_module.task_paths("fixed"):
+        cells[f"{path.stem}/trama@conversation/1"] = ["no code", f"```trama\n{good}```"]
+    env = base_env(script_file(folder, {"version": "scripted 1", "cells": cells}))
+    args = ["--provider", "scripted", "--out", str(folder / "run")]
+    run(["calibrate", "scripted"] + args, env)
+    more = ["--languages", "trama@conversation", "--samples", "1", "--accept-projection"]
+    first = run(["cells", "scripted", "--calls", "8"] + more + args, env)
+    done = run(["cells", "scripted", "--calls", "100"] + more + args, env)
+    calls = [json.loads(l) for l in (folder / "run" / "calls.jsonl").read_text().split("\n") if l]
+    seen = [c["usage"]["cache_read"] for c in calls]
+    check(first.returncode == 2 and done.returncode == 0 and len(calls) == 22 and seen == sorted(seen) and seen[-1] > seen[0],
+          "a conversation goes on from task to task, and from one sitting to the next")
+
+
 def run(args: list, env: dict) -> subprocess.CompletedProcess:
     return subprocess.run(RUN + args, capture_output=True, text=True, env=env, cwd=ROOT)
 
@@ -602,6 +640,7 @@ def main(argv) -> int:
             test_forgery()
         if "--runs" in only:
             test_trama(scratch)
+            test_variants(scratch)
             test_refusals(scratch, script)
             test_resume(scratch, script)
             test_modes(scratch, script)

@@ -8,6 +8,7 @@ not shown to the model.
 A task that can fail gets one failure type in the file it starts from, the same for every task.
 """
 
+import json
 import re
 import subprocess
 import sys
@@ -24,9 +25,9 @@ FAILURE = "type Failure = | Failed"
 ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t", "\r": "\\r", "{": "\\{", "}": "\\}"}
 
 
-def reference() -> str:
+def reference(path=REFERENCE) -> str:
     """The reference as the model gets it: without the comments that mark its generated region."""
-    return re.sub(r"<!--.*?-->\n", "", REFERENCE.read_text(encoding="utf-8"), flags=re.S)
+    return re.sub(r"<!--.*?-->\n", "", path.read_text(encoding="utf-8"), flags=re.S)
 
 
 def type_text(tree) -> str:
@@ -104,6 +105,23 @@ def judge(text: str) -> dict:
     """The result cell.play reads, in the form of box.run: a text that parses has nothing more to run."""
     said = errors(text)
     return {"built": not said, "build_output": said, "cases": []}
+
+
+def judge_running(text: str, task: dict, examples: int) -> dict:
+    """The same with the evaluator of T-027 as the judge: the types, and the first `examples` cases."""
+    said = errors(text)
+    if said:
+        return {"built": False, "build_output": said, "cases": []}
+    shown = dict(task, vectors=[], added=[], examples=task["examples"][:examples])
+    done = subprocess.run([sys.executable, str(ROOT / "tools" / "evaluator" / "judge.py"), "--answer"],
+                          input=json.dumps({"source": text, "task": shown}), capture_output=True, text=True, encoding="utf-8", timeout=300)
+    if done.returncode != 0:
+        raise RuntimeError(f"the evaluator failed: {done.stderr[-500:]}")
+    result = json.loads(done.stdout)
+    if result["problem"]:
+        return {"built": False, "build_output": result["problem"], "cases": [], "said": "The file is refused:"}
+    return {"built": True, "build_output": "", "cases": [
+        {"verdict": c["verdict"], "stderr": c["why"] or "" if c["verdict"] == "crashed" else "", "got": c["why"]} for c in result["cases"]]}
 
 
 def unknown_names(text: str) -> dict:

@@ -1,6 +1,7 @@
 """Judge the TRAMA answers of a run: do their types hold, and do they pass every case (T-027).
 
 Usage:  python3 tools/evaluator/judge.py docs/eval/runs/<run id> [--write]
+        python3 tools/evaluator/judge.py --answer    one answer, for the runner (tools/eval/trama.py)
 
 It calls no model. Each answer runs in a process of its own; the evaluator gives a program no way to
 touch files or the network, so no box is needed. A case has 10 seconds, as in the protocol, but this
@@ -183,12 +184,23 @@ def answers(run, language="trama"):
     for line in (run / "calls.jsonl").read_text(encoding="utf-8").split("\n"):
         if line:
             call = json.loads(line)
-            if call["cell"].split("/")[1] == language and "result" in (call["raw"] or {}):
+            if call["cell"].split("/")[1].split("@")[0] == language and "result" in (call["raw"] or {}):
                 out[call["cell"]] = cell.extract_code(call["raw"]["result"])
     return out
 
 
+def one_answer():
+    """For the runner: {source, task} on the standard input, the judgement on the output."""
+    given = json.loads(sys.stdin.read())
+    resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
+    sys.setrecursionlimit(20000)
+    print(json.dumps(judge(given["source"], given["task"])))
+    return 0
+
+
 def main(argv):
+    if argv[1] == "--answer":
+        return one_answer()
     run = Path(argv[1]).resolve()
     kind = json.loads((run / "run.json").read_text(encoding="utf-8")).get("set", "fixed")
     if "held-back" in kind:
