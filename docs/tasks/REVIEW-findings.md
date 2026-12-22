@@ -8,6 +8,7 @@ Four reviewers read the project at commit `83ca21b`, one area each, without edit
 
 - **Decided by the creator**: 1 (a gate failure is a correction that happened; hidden failures apart), 2 (`fail EmptyInput` with no declared type; the row lists the cases), 3, 15, 16 and 17, as proposed.
 - **Fixed with this page**: the runner's four faults; `xs.lenght()`, `x |> Some`, the unsafe `let` and the colliding copy in the pass over names; `check_names.py`; the texts out of date; T-017's gate and T-010's text; the specifications of the held-back tasks, moved to a file of their own.
+- **Since then**: T-017 ran its gate and stopped, 12 of 12 at the first attempt; the loop is to be measured on changes inside a repository (T-026).
 - **Left**: decisions 4 to 14, 18 and 19; in the pass, repeated names in one pattern or type, and constructors of two namespaces in a pattern; `(xs[0], xs[1]) = …`; cases from each alternative of the EBNF; the recount of the size prior; T-016's parts C to E; the cuts of §3.
 
 What follows is the list as it was found.

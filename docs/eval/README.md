@@ -55,6 +55,14 @@ MEASURED: run `first` ([docs/eval/runs/first](runs/first/SUMMARY.md)), at commit
 - **The instrument needed one correction before it was trusted.** The first calibration failed its own context check: every call ran in a directory named `trama-call-<random>`, which Claude Code shows the model, and the random part moved the floor by a token or two. Calls now run at one fixed path that names nothing; the rejected calibration is kept in the run directory.
 - **The pilot overestimated.** It projected 104,655 output tokens from its first task, `alphametics`, one of the two longest; the run took 30,197. The projection is now scaled by the size of the pilot's task beside the set's.
 
+## The gate of the longer tasks: no loop there either
+
+MEASURED: run `loop-gate` ([docs/eval/runs/loop-gate](runs/loop-gate/SUMMARY.md)), Claude Code 2.1.355, Opus 5.5 at high effort ([T-017](../tasks/T-017-a-task-set-where-the-loop-appears.md)). Twelve longer exercises of the same source, eight of them with state, in Python, one sample: 12 cells, 12 calls, 9,988 output tokens. The expectation was committed before the first call.
+
+- **Twelve of twelve needed no correction, and passed every hidden case.** The rule was to stop at nine or more. Ten were expected. Function-sized tasks from this public source do not exercise the loop for this model, and **the loop has to be measured on changes inside a repository** (T-026 of [the tasks](../tasks/README.md)).
+- **What it does not say.** With no failure in twelve, the true share of first attempts that need a correction can still be as high as 22% (95%, one-sided). The exercises and many solutions to them are public, so the model may have seen them; this run cannot tell knowing an exercise from solving it. It says nothing of TRAMA, which no model has written yet, nor of other models.
+- **The controls held**: a floor of 635 tokens at the start and at the end, and a clean context check.
+
 ## Stage 0.5: the census, in two phases
 
 The census needs no translator. It needs more than a parser, and that is said here so that nobody starts it thinking otherwise: prompts with hidden vectors, a pass that resolves names, a small evaluator used only as the judge of the census, a runner for three vendors, a protocol file and an analysis script. A pilot kit written in review, with 24 prompts, 167 vectors, a translation scheme and an analysis script, is in [`census/kit`](census/README.md).
