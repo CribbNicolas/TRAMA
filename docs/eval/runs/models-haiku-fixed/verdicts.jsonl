@@ -1,0 +1,2 @@
+{"added": [3, 3], "attempts": 1, "cell": "alphametics/python/1", "hidden": ["ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok"], "language": "python", "no_code": 0, "passed_examples": true, "sample": 1, "solved": true, "task": "alphametics"}
+{"added": null, "attempts": 1, "cell": "alphametics/trama@hebra-lib/1", "hidden": [], "language": "trama@hebra-lib", "no_code": 0, "passed_examples": true, "sample": 1, "solved": null, "task": "alphametics"}
