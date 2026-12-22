@@ -97,6 +97,8 @@ A gain has then to hold on tasks the reference was not made with. The twelve of 
 
 A change is kept when it lowers the total by at least 10% and loses no correct program. The samples of `trama-first` put the noise of such a comparison near 10% at two samples. Those kept are joined and confirmed on the twelve tasks of T-017, which are not used for choosing.
 
+**Variants are accepted and not taught** (decided by the creator). The reference shows one form of each thing. Another form that habit brings, with a single meaning, is taken as right and stored in the one form. Teaching it would make the reference longer and give the model one more choice. A variant enters when it is seen more than once in the measurements.
+
 **Second trial, `trama@lean`: what TRAMA writes that Python does not.** Counted over the 88 programs of `trama-first` and `cost-cause`, and by task on the 22 of `trama-first` (o200k_base; the ratio is the geometric mean over tasks):
 
 | What | How much | In the trial |

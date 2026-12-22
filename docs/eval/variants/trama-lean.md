@@ -57,7 +57,7 @@ count += 1
 let (q, r) = divmod(17, 5)      // tuples unpack
 let label = if count > limit { "many" } else { "few" }
 while count < limit { count += 1 }
-var out: [Int] = []             // a type may be written, and is checked; without it, the use decides
+var out = []                    // its type comes from what it is given later
 for (i, x) in enumerate(xs) { out = push(out, x + 1) }
 out[0] = 7                      // changes one element
 var seen = [:]
@@ -114,7 +114,7 @@ fn port_of(text: Str) -> Int {
 
 ## Strings
 
-`"{name} has {len(xs)}"` interpolates; the expression inside cannot hold quotes. `a + b` joins two texts. Escapes: `\" \\ \n \t \r \{ \} \u{41}`, and no other. There are no multi-line strings and no single quotes.
+`"{name} has {len(xs)}"` interpolates; the expression inside cannot hold quotes. Escapes: `\" \\ \n \t \r \{ \} \u{41}`, and no other. There are no multi-line strings and no single quotes.
 
 ## Laws
 
