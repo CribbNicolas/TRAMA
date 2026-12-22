@@ -345,3 +345,12 @@ From [annex L](../research/annexes/L-Rattle-and-the-two-Bloods.md), tagged `L`.
 | Test: adding an unrelated definition changes no other hash (jkindrix/blood, GAP-11) | L | candidate, for the store |
 | Test: a type error in an imported module blocks (jkindrix/blood, GAP-16) | L | candidate, for the checker |
 | Test: every built-in input or output appears in the effect row (jkindrix/blood, GAP-17) | L | candidate, for the checker |
+
+## 18. From the cost of writing
+
+From [T-027](../tasks/T-027-the-cost-of-writing.md), tagged `T-027`.
+
+| Idea | From | Status |
+|---|---|---|
+| **Accepted, with a word on the better form**: a text written in a dearer way is taken as right, and the answer adds one line, "`x` is preferred", so that the next one is written the cheap way. Never asks for the text again; says each form once per conversation; speaks only where the other form saves tokens or doubts, and is silent about a variant that costs the same | T-027, the creator | candidate: to be measured in one conversation of several tasks, with and without the notes, once the variants are settled |
+| The forms seen more than once become the list of notes, and the list is what the next revision of the reference is written from | T-027 | candidate |
