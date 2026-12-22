@@ -53,6 +53,8 @@ from render import py_value, rs_type, rs_value  # noqa: E402
 from tasklib import parse_type, records_of  # noqa: E402
 
 PROTOCOL = json.loads((HERE.parents[1] / "docs" / "eval" / "protocol.json").read_text(encoding="utf-8"))
+if os.environ.get("TRAMA_MODEL"):   # another model than the protocol's; each run records the one it asked for
+    PROTOCOL["model"]["model"] = os.environ["TRAMA_MODEL"]
 VERDICTS = ("ok", "wrong", "failed", "crashed")
 
 PY_DRIVER = '''import os

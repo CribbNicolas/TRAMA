@@ -46,12 +46,13 @@ Two readers classify apart, without being told which class the project would lik
 
 **Result**: [run `evolve-gate`](../eval/runs/evolve-gate/RESULT.md). It stopped at the ceiling after 9 of 18 checkpoints. Three tests fail of 463, all of class A: the statement does not settle them.
 
-## Part 2: what follows
+## Part 2: three models, with the language and without (asked for by the creator)
 
-- **Few failures**: this ground does not show errors either. Harder problems of the same source, or a review of the claim.
-- **Failures, mostly of class B**: Hebra is given what these programs need (reading JSON, a program of several parts) and plays the same checkpoints.
-- **Failures, mostly of class C**: the gain is in running examples and laws, in the loop, more than in types. That is tested first in Python too, since Python can run examples.
-- **Failures, mostly of A or D**: no language removes them, and that is said to the creator before anything is built.
+Haiku 5.5, Sonnet 5.6 and Opus 5.6, Python and Hebra, on the 22 small tasks: runs `models-*`, [expectation](../eval/runs/models-haiku-fixed/expectation.md). The language is for the models to come, so what matters is the trend from the smaller to the larger, and not whether the smallest does well.
+
+## Part 3: harder problems for Opus
+
+Opus 5.6 is the reference from here on, since Opus 5.5 is no longer the latest. The problems must be ones that Python gets wrong and that Hebra can be judged on. The programs of part 1 did not show errors; `circuit_eval`, the longest, is still to be played, with answers that give only what changes.
 
 ## Risks
 

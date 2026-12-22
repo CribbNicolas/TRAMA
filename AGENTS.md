@@ -24,7 +24,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 | | Rule | Where |
 |---|---|---|
-| Now | Coarse tests with one frontier model, always against the same tasks in Python and Rust; only differences above a quarter are acted on; the expectation is written before each run | docs/eval, "How measuring starts" |
+| Now | Coarse tests with the latest frontier model (and, in T-028, two smaller ones: the creator), always against the same tasks in Python and Rust; only differences above a quarter are acted on; the expectation is written before each run | docs/eval, "How measuring starts" |
 | From stage 2 | The strict plan: a real application in TRAMA, Python and Rust; the decision rule and its thresholds are proposals until then | docs/eval |
 | Stop | Three months without a favourable measurement on some pillar, or two reviews of the foundations each followed by a failed gate. Stopping means reviewing the foundations | TRAMA-00, "Decisions" |
 
