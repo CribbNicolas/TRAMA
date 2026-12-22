@@ -44,6 +44,7 @@ Short references. The full entries, with authors, venue and URL as each source s
 - **NERD**, founded by Guru Sattanathan: reviewed at commit `edeafd5`, with its samples measured (annex D). TRAMA disagrees with its thesis about tokens and agrees with its focus on agents; the measurements are published so that the disagreement can be checked.
 - **TOON**, by Johann Schopplich: the prior work for returning records as a table (annex D §6).
 - **MoonBit, AILANG, Jac, midad, ilo and KARN**: languages positioned for AI authors (annex A §2).
+- **Rattle**, by Anthropic, and two unrelated languages named **Blood**, by anomalyco and by Justin Kindrix: read for where TRAMA stands beside them (annex L).
 - **KEDO**, an earlier language by the same creator: the working method (a numbered specification, a decision record per decision, research annexes) was first used there. No code and no evidence is taken from it.
 
 ## What appears to be new

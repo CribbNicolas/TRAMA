@@ -329,3 +329,19 @@ Ideas from research Claude did at the creator's request, outside the review roun
 | An owned record for a borrowing outside type whose public methods are all getters through `&self` (`regex::Match`); other borrowing types by hand | CL3 | candidate, for ADR-0021 |
 | ADR-0019 meets real APIs: an update that also returns something else (`Map::insert`), a result of the receiver's type that is not the new state (`Value::take`), a second mutable argument (`Map::append`) | CL3 | open question, for ADR-0019 |
 | Naming outside methods: a name has one signature, so the Rust path is joined, at 2.2× the tokens of the method name in `regex` | CL3 | open question, for ADR-0021 |
+
+## 17. From reading Rattle and the two Bloods
+
+From [annex L](../research/annexes/L-Rattle-and-the-two-Bloods.md), tagged `L`.
+
+| Idea | From | Status |
+|---|---|---|
+| TRAMA's place beside Rattle: Rattle proves that a program is correct; TRAMA makes it cheap to reach one, and to review it | L | open, for the creator: docs/tasks/PLAN-after-rattle.md |
+| Laws pure and total as a rule, so that a law can later be stated as a Rattle contract (the candidate of §5, with a use for it) | L | open, for the creator: docs/tasks/PLAN-after-rattle.md |
+| Rattle as an optional level after translation: the emitted Rust read by its `.rs` dialect for memory safety, then one law proved | L | candidate: T-018 |
+| A failed check answers with what is missing, the facts that may be used and the text to paste, as Rattle prints an open goal | L | candidate, for T-006 and ADR-0020 |
+| Attack a law before trusting it: what could a lazy or hostile program return and still pass? Then plant a bug and see it fail | L | candidate, for ADR-0010 |
+| One page of guarantees: what holds, what is trusted, what is known to be wrong | L | candidate, once something executes |
+| Test: adding an unrelated definition changes no other hash (jkindrix/blood, GAP-11) | L | candidate, for the store |
+| Test: a type error in an imported module blocks (jkindrix/blood, GAP-16) | L | candidate, for the checker |
+| Test: every built-in input or output appears in the effect row (jkindrix/blood, GAP-17) | L | candidate, for the checker |
