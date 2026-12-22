@@ -63,6 +63,29 @@ MEASURED: run `loop-gate` ([docs/eval/runs/loop-gate](runs/loop-gate/SUMMARY.md)
 - **What it does not say.** With no failure in twelve, the true share of first attempts that need a correction can still be as high as 22% (95%, one-sided). The exercises and many solutions to them are public, so the model may have seen them; this run cannot tell knowing an exercise from solving it. It says nothing of TRAMA, which no model has written yet, nor of other models.
 - **The controls held**: a floor of 635 tokens at the start and at the end, and a clean context check.
 
+## The first time a model writes TRAMA: every answer parses, at 2.7 times the tokens
+
+MEASURED: run `trama-first` ([docs/eval/runs/trama-first](runs/trama-first/SUMMARY.md)), Claude Code 2.1.355, Opus 5.5 at high effort ([T-010](../tasks/T-010-the-trama-arm.md)). The fixed set, 11 tasks, in Python, Rust and TRAMA, two samples: 66 cells, 66 calls, 61,809 output tokens. The expectation was committed before the first call.
+
+**The answers in TRAMA were judged by the parser alone.** Nothing executes them or checks their types, so nothing here says that one is right. Python and Rust solved 44 of 44 at the first attempt, so on this set TRAMA could tie on the loop and could not win.
+
+- **The language can be written from a short reference.** 22 of 22 first attempts parse, and none uses a name that nothing defines. 15 and 10 were expected. With no failure in 22, the true share that does not parse can still be as high as 13% (95%, one-sided), and the two samples of a task are not independent.
+- **It cost far more to generate than expected**: 2.73 times Python (95% interval 2.01 to 3.70) and 2.08 times Rust (1.60 to 2.71); 1.6 and 1.35 were expected. The reference adds 3,311 input tokens to a first call, against Python's.
+- **Most of the excess is thinking, not text** (`node tools/measure_run.mjs docs/eval/runs/trama-first`). Thinking is 61% of what TRAMA generated and 36% in Python, and makes 79% of the difference between the two.
+
+| Ratio of TRAMA, geometric mean over 11 tasks | over Python | over Rust |
+|---|---|---|
+| Generated, thinking included | 2.73 (2.01 to 3.70) | 2.08 (1.60 to 2.71) |
+| Text of the program (o200k_base) | 1.61 (1.32 to 1.95) | 1.32 (1.05 to 1.66) |
+| The same without its laws | 1.12 (0.90 to 1.39) | 0.92 (0.77 to 1.09) |
+
+- **The laws are most of the excess in text.** The prompt asked for none; 16 of 22 answers added them, 83 in all, most of them the examples of the task written again. The reference shows laws beside its functions, which may be why (INFERRED).
+- **What the thinking goes to is not known**: the run records its size, not its content. That it is the price of an unfamiliar language is INFERRED, and so is any hope that it falls with use. A longer task would also spread it over more code; this run does not show that.
+- **What the programs work around** is in T-010, "What it hands on".
+- **The controls held.** Rust over Python was 1.31 (1.05 to 1.63), inside the interval of run `first`; the floor was 635 tokens at the start and at the end; the context check was clean.
+
+**What it means for the pillars.** On small tasks TRAMA costs more than both languages in tokens generated, and in the seconds the calls took. That was expected in direction and is worse in size. It does not test the claim, which is about changes inside a repository, but it sets what the claim has to pay back.
+
 ## Stage 0.5: the census, in two phases
 
 The census needs no translator. It needs more than a parser, and that is said here so that nobody starts it thinking otherwise: prompts with hidden vectors, a pass that resolves names, a small evaluator used only as the judge of the census, a runner for three vendors, a protocol file and an analysis script. A pilot kit written in review, with 24 prompts, 167 vectors, a translation scheme and an analysis script, is in [`census/kit`](census/README.md).
