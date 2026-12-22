@@ -1,0 +1,26 @@
+{
+ "attempts": 4,
+ "effort": "high",
+ "feedback": {
+  "chars": 4000,
+  "lines": 60
+ },
+ "languages": [
+  "python",
+  "trama@hebra-lib"
+ ],
+ "model": "claude-sonnet-5-6",
+ "prompts": {
+  "correction": "c49d2d6270555ef87f7a149383bcf60477e811905ac6b7972a1ab19c195a9481",
+  "first": "5eb5ac12c50961993292fc556423c564e4a568e2f835afb385e0d12837a323d9",
+  "reference": "d2373b6cd2c3df4a075d6578deb25e35be47082601b4727fd8e213b921cfb6b1",
+  "system": "5c95752d6e484cbfe5b60b36ef7fe3b6f2bb127ea02ba01d694d73850d0757f0",
+  "trama@hebra-lib": "037c86700c05b34f7a422265d396dd08024dc0796f3419de3ffb01c28ba73e4d"
+ },
+ "provider": "claude_code",
+ "samples": 1,
+ "set": "hard",
+ "versions": [
+  "2.1.356 (Claude Code)"
+ ]
+}
