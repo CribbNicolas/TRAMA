@@ -1,0 +1,27 @@
+{
+ "attempts": 4,
+ "effort": "high",
+ "feedback": {
+  "chars": 4000,
+  "lines": 60
+ },
+ "languages": [
+  "trama@lean",
+  "trama@lean+low"
+ ],
+ "model": "claude-opus-5-5",
+ "prompts": {
+  "correction": "c49d2d6270555ef87f7a149383bcf60477e811905ac6b7972a1ab19c195a9481",
+  "first": "5eb5ac12c50961993292fc556423c564e4a568e2f835afb385e0d12837a323d9",
+  "reference": "d2373b6cd2c3df4a075d6578deb25e35be47082601b4727fd8e213b921cfb6b1",
+  "system": "5c95752d6e484cbfe5b60b36ef7fe3b6f2bb127ea02ba01d694d73850d0757f0",
+  "trama@lean": "eae291770660328126228b408ac8988592ae16f679fdd9487713d63a3b5f0173",
+  "trama@lean+low": "95112c3dd8edfeb1ee41df775b8ffedfb958e1ac9a46d9eec2cf9f7ba0d1a1cf"
+ },
+ "provider": "claude_code",
+ "samples": 1,
+ "set": "fixed",
+ "versions": [
+  "2.1.356 (Claude Code)"
+ ]
+}

@@ -114,6 +114,10 @@ Without laws TRAMA's text is shorter than Python's in 5 of 11 tasks. What is lef
 
 The trial exists in the evaluator only (`TRAMA_TRIAL=lean`, `tools/evaluator/check.py`). One type for whole numbers would change a decision of the creator's, `Nat` and `Int` apart, and it loses something: a negative count or position is then a panic and not a type error. It keeps the rest of the first trial, so that it is compared with it.
 
+**Results**: the first trial, [`combined`](../eval/runs/combined/RESULT.md), gave 1.98 and 1.68 times Python at high and low effort, no better than its parts. The second, [`lean`](../eval/runs/lean/RESULT.md), gave **1.20 and 1.22**, with every first answer accepted and every program right. The target is met on the tasks the changes were made from, against a Python that was not told to draft less.
+
+**Next, before any of it enters the specification**: new tasks of one function, from outside the project, with four arms at each effort: Python, Python with the same line against drafting, `trama@lean`, and `trama@lean` with `Nat` and `Int` apart. That settles at once whether the gain holds, whether it is of the language, and whether one type for whole numbers is worth its price.
+
 ## What follows from each result
 
 - **The cost falls with habit or with less effort**: it is a cost of starting. That way of working is fixed and T-026 goes on.
