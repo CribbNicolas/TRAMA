@@ -77,10 +77,24 @@ def arms(source: str) -> str:
     return LEAVES.sub(braced, source)
 
 
+HALVED = re.compile(r"[\w)\]] *// *(\d[\w.]*|[a-z_][\w.]*)(?: *[)\]},]| +[-+*/%<>=&|]+ +[\w(].*)?[ )\]},]*$")
+
+
+def halved(source: str):
+    """Refuse `x // 2`, which would be read as `x` and a comment: a wrong result with no word said.
+    A comment of one word is refused only when the word is a name of the text."""
+    for number, line in enumerate(source.split("\n"), 1):
+        m = HALVED.search(STRING.sub(lambda s: "_" * len(s[0]), line))
+        if m and (m[1][0].isdigit() or re.search(rf"\b(?:let|var) +{re.escape(m[1])}\b|\b{re.escape(m[1])} *:", source)):
+            raise ParseError(f"error T1001 {number}:{line.index('//') + 1} `//` starts a comment, so this would not divide: write `div(a, b)`")
+
+
 def parse_typed(source: str) -> Node:
     """The tree of a text that may write the type of a `let` or a `var`: its Binding has it in `aux`."""
-    if os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat", "hebra-lib"):
+    if os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat", "hebra-lib", "hebra-long"):
         source = arms(source)
+    if os.environ.get("TRAMA_TRIAL") == "hebra-long":
+        halved(source)
     text, notes = lift(source)
     tree, types = parse(text), {}
     for at, written in notes:
@@ -106,7 +120,7 @@ def relocate(node: Node, at: str):
 
 # Words TRAMA reserves for what Hebra does not have. In the trial they are names: the parser is given a
 # stand-in of the same length, so positions hold, and its answer is turned back.
-FREED = {"plan": "zq4n", "tool": "zq4l"} if os.environ.get("TRAMA_TRIAL") == "hebra-lib" else {}
+FREED = {"plan": "zq4n", "tool": "zq4l"} if os.environ.get("TRAMA_TRIAL") in ("hebra-lib", "hebra-long") else {}
 
 
 def swap(text: str, words: dict) -> str:
