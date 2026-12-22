@@ -45,7 +45,7 @@ The three pillars of [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md) are how t
 
 Said plainly, so that nobody mistakes the direction for a result.
 
-- Nothing executes TRAMA. What has been measured is text, public trajectories of agents in Python (annex K) and small runs of one model. In the first where it wrote TRAMA, all 22 answers parse, at 2.7 times the tokens of Python, most of it thinking ([docs/eval](docs/eval/README.md)); whether they are right is not known.
+- Nothing translates TRAMA; a small evaluator runs the answers of the coarse tests and is only their judge. What has been measured is text, public trajectories of agents in Python (annex K) and small runs of one model. In the first where it wrote TRAMA, all 22 answers parse, at 2.7 times the tokens of Python, most of it thinking ([docs/eval](docs/eval/README.md)); all 22 are right.
 - On small tasks current models solve almost everything in Rust for a little more than Python costs them. TRAMA's text was shorter than Rust's where a program is a pipeline or carries a law, and longer where it needs arithmetic the prelude lacks.
 - The claim is therefore made where a language has leverage: in the correction loop and inside a repository. Whether it holds there is what stages 1 and 2 measure.
 - The project stops after three months without a favourable measurement on some pillar, or after two reviews of its foundations each followed by a failed gate.

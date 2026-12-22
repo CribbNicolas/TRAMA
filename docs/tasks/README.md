@@ -35,6 +35,7 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-024 | The naive translator to Rust, with the prelude, and failures at run time in TRAMA's terms | 1 | T-021 | to write |
 | T-025 | A TRAMA arm that runs its programs, on the coarse tests | 1 | T-024 | to write |
 | T-026 | Tasks that change a repository, where the loop is measured: Python and Rust first, TRAMA when it runs | 1 | T-017 (done); the creator decides the source of the tasks | to write, next |
+| T-027 | [The cost of writing TRAMA](T-027-the-cost-of-writing.md): a judge that runs the answers, the reading that must be saved to pay for it, the cause, and changes tried one at a time | 0.5 | T-010 | in progress: part 1 done; part 2 waits for a yes to its calls |
 
 Statuses: **to write** (a line here, no file), **ready** (the file is complete and nothing blocks it), **needs the creator** (a decision is asked for in the file), **in progress**, **done**. A status changes in the same pull request as the work.
 
