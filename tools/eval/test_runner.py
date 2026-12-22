@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests of the runner of the coarse tests (T-009). They call no model; they need Docker.
 
-  python3 tools/eval/test_runner.py [--quick | --scripted] [--write-summary]
+  python3 tools/eval/test_runner.py [--box | --runs | --scripted] [--write-summary]
 
 - the box: no network, an empty environment, nothing of the machine readable, a read-only root, and a
   loop that never ends stopped at the time limit and reported as `crashed`, in Python and in Rust;
@@ -16,8 +16,8 @@
 - resuming: an interrupted cell is thrown away, counted, and played again;
 - the scripted run of the fixed set reproduces docs/eval/runs/scripted/SUMMARY.md byte for byte, with
   every cell of sample 1 solved in one attempt and every cell of sample 2 in the three it was
-  scripted to take. --quick leaves this one out and --scripted runs nothing else: it is half of the time, and the two
-  halves share nothing, so they can run at once. --write-summary writes
+  scripted to take. With --box, --runs or --scripted only that third runs: the box and the
+  pieces; the runner's refusals, stops and resuming; this run. The three can run at once. --write-summary writes
   the summary it produces to docs/eval/runs/scripted/SUMMARY.md first: for a change of the runner
   that changes the summary on purpose, and the diff then shows what changed.
 """
@@ -168,7 +168,7 @@ def test_forgery():
     box.BUILD_LIMIT = 0
     result = box.run(isogram, "python", block, cases[:2])
     box.LIMIT, box.BUILD_LIMIT = saved
-    left = subprocess.run(["docker", "ps", "-q", "--filter", "name=trama-box-"], capture_output=True, text=True).stdout.strip()
+    left = subprocess.run(["docker", "ps", "-q", "--filter", f"name=trama-box-{os.getpid()}-"], capture_output=True, text=True).stdout.strip()
     check(result["cases"][1]["verdict"] == "crashed" and not left,
           "box: a candidate that leaves the shell blocked is stopped, and no container is left running")
     reference = (ROOT / "docs" / "eval" / "tasks" / "solutions" / "isogram.rs").read_text(encoding="utf-8")
@@ -593,19 +593,21 @@ def main(argv) -> int:
     scratch = Path(tempfile.mkdtemp(prefix="trama-test-runner-"))
     try:
         script = scripted.make(ROOT, "fixed", ["python", "rust"], 2)
-        if "--scripted" not in argv:
+        only = [part for part in ("--box", "--runs", "--scripted") if part in argv] or ["--box", "--runs", "--scripted"]
+        if "--box" in only:
             test_pieces()
             test_claude_code(scratch)
             test_box()
             test_shapes()
-            test_trama(scratch)
             test_forgery()
+        if "--runs" in only:
+            test_trama(scratch)
             test_refusals(scratch, script)
             test_resume(scratch, script)
             test_modes(scratch, script)
             test_ceiling(scratch, script)
             test_held_back_summary(scratch)
-        if "--quick" not in argv:
+        if "--scripted" in only:
             test_scripted_run(scratch, script, "--write-summary" in argv)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
