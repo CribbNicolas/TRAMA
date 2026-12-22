@@ -44,6 +44,8 @@ Then every failure is read, tests that fail for one cause are joined, and each c
 
 Two readers classify apart, without being told which class the project would like. Where they differ, the class less favourable to the language is kept.
 
+**Result**: [run `evolve-gate`](../eval/runs/evolve-gate/RESULT.md). It stopped at the ceiling after 9 of 18 checkpoints. Three tests fail of 463, all of class A: the statement does not settle them.
+
 ## Part 2: what follows
 
 - **Few failures**: this ground does not show errors either. Harder problems of the same source, or a review of the claim.
