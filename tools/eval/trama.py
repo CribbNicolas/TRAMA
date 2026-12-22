@@ -9,6 +9,7 @@ A task that can fail gets one failure type in the file it starts from, the same 
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -107,7 +108,7 @@ def judge(text: str) -> dict:
     return {"built": not said, "build_output": said, "cases": []}
 
 
-def judge_running(text: str, task: dict, examples: int, typed=False) -> dict:
+def judge_running(text: str, task: dict, examples: int, typed=False, trial=None) -> dict:
     """The same with the evaluator of T-027 as the judge: the types, and the first `examples` cases.
     With `typed`, a `let` or a `var` may write its type, which is checked."""
     said = "" if typed else errors(text)
@@ -115,7 +116,8 @@ def judge_running(text: str, task: dict, examples: int, typed=False) -> dict:
         return {"built": False, "build_output": said, "cases": []}
     shown = dict(task, vectors=[], added=[], examples=task["examples"][:examples])
     done = subprocess.run([sys.executable, str(ROOT / "tools" / "evaluator" / "judge.py"), "--answer"],
-                          input=json.dumps({"source": text, "task": shown, "typed": typed}), capture_output=True, text=True, encoding="utf-8", timeout=300)
+                          input=json.dumps({"source": text, "task": shown, "typed": typed}), capture_output=True, text=True, encoding="utf-8", timeout=300,
+                          env=dict(os.environ, TRAMA_TRIAL=trial or ""))
     if done.returncode != 0:
         raise RuntimeError(f"the evaluator failed: {done.stderr[-500:]}")
     result = json.loads(done.stdout)

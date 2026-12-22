@@ -14,6 +14,8 @@ six times as much and reported as slow. --write leaves the result in <run>/judge
   unsupported the evaluator does not cover something the program uses
 """
 
+import subprocess
+import os
 import json
 import resource
 import signal
@@ -157,6 +159,12 @@ def judge(source, task, typed=False):
 
 def work(job):
     name, source, path = job
+    trial = cell.variant_of(name.split("/")[1])[1].get("trial")
+    if trial:   # the trial is chosen when the evaluator starts, so it judges in a process of its own
+        task = drive.with_added(json.loads(Path(path).read_text(encoding="utf-8")), path)
+        done = subprocess.run([sys.executable, __file__, "--answer"], input=json.dumps({"source": source, "task": task, "typed": True}),
+                              capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, TRAMA_TRIAL=trial), check=True)
+        return name, json.loads(done.stdout)
     typed = cell.variant_of(name.split("/")[1])[1].get("typed", False)
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     sys.setrecursionlimit(20000)

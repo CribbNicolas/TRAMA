@@ -97,6 +97,20 @@ A gain has then to hold on tasks the reference was not made with. The twelve of 
 
 A change is kept when it lowers the total by at least 10% and loses no correct program. The samples of `trama-first` put the noise of such a comparison near 10% at two samples. Those kept are joined and confirmed on the twelve tasks of T-017, which are not used for choosing.
 
+**Second trial, `trama@lean`: what TRAMA writes that Python does not.** Counted over the 88 programs of `trama-first` and `cost-cause`, and by task on the 22 of `trama-first` (o200k_base; the ratio is the geometric mean over tasks):
+
+| What | How much | In the trial |
+|---|---|---|
+| Laws nobody asked for | the text goes from 1.61 times Python to 1.12 without them (`tools/measure_run.mjs`) | written only when the task asks |
+| Conversions between `Int` and `Nat` | 87, and 36 more `to_int(0)` to fix a type | one type for whole numbers, `Int` |
+| `pow` and `abs`, which the prelude lacks | written by hand in 7 of 8 answers to `armstrong-numbers` and 5 of 8 to `alphametics` | in the prelude |
+| `if c { return x }` spread over three lines | 192 `if` of this kind | the reference shows it on one line |
+| An empty list as `take(xs, 0)` | 14 | already settled in the first trial |
+
+Without laws TRAMA's text is shorter than Python's in 5 of 11 tasks. What is left is in the other six: `armstrong-numbers` (2.2 times), and `alphametics`, `camicia`, `yacht`, `pig-latin` and `sum-of-multiples` (1.2 to 1.35).
+
+The trial exists in the evaluator only (`TRAMA_TRIAL=lean`, `tools/evaluator/check.py`). One type for whole numbers would change a decision of the creator's, `Nat` and `Int` apart, and it loses something: a negative count or position is then a panic and not a type error. It keeps the rest of the first trial, so that it is compared with it.
+
 ## What follows from each result
 
 - **The cost falls with habit or with less effort**: it is a cost of starting. That way of working is fixed and T-026 goes on.

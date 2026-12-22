@@ -404,6 +404,13 @@ def test_variants(scratch: Path):
     check([t["built"] for t in typed] == [True, False, False] and "T3001 2:" in typed[1]["build_output"] and "is not a type" in typed[2]["build_output"]
           and cell.variant_of("trama@typed+low")[1] == {**cell.variant_of("trama@typed")[1], "effort": "low"},
           "a type written on a variable is checked, and two variants join")
+    arm = task("armstrong-numbers")
+    lean = ("fn is_armstrong_number(number: Int) -> Bool {\n  let ds = chars(to_str(number)) |> map(parse_int)\n"
+            "  let n: Nat = len(ds)\n  number >= 0 && abs(number) == sum_by(ds, d => pow(d, n)) && n - 20 < 0\n}\n")
+    got = [trama.judge_running(text, arm, len(arm["examples"]), True, trial) for text, trial in
+           ((lean, "lean"), (lean, None), (lean.replace("n - 20 < 0", "len(take(ds, n - 20)) == 0"), "lean"))]
+    check([g["built"] for g in got] == [True, False, True] and {c["verdict"] for c in got[0]["cases"]} == {"ok"}
+          and any("negative" in str(c["stderr"]) for c in got[2]["cases"]), "the lean trial has one whole number, `pow` and `abs`, and only there")
     folder = scratch / "variants"
     folder.mkdir()
     cells = {"calibration/a": ["1 2 3", "ok"], "calibration/b": ["1 2 3"], "calibration/context": ["nothing"]}

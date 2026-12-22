@@ -7,6 +7,7 @@ effect rows, fixed sizes, Json, times) raises Unsupported and is never reported 
 program.
 """
 
+import os
 import tomllib
 from pathlib import Path
 
@@ -42,6 +43,11 @@ class Var:
 
 INT, NAT, FLOAT, BOOL, STR, NEVER, UNIT = (Con(n) for n in ("Int", "Nat", "Float", "Bool", "Str", "Never", "Tuple"))
 INTEGERS, NUMBERS = ("Int", "Nat"), ("Int", "Nat", "Float")
+# A trial of T-027, part 3, and not the language: one type for whole numbers, `Nat` being another name
+# of `Int`, and `pow` and `abs` in the prelude.
+LEAN = os.environ.get("TRAMA_TRIAL") == "lean"
+if LEAN:
+    NAT = INT
 
 
 def lst(t):
@@ -160,6 +166,8 @@ class Types:
         if kind != "NamedType":
             raise Unsupported(f"a type of kind {kind}")
         args = [self.read(k) for k in node.kids if k.kind != "Namespace"]
+        if LEAN and node.text == "Nat" and not args:
+            return INT
         if node.text in self.aliases:
             names, body = self.aliases[node.text]
             return self.put(self.read(body), dict(zip(names, args)))
@@ -213,6 +221,8 @@ OPEN = {"range": Scheme([Con("'a"), Con("'a")], lst(Con("'a")), {"'a": "int"}),
         "to_int": Scheme([Con("'a")], INT, {"'a": "num"}), "to_nat": Scheme([Con("'a")], NAT, {"'a": "num"}),
         "to_float": Scheme([Con("'a")], FLOAT, {"'a": "num"}),
         "counts": Scheme([lst(Con("'a"))], Con("Map", Con("'a"), NAT))}
+if LEAN:
+    OPEN |= {"pow": Scheme([INT, INT], INT), "abs": Scheme([Con("'a")], Con("'a"), {"'a": "num"})}
 
 
 def prelude():

@@ -6,7 +6,7 @@ tuples and maps are dictionaries that are never changed in place, so a value beh
 
 import math
 
-from check import PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
+from check import LEAN, PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
 from tree import parse, parse_typed
 
 
@@ -214,6 +214,28 @@ LIBRARY = {
     "get": lambda m, k: some(m[k]) if k in m else NONE, "get_or": lambda m, k, d: m.get(k, d), "has": lambda m, k: k in m,
     "put": lambda m, k, v: {**m, k: v}, "counts": lambda xs: {k: len(v) for k, v in group_by(xs, lambda x: x).items()},
 }
+
+
+def power(a, b):
+    """`pow` of the trial of T-027: it stops at the first step that does not fit."""
+    if b < 0:
+        panic("a negative exponent")
+    if a in (0, 1, -1):
+        return a ** (b if a >= 0 else b % 2)
+    result = 1
+    for _ in range(b):
+        result = fits(result * a, "Int")
+    return result
+
+
+def no_negative(name, f, first):
+    """With one type for whole numbers, a count or a position below zero is a panic, as `Nat` made impossible."""
+    return lambda *args: f(*args) if all(n >= 0 for n in args[first:first + (2 if name == "slice" else 1)]) else panic(f"{name}: a negative number")
+
+
+if LEAN:
+    LIBRARY |= {name: no_negative(name, LIBRARY[name], 1) for name in ("take", "drop", "drop_last", "repeat", "slice", "pad_left")}
+    LIBRARY |= {"pow": power, "abs": lambda x: fits(abs(x), "Int") if isinstance(x, int) else abs(x)}
 
 
 def add_up(xs, t):

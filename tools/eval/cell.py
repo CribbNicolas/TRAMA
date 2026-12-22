@@ -204,7 +204,7 @@ def play(provider, key: str, task: dict, language: str, settings: dict, record_c
             said = NO_CODE
         else:
             if variant.get("judge") == "evaluator":
-                result = trama.judge_running(code, task, len(examples), variant.get("typed", False))
+                result = trama.judge_running(code, task, len(examples), variant.get("typed", False), variant.get("trial"))
             else:
                 result = trama.judge(code) if language == "trama" else box.run(task, language, code, examples)
             passed = result["built"] and all(c["verdict"] == "ok" for c in result["cases"])
