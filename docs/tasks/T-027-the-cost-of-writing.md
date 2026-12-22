@@ -24,6 +24,8 @@ Decided by the creator ([TRAMA-00, "Decisions"](../../spec/TRAMA-00-Principles-a
 
 So the second half needs other tasks before it needs a better language. The twelve longer ones of [T-017](T-017-a-task-set-where-the-loop-appears.md) did not provide them either: 12 of 12 at the first attempt.
 
+**Hebra** (decided by the creator): the lighter language of part 3 is named Hebra and is the one that goes on. TRAMA, as specified, stays as it is and is reviewed later; both are kept for now. Hebra differs from it by what the trials took away or accepted, and exists in the evaluator and in its reference until its changes are settled. The creator asked that the two topics of the text and the thinking be worked on without stopping to ask, and without either language losing what it is worth: clear errors, types in signatures, failures that show, one stored form.
+
 ## Part 1: measure better, with no model (done)
 
 1. **A judge that runs TRAMA** (`tools/evaluator`): the types by TRAMA-02 §3, then every case of the task. It is an instrument, like the evaluator the census plans; it is not the checker nor the engine of the language, and nothing is built on it.
@@ -116,7 +118,7 @@ The trial exists in the evaluator only (`TRAMA_TRIAL=lean`, `tools/evaluator/che
 
 **Results**: the first trial, [`combined`](../eval/runs/combined/RESULT.md), gave 1.98 and 1.68 times Python at high and low effort, no better than its parts. The second, [`lean`](../eval/runs/lean/RESULT.md), gave **1.20 and 1.22**, with every first answer accepted and every program right. The target is met on the tasks the changes were made from, against a Python that was not told to draft less.
 
-**Next, before any of it enters the specification** (ready; needs a yes: 88 calls, up to about 60,000 output tokens): the eleven tasks of the [confirmation set](../eval/tasks/SELECTION-confirm.md), with four arms at each effort: Python, Python with the same line against drafting, `trama@light` (`lean` under a name that is not that of another language), and `trama@light-nat`, with `Nat` and `Int` apart. What each result decides is in its [expectation](../eval/runs/confirm/expectation.md). That settles at once whether the gain holds, whether it is of the language, and whether one type for whole numbers is worth its price.
+**Next, before any of it enters the specification** (88 calls): the eleven tasks of the [confirmation set](../eval/tasks/SELECTION-confirm.md), with four arms at each effort: Python, Python with the same line against drafting, `trama@hebra` (`lean` under its own name), and `trama@hebra-nat`, with `Nat` and `Int` apart. What each result decides is in its [expectation](../eval/runs/confirm/expectation.md). That settles at once whether the gain holds, whether it is of the language, and whether one type for whole numbers is worth its price.
 
 ## What follows from each result
 
