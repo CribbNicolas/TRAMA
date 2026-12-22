@@ -41,6 +41,8 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 | What models believe a program means | the check of meaning, below |
 | What the required return type costs | the first attempts refused with T1016, and the attempts spent until the type is written |
 
+**No comparison of loops.** Neither the sets of T-008 nor the longer tasks of T-017 make a first attempt fail in Python, so none of them can show the loop of one language against another. The attempts counted here are those until a text parses, in TRAMA alone; the loop is compared on T-026.
+
 **Not measured: whether an answer is correct.** No ratio in the report compares "solved" across languages, and tokens are compared on first attempts only, because TRAMA's loop ends when a text parses and the others' when the examples pass.
 
 ## What to deliver

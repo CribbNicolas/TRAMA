@@ -1,0 +1,500 @@
+{
+  "id": "circular-buffer",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/circular-buffer",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "state",
+  "prose": "A circular buffer, cyclic buffer or ring buffer is a data structure that uses a single, fixed-size buffer as if it were connected end-to-end.\n\nA circular buffer first starts empty and of some predefined length.\nFor example, this is a 7-element buffer:\n\n```text\n[ ][ ][ ][ ][ ][ ][ ]\n```\n\nAssume that a 1 is written into the middle of the buffer (exact starting location does not matter in a circular buffer):\n\n```text\n[ ][ ][ ][1][ ][ ][ ]\n```\n\nThen assume that two more elements are added — 2 & 3 — which get appended after the 1:\n\n```text\n[ ][ ][ ][1][2][3][ ]\n```\n\nIf two elements are then removed from the buffer, the oldest values inside the buffer are removed.\nThe two elements removed, in this case, are 1 & 2, leaving the buffer with just a 3:\n\n```text\n[ ][ ][ ][ ][ ][3][ ]\n```\n\nIf the buffer has 7 elements then it is completely full:\n\n```text\n[5][6][7][8][9][3][4]\n```\n\nWhen the buffer is full an error will be raised, alerting the client that further writes are blocked until a slot becomes free.\n\nWhen the buffer is full, the client can opt to overwrite the oldest data with a forced write.\nIn this case, two more elements — A & B — are added and they overwrite the 3 & 4:\n\n```text\n[5][6][7][8][9][A][B]\n```\n\n3 & 4 have been replaced by A & B making 5 now the oldest data in the buffer.\nFinally, if two elements are removed then what would be returned is 5 & 6 yielding the buffer:\n\n```text\n[ ][ ][7][8][9][A][B]\n```\n\nBecause there is space available, if the client again uses overwrite to store C & D then the space where 5 & 6 were stored previously will be used not the location of 7 & 8.\n7 is still the oldest element and the buffer is once again full.\n\n```text\n[C][D][7][8][9][A][B]\n```\n",
+  "prose_removed": [],
+  "interface": {
+    "records": {},
+    "object": {
+      "name": "CircularBuffer",
+      "params": [
+        {
+          "name": "capacity",
+          "type": "int"
+        }
+      ],
+      "operations": [
+        {
+          "name": "read",
+          "params": [],
+          "result": "int",
+          "fails": true,
+          "note": "Removes and returns the oldest item; fails on an empty buffer."
+        },
+        {
+          "name": "write",
+          "params": [
+            {
+              "name": "item",
+              "type": "int"
+            }
+          ],
+          "result": null,
+          "fails": true,
+          "note": "Fails on a full buffer."
+        },
+        {
+          "name": "overwrite",
+          "params": [
+            {
+              "name": "item",
+              "type": "int"
+            }
+          ],
+          "result": null,
+          "fails": false
+        },
+        {
+          "name": "clear",
+          "params": [],
+          "result": null,
+          "fails": false,
+          "note": "Empties the buffer."
+        }
+      ]
+    }
+  },
+  "names_changed": {},
+  "compare": {},
+  "examples": [
+    {
+      "description": "reading empty buffer should fail",
+      "new": {
+        "capacity": 1
+      },
+      "steps": [
+        {
+          "call": "read",
+          "input": {},
+          "fails": "should not succeed"
+        }
+      ]
+    },
+    {
+      "description": "can read an item just written",
+      "new": {
+        "capacity": 1
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "description": "each item may only be read once",
+      "new": {
+        "capacity": 1
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "read",
+          "input": {},
+          "fails": "should not succeed"
+        }
+      ]
+    },
+    {
+      "description": "full buffer can't be written to",
+      "new": {
+        "capacity": 1
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 2
+          },
+          "fails": "should not succeed"
+        }
+      ]
+    },
+    {
+      "description": "read position is maintained even across multiple writes",
+      "new": {
+        "capacity": 3
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 2
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 3
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "description": "items cleared out of buffer can't be read",
+      "new": {
+        "capacity": 1
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "clear",
+          "input": {}
+        },
+        {
+          "call": "read",
+          "input": {},
+          "fails": "should not succeed"
+        }
+      ]
+    },
+    {
+      "description": "clear frees up capacity for another write",
+      "new": {
+        "capacity": 1
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "clear",
+          "input": {}
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 2
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "description": "overwrite acts like write on non-full buffer",
+      "new": {
+        "capacity": 2
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "overwrite",
+          "input": {
+            "item": 2
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "description": "overwrite replaces the oldest item remaining in buffer following a read",
+      "new": {
+        "capacity": 3
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 2
+          }
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 3
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 4
+          }
+        },
+        {
+          "call": "overwrite",
+          "input": {
+            "item": 5
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 3
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 4
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 5
+        }
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "description": "items are read in the order they are written",
+      "new": {
+        "capacity": 2
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 2
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "description": "a read frees up capacity for another write",
+      "new": {
+        "capacity": 1
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 2
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "description": "clear does nothing on empty buffer",
+      "new": {
+        "capacity": 1
+      },
+      "steps": [
+        {
+          "call": "clear",
+          "input": {}
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "description": "overwrite replaces the oldest item on full buffer",
+      "new": {
+        "capacity": 2
+      },
+      "steps": [
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 2
+          }
+        },
+        {
+          "call": "overwrite",
+          "input": {
+            "item": 3
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "description": "initial clear does not affect wrapping around",
+      "new": {
+        "capacity": 2
+      },
+      "steps": [
+        {
+          "call": "clear",
+          "input": {}
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 1
+          }
+        },
+        {
+          "call": "write",
+          "input": {
+            "item": 2
+          }
+        },
+        {
+          "call": "overwrite",
+          "input": {
+            "item": 3
+          }
+        },
+        {
+          "call": "overwrite",
+          "input": {
+            "item": 4
+          }
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 3
+        },
+        {
+          "call": "read",
+          "input": {},
+          "expected": 4
+        },
+        {
+          "call": "read",
+          "input": {},
+          "fails": "should not succeed"
+        }
+      ]
+    }
+  ],
+  "left_out": []
+}

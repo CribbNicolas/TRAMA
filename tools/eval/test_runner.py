@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Tests of the runner of the coarse tests (T-009). They call no model; they need Docker.
 
-  python3 tools/eval/test_runner.py [--quick] [--write-summary]
+  python3 tools/eval/test_runner.py [--quick | --scripted] [--write-summary]
 
 - the box: no network, an empty environment, nothing of the machine readable, a read-only root, and a
   loop that never ends stopped at the time limit and reported as `crashed`, in Python and in Rust;
 - the box holds no expected value, and a candidate that prints a verdict or a value of its own, writes
   to the box's output, rewrites the reporter, floods the output or leaves the shell blocked gains
   nothing; a Rust candidate with its own `fn main` builds;
+- the tasks of T-017, with several functions or with operations on one value: the verdict of each step;
 - the pieces of a cell: the code taken from an answer, the bound on feedback;
 - the three refusals, and the stop when the version called changes;
 - resuming: an interrupted cell is thrown away, counted, and played again;
 - the scripted run of the fixed set reproduces docs/eval/runs/scripted/SUMMARY.md byte for byte, with
   every cell of sample 1 solved in one attempt and every cell of sample 2 in the three it was
-  scripted to take. --quick leaves this one out (it takes about two minutes). --write-summary writes
+  scripted to take. --quick leaves this one out and --scripted runs nothing else: it is half of the time, and the two
+  halves share nothing, so they can run at once. --write-summary writes
   the summary it produces to docs/eval/runs/scripted/SUMMARY.md first: for a change of the runner
   that changes the summary on purpose, and the diff then shows what changed.
 """
@@ -273,11 +275,65 @@ def test_pieces():
         run_module.append_jsonl(path, odd)
         check(run_module.load_jsonl(path) == [odd, odd] == summarise.load(path),
               "an answer that holds U+2028, U+2029 or U+0085 is read back whole")
+    check(run_module.busy(17, 16) and not run_module.busy(16, 16), "more runnable processes than cores is a busy machine")
     paths = run_module.task_paths("fixed")
     whole = sum(run_module.size_share([p]) == 1 for p in paths)
     shares = [run_module.size_share([p] + [q for q in paths if q != p]) for p in paths]
     check(whole == len(paths) and min(shares) < 1 < max(shares),
           "the projection is scaled by the size of the pilot's task beside the set's")
+
+
+def loop_task(name: str) -> tuple:
+    folder = ROOT / "docs" / "eval" / "tasks" / "loop"
+    return (json.loads((folder / "fixed" / f"{name}.json").read_text(encoding="utf-8")),
+            (folder / "solutions" / f"{name}.py").read_text(encoding="utf-8"))
+
+
+def test_shapes():
+    """Tasks with several functions, or with operations on one value (T-017), in the box."""
+    def ran(name, *changes, cases=None):
+        one, text = loop_task(name)
+        for before, after in changes:
+            if text.count(before) != 1:
+                raise ValueError(f"{before!r} is not once in {name}")
+            text = text.replace(before, after)
+        cases = cases(one) if cases else drive.cases_of(one)
+        return one, box.run(one, "python", text, cases)
+
+    def verdicts(result):
+        return {c["verdict"] for c in result["cases"]}
+
+    check(verdicts(ran("circular-buffer")[1]) == {"ok"}, "a task of operations on one value is solved in the box by its reference")
+    one, result = ran("circular-buffer", ('raise Failure("the buffer is full")', "return"))
+    wrong = [c for c in result["cases"] if c["verdict"] == "wrong"]
+    check(wrong and wrong[0]["got"] == "at step 2, `write`: no failure",
+          "a step that does not fail when it must is wrong, and the feedback names the step")
+    said = cell.feedback({"built": True, "build_output": "", "cases": result["cases"][:len(one["examples"])]}, "python")
+    check("at step 2, `write`: no failure" in said, "the model is told which step went wrong")
+    result = ran("circular-buffer", ("self.used == 0:", "True:"))[1]
+    check("at step 2, `read`: the declared failure" in [c["got"] for c in result["cases"]],
+          "a step that fails when it must not is wrong")
+    result = ran("circular-buffer", ("return item", "return str(item)"))[1]
+    check("at step 2, `read`: '1'" in [c["got"] for c in result["cases"]], "a step's value of another type is wrong, and shown")
+    result = ran("linked-list", ("return self.size", "raise ValueError()"))[1]
+    check("crashed" in verdicts(result), "a step that raises anything else is a crash")
+    check(verdicts(ran("custom-set", ("return set1 + difference(set2, set1)", "return (set1 + difference(set2, set1))[::-1]"))[1]) == {"ok"},
+          "a function whose result has no order is compared without it")
+    result = ran("custom-set", ("return [element for element in set1 if contains(set2, element)]", "return set1 + set1"))[1]
+    check("wrong" in verdicts(result), "elements repeated in a result without order are wrong")
+    result = ran("palindrome-products", ("return Palindrome(product, pairs)", "return Palindrome(product, pairs[::-1])"))[1]
+    check(verdicts(result) == {"ok"}, "a list inside a record is compared without order")
+    result = ran("palindrome-products", ("pairs.append((a, product // a))", "pairs.append((product // a, a))"))[1]
+    check("wrong" in verdicts(result), "the order inside a pair still counts")
+    for path in run_module.task_paths("loop/fixed"):
+        one, text = loop_task(path.stem)
+        reporter = drive.python_reporter(one, drive.cases_of(one))
+        if any(word in reporter for word in ("expected", "'fails'", '"fails"')):
+            check(False, f"{path.stem}: its reporter names an expected value")
+    prompt = cell.first_prompt(loop_task("bowling")[0], "python")
+    hidden = loop_task("bowling")[0]["vectors"][0]
+    check(f"`score()` returns `{hidden['steps'][-1].get('expected')}`" not in prompt.split("Examples:")[1],
+          "the prompt of such a task does not show a hidden case")
 
 
 def run(args: list, env: dict) -> subprocess.CompletedProcess:
@@ -494,15 +550,17 @@ def main(argv) -> int:
     scratch = Path(tempfile.mkdtemp(prefix="trama-test-runner-"))
     try:
         script = scripted.make(ROOT, "fixed", ["python", "rust"], 2)
-        test_pieces()
-        test_claude_code(scratch)
-        test_box()
-        test_forgery()
-        test_refusals(scratch, script)
-        test_resume(scratch, script)
-        test_modes(scratch, script)
-        test_ceiling(scratch, script)
-        test_held_back_summary(scratch)
+        if "--scripted" not in argv:
+            test_pieces()
+            test_claude_code(scratch)
+            test_box()
+            test_shapes()
+            test_forgery()
+            test_refusals(scratch, script)
+            test_resume(scratch, script)
+            test_modes(scratch, script)
+            test_ceiling(scratch, script)
+            test_held_back_summary(scratch)
         if "--quick" not in argv:
             test_scripted_run(scratch, script, "--write-summary" in argv)
     finally:

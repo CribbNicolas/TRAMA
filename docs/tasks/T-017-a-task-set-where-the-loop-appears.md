@@ -115,4 +115,13 @@ The gate uses the outcome of the whole set and of no single task. No task enters
 
 ## Report
 
-The pull request says: the order and what was passed over; the outcome of the gate against its expectation; if it passed, attempts and what a correction adds, per language, with intervals; if it did not, the sentence for the creator about where the loop will be measured.
+**Built, before any call:**
+
+- The order, committed before any exercise was read, and the walk: twelve fixed, twelve held back ([SELECTION-loop.md](../eval/tasks/SELECTION-loop.md)).
+- The format with several functions or with operations on one value (`tools/eval/shapes.py`, `loop.schema.json`), in Python. The twenty tasks of T-008 give the same prompts and reporters as before, byte for byte.
+- The twelve fixed tasks with their Python solutions; `check_tasks.py . --solve --break` covers them.
+- A rehearsal of the whole set with recorded answers. It showed that a busy machine makes a correct program count as crashed, and the runner now stops when other work holds the machine.
+
+**The gate, run `loop-gate`: the set stops here.** Twelve of twelve cells passed at the first attempt, and every hidden case with them (MEASURED; [docs/eval](../eval/README.md), "The gate of the longer tasks"). Function-sized tasks from a public source do not exercise the loop for a frontier model.
+
+**Not built, by the rule of the gate**: the Rust side, the held-back tasks and the mutants for this form. The twelve tasks, their format and their solutions stay: they are tasks with state that a later arm can use to check correctness. Where the loop is measured instead: T-026 of [the list](README.md).

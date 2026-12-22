@@ -1,0 +1,713 @@
+{
+  "id": "custom-set",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/custom-set",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "collections",
+  "prose": "Create a custom set type.\n\nSometimes it is necessary to define a custom data structure of some type, like a set.\nIn this exercise you will define your own set.\nHow it works internally doesn't matter, as long as it behaves like a set of unique elements.\n",
+  "prose_removed": [],
+  "interface": {
+    "records": {},
+    "functions": [
+      {
+        "name": "empty",
+        "params": [
+          {
+            "name": "elements",
+            "type": "list<int>"
+          }
+        ],
+        "result": "bool",
+        "fails": false,
+        "note": "A set is given and returned as a list of its elements, without repeats."
+      },
+      {
+        "name": "contains",
+        "params": [
+          {
+            "name": "elements",
+            "type": "list<int>"
+          },
+          {
+            "name": "element",
+            "type": "int"
+          }
+        ],
+        "result": "bool",
+        "fails": false
+      },
+      {
+        "name": "subset",
+        "params": [
+          {
+            "name": "set1",
+            "type": "list<int>"
+          },
+          {
+            "name": "set2",
+            "type": "list<int>"
+          }
+        ],
+        "result": "bool",
+        "fails": false,
+        "note": "Whether the first is a subset of the second."
+      },
+      {
+        "name": "disjoint",
+        "params": [
+          {
+            "name": "set1",
+            "type": "list<int>"
+          },
+          {
+            "name": "set2",
+            "type": "list<int>"
+          }
+        ],
+        "result": "bool",
+        "fails": false
+      },
+      {
+        "name": "equal",
+        "params": [
+          {
+            "name": "set1",
+            "type": "list<int>"
+          },
+          {
+            "name": "set2",
+            "type": "list<int>"
+          }
+        ],
+        "result": "bool",
+        "fails": false
+      },
+      {
+        "name": "add",
+        "params": [
+          {
+            "name": "elements",
+            "type": "list<int>"
+          },
+          {
+            "name": "element",
+            "type": "int"
+          }
+        ],
+        "result": "list<int>",
+        "fails": false,
+        "any_order": true
+      },
+      {
+        "name": "intersection",
+        "params": [
+          {
+            "name": "set1",
+            "type": "list<int>"
+          },
+          {
+            "name": "set2",
+            "type": "list<int>"
+          }
+        ],
+        "result": "list<int>",
+        "fails": false,
+        "any_order": true
+      },
+      {
+        "name": "difference",
+        "params": [
+          {
+            "name": "set1",
+            "type": "list<int>"
+          },
+          {
+            "name": "set2",
+            "type": "list<int>"
+          }
+        ],
+        "result": "list<int>",
+        "fails": false,
+        "any_order": true,
+        "note": "The elements of the first that are not in the second."
+      },
+      {
+        "name": "union_of",
+        "params": [
+          {
+            "name": "set1",
+            "type": "list<int>"
+          },
+          {
+            "name": "set2",
+            "type": "list<int>"
+          }
+        ],
+        "result": "list<int>",
+        "fails": false,
+        "any_order": true
+      }
+    ]
+  },
+  "names_changed": {
+    "set": "elements",
+    "union": "union_of"
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "sets with no elements are empty",
+      "call": "empty",
+      "input": {
+        "elements": []
+      },
+      "expected": true
+    },
+    {
+      "description": "nothing is contained in an empty set",
+      "call": "contains",
+      "input": {
+        "elements": [],
+        "element": 1
+      },
+      "expected": false
+    },
+    {
+      "description": "when the element is not in the set",
+      "call": "contains",
+      "input": {
+        "elements": [
+          1,
+          2,
+          3
+        ],
+        "element": 4
+      },
+      "expected": false
+    },
+    {
+      "description": "empty set is a subset of another empty set",
+      "call": "subset",
+      "input": {
+        "set1": [],
+        "set2": []
+      },
+      "expected": true
+    },
+    {
+      "description": "empty set is a subset of non-empty set",
+      "call": "subset",
+      "input": {
+        "set1": [],
+        "set2": [
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "set is a subset of set with exact same elements",
+      "call": "subset",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3
+        ],
+        "set2": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "set is not a subset of set that does not contain its elements",
+      "call": "subset",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3
+        ],
+        "set2": [
+          4,
+          1,
+          3
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "the empty set is disjoint with itself",
+      "call": "disjoint",
+      "input": {
+        "set1": [],
+        "set2": []
+      },
+      "expected": true
+    },
+    {
+      "description": "empty set is disjoint with non-empty set",
+      "call": "disjoint",
+      "input": {
+        "set1": [],
+        "set2": [
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "sets are not disjoint if they share an element",
+      "call": "disjoint",
+      "input": {
+        "set1": [
+          1,
+          2
+        ],
+        "set2": [
+          2,
+          3
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "empty sets are equal",
+      "call": "equal",
+      "input": {
+        "set1": [],
+        "set2": []
+      },
+      "expected": true
+    },
+    {
+      "description": "non-empty set is not equal to empty set",
+      "call": "equal",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3
+        ],
+        "set2": []
+      },
+      "expected": false
+    },
+    {
+      "description": "sets with different elements are not equal",
+      "call": "equal",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3
+        ],
+        "set2": [
+          1,
+          2,
+          4
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "set is equal to a set constructed from an array with duplicates",
+      "call": "equal",
+      "input": {
+        "set1": [
+          1
+        ],
+        "set2": [
+          1,
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "add to empty set",
+      "call": "add",
+      "input": {
+        "elements": [],
+        "element": 3
+      },
+      "expected": [
+        3
+      ]
+    },
+    {
+      "description": "add to non-empty set",
+      "call": "add",
+      "input": {
+        "elements": [
+          1,
+          2,
+          4
+        ],
+        "element": 3
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "description": "intersection of two empty sets is an empty set",
+      "call": "intersection",
+      "input": {
+        "set1": [],
+        "set2": []
+      },
+      "expected": []
+    },
+    {
+      "description": "intersection of a non-empty set and an empty set is an empty set",
+      "call": "intersection",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "set2": []
+      },
+      "expected": []
+    },
+    {
+      "description": "intersection of two sets with shared elements is a set of the shared elements",
+      "call": "intersection",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "set2": [
+          3,
+          2,
+          5
+        ]
+      },
+      "expected": [
+        2,
+        3
+      ]
+    },
+    {
+      "description": "difference of two empty sets is an empty set",
+      "call": "difference",
+      "input": {
+        "set1": [],
+        "set2": []
+      },
+      "expected": []
+    },
+    {
+      "description": "difference of empty set and non-empty set is an empty set",
+      "call": "difference",
+      "input": {
+        "set1": [],
+        "set2": [
+          3,
+          2,
+          5
+        ]
+      },
+      "expected": []
+    },
+    {
+      "description": "difference of two non-empty sets is a set of elements that are only in the first set",
+      "call": "difference",
+      "input": {
+        "set1": [
+          3,
+          2,
+          1
+        ],
+        "set2": [
+          2,
+          4
+        ]
+      },
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "description": "union of empty sets is an empty set",
+      "call": "union_of",
+      "input": {
+        "set1": [],
+        "set2": []
+      },
+      "expected": []
+    },
+    {
+      "description": "union of a non-empty set and empty set is the non-empty set",
+      "call": "union_of",
+      "input": {
+        "set1": [
+          1,
+          3
+        ],
+        "set2": []
+      },
+      "expected": [
+        1,
+        3
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "description": "sets with elements are not empty",
+      "call": "empty",
+      "input": {
+        "elements": [
+          1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "when the element is in the set",
+      "call": "contains",
+      "input": {
+        "elements": [
+          1,
+          2,
+          3
+        ],
+        "element": 1
+      },
+      "expected": true
+    },
+    {
+      "description": "non-empty set is not a subset of empty set",
+      "call": "subset",
+      "input": {
+        "set1": [
+          1
+        ],
+        "set2": []
+      },
+      "expected": false
+    },
+    {
+      "description": "set is a subset of larger set with same elements",
+      "call": "subset",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3
+        ],
+        "set2": [
+          4,
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "non-empty set is disjoint with empty set",
+      "call": "disjoint",
+      "input": {
+        "set1": [
+          1
+        ],
+        "set2": []
+      },
+      "expected": true
+    },
+    {
+      "description": "sets are disjoint if they share no elements",
+      "call": "disjoint",
+      "input": {
+        "set1": [
+          1,
+          2
+        ],
+        "set2": [
+          3,
+          4
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "empty set is not equal to non-empty set",
+      "call": "equal",
+      "input": {
+        "set1": [],
+        "set2": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "sets with the same elements are equal",
+      "call": "equal",
+      "input": {
+        "set1": [
+          1,
+          2
+        ],
+        "set2": [
+          2,
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "description": "set is not equal to larger set with same elements",
+      "call": "equal",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3
+        ],
+        "set2": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": false
+    },
+    {
+      "description": "adding an existing element does not change the set",
+      "call": "add",
+      "input": {
+        "elements": [
+          1,
+          2,
+          3
+        ],
+        "element": 3
+      },
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "description": "intersection of an empty set and non-empty set is an empty set",
+      "call": "intersection",
+      "input": {
+        "set1": [],
+        "set2": [
+          3,
+          2,
+          5
+        ]
+      },
+      "expected": []
+    },
+    {
+      "description": "intersection of two sets with no shared elements is an empty set",
+      "call": "intersection",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3
+        ],
+        "set2": [
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": []
+    },
+    {
+      "description": "difference of a non-empty set and an empty set is the non-empty set",
+      "call": "difference",
+      "input": {
+        "set1": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "set2": []
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "description": "difference removes all duplicates in the first set",
+      "call": "difference",
+      "input": {
+        "set1": [
+          1,
+          1
+        ],
+        "set2": [
+          1
+        ]
+      },
+      "expected": []
+    },
+    {
+      "description": "union of an empty set and non-empty set is the non-empty set",
+      "call": "union_of",
+      "input": {
+        "set1": [],
+        "set2": [
+          2
+        ]
+      },
+      "expected": [
+        2
+      ]
+    },
+    {
+      "description": "union of non-empty sets contains all unique elements",
+      "call": "union_of",
+      "input": {
+        "set1": [
+          1,
+          3
+        ],
+        "set2": [
+          2,
+          3
+        ]
+      },
+      "expected": [
+        3,
+        2,
+        1
+      ]
+    }
+  ],
+  "left_out": []
+}

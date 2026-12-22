@@ -1,0 +1,839 @@
+{
+  "id": "split-second-stopwatch",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/split-second-stopwatch",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "state",
+  "prose": "Your task is to build a stopwatch to keep precise track of lap times.\n\nThe stopwatch uses four commands (start, stop, lap, and reset) to keep track of:\n\n1. The current lap's tracked time\n2. Previously recorded lap times\n\nWhat commands can be used depends on which state the stopwatch is in:\n\n1. Ready: initial state\n2. Running: tracking time\n3. Stopped: not tracking time\n\n| Command | Begin state | End state | Effect                                                   |\n| ------- | ----------- | --------- | -------------------------------------------------------- |\n| Start   | Ready       | Running   | Start tracking time                                      |\n| Start   | Stopped     | Running   | Resume tracking time                                     |\n| Stop    | Running     | Stopped   | Stop tracking time                                       |\n| Lap     | Running     | Running   | Add current lap to previous laps, then reset current lap |\n| Reset   | Stopped     | Ready     | Reset current lap and clear previous laps                |\n",
+  "prose_removed": [],
+  "interface": {
+    "records": {},
+    "object": {
+      "name": "Stopwatch",
+      "note": "Every time is text, hours:minutes:seconds with two digits each: 04:23:06.",
+      "params": [],
+      "operations": [
+        {
+          "name": "start",
+          "params": [],
+          "result": null,
+          "fails": true,
+          "note": "A command fails when the state does not allow it."
+        },
+        {
+          "name": "stop",
+          "params": [],
+          "result": null,
+          "fails": true
+        },
+        {
+          "name": "lap",
+          "params": [],
+          "result": null,
+          "fails": true
+        },
+        {
+          "name": "reset",
+          "params": [],
+          "result": null,
+          "fails": true
+        },
+        {
+          "name": "advance_time",
+          "params": [
+            {
+              "name": "by",
+              "type": "str"
+            }
+          ],
+          "result": null,
+          "fails": false,
+          "note": "Simulates the passage of time, in any state."
+        },
+        {
+          "name": "state",
+          "params": [],
+          "result": "str",
+          "fails": false,
+          "note": "ready, running or stopped."
+        },
+        {
+          "name": "current_lap",
+          "params": [],
+          "result": "str",
+          "fails": false
+        },
+        {
+          "name": "total",
+          "params": [],
+          "result": "str",
+          "fails": false,
+          "note": "The current lap and the previous ones together."
+        },
+        {
+          "name": "previous_laps",
+          "params": [],
+          "result": "list<str>",
+          "fails": false
+        }
+      ]
+    }
+  },
+  "names_changed": {},
+  "compare": {},
+  "examples": [
+    {
+      "description": "new stopwatch starts in ready state",
+      "new": {},
+      "steps": [
+        {
+          "call": "state",
+          "input": {},
+          "expected": "ready"
+        }
+      ]
+    },
+    {
+      "description": "new stopwatch's current lap has no elapsed time",
+      "new": {},
+      "steps": [
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "00:00:00"
+        }
+      ]
+    },
+    {
+      "description": "new stopwatch's total has no elapsed time",
+      "new": {},
+      "steps": [
+        {
+          "call": "total",
+          "input": {},
+          "expected": "00:00:00"
+        }
+      ]
+    },
+    {
+      "description": "new stopwatch does not have previous laps",
+      "new": {},
+      "steps": [
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": []
+        }
+      ]
+    },
+    {
+      "description": "start from ready state changes state to running",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "state",
+          "input": {},
+          "expected": "running"
+        }
+      ]
+    },
+    {
+      "description": "start initiates time tracking for current lap",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:05"
+          }
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "00:00:05"
+        }
+      ]
+    },
+    {
+      "description": "start cannot be called from running state",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "start",
+          "input": {},
+          "fails": "cannot start an already running stopwatch"
+        }
+      ]
+    },
+    {
+      "description": "stop from running state changes state to stopped",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "state",
+          "input": {},
+          "expected": "stopped"
+        }
+      ]
+    },
+    {
+      "description": "stop pauses time tracking for current lap",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:05"
+          }
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:08"
+          }
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "00:00:05"
+        }
+      ]
+    },
+    {
+      "description": "stop cannot be called from ready state",
+      "new": {},
+      "steps": [
+        {
+          "call": "stop",
+          "input": {},
+          "fails": "cannot stop a stopwatch that is not running"
+        }
+      ]
+    },
+    {
+      "description": "start from stopped state changes state to running",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "state",
+          "input": {},
+          "expected": "running"
+        }
+      ]
+    },
+    {
+      "description": "start from stopped state resumes time tracking for total",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:23"
+          }
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:44"
+          }
+        },
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:09"
+          }
+        },
+        {
+          "call": "total",
+          "input": {},
+          "expected": "00:00:32"
+        }
+      ]
+    },
+    {
+      "description": "lap adds current lap to previous laps",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:01:38"
+          }
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": [
+            "00:01:38"
+          ]
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:44"
+          }
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": [
+            "00:01:38",
+            "00:00:44"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "lap resets current lap and resumes time tracking",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:08:22"
+          }
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "00:00:00"
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:15"
+          }
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "00:00:15"
+        }
+      ]
+    },
+    {
+      "description": "lap cannot be called from ready state",
+      "new": {},
+      "steps": [
+        {
+          "call": "lap",
+          "input": {},
+          "fails": "cannot lap a stopwatch that is not running"
+        }
+      ]
+    },
+    {
+      "description": "stop does not change previous laps",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:11:22"
+          }
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": [
+            "00:11:22"
+          ]
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": [
+            "00:11:22"
+          ]
+        }
+      ]
+    },
+    {
+      "description": "reset from stopped state changes state to ready",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "reset",
+          "input": {}
+        },
+        {
+          "call": "state",
+          "input": {},
+          "expected": "ready"
+        }
+      ]
+    },
+    {
+      "description": "reset resets current lap",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:10"
+          }
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "reset",
+          "input": {}
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "00:00:00"
+        }
+      ]
+    },
+    {
+      "description": "reset cannot be called from ready state",
+      "new": {},
+      "steps": [
+        {
+          "call": "reset",
+          "input": {},
+          "fails": "cannot reset a stopwatch that is not stopped"
+        }
+      ]
+    },
+    {
+      "description": "supports very long laps",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "01:23:45"
+          }
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "01:23:45"
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": [
+            "01:23:45"
+          ]
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "04:01:40"
+          }
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "04:01:40"
+        },
+        {
+          "call": "total",
+          "input": {},
+          "expected": "05:25:25"
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": [
+            "01:23:45",
+            "04:01:40"
+          ]
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "08:43:05"
+          }
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "08:43:05"
+        },
+        {
+          "call": "total",
+          "input": {},
+          "expected": "14:08:30"
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": [
+            "01:23:45",
+            "04:01:40",
+            "08:43:05"
+          ]
+        }
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "description": "start does not change previous laps",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": []
+        }
+      ]
+    },
+    {
+      "description": "start initiates time tracking for total",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:23"
+          }
+        },
+        {
+          "call": "total",
+          "input": {},
+          "expected": "00:00:23"
+        }
+      ]
+    },
+    {
+      "description": "stop pauses time tracking for total",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:13"
+          }
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:44"
+          }
+        },
+        {
+          "call": "total",
+          "input": {},
+          "expected": "00:00:13"
+        }
+      ]
+    },
+    {
+      "description": "stop cannot be called from stopped state",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "stop",
+          "input": {},
+          "fails": "cannot stop a stopwatch that is not running"
+        }
+      ]
+    },
+    {
+      "description": "start from stopped state resumes time tracking for current lap",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:01:20"
+          }
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:20"
+          }
+        },
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:08"
+          }
+        },
+        {
+          "call": "current_lap",
+          "input": {},
+          "expected": "00:01:28"
+        }
+      ]
+    },
+    {
+      "description": "lap continues time tracking for total",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:22"
+          }
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:33"
+          }
+        },
+        {
+          "call": "total",
+          "input": {},
+          "expected": "00:00:55"
+        }
+      ]
+    },
+    {
+      "description": "lap cannot be called from stopped state",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "lap",
+          "input": {},
+          "fails": "cannot lap a stopwatch that is not running"
+        }
+      ]
+    },
+    {
+      "description": "reset clears previous laps",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:10"
+          }
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "advance_time",
+          "input": {
+            "by": "00:00:20"
+          }
+        },
+        {
+          "call": "lap",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": [
+            "00:00:10",
+            "00:00:20"
+          ]
+        },
+        {
+          "call": "stop",
+          "input": {}
+        },
+        {
+          "call": "reset",
+          "input": {}
+        },
+        {
+          "call": "previous_laps",
+          "input": {},
+          "expected": []
+        }
+      ]
+    },
+    {
+      "description": "reset cannot be called from running state",
+      "new": {},
+      "steps": [
+        {
+          "call": "start",
+          "input": {}
+        },
+        {
+          "call": "reset",
+          "input": {},
+          "fails": "cannot reset a stopwatch that is not stopped"
+        }
+      ]
+    }
+  ],
+  "left_out": []
+}

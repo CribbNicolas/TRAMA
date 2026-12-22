@@ -28,6 +28,10 @@ python3 tools/eval/render.py TASK python|rust       # the header a solution star
 python3 tools/eval/drive.py TASK python|rust FILE   # one verdict per case, then solved or not solved
 ```
 
+## The set where the loop appears
+
+`loop/` holds the set of [T-017](../../tasks/T-017-a-task-set-where-the-loop-appears.md): longer exercises, with several functions or with operations on one value. How it was chosen is in [SELECTION-loop.md](SELECTION-loop.md), its form in `loop.schema.json` and `tools/eval/shapes.py`, and `tools/eval/build_loop.py` builds it. So far it is the twelve fixed tasks, in Python.
+
 ## Added vectors
 
 A task's vectors are the source's and are never edited. Mutants of the reference solutions (`--mutants`, T-016 part B) show where they accept a wrong program. The creator decided what such a gap allows:

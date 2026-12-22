@@ -33,7 +33,8 @@ passed, and for the held-back set when the run directory is inside the repositor
 version called changes (it goes on with the new one only if its calibration found the same floor and
 modes), when another model answers, when a call fails (the call is recorded, with its usage if any
 came back), at the limit of calls for this sitting, before the ceiling on output tokens would be
-passed, and after the first cell of each language until the projection is accepted. It never waits
+passed, after the first cell of each language until the projection is accepted, and when other work
+holds the machine before or after a cell, since the time limit is of the clock. It never waits
 and retries: it stops and says where it is, and the next sitting goes on from there.
 
 The provider is `claude_code` (the default) or `scripted`, which replays the file named by the
@@ -263,6 +264,20 @@ def calibration_for(out: Path, version: str) -> dict:
 
 # Cells
 
+def busy(load: float, cores: int) -> bool:
+    """Whether other work holds the machine: more runnable processes than cores, over the last minute.
+    The time limit of a case is of the clock, so on a busy machine a correct program can be killed
+    and count as a crash (seen in a rehearsal, at a load of 118 on 16 cores)."""
+    return load > cores
+
+
+def refuse_when_busy(args, when: str):
+    load, cores = os.getloadavg()[0], os.cpu_count() or 1
+    if args.provider != "scripted" and busy(load, cores):
+        fail(f"the machine is busy {when} (a load of {load:.0f} on {cores} cores), and a correct program could be killed at "
+             "the time limit: the run stops. A cell that was being played will be thrown away, whatever it gave.")
+
+
 def run_dir(args) -> Path:
     return Path(args.out).resolve() if args.out else ROOT / "docs" / "eval" / "runs" / args.run_id
 
@@ -323,7 +338,7 @@ def cells(args):
     refusals(args.run_id)
     provider = provider_of(args.provider)
     out = run_dir(args)
-    if args.set == "held-back" and out.resolve().is_relative_to(ROOT):
+    if args.set.endswith("held-back") and out.resolve().is_relative_to(ROOT):
         fail("a run of the held-back set keeps its tasks' answers: give --out a directory outside the repository.")
     out.mkdir(parents=True, exist_ok=True)
     version = provider.version()
@@ -398,9 +413,10 @@ def cells(args):
         if provider.version() != version:
             fail(f"the version called changed during the run (now {provider.version()!r}): the run stops. Run "
                  f"`run.py calibrate {out.name}`; the run goes on only if the floor is the same.")
+        refuse_when_busy(args, "before a cell")
         task_id, language, sample = key.split("/")
 
-        where = key if args.set != "held-back" else "a cell of the held-back set"
+        where = key if not args.set.endswith("held-back") else "a cell of the held-back set"
 
         def record(attempt, sent, feedback, answer):
             nonlocal made
@@ -424,10 +440,11 @@ def cells(args):
                                                "usage_known": error.usage is not None, "usage": error.usage or zero,
                                                "model": None, "version": version, "raw": error.raw})
             fail(f"a call failed in {where}: {error}. The cell will be thrown away and started over at the next sitting.")
+        refuse_when_busy(args, "after a cell")
         verdict.update(cell=key, task=task_id, language=language, sample=int(sample))
         append_jsonl(out / "verdicts.jsonl", verdict)
         done.add(key)
-        if args.set != "held-back":  # the held-back set is reported as totals only
+        if not args.set.endswith("held-back"):  # the held-back set is reported as totals only
             say(f"{key}: {'solved' if verdict['solved'] else 'not solved'} in {verdict['attempts']} attempt(s)")
     left = [k for k in order if k not in done]
     say(f"{len(done)} of {len(order)} cells done; {made} calls this sitting; {spent():,} output tokens spent of {ceiling:,}.")
@@ -442,7 +459,7 @@ def main(argv):
     c.add_argument("--end", action="store_true")
     r = sub.add_parser("cells")
     r.add_argument("run_id")
-    r.add_argument("--set", default="fixed", choices=["fixed", "held-back"])
+    r.add_argument("--set", default="fixed", choices=["fixed", "held-back", "loop/fixed", "loop/held-back"])
     r.add_argument("--languages", nargs="+", default=["python", "rust"], choices=["python", "rust"])
     r.add_argument("--samples", type=int, default=PROTOCOL["run"]["samples"])
     r.add_argument("--calls", type=int, default=None)

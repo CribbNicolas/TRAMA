@@ -1,0 +1,491 @@
+{
+  "id": "rest-api",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/rest-api",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "state",
+  "prose": "Implement a RESTful API for tracking IOUs.\n\nFour roommates have a habit of borrowing money from each other frequently, and have trouble remembering who owes whom, and how much.\n\nYour task is to implement a simple [RESTful API][restful-wikipedia] that receives [IOU][iou]s as POST requests, and can deliver specified summary information via GET requests.\n\n## API Specification\n\n### User object\n\n```json\n{\n  \"name\": \"Adam\",\n  \"owes\": {\n    \"Bob\": 12.0,\n    \"Chuck\": 4.0,\n    \"Dan\": 9.5\n  },\n  \"owed_by\": {\n    \"Bob\": 6.5,\n    \"Dan\": 2.75\n  },\n  \"balance\": \"<(total owed by other users) - (total owed to other users)>\"\n}\n```\n\n### Methods\n\n| Description              | HTTP Method | URL    | Payload Format                                                            | Response w/o Payload                   | Response w/ Payload                                                             |\n| ------------------------ | ----------- | ------ | ------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------- |\n| List of user information | GET         | /users | `{\"users\":[\"Adam\",\"Bob\"]}`                                                | `{\"users\":<List of all User objects>}` | `{\"users\":<List of User objects for <users> (sorted by name)>}`                 |\n| Create IOU               | POST        | /iou   | `{\"lender\":<name of lender>,\"borrower\":<name of borrower>,\"amount\":5.25}` | N/A                                    | `{\"users\":<updated User objects for <lender> and <borrower> (sorted by name)>}` |\n\n## Other Resources\n\n- [REST API Tutorial][restfulapi]\n- Example RESTful APIs\n  - [GitHub][github-rest]\n  - [Reddit][reddit-rest]\n\n[restful-wikipedia]: https://en.wikipedia.org/wiki/Representational_state_transfer\n[iou]: https://en.wikipedia.org/wiki/IOU\n[github-rest]: https://docs.github.com/en/rest\n[reddit-rest]: https://web.archive.org/web/20231202231149/https://www.reddit.com/dev/api/\n[restfulapi]: https://restfulapi.net/\n",
+  "prose_removed": [
+    "| Create user              | POST        | /add   | `{\"user\":<name of new user (unique)>}`                                    | N/A                                    | `<User object for new user>`                                                    |"
+  ],
+  "interface": {
+    "records": {
+      "User": [
+        {
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "name": "owes",
+          "type": "map<str, float>"
+        },
+        {
+          "name": "owed_by",
+          "type": "map<str, float>"
+        },
+        {
+          "name": "balance",
+          "type": "float"
+        }
+      ],
+      "Database": [
+        {
+          "name": "users",
+          "type": "list<User>"
+        }
+      ],
+      "UserNames": [
+        {
+          "name": "users",
+          "type": "list<str>"
+        }
+      ],
+      "Iou": [
+        {
+          "name": "lender",
+          "type": "str"
+        },
+        {
+          "name": "borrower",
+          "type": "str"
+        },
+        {
+          "name": "amount",
+          "type": "float"
+        }
+      ]
+    },
+    "functions": [
+      {
+        "name": "get",
+        "params": [
+          {
+            "name": "database",
+            "type": "Database"
+          },
+          {
+            "name": "url",
+            "type": "str"
+          },
+          {
+            "name": "payload",
+            "type": "option<UserNames>"
+          }
+        ],
+        "result": "Database",
+        "fails": false,
+        "note": "Each call is given the state before the request."
+      },
+      {
+        "name": "post",
+        "params": [
+          {
+            "name": "database",
+            "type": "Database"
+          },
+          {
+            "name": "url",
+            "type": "str"
+          },
+          {
+            "name": "payload",
+            "type": "Iou"
+          }
+        ],
+        "result": "Database",
+        "fails": false,
+        "note": "The result holds only the users the response names."
+      }
+    ]
+  },
+  "names_changed": {},
+  "compare": {
+    "float_tolerance": 1e-09
+  },
+  "examples": [
+    {
+      "description": "no users",
+      "call": "get",
+      "input": {
+        "database": {
+          "users": []
+        },
+        "url": "/users",
+        "payload": null
+      },
+      "expected": {
+        "users": []
+      }
+    },
+    {
+      "description": "both users have 0 balance",
+      "call": "post",
+      "input": {
+        "database": {
+          "users": [
+            {
+              "name": "Adam",
+              "owes": {},
+              "owed_by": {},
+              "balance": 0.0
+            },
+            {
+              "name": "Bob",
+              "owes": {},
+              "owed_by": {},
+              "balance": 0.0
+            }
+          ]
+        },
+        "url": "/iou",
+        "payload": {
+          "lender": "Adam",
+          "borrower": "Bob",
+          "amount": 3.0
+        }
+      },
+      "expected": {
+        "users": [
+          {
+            "name": "Adam",
+            "owes": {},
+            "owed_by": {
+              "Bob": 3.0
+            },
+            "balance": 3.0
+          },
+          {
+            "name": "Bob",
+            "owes": {
+              "Adam": 3.0
+            },
+            "owed_by": {},
+            "balance": -3.0
+          }
+        ]
+      }
+    },
+    {
+      "description": "lender has negative balance",
+      "call": "post",
+      "input": {
+        "database": {
+          "users": [
+            {
+              "name": "Adam",
+              "owes": {},
+              "owed_by": {},
+              "balance": 0.0
+            },
+            {
+              "name": "Bob",
+              "owes": {
+                "Chuck": 3.0
+              },
+              "owed_by": {},
+              "balance": -3.0
+            },
+            {
+              "name": "Chuck",
+              "owes": {},
+              "owed_by": {
+                "Bob": 3.0
+              },
+              "balance": 3.0
+            }
+          ]
+        },
+        "url": "/iou",
+        "payload": {
+          "lender": "Bob",
+          "borrower": "Adam",
+          "amount": 3.0
+        }
+      },
+      "expected": {
+        "users": [
+          {
+            "name": "Adam",
+            "owes": {
+              "Bob": 3.0
+            },
+            "owed_by": {},
+            "balance": -3.0
+          },
+          {
+            "name": "Bob",
+            "owes": {
+              "Chuck": 3.0
+            },
+            "owed_by": {
+              "Adam": 3.0
+            },
+            "balance": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "description": "lender owes borrower less than new loan",
+      "call": "post",
+      "input": {
+        "database": {
+          "users": [
+            {
+              "name": "Adam",
+              "owes": {
+                "Bob": 3.0
+              },
+              "owed_by": {},
+              "balance": -3.0
+            },
+            {
+              "name": "Bob",
+              "owes": {},
+              "owed_by": {
+                "Adam": 3.0
+              },
+              "balance": 3.0
+            }
+          ]
+        },
+        "url": "/iou",
+        "payload": {
+          "lender": "Adam",
+          "borrower": "Bob",
+          "amount": 4.0
+        }
+      },
+      "expected": {
+        "users": [
+          {
+            "name": "Adam",
+            "owes": {},
+            "owed_by": {
+              "Bob": 1.0
+            },
+            "balance": 1.0
+          },
+          {
+            "name": "Bob",
+            "owes": {
+              "Adam": 1.0
+            },
+            "owed_by": {},
+            "balance": -1.0
+          }
+        ]
+      }
+    }
+  ],
+  "vectors": [
+    {
+      "description": "get single user",
+      "call": "get",
+      "input": {
+        "database": {
+          "users": [
+            {
+              "name": "Adam",
+              "owes": {},
+              "owed_by": {},
+              "balance": 0.0
+            },
+            {
+              "name": "Bob",
+              "owes": {},
+              "owed_by": {},
+              "balance": 0.0
+            }
+          ]
+        },
+        "url": "/users",
+        "payload": {
+          "users": [
+            "Bob"
+          ]
+        }
+      },
+      "expected": {
+        "users": [
+          {
+            "name": "Bob",
+            "owes": {},
+            "owed_by": {},
+            "balance": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "description": "borrower has negative balance",
+      "call": "post",
+      "input": {
+        "database": {
+          "users": [
+            {
+              "name": "Adam",
+              "owes": {},
+              "owed_by": {},
+              "balance": 0.0
+            },
+            {
+              "name": "Bob",
+              "owes": {
+                "Chuck": 3.0
+              },
+              "owed_by": {},
+              "balance": -3.0
+            },
+            {
+              "name": "Chuck",
+              "owes": {},
+              "owed_by": {
+                "Bob": 3.0
+              },
+              "balance": 3.0
+            }
+          ]
+        },
+        "url": "/iou",
+        "payload": {
+          "lender": "Adam",
+          "borrower": "Bob",
+          "amount": 3.0
+        }
+      },
+      "expected": {
+        "users": [
+          {
+            "name": "Adam",
+            "owes": {},
+            "owed_by": {
+              "Bob": 3.0
+            },
+            "balance": 3.0
+          },
+          {
+            "name": "Bob",
+            "owes": {
+              "Adam": 3.0,
+              "Chuck": 3.0
+            },
+            "owed_by": {},
+            "balance": -6.0
+          }
+        ]
+      }
+    },
+    {
+      "description": "lender owes borrower",
+      "call": "post",
+      "input": {
+        "database": {
+          "users": [
+            {
+              "name": "Adam",
+              "owes": {
+                "Bob": 3.0
+              },
+              "owed_by": {},
+              "balance": -3.0
+            },
+            {
+              "name": "Bob",
+              "owes": {},
+              "owed_by": {
+                "Adam": 3.0
+              },
+              "balance": 3.0
+            }
+          ]
+        },
+        "url": "/iou",
+        "payload": {
+          "lender": "Adam",
+          "borrower": "Bob",
+          "amount": 2.0
+        }
+      },
+      "expected": {
+        "users": [
+          {
+            "name": "Adam",
+            "owes": {
+              "Bob": 1.0
+            },
+            "owed_by": {},
+            "balance": -1.0
+          },
+          {
+            "name": "Bob",
+            "owes": {},
+            "owed_by": {
+              "Adam": 1.0
+            },
+            "balance": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "description": "lender owes borrower same as new loan",
+      "call": "post",
+      "input": {
+        "database": {
+          "users": [
+            {
+              "name": "Adam",
+              "owes": {
+                "Bob": 3.0
+              },
+              "owed_by": {},
+              "balance": -3.0
+            },
+            {
+              "name": "Bob",
+              "owes": {},
+              "owed_by": {
+                "Adam": 3.0
+              },
+              "balance": 3.0
+            }
+          ]
+        },
+        "url": "/iou",
+        "payload": {
+          "lender": "Adam",
+          "borrower": "Bob",
+          "amount": 3.0
+        }
+      },
+      "expected": {
+        "users": [
+          {
+            "name": "Adam",
+            "owes": {},
+            "owed_by": {},
+            "balance": 0.0
+          },
+          {
+            "name": "Bob",
+            "owes": {},
+            "owed_by": {},
+            "balance": 0.0
+          }
+        ]
+      }
+    }
+  ],
+  "left_out": [
+    {
+      "description": "add user",
+      "reason": "its payload and its response have another shape than the rest"
+    }
+  ]
+}

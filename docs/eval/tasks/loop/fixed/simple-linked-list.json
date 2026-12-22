@@ -1,0 +1,646 @@
+{
+  "id": "simple-linked-list",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/simple-linked-list",
+    "statement": "instructions.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "state",
+  "prose": "Write a prototype of the music player application.\n\nFor the prototype, each song will simply be represented by a number.\nGiven a range of numbers (the song IDs), create a singly linked list.\n\nGiven a singly linked list, you should be able to reverse the list to play the songs in the opposite order.\n\nThe linked list is a fundamental data structure in computer science, often used in the implementation of other data structures.\n\nThe simplest kind of linked list is a **singly** linked list.\nThat means that each element (or \"node\") contains data, along with something that points to the next node in the list.\n\nIf you want to dig deeper into linked lists, check out [this article][intro-linked-list] that explains it using nice drawings.\n\n[intro-linked-list]: https://medium.com/basecs/whats-a-linked-list-anyway-part-1-d8b7e6508b9d\n",
+  "prose_removed": [
+    "~~~~exercism/note",
+    "~~~~"
+  ],
+  "interface": {
+    "records": {},
+    "object": {
+      "name": "SimpleLinkedList",
+      "note": "Built by pushing the initial values in order.",
+      "params": [
+        {
+          "name": "initial_values",
+          "type": "list<int>"
+        }
+      ],
+      "operations": [
+        {
+          "name": "push",
+          "params": [
+            {
+              "name": "value",
+              "type": "int"
+            }
+          ],
+          "result": null,
+          "fails": false
+        },
+        {
+          "name": "pop",
+          "params": [],
+          "result": "int",
+          "fails": true,
+          "note": "Removes the value pushed last; fails on an empty list."
+        },
+        {
+          "name": "peek",
+          "params": [],
+          "result": "int",
+          "fails": true,
+          "note": "The value pop would remove; fails on an empty list."
+        },
+        {
+          "name": "count",
+          "params": [],
+          "result": "int",
+          "fails": false
+        },
+        {
+          "name": "to_list",
+          "params": [],
+          "result": "list<int>",
+          "fails": false,
+          "note": "The values in the order pop would give them."
+        },
+        {
+          "name": "reverse",
+          "params": [],
+          "result": null,
+          "fails": false
+        }
+      ]
+    }
+  },
+  "names_changed": {},
+  "compare": {},
+  "examples": [
+    {
+      "description": "Empty list has length of zero",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "count",
+          "input": {},
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "description": "Non-empty list has correct length",
+      "new": {
+        "initial_values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "steps": [
+        {
+          "call": "count",
+          "input": {},
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "description": "Pop from empty list is an error",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "pop",
+          "input": {},
+          "fails": "list is empty"
+        }
+      ]
+    },
+    {
+      "description": "Can pop from singleton list",
+      "new": {
+        "initial_values": [
+          1
+        ]
+      },
+      "steps": [
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "description": "Can pop multiple items",
+      "new": {
+        "initial_values": [
+          1,
+          2
+        ]
+      },
+      "steps": [
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "description": "Can push to an empty list",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "push",
+          "input": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "description": "Push updates count",
+      "new": {
+        "initial_values": [
+          1,
+          2
+        ]
+      },
+      "steps": [
+        {
+          "call": "push",
+          "input": {
+            "value": 3
+          }
+        },
+        {
+          "call": "count",
+          "input": {},
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "description": "Peek on empty list is an error",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "peek",
+          "input": {},
+          "fails": "list is empty"
+        }
+      ]
+    },
+    {
+      "description": "Can peek on singleton list",
+      "new": {
+        "initial_values": [
+          1
+        ]
+      },
+      "steps": [
+        {
+          "call": "peek",
+          "input": {},
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "description": "Can peek on non-empty list",
+      "new": {
+        "initial_values": [
+          1,
+          2
+        ]
+      },
+      "steps": [
+        {
+          "call": "peek",
+          "input": {},
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "description": "Can peek after a pop and push",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "push",
+          "input": {
+            "value": 1
+          }
+        },
+        {
+          "call": "push",
+          "input": {
+            "value": 2
+          }
+        },
+        {
+          "call": "peek",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "peek",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "push",
+          "input": {
+            "value": 3
+          }
+        },
+        {
+          "call": "peek",
+          "input": {},
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "description": "Empty linked list to list is empty",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "to_list",
+          "input": {},
+          "expected": []
+        }
+      ]
+    },
+    {
+      "description": "To list with multiple values",
+      "new": {
+        "initial_values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "steps": [
+        {
+          "call": "to_list",
+          "input": {},
+          "expected": [
+            3,
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Reversed empty list has same values",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "reverse",
+          "input": {}
+        },
+        {
+          "call": "to_list",
+          "input": {},
+          "expected": []
+        }
+      ]
+    },
+    {
+      "description": "Reversed non-empty list is reversed",
+      "new": {
+        "initial_values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "steps": [
+        {
+          "call": "reverse",
+          "input": {}
+        },
+        {
+          "call": "count",
+          "input": {},
+          "expected": 3
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 3
+        }
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "description": "Singleton list has length of one",
+      "new": {
+        "initial_values": [
+          1
+        ]
+      },
+      "steps": [
+        {
+          "call": "count",
+          "input": {},
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "description": "Can pop from non-empty list",
+      "new": {
+        "initial_values": [
+          1,
+          2
+        ]
+      },
+      "steps": [
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "description": "Pop updates the count",
+      "new": {
+        "initial_values": [
+          1,
+          2
+        ]
+      },
+      "steps": [
+        {
+          "call": "count",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "count",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "count",
+          "input": {},
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "description": "Can push to a non-empty list",
+      "new": {
+        "initial_values": [
+          1,
+          2
+        ]
+      },
+      "steps": [
+        {
+          "call": "push",
+          "input": {
+            "value": 3
+          }
+        }
+      ]
+    },
+    {
+      "description": "Push and pop",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "push",
+          "input": {
+            "value": 1
+          }
+        },
+        {
+          "call": "push",
+          "input": {
+            "value": 2
+          }
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "push",
+          "input": {
+            "value": 3
+          }
+        },
+        {
+          "call": "count",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 3
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 1
+        },
+        {
+          "call": "count",
+          "input": {},
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "description": "Peek does not change the count",
+      "new": {
+        "initial_values": [
+          1,
+          2
+        ]
+      },
+      "steps": [
+        {
+          "call": "peek",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "count",
+          "input": {},
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "description": "To list after a pop",
+      "new": {
+        "initial_values": []
+      },
+      "steps": [
+        {
+          "call": "push",
+          "input": {
+            "value": 1
+          }
+        },
+        {
+          "call": "push",
+          "input": {
+            "value": 2
+          }
+        },
+        {
+          "call": "push",
+          "input": {
+            "value": 3
+          }
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 3
+        },
+        {
+          "call": "push",
+          "input": {
+            "value": 4
+          }
+        },
+        {
+          "call": "to_list",
+          "input": {},
+          "expected": [
+            4,
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Reversed singleton list is same list",
+      "new": {
+        "initial_values": [
+          1
+        ]
+      },
+      "steps": [
+        {
+          "call": "reverse",
+          "input": {}
+        },
+        {
+          "call": "to_list",
+          "input": {},
+          "expected": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Double reverse",
+      "new": {
+        "initial_values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "steps": [
+        {
+          "call": "reverse",
+          "input": {}
+        },
+        {
+          "call": "reverse",
+          "input": {}
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 3
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 2
+        },
+        {
+          "call": "pop",
+          "input": {},
+          "expected": 1
+        }
+      ]
+    }
+  ],
+  "left_out": [
+    {
+      "description": "Empty linked list to list is empty",
+      "reason": "the source gives two contradictory orders for toList and asks to choose one; its first is kept"
+    },
+    {
+      "description": "To list with multiple values",
+      "reason": "the source gives two contradictory orders for toList and asks to choose one; its first is kept"
+    },
+    {
+      "description": "To list after a pop",
+      "reason": "the source gives two contradictory orders for toList and asks to choose one; its first is kept"
+    }
+  ]
+}
