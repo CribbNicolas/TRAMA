@@ -136,7 +136,7 @@ def run(task: dict, language: str, solution_text: str, cases: list) -> dict:
         for f in work.iterdir():
             os.chmod(f, 0o644)
         mark = "@@" + secrets.token_hex(8)
-        name = "trama-box-" + secrets.token_hex(8)
+        name = f"trama-box-{os.getpid()}-" + secrets.token_hex(8)
         image = BOX["images"][language]
         path = BOX["path"][language]
         command = [os.environ.get("TRAMA_DOCKER", "docker"), "run", "--rm", "--name", name,

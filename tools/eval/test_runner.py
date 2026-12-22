@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests of the runner of the coarse tests (T-009). They call no model; they need Docker.
 
-  python3 tools/eval/test_runner.py [--quick | --scripted] [--write-summary]
+  python3 tools/eval/test_runner.py [--box | --runs | --scripted] [--write-summary]
 
 - the box: no network, an empty environment, nothing of the machine readable, a read-only root, and a
   loop that never ends stopped at the time limit and reported as `crashed`, in Python and in Rust;
@@ -9,13 +9,15 @@
   to the box's output, rewrites the reporter, floods the output or leaves the shell blocked gains
   nothing; a Rust candidate with its own `fn main` builds;
 - the tasks of T-017, with several functions or with operations on one value: the verdict of each step;
+- the TRAMA arm: what a model is shown parses, and an answer is judged by the parser (needs
+  `cargo build --release`);
 - the pieces of a cell: the code taken from an answer, the bound on feedback;
 - the three refusals, and the stop when the version called changes;
 - resuming: an interrupted cell is thrown away, counted, and played again;
 - the scripted run of the fixed set reproduces docs/eval/runs/scripted/SUMMARY.md byte for byte, with
   every cell of sample 1 solved in one attempt and every cell of sample 2 in the three it was
-  scripted to take. --quick leaves this one out and --scripted runs nothing else: it is half of the time, and the two
-  halves share nothing, so they can run at once. --write-summary writes
+  scripted to take. With --box, --runs or --scripted only that third runs: the box and the
+  pieces; the runner's refusals, stops and resuming; this run. The three can run at once. --write-summary writes
   the summary it produces to docs/eval/runs/scripted/SUMMARY.md first: for a change of the runner
   that changes the summary on purpose, and the diff then shows what changed.
 """
@@ -35,6 +37,7 @@ import cell  # noqa: E402
 import drive  # noqa: E402
 import run as run_module  # noqa: E402
 import summarise  # noqa: E402
+import trama  # noqa: E402
 from providers import scripted  # noqa: E402
 
 RUN = [sys.executable, str(HERE / "run.py")]
@@ -165,7 +168,7 @@ def test_forgery():
     box.BUILD_LIMIT = 0
     result = box.run(isogram, "python", block, cases[:2])
     box.LIMIT, box.BUILD_LIMIT = saved
-    left = subprocess.run(["docker", "ps", "-q", "--filter", "name=trama-box-"], capture_output=True, text=True).stdout.strip()
+    left = subprocess.run(["docker", "ps", "-q", "--filter", f"name=trama-box-{os.getpid()}-"], capture_output=True, text=True).stdout.strip()
     check(result["cases"][1]["verdict"] == "crashed" and not left,
           "box: a candidate that leaves the shell blocked is stopped, and no container is left running")
     reference = (ROOT / "docs" / "eval" / "tasks" / "solutions" / "isogram.rs").read_text(encoding="utf-8")
@@ -334,6 +337,46 @@ def test_shapes():
     hidden = loop_task("bowling")[0]["vectors"][0]
     check(f"`score()` returns `{hidden['steps'][-1].get('expected')}`" not in prompt.split("Examples:")[1],
           "the prompt of such a task does not show a hidden case")
+
+
+def test_trama(scratch: Path):
+    """The TRAMA arm (T-010): what is shown, the parser as the judge, and the two tables."""
+    if not trama.BINARY.exists():
+        check(False, "target/release/trama is built (cargo build --release)")
+        return
+    problems = []
+    for path in run_module.task_paths("fixed"):
+        one = task(path.stem)
+        shown = [line[3:].split("` ")[0] for line in trama.example_lines(one).split("\n")]
+        if trama.errors(trama.header(one["function"]) + "law shown() = " + " && ".join(f"0 == {s}" for s in shown) + "\n"):
+            problems.append(path.stem)
+    check(not problems, "the file to start from and the examples of every task parse as TRAMA " + str(problems or ""))
+    check(trama.string('a{b}"\n') == '"a\\{b\\}\\"\\n"', "a brace in a value is escaped, so that it does not interpolate")
+    text = trama.reference()
+    check("<!--" not in text and not any(w in text for w in ("trama_put", "trama_view", "trama_find", "trama_run", "handle")),
+          "the reference says nothing of tools")
+    good = "fn f(xs: [Int]) -> Int = sum(xs)\n"
+    check(trama.judge(good)["built"] and trama.errors("fn f(xs: [Int]) -> Int {\n  len(xs) +\n}\n").startswith("error T1001 3:1"),
+          "a canonical text parses, and one with a token removed is rejected at its place")
+    invented = "```trama\nfn is_isogram(phrase: Str) -> Bool = zip_all(chars(phrase))\n```"
+    broken = "```trama\nfn is_isogram(phrase: Str) -> Bool {\n  len(phrase) +\n}\n```"
+    cells = {"calibration/a": ["1 2 3", "ok"], "calibration/b": ["1 2 3"], "calibration/context": ["nothing"]}
+    for path in run_module.task_paths("fixed"):
+        cells |= {f"{path.stem}/trama/1": [invented], f"{path.stem}/trama/2": [broken, "no code", invented]}
+    folder = scratch / "trama"
+    folder.mkdir()
+    env = base_env(script_file(folder, {"version": "scripted 1", "cells": cells}))
+    args = ["--provider", "scripted", "--out", str(folder / "run")]
+    run(["calibrate", "scripted"] + args, env)
+    more = ["--languages", "trama", "--calls", "100", "--accept-projection"]
+    done = run(["cells", "scripted"] + more + args, env)
+    text = summarise.summary(folder / "run") if done.returncode == 0 else done.stdout
+    check("First attempts that parse: 11 of 22; sample 1: 11 of 11; sample 2: 0 of 11." in text and "| Solved | not judged |" in text,
+          "a run of TRAMA says what parses and calls nothing solved")
+    check("| `zip_all` | 11 | 22 |" in text and "| T1001 expected an expression, found `}` | 11 | 11 |" in text
+          and "| no code block | 11 | 11 |" in text, "the names reached for and the errors are counted by task and by answer")
+    check(json.loads((folder / "run" / "run.json").read_text())["prompts"].get("reference") is not None,
+          "the run records the hash of the reference")
 
 
 def run(args: list, env: dict) -> subprocess.CompletedProcess:
@@ -550,18 +593,21 @@ def main(argv) -> int:
     scratch = Path(tempfile.mkdtemp(prefix="trama-test-runner-"))
     try:
         script = scripted.make(ROOT, "fixed", ["python", "rust"], 2)
-        if "--scripted" not in argv:
+        only = [part for part in ("--box", "--runs", "--scripted") if part in argv] or ["--box", "--runs", "--scripted"]
+        if "--box" in only:
             test_pieces()
             test_claude_code(scratch)
             test_box()
             test_shapes()
             test_forgery()
+        if "--runs" in only:
+            test_trama(scratch)
             test_refusals(scratch, script)
             test_resume(scratch, script)
             test_modes(scratch, script)
             test_ceiling(scratch, script)
             test_held_back_summary(scratch)
-        if "--quick" not in argv:
+        if "--scripted" in only:
             test_scripted_run(scratch, script, "--write-summary" in argv)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

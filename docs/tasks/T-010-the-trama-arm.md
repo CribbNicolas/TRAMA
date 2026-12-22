@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Stage | 0.5 |
-| Depends on | T-009 (the runner and the yardsticks' run), T-012 (the decided syntax), T-004 (the prelude as data); the held-back set's surviving mutants resolved by a session of their own ([docs/eval/tasks](../eval/tasks/README.md), "Added vectors") |
+| Depends on | T-009 (the runner and the yardsticks' run), T-012 (the decided syntax), T-004 (the prelude as data). The held-back part also needs that set's surviving mutants resolved by a session of their own ([docs/eval/tasks](../eval/tasks/README.md), "Added vectors") |
 | Needs the creator | nothing more: the ceiling and the third set are under "The creator's answers"; the model, the machine and the way of calling are those of T-009 |
 | Size | medium: one session to build, one to run and report |
 
@@ -27,6 +27,27 @@ It cannot say whether the programs are right. Nothing executes TRAMA, and this t
 - The only reference text for a model is the skill: 3,123 tokens (o200k_base, `node tools/count_tokens.mjs`; 2,849 before T-004 added the results of the prelude's entries to its block), and it speaks of `trama_put`, of handles and of answers from tools that a plain conversation does not have.
 - `kit/meaning/items.md`: twelve "what does this return" items written in review against the starting syntax. Three have no answer the specification determines, and the first two test a meaning the creator has since changed (integer `/`).
 - The prior, written before any run (docs/eval): in text, TRAMA cost 1.26 times Python on sixteen tasks and 0.80 times Rust, on programs without `let` or return types (about 1.32 and 0.84 with both; recount by a script before writing the expectation); on a language first released in 2024, the best agent with documentation passed 67% of small tasks.
+
+## The first run
+
+The creator put the fixed set first, to have a signal early: 11 tasks, two samples, in Python, Rust and TRAMA in the same sittings (run `trama-first`). **Built for it**: the reference (`docs/eval/reference/trama.md`, 2,325 tokens), the TRAMA side of the runner (`tools/eval/trama.py`), `reached.py`, the summary and their tests.
+
+**Run**: 22 of 22 first attempts parse with no unknown name, at 2.73 times the tokens of Python, most of it thinking (MEASURED; [docs/eval](../eval/README.md), "The first time a model writes TRAMA").
+
+**What it hands on** (counts from a reading of the 22 programs; two samples of one task are not independent):
+
+- **To T-011, constructs where attempts broke**: none.
+- **To the prelude, names reached for**: none that is undefined. Two functions were written by hand, each in one task: an absolute value (`alphametics`) and a power (`armstrong-numbers`). Neither reaches the three tasks that the rule asks for.
+- **To TRAMA-01 §12 and the checker (T-019 onwards), two workarounds**, both about types that a value does not show:
+  - **`Nat` against `Int`**: `to_int(...)` 20 times in 10 answers, 12 of them around a literal, as in `var tricks = to_int(0)`;
+  - **the empty list whose element type is not visible**: `take(guesses, 0)` or the like to start a list, instead of `[]`, 4 times in 3 answers.
+
+  The parser would have accepted the plain form. The model guarded against a checker that does not exist yet, so what the checker infers from a literal decides whether this text is needed.
+- **To the reference**: laws nobody asked for, 83 in 16 answers, a fifth of the text. Whether it should say when to write one is for the next run's expectation, not a change after seeing this one.
+
+**Left for later**: the held-back set, the check of meaning (point 5) and the small third set.
+
+**One thing the reference teaches differently from a decision**: failures are declared types in it, as in the specification of today, and the creator decided that they are inferred tags. The parser accepts both. The file a model starts from declares the type, so it does not bear on what is measured; T-019 brings the texts together.
 
 ## What is measured, and what is not
 

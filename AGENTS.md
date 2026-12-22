@@ -74,7 +74,7 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 cargo build --release && python3 tools/check_lexer.py   # the Rust lexer agrees with the reference
 python3 tools/check_parser.py        # the Rust parser agrees with the reference; its tree loses nothing
 python3 tools/check_names.py         # the pass over names: the canonical programs resolve, no use or definition escapes it
-python3 tools/eval/test_runner.py    # the runner of the coarse tests, with no model (needs Docker)
+python3 tools/eval/test_runner.py    # the runner of the coarse tests, with no model (needs Docker, and the release build)
 ```
 
 The six Python checks run on every pull request and every push to `main` (`.github/workflows/checks.yml`), and so does `check_tasks.py . --solve --break`, which needs `rustc`. So do the cargo commands, the core built for `wasm32-unknown-unknown`, `check_lexer.py`, `check_parser.py`, `check_names.py` and `test_runner.py`. The Rust release is pinned in `rust-toolchain.toml`.

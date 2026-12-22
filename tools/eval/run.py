@@ -264,6 +264,12 @@ def calibration_for(out: Path, version: str) -> dict:
 
 # Cells
 
+def outcome_of(verdict: dict) -> str:
+    if verdict["solved"] is None:
+        return "parses" if verdict["passed_examples"] else "does not parse"
+    return "solved" if verdict["solved"] else "not solved"
+
+
 def busy(load: float, cores: int) -> bool:
     """Whether other work holds the machine: more runnable processes than cores, over the last minute.
     The time limit of a case is of the clock, so on a busy machine a correct program can be killed
@@ -336,6 +342,8 @@ def projection(out: Path, cells_total: int, share: float = 1.0) -> dict:
 
 def cells(args):
     refusals(args.run_id)
+    if "trama" in args.languages and not cell.trama.BINARY.exists():
+        fail("target/release/trama is not built: run `cargo build --release`.")
     provider = provider_of(args.provider)
     out = run_dir(args)
     if args.set.endswith("held-back") and out.resolve().is_relative_to(ROOT):
@@ -347,7 +355,7 @@ def cells(args):
     settings = {"set": args.set, "languages": args.languages, "samples": args.samples,
                 "model": PROTOCOL["model"]["model"], "effort": PROTOCOL["model"]["effort"],
                 "attempts": PROTOCOL["loop"]["attempts"], "feedback": PROTOCOL["loop"]["feedback"],
-                "provider": args.provider, "prompts": cell.prompt_hashes()}
+                "provider": args.provider, "prompts": cell.prompt_hashes(args.languages)}
     run_json = out / "run.json"
     if run_json.exists():
         before = json.loads(run_json.read_text(encoding="utf-8"))
@@ -445,7 +453,7 @@ def cells(args):
         append_jsonl(out / "verdicts.jsonl", verdict)
         done.add(key)
         if not args.set.endswith("held-back"):  # the held-back set is reported as totals only
-            say(f"{key}: {'solved' if verdict['solved'] else 'not solved'} in {verdict['attempts']} attempt(s)")
+            say(f"{key}: {outcome_of(verdict)} in {verdict['attempts']} attempt(s)")
     left = [k for k in order if k not in done]
     say(f"{len(done)} of {len(order)} cells done; {made} calls this sitting; {spent():,} output tokens spent of {ceiling:,}.")
     return 0 if not left else 2
@@ -460,7 +468,7 @@ def main(argv):
     r = sub.add_parser("cells")
     r.add_argument("run_id")
     r.add_argument("--set", default="fixed", choices=["fixed", "held-back", "loop/fixed", "loop/held-back"])
-    r.add_argument("--languages", nargs="+", default=["python", "rust"], choices=["python", "rust"])
+    r.add_argument("--languages", nargs="+", default=["python", "rust"], choices=["python", "rust", "trama"])
     r.add_argument("--samples", type=int, default=PROTOCOL["run"]["samples"])
     r.add_argument("--calls", type=int, default=None)
     r.add_argument("--accept-projection", action="store_true")

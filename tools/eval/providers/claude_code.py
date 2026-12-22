@@ -134,6 +134,7 @@ def call(model, effort, system, prompt, state, usage_mode="per call", cost_mode=
     seconds = round(time.monotonic() - started, 1)
     try:
         raw = json.loads(done.stdout)
+        raw.pop("credential_expires_at", None)   # about the login, not the call; runs are public
     except json.JSONDecodeError as error:
         raise ProviderError(f"not JSON (exit {done.returncode}): {done.stdout[:300]} {done.stderr[:300]}") from error
     total = _cumulative(raw)

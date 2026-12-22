@@ -12,6 +12,7 @@ log ratios), whether that interval resolves a quarter, and how many tasks the sp
 (T-009, "Reading the result"): the fewest tasks whose interval, at that spread, would be no wider
 than a quarter, about (2 sd / ln 1.25) squared. Then the ratio between the samples of one language, as the run's own
 noise; the floor at the start and the end; the pilot's projection against what the run took.
+A run with TRAMA gets the part reached.py writes, judged by the parser alone (T-010).
 For the held-back set, totals only, and the SHA-256 of every raw file of the run directory, which
 stays outside the repository: the summary is what goes into it.
 
@@ -129,7 +130,7 @@ def summary(run: Path) -> str:
         cells.append(m | {"task": v["task"], "language": v["language"], "sample": v["sample"],
                           "no_code": v["no_code"], "added": v.get("added"),
                           "passed": v.get("passed_examples", True)})
-    languages = [lang for lang in ("python", "rust") if any(c["language"] == lang for c in cells)]
+    languages = [lang for lang in ("python", "rust", "trama") if any(c["language"] == lang for c in cells)]
     held_back = settings["set"].endswith("held-back")
     spent = sum(c["usage"]["output"] for c in calls + discarded)
     ceiling = protocol["run"]["ceiling_output_tokens"]
@@ -154,7 +155,8 @@ def summary(run: Path) -> str:
         lines.append(f"| {label}, mean | " + " | ".join(row) + " |")
     for lang_row, label in ((lambda lang: [c for c in cells if c["language"] == lang], "Solved"),):
         lines.append(f"| {label} | " + " | ".join(
-            f"{sum(c['solved'] for c in lang_row(lang))} of {len(lang_row(lang))}" for lang in languages) + " |")
+            "not judged" if lang == "trama" else f"{sum(c['solved'] for c in lang_row(lang))} of {len(lang_row(lang))}"
+            for lang in languages) + " |")
     lines.append("| Cells with at least one correction | " + " | ".join(
         f"{sum(c['attempts'] > 1 for c in lang_row(lang))} of {len(lang_row(lang))}" for lang in languages) + " |")
     lines.append("| Cells that never passed the examples, whose attempts are the limit | " + " | ".join(
@@ -167,6 +169,10 @@ def summary(run: Path) -> str:
             f"{sum(a[0] for a in added[lang])} of {sum(a[1] for a in added[lang])}" for lang in languages) + " |")
     lines.append("")
 
+    if "trama" in languages:
+        import reached
+        lines += reached.section(calls, held_back, ratio, paired)
+
     if held_back:
         lines += ["The held-back set is reported as totals only.", "",
                   "## Raw files", "",
@@ -178,7 +184,7 @@ def summary(run: Path) -> str:
             data = path.read_bytes()
             lines.append(f"| {path.name} | {len(data):,} | `{hashlib.sha256(data).hexdigest()}` |")
         lines.append("")
-    elif languages == ["python", "rust"]:
+    elif languages[:2] == ["python", "rust"]:
         lines += ["## Rust over Python", "",
                   "The geometric mean over tasks of the per-task ratio, with its 95% interval (Student's t on the "
                   "per-task log ratios). A difference above a quarter is acted on only when the interval lies on "
@@ -191,7 +197,7 @@ def summary(run: Path) -> str:
             else:
                 lines.append(f"| {label} | {r['n']} | {fmt(r['ratio'])} | {fmt(r['low'])} to {fmt(r['high'])} | {r['reading']} |")
         rates = {lang: sum(c["solved"] for c in cells if c["language"] == lang) / max(1, sum(c["language"] == lang for c in cells))
-                 for lang in languages}
+                 for lang in ("python", "rust")}
         lines += [f"| Solved, share of cells | – | – | – | Python {rates['python']:.2f}, Rust {rates['rust']:.2f} |", ""]
 
         lines += ["## The run's own noise: sample 1 over sample 2", "",
@@ -209,7 +215,7 @@ def summary(run: Path) -> str:
             row = []
             for lang in languages:
                 mine = [c for c in cells if c["task"] == task and c["language"] == lang]
-                row.append(f"{sum(c['solved'] for c in mine)} of {len(mine)}, {fmt(statistics.fmean([c['generated'] for c in mine]) if mine else None, 0)}")
+                row.append(("not judged" if lang == "trama" else f"{sum(c['solved'] for c in mine)} of {len(mine)}") + f", {fmt(statistics.fmean([c['generated'] for c in mine]) if mine else None, 0)}")
             lines.append(f"| {task} | " + " | ".join(row) + " |")
         lines.append("")
 

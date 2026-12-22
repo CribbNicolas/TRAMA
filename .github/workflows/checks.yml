@@ -117,8 +117,16 @@ jobs:
           for image in $(python3 -c 'import json; print(" ".join(json.load(open("docs/eval/protocol.json"))["box"]["images"].values()))'); do
             docker pull -q "$image"
           done
-      - name: test_runner
-        run: python3 tools/eval/test_runner.py
+      - name: the parser, which judges the TRAMA arm
+        run: rustup toolchain install && cargo build --locked --release
+      - name: test_runner, its three parts at once
+        run: |
+          for part in box runs scripted; do
+            (python3 tools/eval/test_runner.py --$part > $part.log 2>&1; echo $? > $part.code) &
+          done
+          wait
+          cat box.log runs.log scripted.log
+          [ "$(cat box.code runs.code scripted.code | tr -d '\n')" = 000 ]
 
   tokens:
     runs-on: ubuntu-latest

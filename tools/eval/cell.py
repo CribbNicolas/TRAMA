@@ -1,5 +1,7 @@
 """One cell of a run (T-009): a task, a language and a sample, played as one conversation.
 
+In TRAMA, step 2 only parses the file, there is no step 4, and `solved` is null (T-010).
+
 1. The model gets the task's prose, the file to start from and the examples, and is asked for one file.
 2. The file is run in the box on the examples only. If they all pass, the loop ends.
 3. Otherwise the conversation goes on with what running them gave, cut to a bound, and a request for
@@ -21,11 +23,12 @@ sys.path.insert(0, str(HERE))
 import box  # noqa: E402
 import drive  # noqa: E402
 import shapes  # noqa: E402
+import trama  # noqa: E402
 from render import py_header, py_value, rs_header, rs_value  # noqa: E402
 from tasklib import parse_type, records_of  # noqa: E402
 
 PROMPTS = HERE.parents[1] / "docs" / "eval" / "prompts"
-NAMES = {"python": "Python", "rust": "Rust"}
+NAMES = {"python": "Python", "rust": "Rust", "trama": "TRAMA"}
 FENCE = re.compile(r"```[^\n`]*\n(.*?)```", re.S)
 
 
@@ -33,8 +36,9 @@ def prompt_texts() -> dict:
     return {name: (PROMPTS / f"{name}.txt").read_text(encoding="utf-8") for name in ("system", "first", "correction")}
 
 
-def prompt_hashes() -> dict:
-    return {name: hashlib.sha256(text.encode()).hexdigest() for name, text in prompt_texts().items()}
+def prompt_hashes(languages=()) -> dict:
+    texts = prompt_texts() | ({"reference": trama.reference()} if "trama" in languages else {})
+    return {name: hashlib.sha256(text.encode()).hexdigest() for name, text in texts.items()}
 
 
 SUFFIX = re.compile(r'"(?:\\.|[^"\\])*"|(\d)_(?:i64|f64)\b')
@@ -46,6 +50,8 @@ def plain(rust_literal: str) -> str:
 
 
 def example_lines(task: dict, language: str) -> str:
+    if language == "trama":
+        return trama.example_lines(task)
     if "interface" in task:
         return shapes.example_lines(task, language)
     function = task["function"]
@@ -80,11 +86,14 @@ def notes(task: dict) -> str:
 
 
 def system_text(language: str) -> str:
-    return prompt_texts()["system"].format(language=NAMES[language])
+    said = prompt_texts()["system"].format(language=NAMES[language])
+    return said if language != "trama" else said.strip() + "\n\n" + trama.reference()
 
 
 def first_prompt(task: dict, language: str) -> str:
-    if "interface" in task:
+    if language == "trama":
+        header = trama.header(task["function"])
+    elif "interface" in task:
         header = shapes.header(task, language)
     else:
         header = py_header(task["function"]) if language == "python" else rs_header(task["function"])
@@ -118,6 +127,8 @@ def cut(text: str, bound: dict) -> str:
 
 def feedback(result: dict, language: str) -> str:
     """What running the examples gave, in plain lines, for the model."""
+    if not result["built"] and language == "trama":
+        return "The file does not parse:\n" + result["build_output"].strip()
     if not result["built"]:
         return "The file does not build:\n" + result["build_output"].strip()
     lines, seen = ["Running the examples gave:"], {}
@@ -160,7 +171,7 @@ def play(provider, key: str, task: dict, language: str, settings: dict, record_c
             no_code += 1
             said = NO_CODE
         else:
-            result = box.run(task, language, code, examples)
+            result = trama.judge(code) if language == "trama" else box.run(task, language, code, examples)
             passed = result["built"] and all(c["verdict"] == "ok" for c in result["cases"])
             if passed:
                 break
@@ -169,6 +180,9 @@ def play(provider, key: str, task: dict, language: str, settings: dict, record_c
             prompt = correction_prompt(said, language, settings["feedback"])
             sent_feedback = prompt
     verdict = {"attempts": attempts, "passed_examples": passed, "no_code": no_code}
+    if language == "trama":  # nothing executes it: whether the answer is right is not known
+        verdict.update(solved=None, hidden=[], added=None)
+        return verdict
     source = len(drive.source_cases(task))
     if code is None:
         verdict.update(solved=False, hidden=[], added=None)
