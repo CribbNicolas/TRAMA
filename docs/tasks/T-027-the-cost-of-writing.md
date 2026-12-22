@@ -124,6 +124,10 @@ The trial exists in the evaluator only (`TRAMA_TRIAL=lean`, `tools/evaluator/che
 
 **Third trial, `trama@hebra-lib`: the library.** Counted in 94 example solutions of Exercism's Python track, none of them of a task used here (`tools/studies/library/used.py`): what short programs use most and the prelude lacks is `zip` (11), powers (10), sets (10), the position of an element (8), `replace` (5), `sqrt` (4), `ord` and `abs` (3 each), and slicing, in 25, which `slice` gives for texts only. The trial adds `zip`, `index_of`, `replace`, `sqrt`, `ord`, `chr`, and `slice` of a list, over `hebra-nat`. Sets are left open: `Set` has no way to be built, and what it should be is a design and not a name.
 
+**Result of the third trial, and close of the stage** (closed by the creator): [run `library`](../eval/runs/library/RESULT.md). On 22 tasks and two samples Hebra generates **1.28 times Python at high effort and 1.22 at low**, and as much as Rust. Every answer is right. The text and the thinking are where they can be left; errors and iterations come next, and need tasks on which Python fails.
+
+What Hebra is, at the close: the settled reference of `docs/eval/variants/hebra-lib.md`; `Nat` and `Int` apart; laws only when asked for; `pow`, `abs`, `sqrt`, `zip`, `index_of`, `replace`, `ord`, `chr` and `slice` of a list; and, accepted and not taught, a type on a variable, `=> return x` and `+` between texts. It lives in the evaluator. Its own specification and parser are still to be written.
+
 ## What follows from each result
 
 - **The cost falls with habit or with less effort**: it is a cost of starting. That way of working is fixed and T-026 goes on.

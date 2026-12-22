@@ -26,6 +26,8 @@ Run `confirm`, [T-027](../../../tasks/T-027-the-cost-of-writing.md), part 3. Opu
 - **Thinking is nearly gone**: 9 of 11 answers of Hebra at high effort had none, as many as in Python.
 - **The interval is wide** (0.81 to 1.73) because the tasks differ, not the samples: `word-count` costs 4 times Python, which has a regular expression for it, and `binary-search` 0.9.
 
+**Two more samples were dearer**: [run `library`](../library/RESULT.md) has the figures that stand.
+
 ## What is left
 
 It is in few tasks, and it is mostly library: `rotational-cipher` writes an alphabet and a search for want of `ord` and `chr`; `word-count` cuts words by hand. The spelling has little left to give. Over the 66 programs of Hebra in `lean` and `confirm` (o200k_base, by rewriting them): indentation for braces and no `let` 6%, no `let` alone 1.3%.

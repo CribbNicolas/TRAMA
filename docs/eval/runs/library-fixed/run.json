@@ -1,0 +1,29 @@
+{
+ "attempts": 4,
+ "effort": "high",
+ "feedback": {
+  "chars": 4000,
+  "lines": 60
+ },
+ "languages": [
+  "trama@hebra-lib",
+  "python@low",
+  "trama@hebra-lib+low"
+ ],
+ "model": "claude-opus-5-5",
+ "prompts": {
+  "correction": "c49d2d6270555ef87f7a149383bcf60477e811905ac6b7972a1ab19c195a9481",
+  "first": "5eb5ac12c50961993292fc556423c564e4a568e2f835afb385e0d12837a323d9",
+  "python@low": "392ae99b3273274fb2aeab10f38d4929d9cd5ef56d19bb0337d5daa8a7a7ab9b",
+  "reference": "d2373b6cd2c3df4a075d6578deb25e35be47082601b4727fd8e213b921cfb6b1",
+  "system": "5c95752d6e484cbfe5b60b36ef7fe3b6f2bb127ea02ba01d694d73850d0757f0",
+  "trama@hebra-lib": "037c86700c05b34f7a422265d396dd08024dc0796f3419de3ffb01c28ba73e4d",
+  "trama@hebra-lib+low": "5a332768a46c59c781fd24086058bdd7bbaf27876c1b2832c916b1a6b1faef42"
+ },
+ "provider": "claude_code",
+ "samples": 2,
+ "set": "fixed",
+ "versions": [
+  "2.1.356 (Claude Code)"
+ ]
+}
