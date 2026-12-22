@@ -130,7 +130,7 @@ def summary(run: Path) -> str:
                           "no_code": v["no_code"], "added": v.get("added"),
                           "passed": v.get("passed_examples", True)})
     languages = [lang for lang in ("python", "rust") if any(c["language"] == lang for c in cells)]
-    held_back = settings["set"] == "held-back"
+    held_back = settings["set"].endswith("held-back")
     spent = sum(c["usage"]["output"] for c in calls + discarded)
     ceiling = protocol["run"]["ceiling_output_tokens"]
     lines = [f"# Summary of run `{run.name}`", "",

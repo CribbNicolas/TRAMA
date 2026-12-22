@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import box  # noqa: E402
 import drive  # noqa: E402
+import shapes  # noqa: E402
 from render import py_header, py_value, rs_header, rs_value  # noqa: E402
 from tasklib import parse_type, records_of  # noqa: E402
 
@@ -45,6 +46,8 @@ def plain(rust_literal: str) -> str:
 
 
 def example_lines(task: dict, language: str) -> str:
+    if "interface" in task:
+        return shapes.example_lines(task, language)
     function = task["function"]
     records = records_of(function)
     params = [(p["name"], parse_type(p["type"])) for p in function["params"]]
@@ -71,6 +74,8 @@ def notes(task: dict) -> str:
         out.append(f"Floats are compared with a relative tolerance of {task['compare']['float_tolerance']}.")
     if task["compare"].get("any_order"):
         out.append("The order of the elements of the returned list does not matter.")
+    if "interface" in task:
+        out += shapes.order_notes(task)
     return "".join(f"\n{line}\n" for line in out)
 
 
@@ -79,7 +84,10 @@ def system_text(language: str) -> str:
 
 
 def first_prompt(task: dict, language: str) -> str:
-    header = py_header(task["function"]) if language == "python" else rs_header(task["function"])
+    if "interface" in task:
+        header = shapes.header(task, language)
+    else:
+        header = py_header(task["function"]) if language == "python" else rs_header(task["function"])
     return prompt_texts()["first"].format(statement=task["prose"].strip(), language=NAMES[language], fence=language,
                                           header=header, examples=example_lines(task, language), notes=notes(task))
 

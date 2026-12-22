@@ -48,6 +48,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import shapes  # noqa: E402
 from render import py_value, rs_type, rs_value  # noqa: E402
 from tasklib import parse_type, records_of  # noqa: E402
 
@@ -329,6 +330,8 @@ MAIN = re.compile(r"\bfn(\s+)main(\s*\()")
 
 
 def python_reporter(task, cases):
+    if "interface" in task:
+        return shapes.python_reporter(task, cases, PY_REPORTER)
     function = task["function"]
     records = records_of(function)
     params = [(p["name"], parse_type(p["type"])) for p in function["params"]]
@@ -342,6 +345,8 @@ def python_reporter(task, cases):
 
 def rust_reporter(task, solution_text, cases):
     """The candidate, with its own `fn main` renamed, and the reporter, as one Rust file."""
+    if "interface" in task:
+        raise ValueError("tasks with several functions or operations run in Python only so far (T-017)")
     function = task["function"]
     records = records_of(function)
     params = [(p["name"], parse_type(p["type"])) for p in function["params"]]
@@ -458,8 +463,35 @@ def shown(out, task, language):
         return json.dumps(out["value"])[:500]
 
 
+def judge_steps(stdout, case, task, language):
+    """The verdict of a case made of steps: that of the first step that is not as expected."""
+    lines = stdout.strip().splitlines()
+    try:
+        steps = json.loads(lines[-1])["steps"] if lines else None
+    except (ValueError, KeyError, TypeError):
+        steps = None
+    if not isinstance(steps, list) or len(steps) != len(case["steps"]) or not all(isinstance(s, dict) for s in steps):
+        return "crashed", None
+    for n, (out, step) in enumerate(zip(steps, case["steps"]), 1):
+        at = f"at step {n}, `{step['call']}`: "
+        if "fails" in step:
+            if out.get("failure") is not True:
+                return "wrong", at + "no failure"
+        elif out.get("failure") is True:
+            return "wrong", at + "the declared failure"
+        elif "expected" in step:
+            verdict, got = judge(json.dumps(out), step, shapes.view(task, step["call"]), language)
+            if verdict != "ok":
+                return verdict, at + str(got)
+    return "ok", None
+
+
 def judge(stdout, case, task, language):
     """The verdict of one case from what its reporter printed, and the value it got when it is wrong."""
+    if "steps" in case:
+        return judge_steps(stdout, case, task, language)
+    if "interface" in task:
+        task = shapes.view(task, case["call"])
     lines = stdout.strip().splitlines()
     try:
         out = json.loads(lines[-1]) if lines else None
@@ -476,6 +508,9 @@ def judge(stdout, case, task, language):
     function = task["function"]
     result, records = parse_type(function["result"]), records_of(function)
     tol = task["compare"].get("float_tolerance")
+    if task["compare"].get("any_order") == "inside":
+        good = shapes.same_inside(out["value"], case["expected"], result, records, tol, same)
+        return ("ok", None) if good else ("wrong", shown(out, task, language))
     compare = same_any_order if task["compare"].get("any_order") else same
     if compare(out["value"], case["expected"], result, records, tol):
         return "ok", None

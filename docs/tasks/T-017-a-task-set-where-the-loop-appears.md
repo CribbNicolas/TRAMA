@@ -115,4 +115,11 @@ The gate uses the outcome of the whole set and of no single task. No task enters
 
 ## Report
 
-The pull request says: the order and what was passed over; the outcome of the gate against its expectation; if it passed, attempts and what a correction adds, per language, with intervals; if it did not, the sentence for the creator about where the loop will be measured.
+**Built, before any call:**
+
+- The order, committed before any exercise was read, and the walk: twelve fixed, twelve held back ([SELECTION-loop.md](../eval/tasks/SELECTION-loop.md)).
+- The format with several functions or with operations on one value (`tools/eval/shapes.py`, `loop.schema.json`), in Python. The twenty tasks of T-008 give the same prompts and reporters as before, byte for byte.
+- The twelve fixed tasks with their Python solutions; `check_tasks.py . --solve --break` covers them.
+- A rehearsal of the whole set with recorded answers. It showed that a busy machine makes a correct program count as crashed, and the runner now stops when other work holds the machine.
+
+**Left for after the gate**, if it passes: Rust, the held-back tasks (by a session that does not work on the language), and the mutants for this form.

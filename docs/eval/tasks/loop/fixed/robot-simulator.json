@@ -1,0 +1,424 @@
+{
+  "id": "robot-simulator",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/robot-simulator",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "state",
+  "prose": "Write a robot simulator.\n\nA robot factory's test facility needs a program to verify robot movements.\n\nThe robots have three possible movements:\n\n- turn right\n- turn left\n- advance\n\nRobots are placed on a hypothetical infinite grid, facing a particular direction (north, east, south, or west) at a set of {x,y} coordinates,\ne.g., {3,8}, with coordinates increasing to the north and east.\n\nThe robot then receives a number of instructions, at which point the testing facility verifies the robot's new position, and in which direction it is pointing.\n\n- The letter-string \"RAALAL\" means:\n  - Turn right\n  - Advance twice\n  - Turn left\n  - Advance once\n  - Turn left yet again\n- Say a robot starts at {7, 3} facing north.\n  Then running this stream of instructions should leave it at {9, 4} facing west.\n",
+  "prose_removed": [],
+  "interface": {
+    "records": {
+      "Position": [
+        {
+          "name": "x",
+          "type": "int"
+        },
+        {
+          "name": "y",
+          "type": "int"
+        }
+      ],
+      "Robot": [
+        {
+          "name": "position",
+          "type": "Position"
+        },
+        {
+          "name": "direction",
+          "type": "str"
+        }
+      ]
+    },
+    "functions": [
+      {
+        "name": "create",
+        "params": [
+          {
+            "name": "position",
+            "type": "Position"
+          },
+          {
+            "name": "direction",
+            "type": "str"
+          }
+        ],
+        "result": "Robot",
+        "fails": false,
+        "note": "A direction is north, east, south or west."
+      },
+      {
+        "name": "move_robot",
+        "params": [
+          {
+            "name": "position",
+            "type": "Position"
+          },
+          {
+            "name": "direction",
+            "type": "str"
+          },
+          {
+            "name": "instructions",
+            "type": "str"
+          }
+        ],
+        "result": "Robot",
+        "fails": false
+      }
+    ]
+  },
+  "names_changed": {
+    "move": "move_robot"
+  },
+  "compare": {},
+  "examples": [
+    {
+      "description": "at origin facing north",
+      "call": "create",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "north"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "north"
+      }
+    },
+    {
+      "description": "changes north to east",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "north",
+        "instructions": "R"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "east"
+      }
+    },
+    {
+      "description": "changes south to west",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "south",
+        "instructions": "R"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "west"
+      }
+    },
+    {
+      "description": "changes north to west",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "north",
+        "instructions": "L"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "west"
+      }
+    },
+    {
+      "description": "changes south to east",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "south",
+        "instructions": "L"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "east"
+      }
+    },
+    {
+      "description": "facing north increments Y",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "north",
+        "instructions": "A"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 1
+        },
+        "direction": "north"
+      }
+    },
+    {
+      "description": "facing east increments X",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "east",
+        "instructions": "A"
+      },
+      "expected": {
+        "position": {
+          "x": 1,
+          "y": 0
+        },
+        "direction": "east"
+      }
+    },
+    {
+      "description": "moving east and north from README",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 7,
+          "y": 3
+        },
+        "direction": "north",
+        "instructions": "RAALAL"
+      },
+      "expected": {
+        "position": {
+          "x": 9,
+          "y": 4
+        },
+        "direction": "west"
+      }
+    },
+    {
+      "description": "moving west and south",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 2,
+          "y": -7
+        },
+        "direction": "east",
+        "instructions": "RRAAAAALA"
+      },
+      "expected": {
+        "position": {
+          "x": -3,
+          "y": -8
+        },
+        "direction": "south"
+      }
+    }
+  ],
+  "vectors": [
+    {
+      "description": "at negative position facing south",
+      "call": "create",
+      "input": {
+        "position": {
+          "x": -1,
+          "y": -1
+        },
+        "direction": "south"
+      },
+      "expected": {
+        "position": {
+          "x": -1,
+          "y": -1
+        },
+        "direction": "south"
+      }
+    },
+    {
+      "description": "changes east to south",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "east",
+        "instructions": "R"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "south"
+      }
+    },
+    {
+      "description": "changes west to north",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "west",
+        "instructions": "R"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "north"
+      }
+    },
+    {
+      "description": "changes west to south",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "west",
+        "instructions": "L"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "south"
+      }
+    },
+    {
+      "description": "changes east to north",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "east",
+        "instructions": "L"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "north"
+      }
+    },
+    {
+      "description": "facing south decrements Y",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "south",
+        "instructions": "A"
+      },
+      "expected": {
+        "position": {
+          "x": 0,
+          "y": -1
+        },
+        "direction": "south"
+      }
+    },
+    {
+      "description": "facing west decrements X",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "west",
+        "instructions": "A"
+      },
+      "expected": {
+        "position": {
+          "x": -1,
+          "y": 0
+        },
+        "direction": "west"
+      }
+    },
+    {
+      "description": "moving west and north",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": "north",
+        "instructions": "LAAARALA"
+      },
+      "expected": {
+        "position": {
+          "x": -4,
+          "y": 1
+        },
+        "direction": "west"
+      }
+    },
+    {
+      "description": "moving east and north",
+      "call": "move_robot",
+      "input": {
+        "position": {
+          "x": 8,
+          "y": 4
+        },
+        "direction": "south",
+        "instructions": "LAAARRRALLLL"
+      },
+      "expected": {
+        "position": {
+          "x": 11,
+          "y": 5
+        },
+        "direction": "north"
+      }
+    }
+  ],
+  "left_out": []
+}

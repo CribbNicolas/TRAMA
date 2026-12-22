@@ -80,9 +80,9 @@ def make(root, which: str, languages: list, samples: int) -> dict:
     for path in sorted((Path(root) / "docs" / "eval" / "tasks" / which).glob("*.json")):
         task = json.loads(path.read_text(encoding="utf-8"))
         for language in languages:
-            reference = (Path(root) / "docs" / "eval" / "tasks" / "solutions" / f"{path.stem}.{ext[language]}").read_text(encoding="utf-8")
+            reference = (path.parents[1] / "solutions" / f"{path.stem}.{ext[language]}").read_text(encoding="utf-8")
             good = f"```{fence[language]}\n{reference}```"
-            bad = f"```{fence[language]}\n{check_tasks.broken(reference, language, task['function'])}```"
+            bad = f"```{fence[language]}\n{check_tasks.broken(reference, language, check_tasks.breakable(task))}```"
             for sample in range(1, samples + 1):
                 cells[f"{path.stem}/{language}/{sample}"] = [good] if sample == 1 else ["I cannot run code here.", bad, good]
     return {"version": "scripted 1", "cells": cells}

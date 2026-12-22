@@ -1,0 +1,3506 @@
+{
+  "id": "bowling",
+  "source": {
+    "repository": "https://github.com/exercism/problem-specifications",
+    "commit": "81954f93026566a011560c8ae3a9a58f18c6b0fd",
+    "path": "exercises/bowling",
+    "statement": "description.md",
+    "licence": "MIT",
+    "copyright": "Copyright (c) 2014, 2019, 2021 Exercism"
+  },
+  "family": "state",
+  "prose": "Score a bowling game.\n\nBowling is a game where players roll a heavy ball to knock down pins arranged in a triangle.\nWrite code to keep track of the score of a game of bowling.\n\n## Scoring Bowling\n\nThe game consists of 10 frames.\nA frame is composed of one or two ball throws with 10 pins standing at frame initialization.\nThere are three cases for the tabulation of a frame.\n\n- An open frame is where a score of less than 10 is recorded for the frame.\n  In this case the score for the frame is the number of pins knocked down.\n\n- A spare is where all ten pins are knocked down by the second throw.\n  The total value of a spare is 10 plus the number of pins knocked down in their next throw.\n\n- A strike is where all ten pins are knocked down by the first throw.\n  The total value of a strike is 10 plus the number of pins knocked down in the next two throws.\n  If a strike is immediately followed by a second strike, then the value of the first strike cannot be determined until the ball is thrown one more time.\n\nHere is a three frame example:\n\n|  Frame 1   |  Frame 2   |     Frame 3      |\n| :--------: | :--------: | :--------------: |\n| X (strike) | 5/ (spare) | 9 0 (open frame) |\n\nFrame 1 is (10 + 5 + 5) = 20\n\nFrame 2 is (5 + 5 + 9) = 19\n\nFrame 3 is (9 + 0) = 9\n\nThis means the current running total is 48.\n\nThe tenth frame in the game is a special case.\nIf someone throws a spare or a strike then they get one or two fill balls respectively.\nFill balls exist to calculate the total of the 10th frame.\nScoring a strike or spare on the fill ball does not give the player more fill balls.\nThe total value of the 10th frame is the total number of pins knocked down.\n\nFor a tenth frame of X1/ (strike and a spare), the total value is 20.\n\nFor a tenth frame of XXX (three strikes), the total value is 30.\n\n## Requirements\n\nWrite code to keep track of the score of a game of bowling.\nIt should support two operations:\n\n- `roll(pins : int)` is called each time the player rolls a ball.\n  The argument is the number of pins knocked down.\n- `score() : int` is called only at the very end of the game.\n  It returns the total score for that game.\n",
+  "prose_removed": [],
+  "interface": {
+    "records": {},
+    "object": {
+      "name": "BowlingGame",
+      "params": [],
+      "operations": [
+        {
+          "name": "roll",
+          "params": [
+            {
+              "name": "pins",
+              "type": "int"
+            }
+          ],
+          "result": null,
+          "fails": true,
+          "note": "Fails when that roll cannot happen at that point of a game."
+        },
+        {
+          "name": "score",
+          "params": [],
+          "result": "int",
+          "fails": true,
+          "note": "Fails when the game is not complete."
+        }
+      ]
+    }
+  },
+  "names_changed": {},
+  "compare": {},
+  "examples": [
+    {
+      "description": "should be able to score a game with all zeros",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "description": "a spare followed by zeros is worth ten points",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 4
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 10
+        }
+      ]
+    },
+    {
+      "description": "consecutive spares each get a one roll bonus",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 5
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 5
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 7
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 4
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 31
+        }
+      ]
+    },
+    {
+      "description": "a strike earns ten points in a frame with a single roll",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 10
+        }
+      ]
+    },
+    {
+      "description": "consecutive strikes each get the two roll bonus",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 5
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 81
+        }
+      ]
+    },
+    {
+      "description": "rolling a spare with the two roll bonus does not get a bonus roll",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 7
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 20
+        }
+      ]
+    },
+    {
+      "description": "last two strikes followed by only last bonus with non strike points",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 1
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 31
+        }
+      ]
+    },
+    {
+      "description": "all strikes is a perfect game",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 300
+        }
+      ]
+    },
+    {
+      "description": "rolls cannot score negative points",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": -1
+          },
+          "fails": "Negative roll is invalid"
+        }
+      ]
+    },
+    {
+      "description": "a roll cannot score more than 10 points",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 11
+          },
+          "fails": "Pin count exceeds pins on the lane"
+        }
+      ]
+    },
+    {
+      "description": "bonus roll after a strike in the last frame cannot score more than 10 points",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 11
+          },
+          "fails": "Pin count exceeds pins on the lane"
+        }
+      ]
+    },
+    {
+      "description": "two bonus rolls after a strike in the last frame can score more than 10 points if one is a strike",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 26
+        }
+      ]
+    },
+    {
+      "description": "second bonus roll after a strike in the last frame cannot score more than 10 points",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 11
+          },
+          "fails": "Pin count exceeds pins on the lane"
+        }
+      ]
+    },
+    {
+      "description": "an unstarted game cannot be scored",
+      "new": {},
+      "steps": [
+        {
+          "call": "score",
+          "input": {},
+          "fails": "Score cannot be taken until the end of the game"
+        }
+      ]
+    },
+    {
+      "description": "an incomplete game cannot be scored",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "fails": "Score cannot be taken until the end of the game"
+        }
+      ]
+    },
+    {
+      "description": "bonus rolls for a strike in the last frame must be rolled before score can be calculated",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "fails": "Score cannot be taken until the end of the game"
+        }
+      ]
+    },
+    {
+      "description": "bonus roll for a spare in the last frame must be rolled before score can be calculated",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 7
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "fails": "Score cannot be taken until the end of the game"
+        }
+      ]
+    },
+    {
+      "description": "cannot roll after bonus rolls for strike",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 2
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 2
+          },
+          "fails": "Cannot roll after game is over"
+        }
+      ]
+    }
+  ],
+  "vectors": [
+    {
+      "description": "should be able to score a game with no strikes or spares",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 90
+        }
+      ]
+    },
+    {
+      "description": "points scored in the roll after a spare are counted twice",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 4
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 16
+        }
+      ]
+    },
+    {
+      "description": "a spare in the last frame gets a one roll bonus that is counted once",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 7
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 7
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 17
+        }
+      ]
+    },
+    {
+      "description": "points scored in the two rolls after a strike are counted twice as a bonus",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 5
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 26
+        }
+      ]
+    },
+    {
+      "description": "a strike in the last frame gets a two roll bonus that is counted once",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 7
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 1
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 18
+        }
+      ]
+    },
+    {
+      "description": "strikes with the two roll bonus do not get bonus rolls",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 30
+        }
+      ]
+    },
+    {
+      "description": "a strike with the one roll bonus after a spare in the last frame does not get a bonus",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 7
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "expected": 20
+        }
+      ]
+    },
+    {
+      "description": "two rolls in a frame cannot score more than 10 points",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 5
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          },
+          "fails": "Pin count exceeds pins on the lane"
+        }
+      ]
+    },
+    {
+      "description": "two bonus rolls after a strike in the last frame cannot score more than 10 points",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 5
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          },
+          "fails": "Pin count exceeds pins on the lane"
+        }
+      ]
+    },
+    {
+      "description": "the second bonus roll after a strike in the last frame cannot be a strike if the first one is not a strike",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 6
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          },
+          "fails": "Pin count exceeds pins on the lane"
+        }
+      ]
+    },
+    {
+      "description": "cannot roll if game already has ten frames",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          },
+          "fails": "Cannot roll after game is over"
+        }
+      ]
+    },
+    {
+      "description": "both bonus rolls for a strike in the last frame must be rolled before score can be calculated",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 10
+          }
+        },
+        {
+          "call": "score",
+          "input": {},
+          "fails": "Score cannot be taken until the end of the game"
+        }
+      ]
+    },
+    {
+      "description": "cannot roll after bonus roll for spare",
+      "new": {},
+      "steps": [
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 0
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 7
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 3
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 2
+          }
+        },
+        {
+          "call": "roll",
+          "input": {
+            "pins": 2
+          },
+          "fails": "Cannot roll after game is over"
+        }
+      ]
+    }
+  ],
+  "left_out": []
+}

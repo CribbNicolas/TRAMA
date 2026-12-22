@@ -47,9 +47,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render import py_value, rs_value  # noqa: E402
+import shapes  # noqa: E402
 from tasklib import all_types, check_value, parse_type, records_of, uses  # noqa: E402
 
-SETS = ("fixed", "held-back")
+SETS = ("fixed", "held-back", "loop/fixed", "loop/held-back")
 LANGUAGES = ("python", "rust")
 
 RESERVED = {
@@ -88,6 +89,24 @@ def problems_of(task, schema_validator, reserved):
     found = [f"schema: {e.message} at {'/'.join(map(str, e.absolute_path))}" for e in schema_validator.iter_errors(task)]
     if found:
         return found
+    if "interface" not in task:
+        return function_problems(task, reserved)
+    try:
+        for name, one, unchecked in shapes.views_with_cases(task):
+            # A step the source does not check must still not fail: it counts with the plainest result.
+            plain = default_of(parse_type(one["function"]["result"]), records_of(one["function"]))
+            one = dict(one, examples=one["examples"] + [dict(c, expected=plain) for c in unchecked])
+            if not one["examples"]:
+                found.append(f"{name} is called by no case")
+            else:
+                found += [f"{name}: {p}" for p in function_problems(one, reserved) if not p.startswith("the prose") or not found]
+    except (ValueError, KeyError) as error:
+        found.append(f"interface: {error}")
+    return list(dict.fromkeys(found))
+
+
+def function_problems(task, reserved):
+    found = []
     function = task["function"]
     try:
         records = records_of(function)
@@ -122,7 +141,7 @@ def problems_of(task, schema_validator, reserved):
     if uses(result, "float") or any(uses(t, "float") for n, fields in records.items() for _, t in fields if n in records_in(result)):
         if "float_tolerance" not in task["compare"]:
             found.append("the result holds a float but compare has no float_tolerance")
-    if task["compare"].get("any_order") and result[0] != "list":
+    if task["compare"].get("any_order") is True and result[0] != "list":
         found.append("any_order is set but the result is not a list")
     for kind in ("examples", "vectors"):
         for i, case in enumerate(task[kind]):
@@ -167,14 +186,22 @@ def default_of(tree, records):
     return {name: default_of(part, records) for name, part in records[tree[1]]}
 
 
+def breakable(task):
+    """The function a broken solution breaks: the task's, or the first of its interface that returns something."""
+    if "interface" not in task:
+        return task["function"]
+    return shapes.view(task, next(n for n, s in shapes.signatures(task).items() if s["result"]))["function"]
+
+
 def broken(text, language, function):
     """A solution with one line added at the top of the function's body, returning a default value."""
     records = records_of(function)
     result = parse_type(function["result"])
     lines = text.split("\n")
     if language == "python":
-        at = next(i for i, l in enumerate(lines) if l.startswith(f"def {function['name']}("))
-        lines.insert(at + 1, f"    return {py_value(default_of(result, records), result, records)}")
+        at = next(i for i, l in enumerate(lines) if l.lstrip().startswith(f"def {function['name']}("))
+        indent = lines[at][:len(lines[at]) - len(lines[at].lstrip())]
+        lines.insert(at + 1, f"{indent}    return {py_value(default_of(result, records), result, records)}")
     else:
         at = next(i for i, l in enumerate(lines) if l.startswith(f"pub fn {function['name']}("))
         value = rs_value(default_of(result, records), result, records)
@@ -248,19 +275,23 @@ def main(argv):
     from jsonschema import Draft202012Validator
     validator = Draft202012Validator(json.loads((tasks_dir / "task.schema.json").read_text(encoding="utf-8")))
     reserved = dict(RESERVED, TRAMA=trama_keywords(root))
+    loop_validator = Draft202012Validator(json.loads((tasks_dir / "loop.schema.json").read_text(encoding="utf-8")))
+    set_of = lambda path: path.parent.relative_to(tasks_dir).as_posix()  # noqa: E731
+    solution_of = lambda path, language: path.parents[1] / "solutions" / f"{path.stem}.{'py' if language == 'python' else 'rs'}"  # noqa: E731
+    languages_of = lambda path: ("python",) if set_of(path).startswith("loop/") else LANGUAGES  # noqa: E731
     paths = [p for s in SETS for p in sorted((tasks_dir / s).glob("*.json"))]
     failed, ids, counts, tasks = 0, set(), {}, {}
     for path in paths:
         task = json.loads(path.read_text(encoding="utf-8"))
-        tasks[(path.parent.name, path.stem)] = task
-        problems = problems_of(task, validator, reserved)
+        tasks[(set_of(path), path.stem)] = task
+        problems = problems_of(task, loop_validator if set_of(path).startswith("loop/") else validator, reserved)
         if task.get("id") != path.stem:
             problems.append(f"the id {task.get('id')!r} is not the file name")
         if task.get("id") in ids:
             problems.append("the id is used twice")
         ids.add(task.get("id"))
-        counts.setdefault(path.parent.name, {}).setdefault(task.get("family"), 0)
-        counts[path.parent.name][task.get("family")] += 1
+        counts.setdefault(set_of(path), {}).setdefault(task.get("family"), 0)
+        counts[set_of(path)][task.get("family")] += 1
         for problem in problems:
             print(f"{path.relative_to(root)}: {problem}")
         failed += bool(problems)
@@ -285,21 +316,21 @@ def main(argv):
         return 1
     if not differences:
         print("toolchains: as in the protocol")
-    bad = 0
+    bad, total = 0, sum(len(languages_of(p)) for p in paths)
     if solve:
         start, unsolved = time.monotonic(), 0
         for path in paths:
-            for language in LANGUAGES:
-                solution = tasks_dir / "solutions" / f"{path.stem}.{'py' if language == 'python' else 'rs'}"
+            for language in languages_of(path):
+                solution = solution_of(path, language)
                 verdict, lines = drive(root, path, language, solution, lines=True)
                 added = next((l for l in lines if l.startswith("added: ")), None)
                 if added:
                     k, n = added.split()[1], added.split()[3]
                     if k != n:
                         verdict += f", but {added}"
-                print(f"{path.parent.name}/{path.stem} {language}: {verdict}" + (f" ({added})" if added and k == n else ""))
+                print(f"{set_of(path)}/{path.stem} {language}: {verdict}" + (f" ({added})" if added and k == n else ""))
                 unsolved += verdict != "solved"
-        print(f"{2 * len(paths) - unsolved} of {2 * len(paths)} solved in {time.monotonic() - start:.0f} s")
+        print(f"{total - unsolved} of {total} solved in {time.monotonic() - start:.0f} s")
         bad += unsolved
     if breaking:
         import tempfile
@@ -307,18 +338,19 @@ def main(argv):
         with tempfile.TemporaryDirectory(prefix="trama-break-") as scratch:
             for path in paths:
                 task = json.loads(path.read_text(encoding="utf-8"))
-                for language in LANGUAGES:
+                for language in languages_of(path):
                     suffix = "py" if language == "python" else "rs"
                     copy = Path(scratch) / f"{path.stem}.{suffix}"
-                    original = (tasks_dir / "solutions" / f"{path.stem}.{suffix}").read_text(encoding="utf-8")
-                    copy.write_text(broken(original, language, task["function"]), encoding="utf-8")
+                    original = solution_of(path, language).read_text(encoding="utf-8")
+                    copy.write_text(broken(original, language, breakable(task)), encoding="utf-8")
                     verdict = drive(root, path, language, copy)
-                    print(f"{path.parent.name}/{path.stem} {language}, broken: {verdict}")
+                    print(f"{set_of(path)}/{path.stem} {language}, broken: {verdict}")
                     caught += verdict == "not solved"
-        print(f"{caught} of {2 * len(paths)} broken solutions reported not solved in {time.monotonic() - start:.0f} s")
-        bad += 2 * len(paths) - caught
+        print(f"{caught} of {total} broken solutions reported not solved in {time.monotonic() - start:.0f} s")
+        bad += total - caught
     if mutating:
-        bad += report_mutants(root, paths)
+        bad += report_mutants(root, [p for p in paths if not set_of(p).startswith("loop/")])
+        print("loop: not examined; mutants are not written for its form yet")
     return 1 if bad else 0
 
 

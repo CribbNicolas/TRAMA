@@ -22,6 +22,8 @@ This file belongs to [T-017](../../tasks/T-017-a-task-set-where-the-loop-appears
 
 **The order of the work.** The twelve fixed tasks are written first, with their Python solutions, because the gate needs nothing else. Their Rust solutions and the held-back tasks are written if the gate passes, the held-back ones by a session that does not work on the language. The gate, its threshold and what it decides do not change.
 
+**What a model is shown.** Of a task's cases, in the source's order, the first, third, fifth and so on are examples, and the others are hidden; a case that is the first to call some function or operation, or the first to show it failing, is an example too. T-008 shows three at most. The loop corrects only what a shown example gives away, so with the plainest case of each function there would be nothing to correct whatever the program did. This was changed on seeing the prompts, before any call.
+
 ## The order
 
 `python3 -I tools/eval/list_loop.py SOURCE PYTHON_TRACK`, on clones at the commits above (MEASURED):
