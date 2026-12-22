@@ -14,6 +14,8 @@
 | Tokens generated per cell, mean | 275.91 | 343.91 |
 | Cost per cell, Claude Code's estimate (USD), mean | 0.0040 | 0.0048 |
 | Solved | 22 of 22 | 22 of 22 |
+| Cells with at least one correction | 11 of 22 | 11 of 22 |
+| Cells that never passed the examples, whose attempts are the limit | 0 | 0 |
 | Answers with no code | 11 | 11 |
 | Added vectors passed, apart from the verdict | 8 of 8 | 8 of 8 |
 
@@ -61,4 +63,4 @@ Reported as a description; it decides nothing (T-009, "The controls").
 - calibration.json: scripted 1; usage per call, cost per call; floor 127 then 127; context check clean.
 - calibration-end.json: scripted 1; usage per call, cost per call; floor 127 then 127; context check clean.
 - The floor is flat: yes.
-- Pilot: projected 29,892 output tokens for 44 cells; the run took 13,636 for 44.
+- Pilot: projected 14,267 output tokens for 44 cells; the run took 13,636 for 44.

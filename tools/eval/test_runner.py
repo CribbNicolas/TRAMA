@@ -32,6 +32,7 @@ import box  # noqa: E402
 import cell  # noqa: E402
 import drive  # noqa: E402
 import run as run_module  # noqa: E402
+import summarise  # noqa: E402
 from providers import scripted  # noqa: E402
 
 RUN = [sys.executable, str(HERE / "run.py")]
@@ -265,6 +266,18 @@ def test_pieces():
           "the calibration records the kinds of thing the model was given, and not their values")
     check("/tmp/call" not in json.dumps(run_module.without_answer({"result": answer, "usage": {"output_tokens": 9}})),
           "the raw object of the context call is kept without its answer")
+    with tempfile.TemporaryDirectory() as directory:
+        odd = {"raw": "a\u2028b\u2029c\u0085d"}
+        path = Path(directory) / "calls.jsonl"
+        run_module.append_jsonl(path, odd)
+        run_module.append_jsonl(path, odd)
+        check(run_module.load_jsonl(path) == [odd, odd] == summarise.load(path),
+              "an answer that holds U+2028, U+2029 or U+0085 is read back whole")
+    paths = run_module.task_paths("fixed")
+    whole = sum(run_module.size_share([p]) == 1 for p in paths)
+    shares = [run_module.size_share([p] + [q for q in paths if q != p]) for p in paths]
+    check(whole == len(paths) and min(shares) < 1 < max(shares),
+          "the projection is scaled by the size of the pilot's task beside the set's")
 
 
 def run(args: list, env: dict) -> subprocess.CompletedProcess:

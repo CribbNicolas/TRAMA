@@ -47,7 +47,8 @@ def t975(df: int) -> float:
 def load(path: Path) -> list:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Not splitlines(): it also breaks at U+2028, U+2029 and U+0085, which a JSON string may hold unescaped.
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
 
 
 def total_input(usage: dict) -> int:
@@ -126,7 +127,8 @@ def summary(run: Path) -> str:
     for v in verdicts:
         m = cell_measures([c for c in calls if c["cell"] == v["cell"]], v)
         cells.append(m | {"task": v["task"], "language": v["language"], "sample": v["sample"],
-                          "no_code": v["no_code"], "added": v.get("added")})
+                          "no_code": v["no_code"], "added": v.get("added"),
+                          "passed": v.get("passed_examples", True)})
     languages = [lang for lang in ("python", "rust") if any(c["language"] == lang for c in cells)]
     held_back = settings["set"] == "held-back"
     spent = sum(c["usage"]["output"] for c in calls + discarded)
@@ -153,6 +155,10 @@ def summary(run: Path) -> str:
     for lang_row, label in ((lambda lang: [c for c in cells if c["language"] == lang], "Solved"),):
         lines.append(f"| {label} | " + " | ".join(
             f"{sum(c['solved'] for c in lang_row(lang))} of {len(lang_row(lang))}" for lang in languages) + " |")
+    lines.append("| Cells with at least one correction | " + " | ".join(
+        f"{sum(c['attempts'] > 1 for c in lang_row(lang))} of {len(lang_row(lang))}" for lang in languages) + " |")
+    lines.append("| Cells that never passed the examples, whose attempts are the limit | " + " | ".join(
+        str(sum(not c["passed"] for c in lang_row(lang))) for lang in languages) + " |")
     lines.append("| Answers with no code | " + " | ".join(
         str(sum(c["no_code"] for c in cells if c["language"] == lang)) for lang in languages) + " |")
     added = {lang: [c["added"] for c in cells if c["language"] == lang and c["added"]] for lang in languages}
