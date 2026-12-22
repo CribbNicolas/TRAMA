@@ -50,7 +50,7 @@ from render import py_value, rs_value  # noqa: E402
 import shapes  # noqa: E402
 from tasklib import all_types, check_value, parse_type, records_of, uses  # noqa: E402
 
-SETS = ("fixed", "held-back", "confirm", "loop/fixed", "loop/held-back")
+SETS = ("fixed", "held-back", "confirm", "hard", "loop/fixed", "loop/held-back")
 LANGUAGES = ("python", "rust")
 
 RESERVED = {
@@ -278,7 +278,7 @@ def main(argv):
     loop_validator = Draft202012Validator(json.loads((tasks_dir / "loop.schema.json").read_text(encoding="utf-8")))
     set_of = lambda path: path.parent.relative_to(tasks_dir).as_posix()  # noqa: E731
     solution_of = lambda path, language: path.parents[1] / "solutions" / f"{path.stem}.{'py' if language == 'python' else 'rs'}"  # noqa: E731
-    languages_of = lambda path: ("python",) if set_of(path).startswith(("loop/", "confirm")) else LANGUAGES  # noqa: E731
+    languages_of = lambda path: ("python",) if set_of(path).startswith(("loop/", "confirm", "hard")) else LANGUAGES  # noqa: E731
     paths = [p for s in SETS for p in sorted((tasks_dir / s).glob("*.json"))]
     failed, ids, counts, tasks = 0, set(), {}, {}
     for path in paths:
@@ -349,7 +349,7 @@ def main(argv):
         print(f"{caught} of {total} broken solutions reported not solved in {time.monotonic() - start:.0f} s")
         bad += total - caught
     if mutating:
-        bad += report_mutants(root, [p for p in paths if not set_of(p).startswith(("loop/", "confirm"))])
+        bad += report_mutants(root, [p for p in paths if not set_of(p).startswith(("loop/", "confirm", "hard"))])
         print("loop: not examined; mutants are not written for its form yet")
     return 1 if bad else 0
 

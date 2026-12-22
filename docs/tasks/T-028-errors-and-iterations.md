@@ -54,6 +54,8 @@ Haiku 5.5, Sonnet 5.6 and Opus 5.6, Python and Hebra, on the 22 small tasks: run
 
 Opus 5.6 is the reference from here on, since Opus 5.5 is no longer the latest. The problems must be ones that Python gets wrong and that Hebra can be judged on. The programs of part 1 did not show errors; `circuit_eval`, the longest, is still to be played, with answers that give only what changes.
 
+**How the harder tasks are made** (`tools/eval/hard.py`). Public contests test algorithms, which no language writes for the model, and it has probably seen them. So new tasks are made, hard for having 12 to 18 rules that touch each other. The twelve subjects are a list fixed before any call; the author, two solvers who work blind and an arbiter are calls with no knowledge of this project; a task stays when the three programs agree on 300 inputs or the statement settles who is wrong, and never for how anybody did. How often a solver is wrong on a statement that settles the case is the first measure of errors for Opus 5.6.
+
 ## Risks
 
 - **The model may know the problems.** They are public. It would make every language look better, and Python most.
