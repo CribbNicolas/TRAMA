@@ -1,0 +1,9215 @@
+{
+ "id": "phone-billing",
+ "source": {
+  "repository": "https://github.com/CribbNicolas/TRAMA",
+  "commit": "a64fa33c89071fc675e4bcec6af2c743ac93e000ef81e67b8455ada95e84bc91",
+  "path": "tools/eval/hard.py",
+  "statement": "description.md",
+  "licence": "that of this repository",
+  "copyright": "the authors of TRAMA"
+ },
+ "family": "state",
+ "prose": "# Monthly phone bill\n\nWork out one month's bill for an account whose phone lines all share one plan. The plan may change during the month. Return a `Bill`.\n\n## Input\n\n- `days`: days in the month, 28 to 31. Days are numbered from 1.\n- `plans`: the plans, by plan name.\n- `start_plan`: the plan in force when the month opens.\n- `changes`: records with `day` and `plan`, in any order. Several may share a day.\n- `calls`: records with `day`, `line`, `seconds` and `abroad`, in any order.\n- `carried`: allowance seconds brought from last month.\n- `credit`: cents of credit on the account.\n- `tax`: tax rate, a whole percentage.\n\nEach `Plan` has:\n\n- `fee`: cents for a full month.\n- `allowance`: seconds for a full month.\n- `share`: the percentage of a pool that one line may use.\n- `free_under`: calls shorter than this many seconds are free.\n- `step`: the billing step, in seconds.\n- `bands`: records with `limit` (seconds or none) and `price` (cents per minute).\n- `abroad_extra`: additional cents per minute on calls abroad.\n- `ceiling`: the most that usage can cost in a full month, in cents, or none.\n- `exit_fee`: cents.\n- `rollover`: whether unused allowance passes to next month.\n\n**Valid input.** All integers are at least 0. In addition, `share` is 1 to 100, `step` and every call's `seconds` are at least 1, `tax` is 0 to 100, and every day is between 1 and `days`. Every plan named is a key of `plans`. Plan and line names are non-empty and use only the letters a to z. `bands` is not empty; its last band has no limit, all others have one, and limits are at least 1 and strictly increasing. `changes` and `calls` may be empty. No other input needs handling.\n\n**Rounding.** Amounts stay exact until a rule rounds them. \"Down\" means to the whole number below. \"Half up\" means to the nearest whole number, with an exact half going up.\n\n## Rules\n\nRules 1 to 4 set up the segments. Rules 5 to 12 handle the calls, one call at a time. Rules 13 and 14 close each segment, and rules 15 to 17 close the month.\n\n1. **Segments.** A change takes effect at the start of its day. If several changes share a day, only the one latest in the list counts and the others are ignored. Then take the days in ascending order: a change to the plan name already in force does nothing. A change on day 1 simply replaces the starting plan. Every other change ends the current segment on the day before and opens a new one. A segment is thus a run of days under one plan. Returning later to an earlier plan opens a new segment.\n\n2. **Plan fees.** Each segment costs `fee` × (days in the segment) / `days`, rounded half up for each segment separately.\n\n3. **Downgrades.** A new segment is a downgrade if its plan's full-month `fee` is strictly lower than that of the segment before. Each downgrade adds the `exit_fee` of the plan being left, in full. Replacing the starting plan on day 1 is never a downgrade.\n\n4. **Pool.** Each segment has one pool, shared by all lines. It opens with `allowance` × (days in the segment) / `days`, rounded down. If the segment is not the first and is not a downgrade, add everything left in the previous segment's pool. On a downgrade, what was left is lost. The carried seconds are kept apart from the pool: they are one stock for the whole month, untouched by plan changes.\n\n5. **Order of calls.** Handle calls by ascending day; calls on the same day keep their list order. Each call follows the plan in force on its day.\n\n6. **Short calls.** A call whose actual `seconds` are strictly fewer than `free_under` is ignored by all the rules below, except that its line still appears in the result (rule 14).\n\n7. **Billed length.** Any other call is billed for its `seconds` rounded up to a multiple of `step`.\n\n8. **Weight.** Covering one billed second takes 1 allowance second, or 2 if the call is abroad. This holds for carried seconds and pool alike. Only whole billed seconds are covered, so a single remaining allowance second cannot help a call abroad and stays where it is.\n\n9. **Carried seconds first.** Cover as many of the call's billed seconds as possible from the carried seconds. Rule 10 does not limit this.\n\n10. **Then the pool.** Cover as many of the remaining billed seconds as possible from the segment's pool. Within one segment, a line may take at most `share` percent of the pool's opening size (including any seconds added by rule 4), rounded down. What counts towards this limit is allowance seconds taken, after weighting. The count starts afresh in each segment.\n\n11. **Bands.** Billed seconds still uncovered are excess seconds. Number the account's excess seconds 1, 2, 3 and so on through the whole month, across all lines and without restarting when the plan changes. Each excess second counts once, abroad or not. A second is priced by the first band, in the current plan, whose `limit` is at least its number, or that has no limit. One call may span several bands.\n\n12. **Price.** An excess second costs one sixtieth of its band's `price`. If the call is abroad, add `abroad_extra` to that `price` first. Do not round here.\n\n13. **Segment usage.** Add up the exact cost of all excess seconds in the segment, over all lines, and round half up to cents. If the plan has a `ceiling`, the segment's usage is at most `ceiling` × (days in the segment) / `days`, rounded down. Reaching the ceiling does not alter the numbering in rule 11 or the use of any allowance.\n\n14. **Split by line.** Divide each segment's usage from rule 13 among the lines in proportion to their exact costs in that segment. Round each part down, then give the cents left over one each to the lines with the largest fractions removed. Break ties by line name, in alphabetical order, a name coming before any longer name that begins with it. If the segment's exact cost is zero, every part is zero. A line's usage is the sum of its parts over all segments. Every line that appears in `calls` is listed, even at 0.\n\n15. **Credit.** Credit first pays the plan fees of rule 2, as far as it goes. What remains may then pay at most half of the month's total usage, that half being rounded down. Credit never pays exit fees. Any credit still unspent is left over.\n\n16. **Tax and total.** The taxable amount is plan fees plus usage minus the credit spent. Tax is `tax` percent of it, rounded half up once. The total is the taxable amount plus tax plus exit fees; exit fees are not taxed.\n\n17. **Next month.** If the last segment's plan has `rollover`, the seconds left in its pool pass on, up to that plan's full-month `allowance`, not reduced for a short segment. Otherwise 0 pass on. Unused carried seconds always expire.\n\n## Result\n\nA `Bill` with:\n\n- `plan_fees`: the sum from rule 2, before credit.\n- `exit_fees`: the sum from rule 3.\n- `usage`: the sum over segments from rule 13, before credit.\n- `line_usage`: cents by line name, from rule 14.\n- `credit_left`: from rule 15.\n- `tax` and `total`: from rule 16.\n- `carry_out`: seconds, from rule 17.",
+ "prose_removed": [],
+ "function": {
+  "name": "monthly_phone_bill",
+  "params": [
+   {
+    "name": "days",
+    "type": "int"
+   },
+   {
+    "name": "plans",
+    "type": "map<str, Plan>"
+   },
+   {
+    "name": "start_plan",
+    "type": "str"
+   },
+   {
+    "name": "changes",
+    "type": "list<Change>"
+   },
+   {
+    "name": "calls",
+    "type": "list<Call>"
+   },
+   {
+    "name": "carried",
+    "type": "int"
+   },
+   {
+    "name": "credit",
+    "type": "int"
+   },
+   {
+    "name": "tax",
+    "type": "int"
+   }
+  ],
+  "result": "Bill",
+  "fails": false,
+  "records": {
+   "Band": [
+    {
+     "name": "limit",
+     "type": "option<int>"
+    },
+    {
+     "name": "price",
+     "type": "int"
+    }
+   ],
+   "Plan": [
+    {
+     "name": "fee",
+     "type": "int"
+    },
+    {
+     "name": "allowance",
+     "type": "int"
+    },
+    {
+     "name": "share",
+     "type": "int"
+    },
+    {
+     "name": "free_under",
+     "type": "int"
+    },
+    {
+     "name": "step",
+     "type": "int"
+    },
+    {
+     "name": "bands",
+     "type": "list<Band>"
+    },
+    {
+     "name": "abroad_extra",
+     "type": "int"
+    },
+    {
+     "name": "ceiling",
+     "type": "option<int>"
+    },
+    {
+     "name": "exit_fee",
+     "type": "int"
+    },
+    {
+     "name": "rollover",
+     "type": "bool"
+    }
+   ],
+   "Change": [
+    {
+     "name": "day",
+     "type": "int"
+    },
+    {
+     "name": "plan",
+     "type": "str"
+    }
+   ],
+   "Call": [
+    {
+     "name": "day",
+     "type": "int"
+    },
+    {
+     "name": "line",
+     "type": "str"
+    },
+    {
+     "name": "seconds",
+     "type": "int"
+    },
+    {
+     "name": "abroad",
+     "type": "bool"
+    }
+   ],
+   "Bill": [
+    {
+     "name": "plan_fees",
+     "type": "int"
+    },
+    {
+     "name": "exit_fees",
+     "type": "int"
+    },
+    {
+     "name": "usage",
+     "type": "int"
+    },
+    {
+     "name": "line_usage",
+     "type": "map<str, int>"
+    },
+    {
+     "name": "credit_left",
+     "type": "int"
+    },
+    {
+     "name": "tax",
+     "type": "int"
+    },
+    {
+     "name": "total",
+     "type": "int"
+    },
+    {
+     "name": "carry_out",
+     "type": "int"
+    }
+   ]
+  }
+ },
+ "compare": {},
+ "examples": [
+  {
+   "description": "input 1",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 0,
+      "share": 67,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 15
+       },
+       {
+        "limit": 500,
+        "price": 17
+       },
+       {
+        "limit": null,
+        "price": 26
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 600,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2990,
+      "allowance": 900,
+      "share": 40,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 1
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 16,
+      "line": "bob",
+      "seconds": 153,
+      "abroad": false
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 56,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 376,
+      "abroad": false
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 106,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 1525,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 2990,
+    "exit_fees": 0,
+    "usage": 3,
+    "line_usage": {
+     "bob": 3,
+     "ann": 0
+    },
+    "credit_left": 0,
+    "tax": 367,
+    "total": 1835,
+    "carry_out": 374
+   }
+  },
+  {
+   "description": "input 2",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 3001,
+      "share": 40,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 18
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 2400,
+      "share": 100,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 1
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 4,
+      "plan": "family"
+     },
+     {
+      "day": 4,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 36,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 254,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 571,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 571,
+      "abroad": true
+     },
+     {
+      "day": 24,
+      "line": "ann",
+      "seconds": 493,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "cy",
+      "seconds": 493,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 0,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 22,
+    "line_usage": {
+     "bob": 0,
+     "cy": 12,
+     "ann": 10
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 2027,
+    "carry_out": 1659
+   }
+  },
+  {
+   "description": "input 3",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 40,
+      "free_under": 0,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 5
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": false
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 1500,
+      "share": 100,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [],
+    "calls": [
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 104,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "bob",
+      "seconds": 104,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 600,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "cy",
+      "seconds": 600,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "ann",
+      "seconds": 593,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "bob",
+      "seconds": 98,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 31,
+      "line": "ann",
+      "seconds": 116,
+      "abroad": true
+     },
+     {
+      "day": 8,
+      "line": "cy",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "cy",
+      "seconds": 433,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "bob",
+      "seconds": 433,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 2625,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 999,
+    "exit_fees": 0,
+    "usage": 150,
+    "line_usage": {
+     "ann": 59,
+     "bob": 30,
+     "cy": 61
+    },
+    "credit_left": 1551,
+    "tax": 14,
+    "total": 89,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 4",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 2990,
+      "allowance": 900,
+      "share": 67,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 32
+       },
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 3001,
+      "share": 50,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 29
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2990,
+      "allowance": 120,
+      "share": 67,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 11
+       },
+       {
+        "limit": 360,
+        "price": 24
+       },
+       {
+        "limit": null,
+        "price": 2
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 16,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 16,
+      "line": "bob",
+      "seconds": 30,
+      "abroad": true
+     },
+     {
+      "day": 5,
+      "line": "bob",
+      "seconds": 476,
+      "abroad": true
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 476,
+      "abroad": true
+     },
+     {
+      "day": 16,
+      "line": "bob",
+      "seconds": 96,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "ann",
+      "seconds": 436,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": true
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 642,
+      "abroad": true
+     },
+     {
+      "day": 22,
+      "line": "ann",
+      "seconds": 420,
+      "abroad": false
+     },
+     {
+      "day": 18,
+      "line": "bob",
+      "seconds": 60,
+      "abroad": true
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 10,
+      "abroad": true
+     },
+     {
+      "day": 16,
+      "line": "bob",
+      "seconds": 10,
+      "abroad": true
+     },
+     {
+      "day": 16,
+      "line": "bob",
+      "seconds": 446,
+      "abroad": false
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 446,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 1851,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 2990,
+    "exit_fees": 0,
+    "usage": 150,
+    "line_usage": {
+     "bob": 44,
+     "ann": 106
+    },
+    "credit_left": 0,
+    "tax": 90,
+    "total": 1379,
+    "carry_out": 0
+   }
+  }
+ ],
+ "vectors": [
+  {
+   "description": "input 5",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 300,
+      "share": 25,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 37
+       },
+       {
+        "limit": 900,
+        "price": 15
+       },
+       {
+        "limit": null,
+        "price": 25
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": false
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 120,
+      "share": 40,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 23
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 3,
+      "plan": "family"
+     },
+     {
+      "day": 9,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 2,
+      "line": "cy",
+      "seconds": 222,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "bob",
+      "seconds": 240,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 540,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 532,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "bob",
+      "seconds": 120,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "bob",
+      "seconds": 420,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1403,
+    "exit_fees": 0,
+    "usage": 242,
+    "line_usage": {
+     "cy": 3,
+     "bob": 239
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 1645,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 6",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 39
+       },
+       {
+        "limit": 500,
+        "price": 25
+       },
+       {
+        "limit": null,
+        "price": 18
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 300,
+      "share": 67,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 10
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2990,
+      "allowance": 0,
+      "share": 50,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 28
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 21,
+      "plan": "basic"
+     },
+     {
+      "day": 28,
+      "plan": "basic"
+     },
+     {
+      "day": 14,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 20,
+      "line": "cy",
+      "seconds": 581,
+      "abroad": false
+     },
+     {
+      "day": 14,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": true
+     },
+     {
+      "day": 28,
+      "line": "bob",
+      "seconds": 210,
+      "abroad": true
+     },
+     {
+      "day": 28,
+      "line": "cy",
+      "seconds": 210,
+      "abroad": true
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 540,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "cy",
+      "seconds": 240,
+      "abroad": true
+     },
+     {
+      "day": 31,
+      "line": "cy",
+      "seconds": 233,
+      "abroad": false
+     },
+     {
+      "day": 19,
+      "line": "ann",
+      "seconds": 290,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "cy",
+      "seconds": 700,
+      "abroad": false
+     },
+     {
+      "day": 21,
+      "line": "bob",
+      "seconds": 253,
+      "abroad": false
+     },
+     {
+      "day": 31,
+      "line": "cy",
+      "seconds": 212,
+      "abroad": false
+     }
+    ],
+    "carried": 528,
+    "credit": 1809,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 1177,
+    "exit_fees": 0,
+    "usage": 686,
+    "line_usage": {
+     "cy": 411,
+     "ann": 137,
+     "bob": 138
+    },
+    "credit_left": 289,
+    "tax": 86,
+    "total": 429,
+    "carry_out": 161
+   }
+  },
+  {
+   "description": "input 7",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 120,
+      "share": 100,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 0,
+      "share": 50,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 28
+       },
+       {
+        "limit": 120,
+        "price": 22
+       },
+       {
+        "limit": null,
+        "price": 1
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [],
+    "calls": [
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 390,
+      "abroad": false
+     },
+     {
+      "day": 21,
+      "line": "cy",
+      "seconds": 220,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 564,
+      "abroad": false
+     },
+     {
+      "day": 19,
+      "line": "bob",
+      "seconds": 30,
+      "abroad": true
+     },
+     {
+      "day": 19,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": true
+     },
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 38,
+      "abroad": false
+     },
+     {
+      "day": 30,
+      "line": "bob",
+      "seconds": 609,
+      "abroad": true
+     },
+     {
+      "day": 13,
+      "line": "bob",
+      "seconds": 9,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 103,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 75,
+    "line_usage": {
+     "ann": 5,
+     "cy": 1,
+     "bob": 69
+    },
+    "credit_left": 0,
+    "tax": 294,
+    "total": 1766,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 8",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 40,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 29
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 3001,
+      "share": 40,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 5
+       },
+       {
+        "limit": null,
+        "price": 2
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 600,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 25,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 21
+       },
+       {
+        "limit": null,
+        "price": 10
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [],
+    "calls": [
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 304,
+      "abroad": false
+     },
+     {
+      "day": 14,
+      "line": "ann",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 20,
+      "line": "bob",
+      "seconds": 220,
+      "abroad": true
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "ann",
+      "seconds": 427,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "cy",
+      "seconds": 30,
+      "abroad": true
+     },
+     {
+      "day": 11,
+      "line": "bob",
+      "seconds": 286,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 822,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 0,
+    "line_usage": {
+     "ann": 0,
+     "bob": 0,
+     "cy": 0
+    },
+    "credit_left": 0,
+    "tax": 83,
+    "total": 1266,
+    "carry_out": 1529
+   }
+  },
+  {
+   "description": "input 9",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 0,
+      "share": 40,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 23
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 37
+       },
+       {
+        "limit": null,
+        "price": 2
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 30,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 23,
+      "plan": "family"
+     },
+     {
+      "day": 31,
+      "plan": "family"
+     },
+     {
+      "day": 15,
+      "plan": "family"
+     },
+     {
+      "day": 15,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 31,
+      "line": "bob",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 18,
+      "line": "cy",
+      "seconds": 74,
+      "abroad": false
+     },
+     {
+      "day": 18,
+      "line": "bob",
+      "seconds": 74,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 10,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "bob",
+      "seconds": 562,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "cy",
+      "seconds": 562,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "cy",
+      "seconds": 29,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 1370,
+    "exit_fees": 0,
+    "usage": 124,
+    "line_usage": {
+     "bob": 66,
+     "cy": 56,
+     "ann": 2
+    },
+    "credit_left": 0,
+    "tax": 284,
+    "total": 1778,
+    "carry_out": 10
+   }
+  },
+  {
+   "description": "input 10",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 40,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 36
+       },
+       {
+        "limit": null,
+        "price": 16
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 100,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 22
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 8,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 7,
+      "line": "bob",
+      "seconds": 330,
+      "abroad": true
+     },
+     {
+      "day": 22,
+      "line": "cy",
+      "seconds": 163,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "ann",
+      "seconds": 98,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 300,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 408,
+      "abroad": true
+     },
+     {
+      "day": 14,
+      "line": "bob",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 14,
+      "line": "ann",
+      "seconds": 330,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 1251,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 1127,
+    "line_usage": {
+     "bob": 661,
+     "cy": 66,
+     "ann": 400
+    },
+    "credit_left": 0,
+    "tax": 132,
+    "total": 2013,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 11",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 900,
+      "share": 40,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 1500,
+      "share": 50,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 20
+       },
+       {
+        "limit": 650,
+        "price": 12
+       },
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 600,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 3001,
+      "share": 25,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 17
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 600,
+      "exit_fee": 0,
+      "rollover": false
+     }
+    },
+    "start_plan": "max",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 9,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 510,
+      "abroad": false
+     },
+     {
+      "day": 22,
+      "line": "ann",
+      "seconds": 390,
+      "abroad": false
+     },
+     {
+      "day": 22,
+      "line": "bob",
+      "seconds": 390,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "ann",
+      "seconds": 270,
+      "abroad": true
+     },
+     {
+      "day": 28,
+      "line": "ann",
+      "seconds": 210,
+      "abroad": true
+     },
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 391,
+      "abroad": false
+     },
+     {
+      "day": 6,
+      "line": "ann",
+      "seconds": 120,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 390,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 6,
+      "line": "bob",
+      "seconds": 29,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 500,
+    "line_usage": {
+     "ann": 420,
+     "bob": 80
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 2505,
+    "carry_out": 132
+   }
+  },
+  {
+   "description": "input 12",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 67,
+      "free_under": 30,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 0,
+      "share": 67,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 10
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 999,
+      "allowance": 300,
+      "share": 67,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 36
+       },
+       {
+        "limit": 650,
+        "price": 13
+       },
+       {
+        "limit": null,
+        "price": 30
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": false
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 10,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 28,
+      "line": "ann",
+      "seconds": 469,
+      "abroad": true
+     },
+     {
+      "day": 10,
+      "line": "bob",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 90,
+      "abroad": true
+     },
+     {
+      "day": 10,
+      "line": "bob",
+      "seconds": 340,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 1918,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 74,
+    "line_usage": {
+     "ann": 74,
+     "bob": 0
+    },
+    "credit_left": 381,
+    "tax": 0,
+    "total": 37,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 13",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 25,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 0,
+      "share": 67,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 7,
+      "plan": "basic"
+     },
+     {
+      "day": 30,
+      "plan": "basic"
+     },
+     {
+      "day": 28,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 308,
+      "abroad": false
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 255,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "bob",
+      "seconds": 273,
+      "abroad": false
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 668,
+      "abroad": false
+     },
+     {
+      "day": 12,
+      "line": "bob",
+      "seconds": 668,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 1635,
+    "exit_fees": 0,
+    "usage": 270,
+    "line_usage": {
+     "ann": 190,
+     "bob": 80
+    },
+    "credit_left": 0,
+    "tax": 133,
+    "total": 2038,
+    "carry_out": 50
+   }
+  },
+  {
+   "description": "input 14",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 900,
+      "share": 40,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 39
+       },
+       {
+        "limit": 550,
+        "price": 4
+       },
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 40,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 16
+       },
+       {
+        "limit": null,
+        "price": 9
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 600,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 4
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": false
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 23,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 23,
+      "plan": "family"
+     },
+     {
+      "day": 26,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 27,
+      "line": "bob",
+      "seconds": 362,
+      "abroad": true
+     },
+     {
+      "day": 3,
+      "line": "ann",
+      "seconds": 339,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "cy",
+      "seconds": 339,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 10,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "cy",
+      "seconds": 329,
+      "abroad": true
+     },
+     {
+      "day": 22,
+      "line": "cy",
+      "seconds": 147,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 242,
+      "abroad": false
+     },
+     {
+      "day": 25,
+      "line": "ann",
+      "seconds": 600,
+      "abroad": false
+     }
+    ],
+    "carried": 284,
+    "credit": 426,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 192,
+    "line_usage": {
+     "bob": 29,
+     "ann": 62,
+     "cy": 101
+    },
+    "credit_left": 0,
+    "tax": 253,
+    "total": 1519,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 15",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2990,
+      "allowance": 1500,
+      "share": 40,
+      "free_under": 30,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 30
+       },
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 3001,
+      "share": 100,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 1
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 3,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 17,
+      "line": "bob",
+      "seconds": 60,
+      "abroad": false
+     },
+     {
+      "day": 6,
+      "line": "bob",
+      "seconds": 263,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "cy",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 27,
+      "line": "cy",
+      "seconds": 251,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "cy",
+      "seconds": 436,
+      "abroad": true
+     },
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 436,
+      "abroad": true
+     },
+     {
+      "day": 3,
+      "line": "ann",
+      "seconds": 5,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "cy",
+      "seconds": 94,
+      "abroad": true
+     },
+     {
+      "day": 24,
+      "line": "ann",
+      "seconds": 120,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "cy",
+      "seconds": 120,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 0,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1607,
+    "exit_fees": 250,
+    "usage": 0,
+    "line_usage": {
+     "bob": 0,
+     "cy": 0,
+     "ann": 0
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 1857,
+    "carry_out": 95
+   }
+  },
+  {
+   "description": "input 16",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 1500,
+      "share": 50,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 28
+       },
+       {
+        "limit": null,
+        "price": 9
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": false
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 17
+       },
+       {
+        "limit": 300,
+        "price": 22
+       },
+       {
+        "limit": null,
+        "price": 2
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 19
+       },
+       {
+        "limit": 650,
+        "price": 39
+       },
+       {
+        "limit": null,
+        "price": 7
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 13,
+      "line": "bob",
+      "seconds": 570,
+      "abroad": true
+     },
+     {
+      "day": 2,
+      "line": "bob",
+      "seconds": 586,
+      "abroad": true
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 586,
+      "abroad": true
+     },
+     {
+      "day": 5,
+      "line": "bob",
+      "seconds": 568,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 30,
+      "abroad": true
+     }
+    ],
+    "carried": 0,
+    "credit": 2176,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 150,
+    "line_usage": {
+     "bob": 92,
+     "ann": 58
+    },
+    "credit_left": 601,
+    "tax": 19,
+    "total": 94,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 17",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 2990,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 25
+       },
+       {
+        "limit": null,
+        "price": 24
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 120,
+      "share": 100,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 35
+       },
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 100,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 24
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 13,
+      "plan": "family"
+     },
+     {
+      "day": 6,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 13,
+      "line": "cy",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "bob",
+      "seconds": 10,
+      "abroad": true
+     },
+     {
+      "day": 13,
+      "line": "cy",
+      "seconds": 10,
+      "abroad": true
+     },
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 180,
+      "abroad": false
+     },
+     {
+      "day": 21,
+      "line": "ann",
+      "seconds": 437,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "bob",
+      "seconds": 630,
+      "abroad": false
+     },
+     {
+      "day": 6,
+      "line": "bob",
+      "seconds": 534,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 2990,
+    "exit_fees": 0,
+    "usage": 250,
+    "line_usage": {
+     "cy": 0,
+     "bob": 116,
+     "ann": 134
+    },
+    "credit_left": 0,
+    "tax": 616,
+    "total": 3856,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 18",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 0,
+      "share": 50,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 9
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 40
+       },
+       {
+        "limit": 500,
+        "price": 19
+       },
+       {
+        "limit": null,
+        "price": 18
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 50,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 5
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [],
+    "calls": [
+     {
+      "day": 26,
+      "line": "cy",
+      "seconds": 10,
+      "abroad": true
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 10,
+      "abroad": true
+     },
+     {
+      "day": 13,
+      "line": "bob",
+      "seconds": 270,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 270,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "cy",
+      "seconds": 510,
+      "abroad": false
+     },
+     {
+      "day": 19,
+      "line": "cy",
+      "seconds": 1,
+      "abroad": true
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 600,
+      "abroad": false
+     },
+     {
+      "day": 14,
+      "line": "bob",
+      "seconds": 691,
+      "abroad": false
+     }
+    ],
+    "carried": 223,
+    "credit": 0,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 150,
+    "line_usage": {
+     "cy": 20,
+     "ann": 63,
+     "bob": 67
+    },
+    "credit_left": 0,
+    "tax": 330,
+    "total": 1980,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 19",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 2990,
+      "allowance": 300,
+      "share": 40,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 17
+       },
+       {
+        "limit": null,
+        "price": 26
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 14
+       },
+       {
+        "limit": null,
+        "price": 5
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 300,
+      "share": 25,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 23
+       },
+       {
+        "limit": null,
+        "price": 16
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 8,
+      "plan": "basic"
+     },
+     {
+      "day": 8,
+      "plan": "basic"
+     },
+     {
+      "day": 2,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 570,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "cy",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 528,
+      "abroad": true
+     },
+     {
+      "day": 9,
+      "line": "cy",
+      "seconds": 240,
+      "abroad": true
+     },
+     {
+      "day": 9,
+      "line": "ann",
+      "seconds": 240,
+      "abroad": true
+     },
+     {
+      "day": 8,
+      "line": "cy",
+      "seconds": 480,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 480,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 510,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "bob",
+      "seconds": 420,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 480,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "cy",
+      "seconds": 59,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "bob",
+      "seconds": 59,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 2990,
+    "exit_fees": 0,
+    "usage": 1792,
+    "line_usage": {
+     "ann": 1070,
+     "cy": 358,
+     "bob": 364
+    },
+    "credit_left": 0,
+    "tax": 909,
+    "total": 5691,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 20",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 100,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 4
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 120,
+      "share": 67,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 25
+       },
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 36
+       },
+       {
+        "limit": 400,
+        "price": 29
+       },
+       {
+        "limit": null,
+        "price": 16
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "max",
+    "changes": [
+     {
+      "day": 5,
+      "plan": "max"
+     },
+     {
+      "day": 7,
+      "plan": "family"
+     },
+     {
+      "day": 7,
+      "plan": "basic"
+     },
+     {
+      "day": 20,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 19,
+      "line": "ann",
+      "seconds": 51,
+      "abroad": true
+     },
+     {
+      "day": 20,
+      "line": "bob",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 20,
+      "line": "bob",
+      "seconds": 150,
+      "abroad": false
+     },
+     {
+      "day": 20,
+      "line": "ann",
+      "seconds": 150,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "bob",
+      "seconds": 287,
+      "abroad": false
+     },
+     {
+      "day": 19,
+      "line": "bob",
+      "seconds": 37,
+      "abroad": true
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 10,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 121,
+      "abroad": true
+     },
+     {
+      "day": 7,
+      "line": "bob",
+      "seconds": 30,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 37,
+    "line_usage": {
+     "ann": 5,
+     "bob": 32
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 1537,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 21",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 3001,
+      "share": 40,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 40
+       },
+       {
+        "limit": null,
+        "price": 6
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 0,
+      "share": 100,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 6
+       },
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 18,
+      "plan": "basic"
+     },
+     {
+      "day": 2,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 18,
+      "line": "ann",
+      "seconds": 159,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "ann",
+      "seconds": 5,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 25,
+      "line": "bob",
+      "seconds": 5,
+      "abroad": false
+     },
+     {
+      "day": 7,
+      "line": "cy",
+      "seconds": 1,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 0,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 0,
+    "line_usage": {
+     "ann": 0,
+     "bob": 0,
+     "cy": 0
+    },
+    "credit_left": 0,
+    "tax": 285,
+    "total": 1785,
+    "carry_out": 1106
+   }
+  },
+  {
+   "description": "input 22",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 30,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 30
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 0,
+      "share": 50,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 30
+       },
+       {
+        "limit": null,
+        "price": 28
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 27
+       },
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "max",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 28,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 28,
+      "line": "bob",
+      "seconds": 576,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "ann",
+      "seconds": 9,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 154,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "bob",
+      "seconds": 583,
+      "abroad": true
+     },
+     {
+      "day": 24,
+      "line": "cy",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 132,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 132,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "cy",
+      "seconds": 570,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 2887,
+    "exit_fees": 250,
+    "usage": 335,
+    "line_usage": {
+     "bob": 306,
+     "ann": 1,
+     "cy": 28
+    },
+    "credit_left": 0,
+    "tax": 226,
+    "total": 3698,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 23",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 2400,
+      "share": 50,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 8
+       },
+       {
+        "limit": 500,
+        "price": 37
+       },
+       {
+        "limit": null,
+        "price": 22
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 0,
+      "share": 40,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 23
+       },
+       {
+        "limit": 360,
+        "price": 12
+       },
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 1500,
+      "share": 25,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 33
+       },
+       {
+        "limit": 500,
+        "price": 33
+       },
+       {
+        "limit": null,
+        "price": 18
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 600,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 4,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 14,
+      "line": "bob",
+      "seconds": 370,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 117,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 90,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "cy",
+      "seconds": 90,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 698,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "cy",
+      "seconds": 698,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "cy",
+      "seconds": 541,
+      "abroad": true
+     },
+     {
+      "day": 28,
+      "line": "bob",
+      "seconds": 583,
+      "abroad": true
+     },
+     {
+      "day": 28,
+      "line": "cy",
+      "seconds": 583,
+      "abroad": true
+     },
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "bob",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "cy",
+      "seconds": 30,
+      "abroad": false
+     }
+    ],
+    "carried": 280,
+    "credit": 3860,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1901,
+    "exit_fees": 0,
+    "usage": 537,
+    "line_usage": {
+     "bob": 268,
+     "cy": 269,
+     "ann": 0
+    },
+    "credit_left": 1691,
+    "tax": 0,
+    "total": 269,
+    "carry_out": 792
+   }
+  },
+  {
+   "description": "input 24",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 0,
+      "share": 67,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 11
+       },
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 100,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 32
+       },
+       {
+        "limit": 260,
+        "price": 35
+       },
+       {
+        "limit": null,
+        "price": 30
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": false
+     },
+     "max": {
+      "fee": 2990,
+      "allowance": 120,
+      "share": 67,
+      "free_under": 0,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 33
+       },
+       {
+        "limit": null,
+        "price": 20
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 15,
+      "plan": "basic"
+     },
+     {
+      "day": 1,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 15,
+      "line": "bob",
+      "seconds": 50,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 568,
+      "abroad": true
+     },
+     {
+      "day": 7,
+      "line": "ann",
+      "seconds": 94,
+      "abroad": false
+     },
+     {
+      "day": 30,
+      "line": "bob",
+      "seconds": 360,
+      "abroad": false
+     },
+     {
+      "day": 30,
+      "line": "ann",
+      "seconds": 360,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 1,
+      "abroad": true
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 78,
+      "abroad": false
+     },
+     {
+      "day": 25,
+      "line": "bob",
+      "seconds": 194,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 510,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "ann",
+      "seconds": 330,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 3378,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 2173,
+    "exit_fees": 500,
+    "usage": 217,
+    "line_usage": {
+     "bob": 38,
+     "ann": 179
+    },
+    "credit_left": 1097,
+    "tax": 21,
+    "total": 630,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 25",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 1500,
+      "share": 50,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 36
+       },
+       {
+        "limit": null,
+        "price": 4
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 600,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 900,
+      "share": 67,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 29
+       },
+       {
+        "limit": null,
+        "price": 5
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 50,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 4
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "basic"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 383,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 4,
+      "abroad": true
+     },
+     {
+      "day": 22,
+      "line": "ann",
+      "seconds": 420,
+      "abroad": false
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 159,
+      "abroad": false
+     },
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 570,
+      "abroad": false
+     },
+     {
+      "day": 27,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     }
+    ],
+    "carried": 431,
+    "credit": 0,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 73,
+    "line_usage": {
+     "ann": 73
+    },
+    "credit_left": 0,
+    "tax": 145,
+    "total": 2223,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 26",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 40,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 7
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": false
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 50,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 9
+       },
+       {
+        "limit": 260,
+        "price": 38
+       },
+       {
+        "limit": null,
+        "price": 21
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": false
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 12,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 6,
+      "line": "bob",
+      "seconds": 60,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 360,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 351,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 351,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 210,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "bob",
+      "seconds": 528,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "bob",
+      "seconds": 420,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "ann",
+      "seconds": 570,
+      "abroad": false
+     },
+     {
+      "day": 27,
+      "line": "ann",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 240,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 240,
+      "abroad": true
+     }
+    ],
+    "carried": 421,
+    "credit": 1516,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 160,
+    "line_usage": {
+     "bob": 69,
+     "cy": 0,
+     "ann": 91
+    },
+    "credit_left": 0,
+    "tax": 10,
+    "total": 154,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 27",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2990,
+      "allowance": 3001,
+      "share": 67,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 19
+       },
+       {
+        "limit": null,
+        "price": 8
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 50,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 18
+       },
+       {
+        "limit": null,
+        "price": 23
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 300,
+      "share": 40,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 13
+       },
+       {
+        "limit": null,
+        "price": 7
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 11,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 11,
+      "line": "ann",
+      "seconds": 75,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "ann",
+      "seconds": 74,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "ann",
+      "seconds": 366,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 150,
+      "abroad": false
+     },
+     {
+      "day": 21,
+      "line": "bob",
+      "seconds": 5,
+      "abroad": true
+     },
+     {
+      "day": 21,
+      "line": "cy",
+      "seconds": 5,
+      "abroad": true
+     },
+     {
+      "day": 11,
+      "line": "cy",
+      "seconds": 240,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "bob",
+      "seconds": 30,
+      "abroad": true
+     }
+    ],
+    "carried": 75,
+    "credit": 522,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 75,
+    "line_usage": {
+     "ann": 55,
+     "cy": 20,
+     "bob": 0
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 1558,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 28",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 18
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 600,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 26
+       },
+       {
+        "limit": 400,
+        "price": 33
+       },
+       {
+        "limit": null,
+        "price": 22
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 17,
+      "plan": "basic"
+     },
+     {
+      "day": 20,
+      "plan": "basic"
+     },
+     {
+      "day": 5,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 10,
+      "line": "bob",
+      "seconds": 189,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 136,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "bob",
+      "seconds": 136,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 181,
+      "abroad": true
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 64,
+      "abroad": true
+     },
+     {
+      "day": 5,
+      "line": "bob",
+      "seconds": 185,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "bob",
+      "seconds": 45,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 211,
+      "abroad": true
+     },
+     {
+      "day": 5,
+      "line": "bob",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 15,
+      "line": "bob",
+      "seconds": 650,
+      "abroad": true
+     }
+    ],
+    "carried": 0,
+    "credit": 2431,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1862,
+    "exit_fees": 0,
+    "usage": 506,
+    "line_usage": {
+     "bob": 347,
+     "ann": 159
+    },
+    "credit_left": 316,
+    "tax": 51,
+    "total": 304,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 29",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 15
+       },
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 300,
+      "share": 25,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 16
+       },
+       {
+        "limit": 510,
+        "price": 7
+       },
+       {
+        "limit": null,
+        "price": 3
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2990,
+      "allowance": 3001,
+      "share": 25,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 10
+       },
+       {
+        "limit": 400,
+        "price": 27
+       },
+       {
+        "limit": null,
+        "price": 17
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": false
+     }
+    },
+    "start_plan": "max",
+    "changes": [],
+    "calls": [
+     {
+      "day": 19,
+      "line": "ann",
+      "seconds": 480,
+      "abroad": false
+     },
+     {
+      "day": 25,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": true
+     },
+     {
+      "day": 7,
+      "line": "bob",
+      "seconds": 10,
+      "abroad": false
+     },
+     {
+      "day": 7,
+      "line": "bob",
+      "seconds": 4,
+      "abroad": true
+     },
+     {
+      "day": 6,
+      "line": "ann",
+      "seconds": 420,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 0,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 2990,
+    "exit_fees": 0,
+    "usage": 25,
+    "line_usage": {
+     "ann": 25,
+     "bob": 0
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 3015,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 30",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 2990,
+      "allowance": 3001,
+      "share": 67,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 13
+       },
+       {
+        "limit": 900,
+        "price": 38
+       },
+       {
+        "limit": null,
+        "price": 28
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 33
+       },
+       {
+        "limit": null,
+        "price": 11
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": false
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 100,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 24
+       },
+       {
+        "limit": 160,
+        "price": 4
+       },
+       {
+        "limit": null,
+        "price": 29
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 29,
+      "plan": "max"
+     },
+     {
+      "day": 23,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 28,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 5,
+      "abroad": false
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 60,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 292,
+      "abroad": true
+     }
+    ],
+    "carried": 1,
+    "credit": 0,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 2593,
+    "exit_fees": 250,
+    "usage": 8,
+    "line_usage": {
+     "ann": 8
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 2851,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 31",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 3001,
+      "share": 25,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 15
+       },
+       {
+        "limit": 400,
+        "price": 35
+       },
+       {
+        "limit": null,
+        "price": 28
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 3001,
+      "share": 50,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 25
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 67,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 2
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "max",
+    "changes": [],
+    "calls": [
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 360,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "bob",
+      "seconds": 31,
+      "abroad": true
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 450,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 570,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 570,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "bob",
+      "seconds": 600,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "ann",
+      "seconds": 402,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "bob",
+      "seconds": 402,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 510,
+      "abroad": true
+     },
+     {
+      "day": 7,
+      "line": "ann",
+      "seconds": 322,
+      "abroad": true
+     },
+     {
+      "day": 27,
+      "line": "bob",
+      "seconds": 29,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 2047,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 75,
+    "line_usage": {
+     "ann": 64,
+     "bob": 11
+    },
+    "credit_left": 510,
+    "tax": 7,
+    "total": 45,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 32",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 50,
+      "free_under": 30,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 5
+       },
+       {
+        "limit": null,
+        "price": 28
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 100,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 1
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 20,
+      "plan": "family"
+     },
+     {
+      "day": 20,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 300,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "cy",
+      "seconds": 300,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 642,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "bob",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 180,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "cy",
+      "seconds": 150,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "bob",
+      "seconds": 150,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 570,
+      "abroad": true
+     }
+    ],
+    "carried": 0,
+    "credit": 1862,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 38,
+    "line_usage": {
+     "ann": 8,
+     "cy": 8,
+     "bob": 22
+    },
+    "credit_left": 343,
+    "tax": 0,
+    "total": 19,
+    "carry_out": 771
+   }
+  },
+  {
+   "description": "input 33",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 40,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 13
+       },
+       {
+        "limit": 500,
+        "price": 16
+       },
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 300,
+      "share": 100,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 18
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 999,
+      "allowance": 120,
+      "share": 67,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 30
+       },
+       {
+        "limit": null,
+        "price": 27
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "max",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "basic"
+     },
+     {
+      "day": 31,
+      "plan": "max"
+     },
+     {
+      "day": 16,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 360,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "bob",
+      "seconds": 360,
+      "abroad": false
+     },
+     {
+      "day": 31,
+      "line": "ann",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 31,
+      "line": "bob",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "bob",
+      "seconds": 150,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 255,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 0,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1242,
+    "exit_fees": 250,
+    "usage": 30,
+    "line_usage": {
+     "ann": 20,
+     "bob": 10
+    },
+    "credit_left": 0,
+    "tax": 254,
+    "total": 1776,
+    "carry_out": 37
+   }
+  },
+  {
+   "description": "input 34",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 2400,
+      "share": 40,
+      "free_under": 0,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 7
+       },
+       {
+        "limit": null,
+        "price": 21
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 0,
+      "share": 40,
+      "free_under": 30,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 22
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 50,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 28
+       },
+       {
+        "limit": 260,
+        "price": 22
+       },
+       {
+        "limit": null,
+        "price": 3
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [],
+    "calls": [
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 440,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 414,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "ann",
+      "seconds": 570,
+      "abroad": false
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 220,
+      "abroad": false
+     },
+     {
+      "day": 14,
+      "line": "ann",
+      "seconds": 60,
+      "abroad": true
+     },
+     {
+      "day": 6,
+      "line": "ann",
+      "seconds": 302,
+      "abroad": false
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 553,
+      "abroad": true
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 4,
+      "abroad": true
+     }
+    ],
+    "carried": 1,
+    "credit": 1668,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 600,
+    "line_usage": {
+     "ann": 600
+    },
+    "credit_left": 0,
+    "tax": 66,
+    "total": 1003,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 35",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 3
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 2
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 999,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 21
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 5,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 5,
+      "line": "cy",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 234,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "cy",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 408,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "cy",
+      "seconds": 30,
+      "abroad": true
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 570,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 600,
+      "abroad": true
+     }
+    ],
+    "carried": 0,
+    "credit": 2213,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1429,
+    "exit_fees": 0,
+    "usage": 473,
+    "line_usage": {
+     "cy": 27,
+     "ann": 105,
+     "bob": 341
+    },
+    "credit_left": 548,
+    "tax": 47,
+    "total": 284,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 36",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 0,
+      "share": 100,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 7
+       },
+       {
+        "limit": null,
+        "price": 2
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 900,
+      "share": 25,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 18
+       },
+       {
+        "limit": 300,
+        "price": 27
+       },
+       {
+        "limit": null,
+        "price": 25
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 25,
+      "plan": "family"
+     },
+     {
+      "day": 31,
+      "plan": "basic"
+     },
+     {
+      "day": 20,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 6,
+      "line": "ann",
+      "seconds": 83,
+      "abroad": false
+     },
+     {
+      "day": 31,
+      "line": "ann",
+      "seconds": 450,
+      "abroad": false
+     },
+     {
+      "day": 31,
+      "line": "cy",
+      "seconds": 450,
+      "abroad": false
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 180,
+      "abroad": true
+     },
+     {
+      "day": 29,
+      "line": "cy",
+      "seconds": 180,
+      "abroad": true
+     },
+     {
+      "day": 27,
+      "line": "ann",
+      "seconds": 648,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "cy",
+      "seconds": 275,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 422,
+    "line_usage": {
+     "ann": 330,
+     "cy": 92
+    },
+    "credit_left": 0,
+    "tax": 461,
+    "total": 2888,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 37",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 7
+       },
+       {
+        "limit": 120,
+        "price": 7
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 11
+       },
+       {
+        "limit": null,
+        "price": 26
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "max": {
+      "fee": 999,
+      "allowance": 0,
+      "share": 25,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 12
+       },
+       {
+        "limit": null,
+        "price": 11
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "max",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "basic"
+     },
+     {
+      "day": 30,
+      "plan": "basic"
+     },
+     {
+      "day": 30,
+      "plan": "max"
+     },
+     {
+      "day": 21,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 37,
+      "abroad": true
+     },
+     {
+      "day": 5,
+      "line": "bob",
+      "seconds": 37,
+      "abroad": true
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 30,
+      "line": "ann",
+      "seconds": 126,
+      "abroad": true
+     },
+     {
+      "day": 7,
+      "line": "ann",
+      "seconds": 588,
+      "abroad": true
+     },
+     {
+      "day": 7,
+      "line": "bob",
+      "seconds": 588,
+      "abroad": true
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 600,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 282,
+      "abroad": false
+     },
+     {
+      "day": 20,
+      "line": "ann",
+      "seconds": 300,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "ann",
+      "seconds": 209,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 896,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1940,
+    "exit_fees": 500,
+    "usage": 285,
+    "line_usage": {
+     "ann": 222,
+     "bob": 63
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 1829,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 38",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 40,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 9
+       },
+       {
+        "limit": 360,
+        "price": 4
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 2400,
+      "share": 25,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 11
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": false
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 300,
+      "share": 40,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 6
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 6,
+      "plan": "basic"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 658,
+      "abroad": true
+     },
+     {
+      "day": 7,
+      "line": "cy",
+      "seconds": 386,
+      "abroad": false
+     },
+     {
+      "day": 17,
+      "line": "bob",
+      "seconds": 29,
+      "abroad": true
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 514,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "bob",
+      "seconds": 54,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "cy",
+      "seconds": 54,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "cy",
+      "seconds": 270,
+      "abroad": false
+     },
+     {
+      "day": 24,
+      "line": "ann",
+      "seconds": 270,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 1520,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1590,
+    "exit_fees": 250,
+    "usage": 294,
+    "line_usage": {
+     "ann": 251,
+     "cy": 43,
+     "bob": 0
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 614,
+    "carry_out": 136
+   }
+  },
+  {
+   "description": "input 39",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 0,
+      "share": 67,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 10
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 2400,
+      "share": 100,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 38
+       },
+       {
+        "limit": null,
+        "price": 3
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": false
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 9,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 362,
+      "abroad": true
+     },
+     {
+      "day": 10,
+      "line": "bob",
+      "seconds": 675,
+      "abroad": true
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 62,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 12,
+      "line": "bob",
+      "seconds": 209,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "ann",
+      "seconds": 120,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "bob",
+      "seconds": 300,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 300,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "bob",
+      "seconds": 5,
+      "abroad": true
+     },
+     {
+      "day": 11,
+      "line": "ann",
+      "seconds": 633,
+      "abroad": false
+     },
+     {
+      "day": 17,
+      "line": "bob",
+      "seconds": 270,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 714,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 586,
+    "line_usage": {
+     "ann": 285,
+     "bob": 301
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 1877,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 40",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 120,
+      "share": 40,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 6
+       },
+       {
+        "limit": 160,
+        "price": 28
+       },
+       {
+        "limit": null,
+        "price": 30
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 2400,
+      "share": 67,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 22
+       },
+       {
+        "limit": 900,
+        "price": 20
+       },
+       {
+        "limit": null,
+        "price": 22
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 150,
+      "exit_fee": 0,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 29,
+      "plan": "family"
+     },
+     {
+      "day": 29,
+      "plan": "basic"
+     },
+     {
+      "day": 8,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 344,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "ann",
+      "seconds": 35,
+      "abroad": true
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 270,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "ann",
+      "seconds": 210,
+      "abroad": false
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 71,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 1447,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 999,
+    "exit_fees": 0,
+    "usage": 187,
+    "line_usage": {
+     "ann": 187
+    },
+    "credit_left": 355,
+    "tax": 24,
+    "total": 118,
+    "carry_out": 120
+   }
+  },
+  {
+   "description": "input 41",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 50,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 26
+       },
+       {
+        "limit": 300,
+        "price": 3
+       },
+       {
+        "limit": null,
+        "price": 26
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 600,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 300,
+      "share": 50,
+      "free_under": 0,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 26
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 3,
+      "plan": "family"
+     },
+     {
+      "day": 24,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 76,
+      "abroad": false
+     },
+     {
+      "day": 15,
+      "line": "cy",
+      "seconds": 399,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "bob",
+      "seconds": 540,
+      "abroad": true
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 540,
+      "abroad": true
+     },
+     {
+      "day": 25,
+      "line": "bob",
+      "seconds": 691,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 3088,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 2990,
+    "exit_fees": 0,
+    "usage": 150,
+    "line_usage": {
+     "ann": 48,
+     "cy": 24,
+     "bob": 78
+    },
+    "credit_left": 23,
+    "tax": 5,
+    "total": 80,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 42",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 3
+       },
+       {
+        "limit": null,
+        "price": 7
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 1500,
+      "share": 40,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 36
+       },
+       {
+        "limit": null,
+        "price": 4
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 23,
+      "plan": "basic"
+     },
+     {
+      "day": 7,
+      "plan": "basic"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 277,
+      "abroad": false
+     },
+     {
+      "day": 30,
+      "line": "ann",
+      "seconds": 240,
+      "abroad": true
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 510,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 359,
+      "abroad": true
+     },
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 223,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 3502,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 1194,
+    "exit_fees": 250,
+    "usage": 120,
+    "line_usage": {
+     "ann": 120
+    },
+    "credit_left": 2248,
+    "tax": 4,
+    "total": 314,
+    "carry_out": 72
+   }
+  },
+  {
+   "description": "input 43",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 67,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 24
+       },
+       {
+        "limit": null,
+        "price": 29
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 150,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 900,
+      "share": 50,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 24
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "basic"
+     },
+     {
+      "day": 1,
+      "plan": "basic"
+     },
+     {
+      "day": 1,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 19,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 158,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 352,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 352,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 180,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 500,
+      "abroad": false
+     },
+     {
+      "day": 22,
+      "line": "bob",
+      "seconds": 390,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "bob",
+      "seconds": 334,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 373,
+      "abroad": false
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 57,
+      "abroad": true
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 223,
+      "abroad": true
+     }
+    ],
+    "carried": 248,
+    "credit": 697,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 150,
+    "line_usage": {
+     "ann": 97,
+     "bob": 53
+    },
+    "credit_left": 0,
+    "tax": 191,
+    "total": 1144,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 44",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 300,
+      "share": 50,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 17
+       },
+       {
+        "limit": null,
+        "price": 29
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 3001,
+      "share": 50,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 999,
+      "allowance": 2400,
+      "share": 50,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 19
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 600,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 20,
+      "plan": "max"
+     },
+     {
+      "day": 20,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 27,
+      "line": "ann",
+      "seconds": 578,
+      "abroad": false
+     },
+     {
+      "day": 20,
+      "line": "bob",
+      "seconds": 540,
+      "abroad": true
+     },
+     {
+      "day": 20,
+      "line": "ann",
+      "seconds": 540,
+      "abroad": true
+     },
+     {
+      "day": 9,
+      "line": "ann",
+      "seconds": 480,
+      "abroad": false
+     },
+     {
+      "day": 29,
+      "line": "bob",
+      "seconds": 450,
+      "abroad": false
+     }
+    ],
+    "carried": 269,
+    "credit": 1107,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 91,
+    "line_usage": {
+     "ann": 85,
+     "bob": 6
+    },
+    "credit_left": 0,
+    "tax": 247,
+    "total": 1236,
+    "carry_out": 1
+   }
+  },
+  {
+   "description": "input 45",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 40,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 5
+       },
+       {
+        "limit": null,
+        "price": 28
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 50,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 36
+       },
+       {
+        "limit": null,
+        "price": 6
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2990,
+      "allowance": 120,
+      "share": 50,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 26
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 15,
+      "plan": "max"
+     },
+     {
+      "day": 25,
+      "plan": "family"
+     },
+     {
+      "day": 20,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 570,
+      "abroad": false
+     },
+     {
+      "day": 25,
+      "line": "bob",
+      "seconds": 539,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "cy",
+      "seconds": 449,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "cy",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "cy",
+      "seconds": 30,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 0,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 1758,
+    "exit_fees": 500,
+    "usage": 237,
+    "line_usage": {
+     "ann": 152,
+     "bob": 34,
+     "cy": 51
+    },
+    "credit_left": 0,
+    "tax": 379,
+    "total": 2874,
+    "carry_out": 202
+   }
+  },
+  {
+   "description": "input 46",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 300,
+      "share": 67,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 32
+       },
+       {
+        "limit": 600,
+        "price": 10
+       },
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 100,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 23
+       },
+       {
+        "limit": 900,
+        "price": 9
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 1500,
+      "share": 40,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 18
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": false
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 24,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 15,
+      "line": "cy",
+      "seconds": 48,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "cy",
+      "seconds": 510,
+      "abroad": true
+     },
+     {
+      "day": 14,
+      "line": "cy",
+      "seconds": 29,
+      "abroad": true
+     },
+     {
+      "day": 14,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": true
+     },
+     {
+      "day": 12,
+      "line": "bob",
+      "seconds": 675,
+      "abroad": false
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 675,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 1661,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 247,
+    "line_usage": {
+     "cy": 106,
+     "ann": 79,
+     "bob": 62
+    },
+    "credit_left": 38,
+    "tax": 31,
+    "total": 155,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 47",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 26
+       },
+       {
+        "limit": null,
+        "price": 12
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 40,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 40
+       },
+       {
+        "limit": 300,
+        "price": 29
+       },
+       {
+        "limit": null,
+        "price": 28
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 300,
+      "share": 100,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 21
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "max",
+    "changes": [
+     {
+      "day": 3,
+      "plan": "family"
+     },
+     {
+      "day": 8,
+      "plan": "family"
+     },
+     {
+      "day": 8,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "cy",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 6,
+      "line": "bob",
+      "seconds": 60,
+      "abroad": true
+     },
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 617,
+      "abroad": false
+     },
+     {
+      "day": 23,
+      "line": "cy",
+      "seconds": 617,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "cy",
+      "seconds": 543,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 143,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "cy",
+      "seconds": 143,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 60,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "cy",
+      "seconds": 60,
+      "abroad": false
+     },
+     {
+      "day": 30,
+      "line": "ann",
+      "seconds": 330,
+      "abroad": true
+     }
+    ],
+    "carried": 1,
+    "credit": 1176,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1973,
+    "exit_fees": 0,
+    "usage": 1611,
+    "line_usage": {
+     "ann": 623,
+     "cy": 870,
+     "bob": 118
+    },
+    "credit_left": 0,
+    "tax": 0,
+    "total": 2408,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 48",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 50,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 32
+       },
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 300,
+      "share": 67,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 22
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 600,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 19
+       },
+       {
+        "limit": 500,
+        "price": 21
+       },
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "max",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 271,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 271,
+      "abroad": true
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 129,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 136,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 450,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 120,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 540,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 240,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 240,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 480,
+      "abroad": false
+     }
+    ],
+    "carried": 562,
+    "credit": 129,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 2990,
+    "exit_fees": 0,
+    "usage": 600,
+    "line_usage": {
+     "ann": 402,
+     "cy": 172,
+     "bob": 26
+    },
+    "credit_left": 0,
+    "tax": 865,
+    "total": 4326,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 49",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 2400,
+      "share": 25,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 7
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 900,
+      "share": 40,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 0,
+      "share": 67,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 24
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 5,
+      "plan": "max"
+     },
+     {
+      "day": 10,
+      "plan": "basic"
+     },
+     {
+      "day": 5,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 414,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 675,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 150,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "ann",
+      "seconds": 360,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 5,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 3327,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 1166,
+    "exit_fees": 500,
+    "usage": 60,
+    "line_usage": {
+     "ann": 60
+    },
+    "credit_left": 2131,
+    "tax": 8,
+    "total": 538,
+    "carry_out": 1260
+   }
+  },
+  {
+   "description": "input 50",
+   "input": {
+    "days": 31,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 50,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 16
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": false
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 0,
+      "share": 50,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 7
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 21,
+      "line": "cy",
+      "seconds": 380,
+      "abroad": true
+     },
+     {
+      "day": 21,
+      "line": "bob",
+      "seconds": 380,
+      "abroad": true
+     },
+     {
+      "day": 14,
+      "line": "cy",
+      "seconds": 324,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 268,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "cy",
+      "seconds": 59,
+      "abroad": false
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 121,
+      "abroad": false
+     },
+     {
+      "day": 19,
+      "line": "ann",
+      "seconds": 284,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 1142,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 301,
+    "line_usage": {
+     "cy": 138,
+     "bob": 104,
+     "ann": 59
+    },
+    "credit_left": 0,
+    "tax": 132,
+    "total": 791,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 51",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 0,
+      "share": 40,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 25
+       },
+       {
+        "limit": null,
+        "price": 27
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 900,
+      "share": 67,
+      "free_under": 10,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 8
+       },
+       {
+        "limit": 360,
+        "price": 38
+       },
+       {
+        "limit": null,
+        "price": 16
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 300,
+      "share": 50,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 34
+       },
+       {
+        "limit": null,
+        "price": 29
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "max",
+    "changes": [
+     {
+      "day": 26,
+      "plan": "family"
+     },
+     {
+      "day": 12,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 18,
+      "line": "cy",
+      "seconds": 10,
+      "abroad": false
+     },
+     {
+      "day": 30,
+      "line": "bob",
+      "seconds": 90,
+      "abroad": false
+     },
+     {
+      "day": 3,
+      "line": "cy",
+      "seconds": 530,
+      "abroad": true
+     },
+     {
+      "day": 3,
+      "line": "bob",
+      "seconds": 530,
+      "abroad": true
+     },
+     {
+      "day": 12,
+      "line": "bob",
+      "seconds": 4,
+      "abroad": true
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 180,
+      "abroad": true
+     },
+     {
+      "day": 2,
+      "line": "bob",
+      "seconds": 32,
+      "abroad": false
+     },
+     {
+      "day": 7,
+      "line": "ann",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 7,
+      "line": "bob",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 21,
+      "line": "ann",
+      "seconds": 286,
+      "abroad": true
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 0,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 1820,
+    "exit_fees": 0,
+    "usage": 268,
+    "line_usage": {
+     "cy": 41,
+     "bob": 55,
+     "ann": 172
+    },
+    "credit_left": 0,
+    "tax": 522,
+    "total": 2610,
+    "carry_out": 69
+   }
+  },
+  {
+   "description": "input 52",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 3001,
+      "share": 40,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 9
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 900,
+      "share": 67,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 14
+       },
+       {
+        "limit": null,
+        "price": 25
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 15
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 27,
+      "plan": "max"
+     },
+     {
+      "day": 2,
+      "plan": "family"
+     },
+     {
+      "day": 7,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 6,
+      "line": "cy",
+      "seconds": 274,
+      "abroad": false
+     },
+     {
+      "day": 14,
+      "line": "bob",
+      "seconds": 60,
+      "abroad": true
+     },
+     {
+      "day": 3,
+      "line": "ann",
+      "seconds": 454,
+      "abroad": false
+     },
+     {
+      "day": 6,
+      "line": "ann",
+      "seconds": 240,
+      "abroad": true
+     },
+     {
+      "day": 6,
+      "line": "cy",
+      "seconds": 240,
+      "abroad": true
+     },
+     {
+      "day": 11,
+      "line": "cy",
+      "seconds": 180,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "ann",
+      "seconds": 180,
+      "abroad": false
+     },
+     {
+      "day": 14,
+      "line": "cy",
+      "seconds": 120,
+      "abroad": true
+     },
+     {
+      "day": 21,
+      "line": "cy",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 27,
+      "line": "ann",
+      "seconds": 87,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 3662,
+    "tax": 7
+   },
+   "expected": {
+    "plan_fees": 1969,
+    "exit_fees": 500,
+    "usage": 68,
+    "line_usage": {
+     "cy": 30,
+     "bob": 0,
+     "ann": 38
+    },
+    "credit_left": 1659,
+    "tax": 2,
+    "total": 536,
+    "carry_out": 36
+   }
+  },
+  {
+   "description": "input 53",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 67,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 11
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 120,
+      "share": 50,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 21
+       },
+       {
+        "limit": 750,
+        "price": 21
+       },
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 300,
+      "share": 40,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 34
+       },
+       {
+        "limit": null,
+        "price": 8
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 9,
+      "plan": "basic"
+     },
+     {
+      "day": 9,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 29,
+      "line": "bob",
+      "seconds": 513,
+      "abroad": true
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 513,
+      "abroad": true
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 77,
+      "abroad": false
+     },
+     {
+      "day": 9,
+      "line": "ann",
+      "seconds": 77,
+      "abroad": false
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 90,
+      "abroad": true
+     },
+     {
+      "day": 9,
+      "line": "bob",
+      "seconds": 345,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 3692,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 499,
+    "line_usage": {
+     "bob": 267,
+     "ann": 232
+    },
+    "credit_left": 1438,
+    "tax": 0,
+    "total": 250,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 54",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 3001,
+      "share": 25,
+      "free_under": 5,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 17
+       },
+       {
+        "limit": 400,
+        "price": 29
+       },
+       {
+        "limit": null,
+        "price": 19
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 900,
+      "share": 50,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 25
+       },
+       {
+        "limit": 360,
+        "price": 13
+       },
+       {
+        "limit": null,
+        "price": 28
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 0,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 23
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "basic"
+     },
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 30,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 19,
+      "line": "ann",
+      "seconds": 420,
+      "abroad": false
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 600,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "ann",
+      "seconds": 422,
+      "abroad": true
+     },
+     {
+      "day": 5,
+      "line": "ann",
+      "seconds": 390,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 245,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 647,
+      "abroad": false
+     },
+     {
+      "day": 19,
+      "line": "ann",
+      "seconds": 296,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     }
+    ],
+    "carried": 531,
+    "credit": 3361,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 1550,
+    "exit_fees": 0,
+    "usage": 290,
+    "line_usage": {
+     "ann": 290
+    },
+    "credit_left": 1666,
+    "tax": 36,
+    "total": 181,
+    "carry_out": 117
+   }
+  },
+  {
+   "description": "input 55",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2990,
+      "allowance": 1500,
+      "share": 40,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 26
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 301,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 2400,
+      "share": 50,
+      "free_under": 30,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 15
+       },
+       {
+        "limit": 160,
+        "price": 12
+       },
+       {
+        "limit": null,
+        "price": 23
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 900,
+      "share": 50,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 39
+       },
+       {
+        "limit": 550,
+        "price": 19
+       },
+       {
+        "limit": null,
+        "price": 16
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 21,
+      "plan": "basic"
+     },
+     {
+      "day": 6,
+      "plan": "family"
+     },
+     {
+      "day": 9,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 18,
+      "line": "bob",
+      "seconds": 90,
+      "abroad": true
+     },
+     {
+      "day": 18,
+      "line": "ann",
+      "seconds": 90,
+      "abroad": true
+     },
+     {
+      "day": 18,
+      "line": "cy",
+      "seconds": 197,
+      "abroad": false
+     },
+     {
+      "day": 15,
+      "line": "bob",
+      "seconds": 661,
+      "abroad": false
+     },
+     {
+      "day": 22,
+      "line": "ann",
+      "seconds": 61,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "cy",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 6,
+      "line": "bob",
+      "seconds": 1,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 3069,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 2408,
+    "exit_fees": 500,
+    "usage": 32,
+    "line_usage": {
+     "bob": 29,
+     "ann": 0,
+     "cy": 3
+    },
+    "credit_left": 645,
+    "tax": 3,
+    "total": 519,
+    "carry_out": 338
+   }
+  },
+  {
+   "description": "input 56",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 2400,
+      "share": 67,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 16
+       },
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 600,
+      "exit_fee": 250,
+      "rollover": false
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 300,
+      "share": 67,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 35
+       },
+       {
+        "limit": 200,
+        "price": 30
+       },
+       {
+        "limit": null,
+        "price": 25
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 20,
+      "plan": "family"
+     },
+     {
+      "day": 25,
+      "plan": "family"
+     },
+     {
+      "day": 11,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 4,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 127,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 377,
+      "abroad": false
+     },
+     {
+      "day": 25,
+      "line": "ann",
+      "seconds": 420,
+      "abroad": false
+     },
+     {
+      "day": 20,
+      "line": "ann",
+      "seconds": 390,
+      "abroad": true
+     },
+     {
+      "day": 25,
+      "line": "ann",
+      "seconds": 95,
+      "abroad": true
+     },
+     {
+      "day": 14,
+      "line": "ann",
+      "seconds": 510,
+      "abroad": false
+     }
+    ],
+    "carried": 179,
+    "credit": 79,
+    "tax": 25
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 150,
+    "line_usage": {
+     "ann": 150
+    },
+    "credit_left": 0,
+    "tax": 393,
+    "total": 1964,
+    "carry_out": 99
+   }
+  },
+  {
+   "description": "input 57",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 2990,
+      "allowance": 120,
+      "share": 100,
+      "free_under": 30,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 25
+       },
+       {
+        "limit": null,
+        "price": 16
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": null,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 3001,
+      "share": 25,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 33
+       },
+       {
+        "limit": null,
+        "price": 17
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 18,
+      "line": "ann",
+      "seconds": 5,
+      "abroad": true
+     },
+     {
+      "day": 25,
+      "line": "ann",
+      "seconds": 375,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 418,
+      "abroad": true
+     },
+     {
+      "day": 16,
+      "line": "ann",
+      "seconds": 510,
+      "abroad": true
+     },
+     {
+      "day": 14,
+      "line": "bob",
+      "seconds": 240,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "ann",
+      "seconds": 540,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "bob",
+      "seconds": 540,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 9,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 9,
+      "abroad": true
+     },
+     {
+      "day": 28,
+      "line": "ann",
+      "seconds": 131,
+      "abroad": false
+     },
+     {
+      "day": 18,
+      "line": "bob",
+      "seconds": 600,
+      "abroad": true
+     },
+     {
+      "day": 18,
+      "line": "ann",
+      "seconds": 390,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 0,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 2990,
+    "exit_fees": 0,
+    "usage": 1609,
+    "line_usage": {
+     "ann": 731,
+     "bob": 878
+    },
+    "credit_left": 0,
+    "tax": 874,
+    "total": 5473,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 58",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 2005,
+      "allowance": 300,
+      "share": 25,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": 100,
+        "price": 17
+       },
+       {
+        "limit": null,
+        "price": 19
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 0,
+      "share": 25,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 23
+       },
+       {
+        "limit": 510,
+        "price": 18
+       },
+       {
+        "limit": null,
+        "price": 25
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": false
+     },
+     "max": {
+      "fee": 2005,
+      "allowance": 900,
+      "share": 67,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 30
+       },
+       {
+        "limit": 550,
+        "price": 4
+       },
+       {
+        "limit": null,
+        "price": 16
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 301,
+      "exit_fee": 0,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 2,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 171,
+      "abroad": true
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 669,
+      "abroad": true
+     },
+     {
+      "day": 8,
+      "line": "bob",
+      "seconds": 47,
+      "abroad": true
+     },
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 192,
+      "abroad": false
+     },
+     {
+      "day": 2,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 240,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 1,
+      "abroad": true
+     },
+     {
+      "day": 12,
+      "line": "ann",
+      "seconds": 30,
+      "abroad": false
+     },
+     {
+      "day": 22,
+      "line": "ann",
+      "seconds": 540,
+      "abroad": false
+     },
+     {
+      "day": 22,
+      "line": "bob",
+      "seconds": 540,
+      "abroad": false
+     }
+    ],
+    "carried": 0,
+    "credit": 1808,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 301,
+    "line_usage": {
+     "ann": 256,
+     "bob": 45
+    },
+    "credit_left": 0,
+    "tax": 100,
+    "total": 598,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 59",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": null,
+        "price": 7
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2990,
+      "allowance": 0,
+      "share": 67,
+      "free_under": 5,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 8
+       },
+       {
+        "limit": null,
+        "price": 17
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "max": {
+      "fee": 1500,
+      "allowance": 900,
+      "share": 50,
+      "free_under": 10,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 37
+       },
+       {
+        "limit": null,
+        "price": 17
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 0,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 11,
+      "plan": "max"
+     },
+     {
+      "day": 1,
+      "plan": "max"
+     }
+    ],
+    "calls": [
+     {
+      "day": 21,
+      "line": "ann",
+      "seconds": 9,
+      "abroad": false
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 668,
+      "abroad": false
+     },
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 617,
+      "abroad": false
+     },
+     {
+      "day": 11,
+      "line": "cy",
+      "seconds": 60,
+      "abroad": false
+     }
+    ],
+    "carried": 75,
+    "credit": 494,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 237,
+    "line_usage": {
+     "ann": 237,
+     "cy": 0
+    },
+    "credit_left": 0,
+    "tax": 249,
+    "total": 1492,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 60",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 0,
+      "share": 25,
+      "free_under": 0,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 18
+       },
+       {
+        "limit": 510,
+        "price": 3
+       },
+       {
+        "limit": null,
+        "price": 14
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 150,
+      "exit_fee": 250,
+      "rollover": false
+     },
+     "family": {
+      "fee": 999,
+      "allowance": 900,
+      "share": 100,
+      "free_under": 10,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 8
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "basic"
+     },
+     {
+      "day": 26,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 26,
+      "line": "cy",
+      "seconds": 30,
+      "abroad": true
+     },
+     {
+      "day": 3,
+      "line": "cy",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "bob",
+      "seconds": 60,
+      "abroad": true
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 60,
+      "abroad": true
+     },
+     {
+      "day": 4,
+      "line": "bob",
+      "seconds": 467,
+      "abroad": false
+     },
+     {
+      "day": 4,
+      "line": "cy",
+      "seconds": 467,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 222,
+      "abroad": false
+     },
+     {
+      "day": 26,
+      "line": "ann",
+      "seconds": 300,
+      "abroad": true
+     }
+    ],
+    "carried": 0,
+    "credit": 3199,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 1446,
+    "exit_fees": 250,
+    "usage": 149,
+    "line_usage": {
+     "cy": 70,
+     "bob": 59,
+     "ann": 20
+    },
+    "credit_left": 1679,
+    "tax": 14,
+    "total": 339,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 61",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 120,
+      "share": 25,
+      "free_under": 5,
+      "step": 30,
+      "bands": [
+       {
+        "limit": null,
+        "price": 2
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 75,
+      "exit_fee": 500,
+      "rollover": false
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 5,
+      "step": 1,
+      "bands": [
+       {
+        "limit": null,
+        "price": 11
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": false
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 23,
+      "plan": "family"
+     },
+     {
+      "day": 1,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 11,
+      "line": "cy",
+      "seconds": 544,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "cy",
+      "seconds": 420,
+      "abroad": false
+     },
+     {
+      "day": 28,
+      "line": "cy",
+      "seconds": 43,
+      "abroad": true
+     },
+     {
+      "day": 27,
+      "line": "ann",
+      "seconds": 29,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 3009,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 32,
+    "line_usage": {
+     "cy": 32,
+     "ann": 0
+    },
+    "credit_left": 1493,
+    "tax": 3,
+    "total": 19,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 62",
+   "input": {
+    "days": 30,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 25,
+      "free_under": 0,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 13
+       }
+      ],
+      "abroad_extra": 5,
+      "ceiling": 75,
+      "exit_fee": 250,
+      "rollover": false
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 300,
+      "share": 67,
+      "free_under": 10,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 200,
+        "price": 37
+       },
+       {
+        "limit": null,
+        "price": 30
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": 150,
+      "exit_fee": 500,
+      "rollover": true
+     },
+     "max": {
+      "fee": 2990,
+      "allowance": 120,
+      "share": 40,
+      "free_under": 0,
+      "step": 60,
+      "bands": [
+       {
+        "limit": null,
+        "price": 9
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "family",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "max"
+     },
+     {
+      "day": 15,
+      "plan": "basic"
+     },
+     {
+      "day": 1,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 10,
+      "line": "ann",
+      "seconds": 318,
+      "abroad": false
+     },
+     {
+      "day": 15,
+      "line": "ann",
+      "seconds": 613,
+      "abroad": false
+     },
+     {
+      "day": 5,
+      "line": "cy",
+      "seconds": 413,
+      "abroad": true
+     },
+     {
+      "day": 6,
+      "line": "bob",
+      "seconds": 29,
+      "abroad": false
+     },
+     {
+      "day": 16,
+      "line": "cy",
+      "seconds": 450,
+      "abroad": false
+     }
+    ],
+    "carried": 1,
+    "credit": 3896,
+    "tax": 0
+   },
+   "expected": {
+    "plan_fees": 1500,
+    "exit_fees": 0,
+    "usage": 75,
+    "line_usage": {
+     "ann": 33,
+     "cy": 42,
+     "bob": 0
+    },
+    "credit_left": 2359,
+    "tax": 0,
+    "total": 38,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 63",
+   "input": {
+    "days": 28,
+    "plans": {
+     "basic": {
+      "fee": 999,
+      "allowance": 1500,
+      "share": 67,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 7
+       },
+       {
+        "limit": null,
+        "price": 27
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     },
+     "family": {
+      "fee": 1500,
+      "allowance": 300,
+      "share": 67,
+      "free_under": 0,
+      "step": 1,
+      "bands": [
+       {
+        "limit": 300,
+        "price": 38
+       },
+       {
+        "limit": null,
+        "price": 17
+       }
+      ],
+      "abroad_extra": 15,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 10,
+      "plan": "family"
+     },
+     {
+      "day": 24,
+      "plan": "basic"
+     },
+     {
+      "day": 17,
+      "plan": "basic"
+     }
+    ],
+    "calls": [
+     {
+      "day": 17,
+      "line": "cy",
+      "seconds": 5,
+      "abroad": false
+     },
+     {
+      "day": 22,
+      "line": "ann",
+      "seconds": 179,
+      "abroad": false
+     },
+     {
+      "day": 27,
+      "line": "bob",
+      "seconds": 270,
+      "abroad": false
+     },
+     {
+      "day": 7,
+      "line": "ann",
+      "seconds": 426,
+      "abroad": false
+     },
+     {
+      "day": 17,
+      "line": "cy",
+      "seconds": 223,
+      "abroad": false
+     },
+     {
+      "day": 6,
+      "line": "bob",
+      "seconds": 180,
+      "abroad": true
+     },
+     {
+      "day": 6,
+      "line": "cy",
+      "seconds": 180,
+      "abroad": true
+     },
+     {
+      "day": 13,
+      "line": "ann",
+      "seconds": 343,
+      "abroad": true
+     }
+    ],
+    "carried": 0,
+    "credit": 0,
+    "tax": 19
+   },
+   "expected": {
+    "plan_fees": 1124,
+    "exit_fees": 250,
+    "usage": 281,
+    "line_usage": {
+     "cy": 12,
+     "ann": 251,
+     "bob": 18
+    },
+    "credit_left": 0,
+    "tax": 267,
+    "total": 1922,
+    "carry_out": 0
+   }
+  },
+  {
+   "description": "input 64",
+   "input": {
+    "days": 29,
+    "plans": {
+     "basic": {
+      "fee": 1500,
+      "allowance": 1500,
+      "share": 50,
+      "free_under": 30,
+      "step": 30,
+      "bands": [
+       {
+        "limit": 450,
+        "price": 28
+       },
+       {
+        "limit": 900,
+        "price": 39
+       },
+       {
+        "limit": null,
+        "price": 23
+       }
+      ],
+      "abroad_extra": 25,
+      "ceiling": 75,
+      "exit_fee": 0,
+      "rollover": true
+     },
+     "family": {
+      "fee": 2005,
+      "allowance": 300,
+      "share": 50,
+      "free_under": 30,
+      "step": 6,
+      "bands": [
+       {
+        "limit": 60,
+        "price": 6
+       },
+       {
+        "limit": 160,
+        "price": 34
+       },
+       {
+        "limit": null,
+        "price": 27
+       }
+      ],
+      "abroad_extra": 0,
+      "ceiling": null,
+      "exit_fee": 250,
+      "rollover": true
+     }
+    },
+    "start_plan": "basic",
+    "changes": [
+     {
+      "day": 1,
+      "plan": "family"
+     },
+     {
+      "day": 29,
+      "plan": "family"
+     }
+    ],
+    "calls": [
+     {
+      "day": 18,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": false
+     },
+     {
+      "day": 17,
+      "line": "ann",
+      "seconds": 5,
+      "abroad": true
+     },
+     {
+      "day": 29,
+      "line": "ann",
+      "seconds": 155,
+      "abroad": false
+     },
+     {
+      "day": 1,
+      "line": "ann",
+      "seconds": 1,
+      "abroad": true
+     },
+     {
+      "day": 23,
+      "line": "ann",
+      "seconds": 293,
+      "abroad": false
+     },
+     {
+      "day": 20,
+      "line": "ann",
+      "seconds": 450,
+      "abroad": true
+     },
+     {
+      "day": 11,
+      "line": "ann",
+      "seconds": 90,
+      "abroad": false
+     },
+     {
+      "day": 8,
+      "line": "ann",
+      "seconds": 330,
+      "abroad": false
+     },
+     {
+      "day": 25,
+      "line": "ann",
+      "seconds": 510,
+      "abroad": true
+     }
+    ],
+    "carried": 198,
+    "credit": 0,
+    "tax": 20
+   },
+   "expected": {
+    "plan_fees": 2005,
+    "exit_fees": 0,
+    "usage": 658,
+    "line_usage": {
+     "ann": 658
+    },
+    "credit_left": 0,
+    "tax": 533,
+    "total": 3196,
+    "carry_out": 150
+   }
+  }
+ ],
+ "left_out": []
+}

@@ -421,6 +421,9 @@ def test_variants(scratch: Path):
     lib = trama.judge_running(shift, dict(cipher, examples=cipher["examples"] + cipher["vectors"]), 99, True, "hebra-lib")
     check(lib["built"] and {c["verdict"] for c in lib["cases"]} == {"ok"} and not trama.judge_running(shift, cipher, 2, True, "lean-nat")["built"],
           "`hebra-lib` has the functions added, and only it")
+    freed = 'fn rotate(text: Str, shift_key: Int) -> Str {\n  let plan = "a {text}"\n  let tool = plan\n  drop_first(tool)\n}\nfn drop_first(plan: Str) -> Str = slice(plan, 2, len(plan))\n'
+    check(trama.judge_running(freed, cipher, 1, True, "hebra-lib")["built"] and not trama.judge_running(freed, cipher, 1, True, "lean-nat")["built"],
+          "`hebra-lib` lets `plan` and `tool` be names")
     check(got == [True, False], "with `lean-nat`, `pow` takes either and `Nat` and `Int` stay apart")
     pig = task("pig-latin")
     habit = ("fn joined(xs: [Str]) -> Str {\n  var out = \"\"\n  for x in xs {\n    match find(x, \"!\") {\n      Some(i) => return out + \"(\" // stop\n"

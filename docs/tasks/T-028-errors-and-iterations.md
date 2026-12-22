@@ -56,6 +56,8 @@ Opus 5.6 is the reference from here on, since Opus 5.5 is no longer the latest. 
 
 **How the harder tasks are made** (`tools/eval/hard.py`). Public contests test algorithms, which no language writes for the model, and it has probably seen them. So new tasks are made, hard for having 12 to 18 rules that touch each other. The twelve subjects are a list fixed before any call; the author, two solvers who work blind and an arbiter are calls with no knowledge of this project; a task stays when the three programs agree on 300 inputs or the statement settles who is wrong, and never for how anybody did. How often a solver is wrong on a statement that settles the case is the first measure of errors for Opus 5.6.
 
+**Results so far.** Part 2: [Hebra costs 2.63, 1.34 and 1.03 times Python](../eval/runs/models-opus-fixed/RESULT.md) from Haiku 5.5 to Opus 5.6, and no model does better in it than in Python. Part 3: [Opus 5.6 is not wrong once](../eval/runs/hard-make/RESULT.md) in 14 blind solutions of tasks with many rules. The seven tasks are played in both languages in runs `hard-*`.
+
 ## Risks
 
 - **The model may know the problems.** They are public. It would make every language look better, and Python most.

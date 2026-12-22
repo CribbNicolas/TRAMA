@@ -143,6 +143,49 @@ def fits(value, tree, records) -> bool:
         return False
 
 
+def wrapped(function: dict, solution: str) -> str:
+    """The author's solution, whose records are dicts, as the runner calls it: records are classes there."""
+    records, name = records_of(function), function["name"]
+    params = [(p["name"], parse_type(p["type"])) for p in function["params"]]
+    classes = "\n\n".join(f"@dataclass\nclass {r}:\n" + "\n".join(f"    {f}: object" for f, _ in fields) for r, fields in records.items())
+    return f'''{solution}
+
+
+# What follows was added by tools/eval/hard.py: the solution takes and gives records as dicts.
+from dataclasses import asdict, dataclass, is_dataclass  # noqa: E402
+
+
+{classes}
+
+_FIELDS = {records!r}
+_solve = {name}
+
+
+def _plain(value):
+    if is_dataclass(value):
+        return asdict(value)
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
+    return {{k: _plain(v) for k, v in value.items()}} if isinstance(value, dict) else value
+
+
+def _made(value, tree):
+    kind = tree[0]
+    if kind == "record":
+        return globals()[tree[1]](**{{n: _made(value[n], t) for n, t in _FIELDS[tree[1]]}})
+    if kind == "option":
+        return None if value is None else _made(value, tree[1])
+    if kind == "list":
+        return [_made(v, tree[1]) for v in value]
+    if kind == "map":
+        return {{k: _made(v, tree[2]) for k, v in value.items()}}
+    return tuple(_made(v, t) for v, t in zip(value, tree[1])) if kind == "tuple" else value
+
+
+def {name}({", ".join(n for n, _ in params)}):
+    return _made(_solve({", ".join(f"_plain({n})" for n, _ in params)}), {parse_type(function["result"])!r})'''
+
+
 class Maker:
     def __init__(self, name: str):
         self.log = ROOT / "docs" / "eval" / "runs" / name / "hard.jsonl"
@@ -238,7 +281,7 @@ class Maker:
                 "examples": cases[:4], "vectors": cases[4:64], "left_out": []}
         TASKS.mkdir(exist_ok=True)
         (TASKS / f"{subject}.json").write_text(json.dumps(task, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        (TASKS.parent / "solutions" / f"{subject}.py").write_text(solution + "\n", encoding="utf-8")
+        (TASKS.parent / "solutions" / f"{subject}.py").write_text(wrapped(function, solution) + "\n", encoding="utf-8")
 
 
 def main():

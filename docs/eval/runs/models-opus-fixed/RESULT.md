@@ -23,8 +23,8 @@
 
 - **The trend is the one the project needs**: 2.63 for Haiku 5.5, 1.34 for Sonnet 5.6, 1.03 for Opus 5.6, and 1.28 for Opus 5.5 before it. For the latest model Hebra costs what Python costs; the interval, 0.82 to 1.29, does not show that it costs less.
 - **What shrinks is the thinking**, which is nearly gone in Opus 5.6: 35 of its 44 answers in Hebra have none, and 31 of 44 in Python.
-- **Quality is not shown to be better in any model.** Python is right in every answer, the smallest model included.
-- **The only wrong answers are of Hebra**, and the language is part of the cause: both of Haiku in `largest-series-product`. It turned a letter into a number with `ord(c) - 48`, which accepts any letter; Python's usual `int(c)` fails on one. Hebra has `parse_int`, which fails too, and did not lead the model to it. `ord` came in with the last library.
+- **Quality is not shown to be better in any model.** Python is right in every answer of these runs, and Hebra in all but two.
+- **The language is part of the cause of those two**, both of Haiku in `largest-series-product`. It turned a letter into a number with `ord(c) - 48`, which accepts any letter; Python's usual `int(c)` fails on one. Hebra has `parse_int`, which fails too, and did not lead the model to it. `ord` came in with the last library.
 
 ## Against the expectation
 
@@ -32,4 +32,11 @@ Sonnet and Opus did better than expected in cost (1.4 and 1.2) and in answers ac
 
 ## What was not run
 
-Haiku on the eleven first tasks with two samples: its projection passed the ceiling. It is played with one sample in `models-haiku-fixed-one`.
+Haiku on the eleven first tasks with two samples: its projection passed the ceiling. It was played with one sample in `models-haiku-fixed-one`, and that run too stopped at its ceiling, after seven tasks of eleven (all in the order of the names, so none was chosen):
+
+| Arm | Right | With a correction | Without thinking | Generated per cell | of it thinking | Seconds | Over its base | Over Python, same variant |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| python | 6 of 7 | 0 | 0 of 7 | 4,680 | 4,185 | 22 | – | – |
+| trama@hebra-lib | 6 of 7 | 1 | 0 of 7 | 5,878 | 5,426 | 26 | – | 1.85 (1.11 to 3.09) |
+
+Both wrong answers are in `save-the-cow`, one in each language, and both pass the examples: here Haiku is wrong in Python as well.
