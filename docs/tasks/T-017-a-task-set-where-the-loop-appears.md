@@ -45,8 +45,14 @@ So tasks are chosen by a property that is fixed before any model is called, and 
 
 One sample of Python on the twelve fixed tasks, through the runner of T-009: twelve cells, written with its expectation first.
 
+**A cell fails the gate when it needed at least one correction**, decided by the creator. The loop ends when the visible examples pass; a program that then fails the hidden vectors had no correction, so it shows nothing of the loop. Such cells are counted and reported apart.
+
 - If **nine or more** of the twelve pass at the first attempt, the source cannot show the loop at this size either. The task stops there. Its report says that function-sized tasks from a public source do not exercise the loop for a frontier model, and that the loop has to be measured where the project's thesis actually places it: changes inside a repository, in stage 1.
-- Otherwise the set is usable. Rust is run on it with two samples, as in T-009, and the summary reports attempts and what a correction adds, with intervals.
+- Otherwise the set is usable. Python and Rust are run on it with two fresh samples each, as in T-009, and the summary reports attempts and what a correction adds, with intervals.
+
+**The gate's sample is not used again.** The set is kept only when that sample did badly, so counting it as Python's baseline would favour every other language.
+
+**What twelve calls can tell**: at a true first-attempt rate of 0.60 the gate stops 23% of the time, at 0.75 it stops 65%, at 0.85 91% (binomial, nine or more of twelve). It tells "almost always passes" from "about half", and nothing finer.
 
 The gate uses the outcome of the whole set and of no single task. No task enters or leaves because of how it did.
 
@@ -89,7 +95,7 @@ The gate uses the outcome of the whole set and of no single task. No task enters
 3. Compute the order; commit it as the first column of `SELECTION-loop.md` before reading any exercise.
 4. Extend the schema, the renderer and the driver, with tests, on two or three exercises from the top of the order.
 5. Walk the order and write the tasks and their solutions; run `--solve`, `--break` and the mutants.
-6. Write the expectation for the gate and commit it. Run the twelve cells on the creator's machine.
+6. Write the expectation for the gate and commit it. It cites [round 4](../../research/claude/round-4.md): on five state exercises of this source, every first attempt of Opus 5.5 in Python passed all cases but two that the statement had wrong, which makes a stop the likelier outcome. Run the twelve cells on the creator's machine.
 7. By the gate: stop and report, or run Rust and summarise.
 
 ## Done when

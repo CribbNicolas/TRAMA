@@ -1,6 +1,6 @@
 # Proposed plan after reading Rattle and the two Bloods
 
-Status: **proposed**; the creator has not decided it. Evidence: [annex L](../research/annexes/L-Rattle-and-the-two-Bloods.md). Where this page and [the list of tasks](README.md) or [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md) differ, those win.
+Status: **replaced** by [the review of the whole project](REVIEW-findings.md). The creator decided on it: no place beside Rattle in DIRECTION.md, no rule that laws are total, no T-018, and the checker before the card. T-017 before T-010 stands. It is kept as the record of what was proposed. Evidence: [annex L](../research/annexes/L-Rattle-and-the-two-Bloods.md). Where this page and [the list of tasks](README.md) or [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md) differ, those win.
 
 ## The place proposed for TRAMA
 

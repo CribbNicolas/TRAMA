@@ -51,7 +51,7 @@ plan shop.top {
 
 Safety is not in the ranking. It is a floor: inferred effects, tools resolved only through a catalogue that fails closed, approvals the model cannot give itself or word ([threat model](spec/TRAMA-04-Threat-model.md)).
 
-**The thesis can fail, and the plan says how.** The first thing to run is a census of what models write on a first attempt, which needs only the parser in this repository. That census is also the first test: if first attempts in TRAMA do not cost clearly fewer tokens than first attempts in a fast language models already write well, nothing is built and the foundations are reviewed ([evaluation](docs/eval/README.md)). Complexity is added only after a result that earns it.
+**The thesis can fail, and the plan says how.** Measuring starts with coarse tests against the same tasks in Python and Rust. They do not stop the project for failing to show a saving on small tasks, where none is expected; three months without a favourable measurement on some pillar do, and so do two reviews of the foundations each followed by a failed gate ([TRAMA-00, "Decisions"](spec/TRAMA-00-Principles-and-Scope.md); [evaluation](docs/eval/README.md)). Complexity is added only after a result that earns it.
 
 Detail in [spec/TRAMA-00-Principles-and-Scope.md](spec/TRAMA-00-Principles-and-Scope.md).
 
@@ -94,7 +94,7 @@ spec/                 the specification
   adr/                decisions, one per file
   examples/           canonical text: what the formatter would save
   mcp/                tool definitions, result shapes, server instructions
-docs/research/        origin, second round and annexes A to I; every claim marked VERIFIED, MEASURED or INFERRED
+docs/research/        origin, second round and annexes A to L; every claim marked VERIFIED, MEASURED or INFERRED
   data/tokens/        the samples behind the token measurements, and their results
   data/census/        probes of forms that other languages make habitual, and what the parser does with them
 docs/eval/            how the design will be measured
@@ -107,7 +107,7 @@ tools/                checks that need no implementation
 0. [DIRECTION.md](DIRECTION.md): where the project is going and why it should exist: what an agent gains over writing Rust, TypeScript or Python directly. It comes before everything else.
 1. [AGENTS.md](AGENTS.md): two pages on what this is, where it stands, what is decided and what to do next.
 2. [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md): the pillars, how the thesis can fail, the stages, and the decisions that are waiting with what each blocks.
-3. [The evaluation plan](docs/eval/README.md) and [the census](docs/eval/census/README.md), which is the next step.
+3. [The evaluation plan](docs/eval/README.md) and [the tasks](docs/tasks/README.md), which say what comes next.
 4. [Before an implementation plan](docs/before-implementation.md): what still has to be discussed and decided.
 5. Everything else when a task needs it: [TRAMA-01](spec/TRAMA-01-Grammar.md) and [TRAMA-02](spec/TRAMA-02-Semantics.md) for the language, the [ADRs](spec/adr/) for why, [research](docs/research/00-README.md) for the evidence, [the review](docs/review/README.md) for what five rounds of blind reviewers found.
 

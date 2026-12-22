@@ -60,7 +60,7 @@ let label = if count > limit { "many" } else { "few" }
 while count < limit { count += 1 }
 ```
 
-`if` used as a value needs `else`. Also `for (i, x) in enumerate(xs) { ... }`, `break`, `continue`, `return`. Every new name takes `let` (or `var`), except those a `for`, a `match` arm or a lambda introduces; `=` alone only assigns to a `var`, and on an undeclared name it is an error. A `let` pattern must always match: take a value out of an `Option` with `match`. A binding that is never read is an error.
+`if` used as a value needs `else`. Also `for (i, x) in enumerate(xs) { ... }`, `break`, `continue`, `return`. Every new name takes `let` (or `var`), except those a `for`, a `match` arm or a lambda introduces; `=` alone only assigns to a `var`, and on an undeclared name it is an error. A `let` pattern must always match: take a value out of an `Option` with `match`. A binding that is never read is a warning.
 
 ## Pipelines and lambdas
 
@@ -86,7 +86,7 @@ let p = Point(x: 1.0, y: 2.0)
 let moved = p with (y: 5.0)
 let box = Rect(p, moved)
 let ages = ["ana": 31, "luz": 28]   // map; `[:]` is the empty map
-let first = [3, 1, 2][0]            // lists index from 0; out of range is a panic
+let first = [3, 1, 2][0]            // from 0; out of range is a panic, and so is m[k] with k absent
 ```
 
 Values have no identity: binding, passing or returning one behaves like a copy, and updating a `var` never changes another name.

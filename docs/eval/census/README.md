@@ -20,8 +20,8 @@ The pilot itself (twelve tasks answered in three languages, with counts) is in `
 
 ## What does not exist yet
 
-1. `protocol.json`: models and versions, effort settings, toolchains and flags, caps, the price list, the threshold. It needs the creator.
-2. A parser that builds a tree, shared by the names pass and the evaluator.
+1. A protocol for the census (`docs/eval/protocol.json` is that of the coarse tests): models and versions, effort settings, toolchains and flags, caps, the price list, the threshold. It needs the creator.
+2. ~~A parser that builds a tree~~ and a pass over names: both exist in `crates/core`.
 3. The evaluator, and the prelude as a table of cases (`spec/cases` holds a first proposal).
 4. The remaining prompts, written by someone who has not read the grammar, with vectors validated in every arm.
 5. Signatures generated per language from one schema.

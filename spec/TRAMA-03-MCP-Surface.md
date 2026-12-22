@@ -6,7 +6,7 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 
 ## 1. Principles
 
-1. **Four tools, always the same.** `trama_find`, `trama_view`, `trama_put`, `trama_run`; a fifth, `trama_bench`, joins them at stage 4 (§3.5). Stage 1 serves one tool that checks and runs a text (TRAMA-00), and its description carries the syntax reference and the prelude: a first attempt needs them, and fetching them is a turn, which sends the whole conversation again and costs more than keeping about 2,500 tokens loaded. The surface does not grow with the program or with the catalogue of external tools: what grows is discovered through `trama_find`.
+1. **Four tools, always the same.** `trama_find`, `trama_view`, `trama_put`, `trama_run`; a fifth, `trama_bench`, joins them at stage 4 (§3.5). Written before [ADR-0020](adr/0020-a-code-first-tool-surface.md), which asks for one tool; what remains of the four is open. Stage 1 serves one tool that checks and runs a text, and its description carries the syntax reference and the prelude: a first attempt needs them, and fetching them is a turn, which sends the whole conversation again and costs more than keeping about 2,500 tokens loaded. The surface does not grow with the program or with the catalogue of external tools: what grows is discovered through `trama_find`.
 2. **Stateless.** On MCP `2026-07-28` there are no sessions. Every call is a function of the graph and its arguments. What survives between calls is the graph and explicit handles with a stated lifetime (§4.3).
 3. **The result is compact text.** The tools declare no `outputSchema` and return no `structuredContent`: the reader is a model, and every token of an answer is paid again on every turn. On three answers of `trama_put` the text takes 30% to 41% fewer tokens than the same content as compact JSON, and 54% to 62% fewer than indented JSON (annex D §6). The JSON shape of each result exists, lives in `results.schema.json`, and is what the command line emits with `--json` for programs and continuous integration ([ADR-0007](adr/0007-fixed-stateless-mcp-surface.md)).
 4. **Every answer is enough for the next step.** The answer to `trama_put` carries the saved signatures, the diagnostics with their fixes and the result of the laws, so no lookup is needed between two edits. Each lookup is one more round trip. The one measurement found, Zero's, has lookup tools slowing edits in 11 of 12 model and effort pairs, but it is one day of exploratory runs on edits to machine code with an unpublished harness (annex A §1.5); the rule here is an inference to be tested by counting lookups per edit (docs/eval).
@@ -21,7 +21,7 @@ This is the interface through which an agent reads, writes and runs a TRAMA prog
 |---|---|---|
 | Definitions of the four tools | At start, or on demand if the client defers tools | 1,258 tokens |
 | Server instructions | At start | 894 tokens, 3,523 characters |
-| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 2,849 tokens, with the provisional prelude (about 500 of them) |
+| Syntax reference (`trama_view` with ref `reference`, the `trama-syntax` skill) | On demand | 3,123 tokens on 2026-12-22 (`node tools/count_tokens.mjs`), with the provisional prelude |
 
 Measured on 2026-12-15 with `tools/count_tokens.mjs`, which uses the `o200k_base` encoding. It is an **estimate**: Claude's tokenizer gives other numbers, and the measurement has to be repeated with each provider's counter before it is quoted. The fixed cost is the sum of the first two rows and does not depend on how many definitions or external tools exist.
 
@@ -211,7 +211,7 @@ hint   `CustomerId` is a Str: intern it to U32                    fix fx81d0
 hint   `sort_desc |> take(n)` sorts everything: use `top_k(n)`     fix fx81d1
 ```
 
-A hint that changes the code, like the last one, is a substitution of an algorithm: it is applied as an ordinary change and checked by the laws, never through a plan.
+A hint that changes the code, like the last one, is a substitution of an algorithm: it is applied as an ordinary change and checked by comparing behaviour, since laws alone may not tell two algorithms apart, and never through a plan.
 
 A long measurement is returned as a task (annex B §3.4), not as a blocked call.
 
@@ -291,7 +291,7 @@ Diagnostics come out ordered by definition and position, and are cut at 20 with 
 
 Every code has its long explanation, served by `trama_view` with the code as `ref`, and at least one case in the corpus that triggers it.
 
-**Forms from other languages get their own codes.** A construct that is valid elsewhere and not here (`let`, a ternary, `and`, `${name}`, a method call on a value) is reported under a T1xxx code of its own that names the TRAMA form and carries a fix. The first list comes from the probes in `docs/research/data/census` and the rest from the census ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)).
+**Forms from other languages get their own codes.** A construct that is valid elsewhere and not here (a ternary, `and`, `${name}`) is reported under a T1xxx code of its own that names the TRAMA form and carries a fix. The first list comes from the probes in `docs/research/data/census` and the rest from the census ([ADR-0015](adr/0015-a-reader-fitted-to-its-authors.md)).
 
 ### 4.3 Fix handles
 

@@ -65,7 +65,7 @@ These hold in every stage and are not traded for cost.
 
 ## 6. What TRAMA cannot do
 
-- **It sees only its own channel.** If the client has other tools, text read through them marks nothing here, and data can leave through them. The guarantees about conversations hold only when the host is the conversation's sole way in and out, which is the case for a hub that runs every tool (TRAMA-00, pending decision 5).
+- **It sees only its own channel.** If the client has other tools, text read through them marks nothing here, and data can leave through them. The guarantees about conversations hold only when the host is the conversation's sole way in and out, which is the case for a hub that runs every tool (TRAMA-00, "Core and host").
 - **It cannot make an approval wise.** It can make it rare, short, exact and unforgeable.
 - **It does not prove anything yet.** The label rules of ADR-0009 have no soundness proof and no measurement.
 - **Low-capacity channels remain**: whether a run ended, how long it took, how many calls it made.

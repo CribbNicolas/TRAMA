@@ -31,14 +31,14 @@ answer: saved; 4 laws pass; shop.receipt changed its row: + clock
 
 **How much of stage 1** (decided by the creator, after [annex K](../../docs/research/annexes/K-The-ceiling-of-reading-less.md)):
 - The surface is the main work of stage 1.
-- It comes after the tree and the resolution of names, which its answers need.
+- It comes after the tree and the resolution of names, which its answers need. The card comes after the checker, which infers the effects and failures it shows (decided by the creator after the review of the whole project).
 - The smallest surface comes first (search, the card, reading a definition), and it is measured before it grows.
 - Annex K's figure is a ceiling: it decides where the effort goes and promises no saving.
 
 ## Open
 
 - **The interface itself**: the names and types of what an expression can ask of the program; whether the four tools of TRAMA-03 become functions of it.
-- **What a definition shows so that its body is not opened**: the card raised in review (signature, effects, failures, its laws as written, one filled example, a hash of that interface apart from the hash of the body).
+- **What a definition shows so that its body is not opened**: the card raised in review (signature, effects, failures, its laws as written, one filled example, a hash of that interface apart from the hash of the body). Laws in full cost more than they save on the examples: over their five functions such cards take 12% more tokens than the definitions, and with the laws listed by name 48% fewer ([round 12](../../research/claude/round-12.md), MEASURED; a small set). Names against full text is to be measured.
 - **Where the program lives while it is being changed**: the store and the working tree (TRAMA-02 §1).
 - **Prior work to read before designing**: code execution against tool interfaces (annex B), interfaces built for agents and edit formats (annex G), language servers, query languages over code, image-based environments in which code is browsed by definition. None of it has been read for this purpose yet.
 
