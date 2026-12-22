@@ -41,6 +41,54 @@ def _line(line):
     return Node(words[0], value if text else None, words[1:], at)
 
 
+WRITTEN = re.compile(r"(?:^|(?<=[{;\s]))(?:let|var) +(\w+|\([^()\n]*\))( *: *)", re.M)
+
+
+def lift(source: str) -> tuple:
+    """(the text without the types written on `let` and `var`, [(line:column of the pattern, type)]).
+
+    The trial of T-027, part 3: the grammar has no such types, so they are taken out before parsing,
+    with spaces in their place, so that every other position stays what it was."""
+    out, notes, at = [], [], 0
+    for m in WRITTEN.finditer(source):
+        if m.start() < at or '"' in source[source.rfind("\n", 0, m.start()) + 1:m.start()] or "//" in source[source.rfind("\n", 0, m.start()) + 1:m.start()]:
+            continue
+        end = re.compile(r" *=(?![=>])|\n|$").search(source, m.end())
+        if not end.group().strip():
+            continue
+        start = m.start(1)
+        line = source.count("\n", 0, start) + 1
+        notes.append((f"{line}:{start - source.rfind(chr(10), 0, start)}", source[m.end():end.start()]))
+        out += [source[at:m.end(1)], " " * (end.start() - m.end(1))]
+        at = end.start()
+    return "".join(out) + source[at:], notes
+
+
+def parse_typed(source: str) -> Node:
+    """The tree of a text that may write the type of a `let` or a `var`: its Binding has it in `aux`."""
+    text, notes = lift(source)
+    tree, types = parse(text), {}
+    for at, written in notes:
+        try:
+            types[at] = parse(f"fn t(x: {written}) -> Int = 0\n").kids[0].one("Param").kids[1]
+        except ParseError:
+            raise ParseError(f"error T1001 {at} `{written}` is not a type") from None
+        relocate(types[at], at)
+    waiting = [tree]
+    while waiting:
+        node = waiting.pop()
+        waiting += node.kids
+        if node.kind == "Binding":
+            node.aux = types.get(node.kids[0].at)
+    return tree
+
+
+def relocate(node: Node, at: str):
+    node.at = at
+    for kid in node.kids:
+        relocate(kid, at)
+
+
 def parse(source: str) -> Node:
     if not BINARY.exists():
         raise SystemExit("target/release/trama is not built: run `cargo build --release`.")

@@ -37,14 +37,16 @@ VARIANTS = HERE.parents[1] / "docs" / "eval" / "variants" / "variants.json"
 
 
 def variant_of(language: str) -> tuple:
-    """(the language, its variant) of a language as a run names it: `python`, or `python@low` (T-027)."""
+    """(the language, its variant) of a language as a run names it: `python`, `python@low`, or two
+    variants at once, `trama@typed+low` (T-027)."""
     base, _, name = language.partition("@")
     if not name:
         return base, {}
     known = json.loads(VARIANTS.read_text(encoding="utf-8"))
-    if base not in NAMES or name == "note" or name not in known or base not in known[name].get("languages", [base]):
+    parts = name.split("+")
+    if base not in NAMES or any(p == "note" or p not in known or base not in known[p].get("languages", [base]) for p in parts):
         raise ValueError(f"no variant {language!r}: the variants are in docs/eval/variants/variants.json")
-    return base, known[name]
+    return base, {k: v for p in parts for k, v in known[p].items() if k != "languages"}
 
 
 def prompt_texts() -> dict:
@@ -202,7 +204,7 @@ def play(provider, key: str, task: dict, language: str, settings: dict, record_c
             said = NO_CODE
         else:
             if variant.get("judge") == "evaluator":
-                result = trama.judge_running(code, task, len(examples))
+                result = trama.judge_running(code, task, len(examples), variant.get("typed", False))
             else:
                 result = trama.judge(code) if language == "trama" else box.run(task, language, code, examples)
             passed = result["built"] and all(c["verdict"] == "ok" for c in result["cases"])

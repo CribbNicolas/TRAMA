@@ -71,7 +71,11 @@ The settled reference answers these doubts, seen in five of the eleven tasks it 
 
 ## Part 3: try changes, one at a time (needs a yes: about 22 calls and up to 31,000 output tokens each)
 
-**First, from part 2**: the settled reference, the line against drafting and the type of a variable accepted on input, together, at high and at low effort (22 calls, up to about 25,000 output tokens). In the trial the runner drops the type before parsing, so the grammar does not change; whether it should is the creator's decision. A gain has then to hold on tasks the reference was not made with. The twelve of T-017 all ask for an interface, which the TRAMA arm cannot play yet: either it learns to, or new tasks of one function are written.
+**First, from part 2**: the settled reference, the line against drafting and the type of a variable accepted on input, together, at high and at low effort (22 calls, up to about 25,000 output tokens). In the trial the judge takes the type out before parsing and checks it against the value; the grammar does not change yet.
+
+**Decided by the creator, to enter the specification if the trial holds**: a type on a `let` or a `var` is optional; one that is written is checked, and a wrong one is an error; one that is not is inferred, as today. The formatter keeps one form: the type stays on an empty list or map and is dropped where the value shows it. That last part is the least supported, since whether types on variables help a model read or change code has not been measured.
+
+ A gain has then to hold on tasks the reference was not made with. The twelve of T-017 all ask for an interface, which the TRAMA arm cannot play yet: either it learns to, or new tasks of one function are written.
 
 - **A**: the reference asks for a law only when the task does.
 - **B**: the reference says that a literal and an empty list take their type from their use.

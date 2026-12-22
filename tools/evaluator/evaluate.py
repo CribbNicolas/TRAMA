@@ -7,7 +7,7 @@ tuples and maps are dictionaries that are never changed in place, so a value beh
 import math
 
 from check import PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
-from tree import parse
+from tree import parse, parse_typed
 
 
 class Panic(Exception):
@@ -256,8 +256,8 @@ def operator(name, whole, at):
 
 
 class Program:
-    def __init__(self, source):
-        self.checker = Checker(parse(source))
+    def __init__(self, source, typed=False):
+        self.checker = Checker(parse_typed(source) if typed else parse(source))
         self.functions, self.laws = {}, {}
         ready = {name: self.checker.definition(item) for name, item in self.checker.functions.items()}
         self.law_problems = {}

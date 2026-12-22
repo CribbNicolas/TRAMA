@@ -335,7 +335,11 @@ class Checker:
     def statement(self, s, scope):
         kind = s.kind
         if kind == "Binding":
-            t = self.expr(s.kids[1], scope)
+            written = self.types.read(s.aux) if s.aux else None   # a type the author wrote (T-027, part 3)
+            t = self.expr(s.kids[1], scope, written)
+            if written:
+                self.same(written, t, s, "the type written")
+                t = written
             names = [n for n in self.names(s.kids[0]) if n in scope]
             if names:
                 self.problem("T2004", s, f"`{names[0]}` is already bound here")

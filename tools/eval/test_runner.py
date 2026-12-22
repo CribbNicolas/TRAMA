@@ -400,6 +400,10 @@ def test_variants(scratch: Path):
     kinds = [("refused" if not r["built"] else ",".join(sorted({c["verdict"] for c in r["cases"]}))) for r in judged]
     check(kinds == ["ok", "wrong", "refused", "refused", "crashed"] and len(judged[0]["cases"]) == len(one["examples"]),
           f"the evaluator judges the examples alone: right, wrong, ill typed, not parsed, out of range {kinds}")
+    typed = [trama.judge_running(good.replace("let cs =", f"let cs: {t} ="), one, len(one["examples"]), True) for t in ("[Str]", "[Int]", "[")]
+    check([t["built"] for t in typed] == [True, False, False] and "T3001 2:" in typed[1]["build_output"] and "is not a type" in typed[2]["build_output"]
+          and cell.variant_of("trama@typed+low")[1] == {**cell.variant_of("trama@typed")[1], "effort": "low"},
+          "a type written on a variable is checked, and two variants join")
     folder = scratch / "variants"
     folder.mkdir()
     cells = {"calibration/a": ["1 2 3", "ok"], "calibration/b": ["1 2 3"], "calibration/context": ["nothing"]}

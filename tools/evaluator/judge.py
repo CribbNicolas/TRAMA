@@ -135,10 +135,10 @@ def laws_of(program):
     return {k: v for k, v in out.items() if v}
 
 
-def judge(source, task):
+def judge(source, task, typed=False):
     result = {"cases": [], "laws": {}, "problem": None}
     try:
-        program = Program(source)
+        program = Program(source, typed)
         signature(program, task)
     except (TypeProblem, Unsupported, ParseError) as problem:
         kind = {TypeProblem: "ill typed", Unsupported: "unsupported", ParseError: "does not parse"}[type(problem)]
@@ -157,10 +157,11 @@ def judge(source, task):
 
 def work(job):
     name, source, path = job
+    typed = cell.variant_of(name.split("/")[1])[1].get("typed", False)
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     sys.setrecursionlimit(20000)
     task = drive.with_added(json.loads(Path(path).read_text(encoding="utf-8")), path)
-    return name, judge(source, task)
+    return name, judge(source, task, typed)
 
 
 def side_by_side(function, jobs, seconds):
@@ -190,11 +191,11 @@ def answers(run, language="trama"):
 
 
 def one_answer():
-    """For the runner: {source, task} on the standard input, the judgement on the output."""
+    """For the runner: {source, task, typed} on the standard input, the judgement on the output."""
     given = json.loads(sys.stdin.read())
     resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
     sys.setrecursionlimit(20000)
-    print(json.dumps(judge(given["source"], given["task"])))
+    print(json.dumps(judge(given["source"], given["task"], given.get("typed", False))))
     return 0
 
 
