@@ -51,7 +51,6 @@
  "raw": {
   "a1": {
    "api_error_status": null,
-   "credential_expires_at": "2027-01-07T10:55:19.558Z",
    "duration_api_ms": 5799,
    "duration_ms": 5838,
    "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -153,7 +152,6 @@
   },
   "a2": {
    "api_error_status": null,
-   "credential_expires_at": "2027-01-07T10:55:19.558Z",
    "duration_api_ms": 6729,
    "duration_ms": 1093,
    "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -255,7 +253,6 @@
   },
   "b1": {
    "api_error_status": null,
-   "credential_expires_at": "2027-01-07T10:55:19.558Z",
    "duration_api_ms": 5688,
    "duration_ms": 5854,
    "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -357,7 +354,6 @@
   },
   "context": {
    "api_error_status": null,
-   "credential_expires_at": "2027-01-07T10:55:19.558Z",
    "duration_api_ms": 7091,
    "duration_ms": 8435,
    "fast_mode_disabled_reason": "sdk_opt_in_required",

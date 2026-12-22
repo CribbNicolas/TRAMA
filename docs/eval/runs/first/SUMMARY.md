@@ -14,6 +14,8 @@
 | Tokens generated per cell, mean | 679.55 | 693.05 |
 | Cost per cell, Claude Code's estimate (USD), mean | 0.0189 | 0.0193 |
 | Solved | 22 of 22 | 22 of 22 |
+| Cells with at least one correction | 0 of 22 | 0 of 22 |
+| Cells that never passed the examples, whose attempts are the limit | 0 | 0 |
 | Answers with no code | 0 | 0 |
 | Added vectors passed, apart from the verdict | 8 of 8 | 8 of 8 |
 
