@@ -1,0 +1,7 @@
+// TRAMA-02 §3, "Scope": the fix of T2004 on a parameter copies it into a `var` under another name.
+// The name is one the definition does not use: here `n_` is taken, and the copy is `n__`.
+// expect T2004 5:3
+fn down(n: Int, n_: Int) -> Int {
+  n = n - n_
+  n
+}

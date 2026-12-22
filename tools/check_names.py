@@ -7,13 +7,13 @@
 2. **Every use is seen**, in two ways. Each node of the tree that uses a name, as `trama parse
    --tree` lists them (a walk of its own, in the printer), must be covered by a use in the pass's
    table: a node the pass never walked into has none. Then each use of the table (a field
-   excepted, which is the checker's) is replaced in turn by a name that exists nowhere; the pass
+   excepted, which is the checker's; `x.f(a)` is not a mere field) is replaced in turn by a name that exists nowhere; the pass
    must report exactly one T2002, at that span, and no other error.
 3. **Every definition matters**: each definition is blanked out in turn; the pass must report
    T2002 at each of its uses, and at nothing else.
 4. **Every sample**: the pass runs over every sample that tools/check_examples.py reads, each alone,
-   and prints every T2011: a binding without `let`, which no earlier check could see. Most samples
-   are fragments that use definitions not shown, so no other code is a finding there. The table of
+   and fails on every code but T2002 and T2006. Most samples are fragments that use definitions
+   not shown, so an unknown name or an unread binding is no finding there; any other code is. The table of
    cases of the pass (crates/core/tests/names) is left out: its diagnostics are meant, and
    `cargo test` checks them.
 
@@ -153,7 +153,7 @@ def main(argv: list[str]) -> int:
         print(f"  not walked: {kind} at {where(labels, span[0])}:{span[1]}")
     print(f"every node: {len(nodes)} nodes that use a name, {len(unseen)} not in the table")
     failures += len(unseen)
-    uses = [u for u in base["uses"] if not u[3].startswith("field")]
+    uses = [u for u in base["uses"] if u[3] != "field"]
     mutants = []
     for (line, col, end_line, end_col), name, _called, _what in uses:
         start, end = offset(program, line, col), offset(program, end_line, end_col)
@@ -199,11 +199,11 @@ def main(argv: list[str]) -> int:
     for (label, _), record in zip(samples, run(binary, [t for _, t in samples])):
         for d in record.get("diagnostics", []):
             counts[d["code"]] = counts.get(d["code"], 0) + 1
-            if d["code"] == "T2011":
+            if d["code"] not in ("T2002", "T2006"):
                 unbound += 1
                 print(f"  {label}: {shown(d)}")
-    others = ", ".join(f"{code} {n}" for code, n in sorted(counts.items()) if code != "T2011")
-    print(f"every sample: {len(samples)} samples, {unbound} T2011" + (f" (and, in fragments: {others})" if others else ""))
+    others = ", ".join(f"{code} {n}" for code, n in sorted(counts.items()) if code in ("T2002", "T2006"))
+    print(f"every sample: {len(samples)} samples, {unbound} findings" + (f" (and, in fragments: {others})" if others else ""))
     failures += unbound
 
     return 1 if failures else 0
