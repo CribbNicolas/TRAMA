@@ -1,0 +1,57 @@
+# T-028: Errors and iterations: programs that grow
+
+| | |
+|---|---|
+| Stage | 0.5 |
+| Depends on | T-027 (closed) |
+| Needs the creator | he asked for a long stage on errors and iterations, after which the cost of writing is taken up again. A yes before anything in the language changes because of it |
+| Size | large: the gate one session, the reading of the failures one, what Hebra needs to write such programs several |
+
+## Why
+
+The second half of what the language has to show ([T-027](T-027-the-cost-of-writing.md)) is fewer errors and fewer iterations. None of our tasks can show it: Python is right at the first attempt in all of them. Function-sized tasks are too easy for a good model.
+
+VERIFIED ([SlopCodeBench, arXiv 2603.24755](https://arxiv.org/html/2603.24755)): where an agent extends its own program as the requirements grow, and sees no tests, no agent of 15 solves a problem whole, and the best passes every test, old and new, in 14.8% of 196 checkpoints. Its statements describe a command line, its data and its output, and name no language; the paper ran Python only.
+
+So the place is a program that grows. It also comes near what T-026 wanted (changes to a program that exists) with statements and tests that we did not write.
+
+## The problems
+
+Three of the 36, chosen by reading statements and the shape of the tests, before any call:
+
+| Problem | Checkpoints | Input | Why |
+|---|---:|---|---|
+| `etl_pipeline` | 5 | JSON on standard input | no file, no clock, no library |
+| `log_query` | 5 | one file of JSON lines and a query | one file read, then pure |
+| `circuit_eval` | 8 | one text file of circuits | one file read, then pure |
+
+Left out: those with servers, databases, a clock, folders, Parquet or YAML, which would measure libraries. The three are parsers and evaluators, a kind of program in which typed languages with `match` are known to do well: a result here is about that kind, and is said so.
+
+**The data stay out of the repository.** Its authors mark it with a canary and ask that it stay out of training corpora. The statements go to the model with the canary; statements, tests, programs and names of tests stay outside this repository, which holds counts, tokens and hashes.
+
+## Part 1: does Python fail here, and of what? (the gate)
+
+`tools/eval/evolve.py`: one call per checkpoint, no tools; the model gets its last program and the new statement, and gives the whole new program. The hidden tests, new and old, run in a box. One sample, Python, high effort: 18 calls. The reference solutions pass every test (MEASURED, `evolve.py reference`: 164, 336 and 566 tests at the last checkpoint).
+
+Then every failure is read, tests that fail for one cause are joined, and each cause gets one class:
+
+| Class | What would have stopped it |
+|---|---|
+| A | nothing in a language: the statement does not say it, or says it two ways |
+| B | a checker, before running: a type, a missing case, a value that may be absent, a failure not handled |
+| C | an example of the statement, or a law, run by the model's tools |
+| D | none of these: the rule was misread or forgotten |
+
+Two readers classify apart, without being told which class the project would like. Where they differ, the class less favourable to the language is kept.
+
+## Part 2: what follows
+
+- **Few failures**: this ground does not show errors either. Harder problems of the same source, or a review of the claim.
+- **Failures, mostly of class B**: Hebra is given what these programs need (reading JSON, a program of several parts) and plays the same checkpoints.
+- **Failures, mostly of class C**: the gain is in running examples and laws, in the loop, more than in types. That is tested first in Python too, since Python can run examples.
+- **Failures, mostly of A or D**: no language removes them, and that is said to the creator before anything is built.
+
+## Risks
+
+- **The model may know the problems.** They are public. It would make every language look better, and Python most.
+- **One sample of 18 checkpoints, which depend on each other.** It tells often from seldom, and nothing finer.
