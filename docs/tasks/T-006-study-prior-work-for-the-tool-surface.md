@@ -56,6 +56,7 @@ Candidates from general knowledge, each to be confirmed at its own documentation
 | Query languages over code | Languages for asking questions of a codebase as data; pattern languages over syntax trees; indexes built for code search at large companies |
 | Code browsed by definition | The Smalltalk family's browsers and senders/implementors; a language whose codebase is a store of definitions addressed by hash, and its command line |
 | Interfaces built for agents | Published agent interfaces with ablations; repository maps; the search and read tools coding agents ship with, where documented |
+| Languages read in [annex L](../research/annexes/L-Rattle-and-the-two-Bloods.md) | Rattle's open goals, with the facts that may be used and the text to paste, and its check of some functions only; the store by definition of anomalyco's Blood, if its source is out by then |
 | Code as the query | Code Modes, already in annex B: only what bears on reading a program, not on calling external tools |
 
 ## Choices made here, and why

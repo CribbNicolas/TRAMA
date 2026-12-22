@@ -277,6 +277,7 @@ Against:
 - Unison: store, cached tests, search by type, MCP. The rejected alternative of ADR-0001 plus parts of 0006 and 0007.
 - Zero 0.2–0.3: graph, guarded patches, fix plans, capabilities, skills. Closest to ADRs 0001 and 0007; abandoned.
 - None combines a derived graph interface, abbreviated/elaborated forms, a separate plan layer and inferred effects with pinned tools.
+- Read later, on 2026-12-22: Rattle and two languages named Blood, in [annex L](L-Rattle-and-the-two-Bloods.md).
 
 ### 6.3 Not verified
 

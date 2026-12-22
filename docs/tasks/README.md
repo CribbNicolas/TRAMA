@@ -2,7 +2,7 @@
 
 The work of stages 0.5 and 1, cut into pieces that one session can finish and one person can review. Each task is a file here, written to be read cold: a session that has read [AGENTS.md](../../AGENTS.md) and [DIRECTION.md](../../DIRECTION.md) and then one task file should need nothing else to start.
 
-The list below is the order proposed and is the creator's to change. Where it and [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md) differ, TRAMA-00 wins.
+The list below is the order proposed and is the creator's to change. A change to that order is proposed in [the plan after reading Rattle](PLAN-after-rattle.md) and waits for him. Where it and [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md) differ, TRAMA-00 wins.
 
 ## The list
 
@@ -27,6 +27,7 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-015 | The spellings, the writing test for the finalists, token counts as the model reports them, and the grammar proposed as one change | 0.5 | T-014; the creator decides each construct | to write |
 | T-016 | [What the research rounds change](T-016-what-the-research-rounds-change.md): the proposals of `research/claude` that fit the project, each carried to the one place where it takes effect, without editing a task that is in progress | 0.5 and 1 | nothing to start | ready |
 | T-017 | [A task set where the correction loop appears](T-017-a-task-set-where-the-loop-appears.md): larger tasks from the same source, chosen by a property fixed before any call, with a gate of twelve calls that stops the task if the loop still does not appear | 0.5 | T-008, T-009; a yes from the creator to the rule and the gate | ready |
+| T-018 | The bridge to Rattle: how much of the Rust that TRAMA emits its `.rs` dialect accepts and proves safe ([proposed plan](PLAN-after-rattle.md)) | after 1 | the naive translator; a yes from the creator | to write |
 
 Statuses: **to write** (a line here, no file), **ready** (the file is complete and nothing blocks it), **needs the creator** (a decision is asked for in the file), **in progress**, **done**. A status changes in the same pull request as the work.
 
