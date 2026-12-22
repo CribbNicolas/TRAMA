@@ -1,0 +1,13 @@
+// TRAMA-01 §7, `stage`: a stage is a path of names and type names, so a constructor may be one.
+// TRAMA-02 §2: "A constructor resolves by unique name or by the type expected at that place.
+// `Type.Variant` disambiguates."
+// Accepted: `x |> Some`, `x |> Held` and `x |> Slot.Held`. Refused: `x |> Hold` (T2002).
+// expect T2002 13:34
+// use 10:44 variant Option.Some
+// use 11:34 variant shop.Slot.Held
+// use 12:34 variant shop.Slot.Held
+type shop.Slot = Free | Held(Int)
+fn shop.some(x: Int) -> Option[Int] = x |> Some
+fn shop.a(x: Int) -> Slot = x |> Held
+fn shop.b(x: Int) -> Slot = x |> Slot.Held
+fn shop.c(x: Int) -> Slot = x |> Hold

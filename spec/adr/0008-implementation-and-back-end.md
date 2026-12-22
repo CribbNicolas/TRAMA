@@ -4,7 +4,7 @@ Date: 2026-12-13 · Status: accepted for the first target and for the language o
 
 ## Context
 
-Stage 1 needs a parser, name resolution, type and effect inference, and a translator to an existing language ([ADR-0018](0018-one-notation-translated.md)). Nothing in stage 0 depends on how they are built, so this ADR records the options and decides nothing.
+Stage 1 needs a parser, name resolution, type and effect inference, and a translator to an existing language ([ADR-0018](0018-one-notation-translated.md)). Nothing in stage 0 depends on how they are built, so this ADR was written to record the options; the first target and the language of the tools were decided later, and are Rust.
 
 What the research says:
 
@@ -103,4 +103,4 @@ A cryptographic hash for everything that identifies a definition or pins a tool:
 
 ## Consequences of leaving this open
 
-None for stage 0 or for the census. Stage 1 cannot start until questions 1 and 2 are answered.
+None for stage 0 or for the census. Stage 1 waited for questions 1 and 2, and both are answered: Rust.

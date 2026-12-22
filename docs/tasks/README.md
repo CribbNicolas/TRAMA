@@ -2,7 +2,7 @@
 
 The work of stages 0.5 and 1, cut into pieces that one session can finish and one person can review. Each task is a file here, written to be read cold: a session that has read [AGENTS.md](../../AGENTS.md) and [DIRECTION.md](../../DIRECTION.md) and then one task file should need nothing else to start.
 
-The list below is the order proposed and is the creator's to change. A change to that order is proposed in [the plan after reading Rattle](PLAN-after-rattle.md) and waits for him. Where it and [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md) differ, TRAMA-00 wins.
+The list below is the order proposed and is the creator's to change. [The review of the whole project](REVIEW-findings.md) says what was found and the order that follows from it. Where it and [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md) differ, TRAMA-00 wins.
 
 ## The list
 
@@ -19,15 +19,22 @@ A task without a link has its line here and no file yet; its file is written bef
 | T-007 | [Study: the ceiling of what reading less can save](T-007-study-the-ceiling-of-reading-less.md), from public agent trajectories | 0.5 | T-001 | done |
 | T-008 | [The task set of the coarse tests](T-008-the-task-set.md): eleven fixed tasks from outside the project and nine held back, solved in Python and Rust | 0.5 | T-001; a yes from the creator to the source | done |
 | T-009 | [The runner, and the first run of the yardsticks](T-009-runner-and-yardsticks.md): Opus 5.5 at high effort, called through Claude Code under the creator's plan; Python and Rust on the fixed set, two samples; every call recorded, the expectation written first | 0.5 | T-008; T-016 part B before its first run (done) | done: run `first`, Claude Code 2.1.349 ([docs/eval](../eval/README.md), "The first run of the yardsticks") |
-| T-010 | [The TRAMA arm of the coarse tests](T-010-the-trama-arm.md): a reference for a session without tools; first attempts judged by the parser, the names reached for, the check of meaning | 0.5 | T-009, T-012, T-004; the same version of Claude Code as T-009's run; the held-back set's surviving mutants resolved first | ready |
+| T-010 | [The TRAMA arm of the coarse tests](T-010-the-trama-arm.md): a reference for a session without tools; first attempts judged by the parser, the names reached for, the check of meaning | 0.5 | T-009, T-012, T-004; the held-back set's surviving mutants resolved first | waits: the held-back set's surviving mutants have no session yet |
 | T-011 | [The spellings: constructs, candidates, and the two screens that need no model](T-011-spellings-candidates-and-first-two-screens.md) | 0.5 | T-001; better after T-010 | ready |
 | T-012 | [The decided syntax, in the grammar, in one change](T-012-the-decided-syntax.md): `let` and `var`, the return type, no `try` marks, `x.f(a)`, with T-016's part A. It comes before T-010 | 0.5 | T-001 | done |
 | T-013 | [Reconcile TRAMA-01 with the reference](T-013-reconcile-the-grammar-and-the-reference.md) (TRAMA-01 §12, item 15): the twenty points `crates/core/REFERENCE.md` records, in one change | 1 | T-002, T-003, T-012, all merged; the creator has answered | done |
 | T-014 | The spellings, the reading test: a model is shown programs in each surviving spelling and translates them; the translations are run | 0.5 | T-011, T-009 | to write |
 | T-015 | The spellings, the writing test for the finalists, token counts as the model reports them, and the grammar proposed as one change | 0.5 | T-014; the creator decides each construct | to write |
-| T-016 | [What the research rounds change](T-016-what-the-research-rounds-change.md): the proposals of `research/claude` that fit the project, each carried to the one place where it takes effect, without editing a task that is in progress | 0.5 and 1 | nothing to start | ready |
+| T-016 | [What the research rounds change](T-016-what-the-research-rounds-change.md): the proposals of `research/claude` that fit the project, each carried to the one place where it takes effect, without editing a task that is in progress | 0.5 and 1 | nothing to start | in progress: parts A and B are done, and of C the rows for `sort_desc`, `uniq` and `divmod`; the rest of C, D and E remain |
 | T-017 | [A task set where the correction loop appears](T-017-a-task-set-where-the-loop-appears.md): larger tasks from the same source, chosen by a property fixed before any call, with a gate of twelve calls that stops the task if the loop still does not appear | 0.5 | T-008, T-009; a yes from the creator to the rule and the gate | ready |
-| T-018 | The bridge to Rattle: how much of the Rust that TRAMA emits its `.rs` dialect accepts and proves safe ([proposed plan](PLAN-after-rattle.md)) | after 1 | the naive translator; a yes from the creator | to write |
+| T-019 | Failures as inferred tags, carried into TRAMA-01, TRAMA-02 §4, the skill, the prelude and the examples in one change | 1 | the creator's decision (made) | to write |
+| T-020 | The rest of the semantics a checker needs: the open rules of [the review](REVIEW-findings.md), each with its cases | 1 | T-019; the creator decides each | to write |
+| T-021 | The checker of types, effects and failures | 1 | T-005, T-019, T-020 | to write |
+| T-022 | What an answer looks like: every diagnostic at once, its size limit, which fixes are applied unasked | 1 | T-006 | to write |
+| T-023 | The smallest tool surface: search, the card, reading a definition | 1 | T-006, T-021, T-022 | to write |
+| T-024 | The naive translator to Rust, with the prelude, and failures at run time in TRAMA's terms | 1 | T-021 | to write |
+| T-025 | A TRAMA arm that runs its programs, on the coarse tests | 1 | T-024 | to write |
+| T-026 | Tasks that change a repository: where the loop is measured if T-017's gate stops | 1 | T-017 | to write |
 
 Statuses: **to write** (a line here, no file), **ready** (the file is complete and nothing blocks it), **needs the creator** (a decision is asked for in the file), **in progress**, **done**. A status changes in the same pull request as the work.
 
@@ -35,7 +42,7 @@ Statuses: **to write** (a line here, no file), **ready** (the file is complete a
 
 The tasks fall into two tracks that do not wait for each other. **Building** (T-002 to T-005, T-013) makes the pieces of stage 1 and is checked against the reference parser. **Measuring** (T-006 to T-012, T-014, T-015) is stage 0.5: it needs almost nothing built and it decides the grammar the builders will have to follow. If only one session works at a time, measuring comes first once T-001 is in: what it finds changes the grammar, and the less is built on the old one the less is redone. T-002 is cut so that little of it depends on a spelling.
 
-The numbers are names, not an order. An order that works with one session at a time: T-001, T-007, T-008, T-012 together with T-016's part A, T-016's part B, T-002, T-009, T-003, T-010, then the rest. Part B (the mutants and any added vectors) comes before T-009, because the vectors must not change after the yardsticks are measured against them. T-007 is early because its answer says how much of stage 1 belongs to the tool surface; T-006 can run beside anything.
+The numbers are names, not an order. An order that works with one session at a time: T-001, T-007, T-008, T-012 together with T-016's part A, T-016's part B, T-002, T-009, T-003, then T-017 up to its gate with T-006 beside it, T-019 to T-021, T-010, and the rest. Part B (the mutants and any added vectors) comes before T-009, because the vectors must not change after the yardsticks are measured against them. T-007 is early because its answer says how much of stage 1 belongs to the tool surface; T-006 can run beside anything.
 
 ## What a task file contains
 

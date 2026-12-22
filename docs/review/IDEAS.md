@@ -57,7 +57,7 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | `catch` over several failure types; a closed list of places for `try` | R2-J2 | applied: TRAMA-02 §4.2; the list of places for `try` went when the creator removed the mark (T-012) |
 | Effect of a function handed on to a function that was itself passed | R3-J1 | applied: TRAMA-02 §4.1 |
 | Function parameters that cannot be stored or returned, as Effekt does, which removes that case | R3-J1 | open: TRAMA-01 §12 item 19 |
-| Failures as inferred open sums: the row holds constructors and a partial `catch` shrinks it (Zig's error sets, Roc's tags, OCaml's polymorphic variants) | R1-J1, R2-J2 | candidate |
+| Failures as inferred open sums: the row holds constructors and a partial `catch` shrinks it (Zig's error sets, Roc's tags, OCaml's polymorphic variants) | R1-J1, R2-J2 | applied as a decision, with the row on inferred tags of §14: TRAMA-00; the texts wait for T-019 |
 | A form that turns a failure into a value | R1-J1 | open: TRAMA-01 §12 |
 | Require `->` on named definitions: a derived return type frozen as the author's claim only echoes the body | R4-J3 | applied: decided by the creator; TRAMA-01 §4, T1016 (T-012) |
 | Compare a required return type with an optional one, once the checker exists: attempts until a correct program, and tokens read per change. Before the checker the comparison sees only the cost | C | candidate: stage 1 (TRAMA-01 §12 item 23) |
@@ -257,12 +257,12 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | The census in two phases: an open one that fixes prelude and reference, a sealed one that decides, with three outcomes and one extension | R5-J1 | applied: docs/eval |
 | A definitional evaluator as the judge of the census, scoring every answer; later a second opinion on the translator | R5-J1, R5-J4 | applied as the plan: docs/eval; to build |
 | A gate may stop TRAMA only after Python against the fast language passes it and one arm against itself shows nothing | R5-DA | applied: docs/eval |
-| The census stops the project only in the bad direction; the 0.8 threshold moves to stage 1 | R5-J4, R5-DA, R5-J1 | open: TRAMA-00 decision 2 |
-| Pillar 2 as cost under a frozen price list, raw tokens beside it; parity on small tasks | R5-DA, R5-J1 | open: TRAMA-00 decision 1 |
-| Lead with the third pillar; no arm may dominate TRAMA on cost, speed and wrong-and-running; honest numbers: parity on small tasks, 15% lower cost per solved change in repositories above 20,000 lines, speed within 1.5 | R5-DA | open: TRAMA-00 decisions 3 and 10 |
-| An end state: after two reviews of the foundations each followed by a failed gate, publish and stop | R5-J4 | open: TRAMA-00 decision 4 |
+| The census stops the project only in the bad direction; the 0.8 threshold moves to stage 1 | R5-J4, R5-DA, R5-J1 | applied: TRAMA-00, "Decisions" (measuring, stopping) |
+| Pillar 2 as cost under a frozen price list, raw tokens beside it; parity on small tasks | R5-DA, R5-J1 | applied: TRAMA-00, how the pillars are read |
+| Lead with the third pillar; no arm may dominate TRAMA on cost, speed and wrong-and-running; honest numbers: parity on small tasks, 15% lower cost per solved change in repositories above 20,000 lines, speed within 1.5 | R5-DA | not taken: the correction loop leads (TRAMA-00) |
+| An end state: after two reviews of the foundations each followed by a failed gate, publish and stop | R5-J4 | applied: TRAMA-00, "Decisions" (stopping) |
 | A language for the cost of reading: a contract card per definition (signature, effects, failures, in-place parameters, cost class, the laws as written, one filled example; 60 to 80 tokens), an interface hash apart from the body hash, `have: @hash` answered with `unchanged`, a generated outline per namespace, cards along the dependency path of a failure | R5-DA | candidate; named in TRAMA-00 as the design question behind the second pillar |
-| A two-week study with nothing built: on public agent trajectories, replace every body read and not edited by a card and every re-read by `unchanged`, and recompute cost; below 10%, drop the second pillar as a claim | R5-DA | candidate |
+| A two-week study with nothing built: on public agent trajectories, replace every body read and not edited by a card and every re-read by `unchanged`, and recompute cost; below 10%, drop the second pillar as a claim | R5-DA | done in part: T-007 and annex K |
 | Ask, don't read: a view with an argument tuple returns the exact value, for less than a body | R5-DA | candidate |
 | A placebo language: the fast language's meanings under an unfamiliar spelling, to price novelty apart from design | R5-DA (also R2-J3) | candidate |
 | Two fixed effort levels per model; visible output, reasoning and carried reasoning reported apart | R5-DA, R5-J1 | applied: docs/eval |
@@ -270,22 +270,22 @@ Every idea that a review round produced, whether or not it was taken, so that no
 | A control arm that is sugar over the fast baseline, converted mechanically both ways (SimPy) | R5-J4 | candidate |
 | Swift in the pool of fast baselines; a checked Swift subset, with no reference in context, as a census arm and as the alternative spelling | R5-J2 | applied in part: docs/eval, ADR-0018; the subset arm is a candidate |
 | `inout` and a `&` written by the formatter at the argument, since `var` on a parameter means a copy in Mojo | R5-J2 | open: ADR-0019 |
-| Failures as inferred tags: `fail Tag(x)` with the row listing the cases, no declared error type (Roc, Zig) | R5-J2 (also R1-J1) | candidate |
+| Failures as inferred tags: `fail Tag(x)` with the row listing the cases, no declared error type (Roc, Zig) | R5-J2 (also R1-J1) | applied as a decision: TRAMA-00; the texts wait for T-019 |
 | Derived marks at calls: `&` on in-place arguments, a mark on host effects | R5-J2 | candidate |
 | A failure carries the state out of an in-place call; only the first parameter; arguments are values before the update begins; no exclusivity checker | R5-J3 | applied: ADR-0019 |
 | Order of evaluation; a stage consumes its whole input; a combinator applies its function once per element in order | R5-J3 | applied: TRAMA-02 §4.4 |
 | T2004 on any visible name with the fix `var`; a local named like a prelude function is an error | R5-J3, R5-J4 | applied: TRAMA-01 §6, TRAMA-02 §3 |
 | One IEEE `==` everywhere and `same(a, b)` for the total order; no float operation panics | R5-J3 | applied: TRAMA-02 §3 |
-| `/` on floats only, `//` and `%` on `Nat`, named functions on `Int`, comments with `#`; an absent key panics, with `get_or` | R5-J3 | open: TRAMA-00 decision 8; `get_or` added to the prelude |
-| Deferred constraints for field access, indexing and `len` on an unknown type; integer literals fit any numeric type that represents them | R5-J3 | open: decision 8 |
-| A failure value has a nominal type in stage 1 | R5-J3 | open: decision 8 |
+| `/` on floats only, `//` and `%` on `Nat`, named functions on `Int`, comments with `#`; an absent key panics, with `get_or` | R5-J3 | decided in part: TRAMA-00, "Decisions" (named functions, `%`, absent keys); the comment lexeme is open, TRAMA-01 §12 item 17 |
+| Deferred constraints for field access, indexing and `len` on an unknown type; integer literals fit any numeric type that represents them | R5-J3 | open: T-020 |
+| A failure value has a nominal type in stage 1 | R5-J3 | not taken: failures are inferred tags (TRAMA-00) |
 | Tables of executable cases for numbers and text (48 laws) | R5-J3 | applied as a proposal: spec/cases |
 | Two checkers written from the prose by two agents, compared on generated programs: every disagreement is a missing rule | R5-J3 | candidate |
 | `for var x in xs { … }`, the loop that updates each element | R5-J3 | open: ADR-0019 |
 | All function values second-class: callable and passable, never stored | R5-J3 | candidate (TRAMA-01 §12 item 19 is the narrower form) |
 | Laws run by the target's own tools: coverage-guided fuzzing and a bounded model checker | R5-J3 | candidate, for stage 2 |
 | `Int` as a mathematical integer, sized types on request, narrowed by the translator where ranges are provable | R5-J1 | candidate |
-| Generated integers reach their limits at a stated rate; a stop inside a law is a third outcome | R5-J2 | open: TRAMA-02 §6, decision 8 |
+| Generated integers reach their limits at a stated rate; a stop inside a law is a third outcome | R5-J2 | decided in part: the third outcome (TRAMA-00); the rate is open, TRAMA-02 §6 |
 | Sequential looks at the census with a boundary, so a ratio near or above 1 ends the spending early | R5-J1 | candidate, in the kit's protocol |
 | Signatures generated per language from one schema; no neutral name a reserved word; toolchains and flags pinned | R5-J1 | applied: docs/eval |
 | One entry document of two pages, loaded by every harness | R5-J4 | applied: AGENTS.md, CLAUDE.md |
@@ -336,9 +336,9 @@ From [annex L](../research/annexes/L-Rattle-and-the-two-Bloods.md), tagged `L`.
 
 | Idea | From | Status |
 |---|---|---|
-| TRAMA's place beside Rattle: Rattle proves that a program is correct; TRAMA makes it cheap to reach one, and to review it | L | open, for the creator: docs/tasks/PLAN-after-rattle.md |
-| Laws pure and total as a rule, so that a law can later be stated as a Rattle contract (the candidate of §5, with a use for it) | L | open, for the creator: docs/tasks/PLAN-after-rattle.md |
-| Rattle as an optional level after translation: the emitted Rust read by its `.rs` dialect for memory safety, then one law proved | L | candidate: T-018 |
+| TRAMA's place beside Rattle: Rattle proves that a program is correct; TRAMA makes it cheap to reach one, and to review it | L | not taken: the creator left it out of DIRECTION.md, since nothing shows that TRAMA makes it cheap |
+| Laws pure and total as a rule, so that a law can later be stated as a Rattle contract (the candidate of §5, with a use for it) | L | not taken as a rule, by the creator: a law may fail, and a panic in it is a third outcome. The candidate of §5 stands |
+| Rattle as an optional level after translation: the emitted Rust read by its `.rs` dialect for memory safety, then one law proved | L | candidate, out of the task list: translated safe Rust already has memory safety from its own compiler |
 | A failed check answers with what is missing, the facts that may be used and the text to paste, as Rattle prints an open goal | L | candidate, for T-006 and ADR-0020 |
 | Attack a law before trusting it: what could a lazy or hostile program return and still pass? Then plant a bug and see it fail | L | candidate, for ADR-0010 |
 | One page of guarantees: what holds, what is trusted, what is known to be wrong | L | candidate, once something executes |

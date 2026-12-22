@@ -2,7 +2,7 @@
 
 Date: 2026-12-13 · Status: working assumption · Decider: the creator · Based on: annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §1, §2, §4 and §8; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §1.5.
 
-**Under review.** [ADR-0019](0019-in-place-update-and-static-ownership.md) proposes to replace counted references by ownership decided at translation and to add parameters that are updated in place, after measurements in round 4 of review. Plans are stage 4 of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md).
+**Changed in part.** [ADR-0019](0019-in-place-update-and-static-ownership.md), a working assumption, replaces the counted references of decision 1 by ownership decided at translation and adds a receiver that is updated in place, after measurements in round 4 of review. Plans are stage 4 of [TRAMA-00](../TRAMA-00-Principles-and-Scope.md).
 
 ## Context
 

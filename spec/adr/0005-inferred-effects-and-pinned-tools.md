@@ -30,7 +30,7 @@ The pin does **not** cover: what a server does behind an unchanged interface, ma
 - **Capabilities passed as values** (Zero's `World`, Austral). Explicit, and paid for in every signature and every call.
 - **Effects written by the author** (AILANG, Ronacher's `needs`). Here they are inferred, and the formatter writes them.
 - **A mark the author must write at every fallible call** (`?`, `check`, `try`). It is what Zero, AILANG and KARN do (annex A §6.1). It costs a round trip each time one is forgotten, for a mark the compiler can place.
-- **Propagation with no mark at all.** Cheapest; the text hides where control leaves.
+- **Propagation with no mark at all.** Cheapest; the text hides where control leaves. *Decided otherwise since by the creator: stored text has no `try`, and the row of the signature says that a failure can leave (TRAMA-00, "Decisions").*
 - **Trusting upstream descriptions and annotations.** They are the attack surface.
 
 ## Consequences and risks

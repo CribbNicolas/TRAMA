@@ -17,7 +17,8 @@ A run directory is docs/eval/runs/<RUN_ID>, or DIR. It holds:
                     usage, model, the raw object; a call that failed, with what is known of it
   verdicts.jsonl    one line per cell played to its end
   discarded.jsonl   the calls of cells that were interrupted, thrown away and started over
-  pilot.json        the projection made after the first cell of each language, and whether it was accepted
+  pilot.json        the projection made after the first cell of each language, scaled by the size of that
+                    task beside the set's, and whether it was accepted
 
 `calibrate` makes four calls: a long answer, a one-word answer that continues it, the long one again
 on its own, and the context check. It finds whether usage and cost on a continued conversation are
@@ -77,7 +78,8 @@ def fail(text: str, code: int = 1):
 def load_jsonl(path: Path) -> list:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Not splitlines(): it also breaks at U+2028, U+2029 and U+0085, which a JSON string may hold unescaped.
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
 
 
 def append_jsonl(path: Path, row: dict):
@@ -200,7 +202,7 @@ def calibrate(args):
     left_out = provider.environment()[1] if hasattr(provider, "environment") else []
     models = sorted({a1["model"], a2["model"], b1["model"], context["model"]})
     passed = ("unclear" not in (usage_mode, cost_mode) and not markers and len(models) == 1
-              and model in a1["model"])
+              and model in a1["model"] and floor_a == floor_b)
     result = {"version": version, "model": a1["model"], "models_reported": models, "usage_mode": usage_mode,
               "cost_mode": cost_mode, "passed": passed,
               "output_first_then_continued": [a1["usage"]["output"], a2["usage"]["output"]],
@@ -244,8 +246,8 @@ def calibration_for(out: Path, version: str) -> dict:
         fail(f"no calibration in {out}: run `run.py calibrate {out.name}` first.")
     first = json.loads(path.read_text(encoding="utf-8"))
     if not first.get("passed"):
-        fail("the calibration did not pass (a mode unclear, more than one model, or something of the machine "
-             "reached the model): read calibration.json.")
+        fail("the calibration did not pass (a mode unclear, a floor that moved, more than one model, or something "
+             "of the machine reached the model): read calibration.json.")
     if first["version"] == version:
         return first
     again = out / calibration_name(out, version, False)
@@ -290,7 +292,20 @@ def throw_away_interrupted(out: Path, done: set) -> int:
     return len({c["cell"] for c in thrown})
 
 
-def projection(out: Path, cells_total: int) -> dict:
+def size_share(paths: list) -> float:
+    """How large the pilot's task is beside the whole set: the mean size of the reference solutions in
+    Python over the pilot's. The pilot is one task and the projection is of all of them; in run
+    `first` the pilot's was one of the dearest and the projection three times what the run took. The
+    size of the reference follows the cost of a task in every language, and no call is needed to know it.
+    1 when a task has no reference."""
+    files = [p.parent.parent / "solutions" / f"{p.stem}.py" for p in paths]
+    if not all(f.exists() for f in files):
+        return 1.0
+    sizes = [f.stat().st_size for f in files]
+    return sum(sizes) / len(sizes) / sizes[0]
+
+
+def projection(out: Path, cells_total: int, share: float = 1.0) -> dict:
     calls = load_jsonl(out / "calls.jsonl")
     firsts = [c["usage"]["output"] for c in calls if c["attempt"] == 1]
     later = [c["usage"]["output"] for c in calls if c["attempt"] > 1]
@@ -298,9 +313,9 @@ def projection(out: Path, cells_total: int) -> dict:
     correction = sum(later) / len(later) if later else 1.45 * first
     verdicts = load_jsonl(out / "verdicts.jsonl")
     rate = sum(v["attempts"] - 1 for v in verdicts) / len(verdicts) if any(v["attempts"] > 1 for v in verdicts) else 1 / 3
-    projected = round(cells_total * (first + rate * correction))
+    projected = round(cells_total * (first + rate * correction) * share)
     return {"cells": cells_total, "output_per_first_attempt": round(first), "output_per_correction": round(correction),
-            "corrections_per_cell": round(rate, 3), "projected_output_tokens": projected,
+            "corrections_per_cell": round(rate, 3), "size_share": round(share, 3), "projected_output_tokens": projected,
             "ceiling": PROTOCOL["run"]["ceiling_output_tokens"]}
 
 
@@ -359,7 +374,7 @@ def cells(args):
         if all(k in done for k in pilot_keys) and key not in pilot_keys:
             pilot = json.loads(pilot_path.read_text(encoding="utf-8")) if pilot_path.exists() else None
             if pilot is None:
-                pilot = projection(out, len(order))
+                pilot = projection(out, len(order), size_share(paths))
                 pilot["accepted"] = False
                 pilot_path.write_text(json.dumps(pilot, indent=1, sort_keys=True) + "\n", encoding="utf-8")
             if not pilot["accepted"]:

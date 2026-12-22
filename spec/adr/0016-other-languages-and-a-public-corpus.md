@@ -2,6 +2,8 @@
 
 Date: 2026-12-14 · Status: proposed · Decider: the creator · Based on: annex [H](../../docs/research/annexes/H-Static-cost-targets-and-bootstrapping.md) §3, §4, §5 and §6.3 to §6.6; annex [C](../../docs/research/annexes/C-Performance-without-low-level-authoring.md) §5.1 and §7; annex [A](../../docs/research/annexes/A-Languages-for-agents.md) §3.4.
 
+**Overtaken in part.** [ADR-0018](0018-one-notation-translated.md), accepted later, translates the language to source code of a target. Decision 6, and the reference executor of decision 5, no longer describe the project; the corpus of decisions 1 to 3 stands as proposed.
+
 ## Context
 
 The brief asks for a language that frontier models from any vendor can use, and that fits into projects written in other languages. Three facts bound what a design can promise.

@@ -363,6 +363,8 @@ struct Pass {
     namespaces: HashSet<String>,
     /// Namespaces that hold a `tool`.
     tool_namespaces: HashSet<String>,
+    /// The name of every field of a record or a variant of the texts.
+    fields: HashSet<String>,
     /// Diagnostics found while collecting definitions, per text.
     early: Vec<Vec<Diagnostic>>,
     text: usize,
@@ -381,6 +383,7 @@ impl Pass {
             by_qualified: HashMap::new(),
             namespaces: HashSet::new(),
             tool_namespaces: HashSet::new(),
+            fields: HashSet::new(),
             early: vec![Vec::new(); programs.len()],
             text: 0,
             uses: BTreeMap::new(),
@@ -423,6 +426,23 @@ impl Pass {
             }
             _ => return,
         };
+        if let ItemKind::Type(t) = &item.kind {
+            let mut add = |fields: &[Field]| {
+                self.fields
+                    .extend(fields.iter().map(|f| f.name.text.clone()))
+            };
+            match &t.body {
+                TypeBody::Record(fields) => add(fields),
+                TypeBody::Sum(variants) => {
+                    for v in variants {
+                        if let Payload::Fields(fields) = &v.payload {
+                            add(fields);
+                        }
+                    }
+                }
+                TypeBody::Alias(_) | TypeBody::Distinct(_) => {}
+            }
+        }
         let parts: Vec<&str> = path.iter().map(|n| n.text.as_str()).collect();
         let qualified = joined(&parts);
         let namespace: Vec<String> = parts[..parts.len() - 1]
@@ -788,7 +808,14 @@ impl Pass {
         let line = self.source[..start].rfind('\n').map_or(0, |i| i + 1);
         let indent = &self.source[line..start];
         let indent = if indent.trim().is_empty() { indent } else { "" };
-        let new = format!("{}_", b.name);
+        let mut new = format!("{}_", b.name);
+        while self.cx.bindings.iter().any(|other| other.name == new) {
+            new.push('_');
+        }
+        // The one edit given is the second binding, an assignment to the copy.
+        for e in &mut edits {
+            e.replacement = new.clone();
+        }
         edits.push(Edit {
             span: Span::new(start, start),
             replacement: format!("var {new} = {}\n{indent}", b.name),
@@ -1077,7 +1104,7 @@ impl Pass {
                 // the copy. Filled in at the end of the definition, when every use is known.
                 let edit = Edit {
                     span: Span::new(statement.map_or(p.span.start, |s| s.start), p.span.end),
-                    replacement: format!("{}_", b.name),
+                    replacement: String::new(),
                 };
                 self.cx
                     .copies
@@ -1237,7 +1264,14 @@ impl Pass {
             ));
             return d;
         }
-        let applicability = if close.is_empty() {
+        // The scopes of the definition are its parameters and its body; any other is a block inside.
+        let nested = self.cx.scopes.len() > 2;
+        if nested {
+            d.notes.push(format!(
+                "`let` binds `{name}` until the end of this block only; to read it after, declare it before the block with `var`"
+            ));
+        }
+        let applicability = if close.is_empty() && !nested {
             Applicability::Safe
         } else {
             for b in &close {
@@ -1337,7 +1371,15 @@ impl Pass {
                     if parts.len() == 1 {
                         self.cx.called.insert(parts[0].to_string());
                     }
-                    self.value_path(stage.id, span_of(path), &parts, true);
+                    let constructor = parts[parts.len() - 1]
+                        .starts_with(|c: char| c.is_ascii_uppercase())
+                        && self.local(parts[0]).is_none();
+                    if constructor {
+                        // `x |> Some`, `x |> Status.Held`: the stage builds a value.
+                        self.constructor_path(stage.id, span_of(path), &parts);
+                    } else {
+                        self.value_path(stage.id, span_of(path), &parts, true);
+                    }
                     for a in args.iter().flatten() {
                         self.expr(&a.value);
                     }
@@ -1465,7 +1507,22 @@ impl Pass {
             let span = Span::new(node.span.end - f.len(), node.span.end);
             let resolution = if k == last && called {
                 self.cx.called.insert(f.to_string());
-                Resolution::FieldOrFunction(self.short_candidates(f))
+                let functions = self.short_candidates(f);
+                // An unknown root is one mistake, already reported: `slack` in `slack.post(...)`.
+                let reported = self
+                    .uses
+                    .get(&root.id)
+                    .is_some_and(|u| u.resolution == Resolution::Unknown);
+                if functions.is_empty() && !self.fields.contains(*f) && !reported {
+                    // No type here has a field `f` and no function is named `f`: no type of the
+                    // subject could give `x.f(a)` a meaning. A suggestion is written after the
+                    // dot, so a qualified name is none.
+                    let mut candidates = self.value_suggestions();
+                    candidates.retain(|(name, _)| !name.contains('.'));
+                    self.unknown(node.id, span, f, f, candidates, true);
+                    continue;
+                }
+                Resolution::FieldOrFunction(functions)
             } else {
                 Resolution::Field
             };

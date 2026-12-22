@@ -5,7 +5,9 @@ Usage:  python3 -I tools/eval/build_tasks.py SOURCE [--out DIR]
 SOURCE is a clone of exercism/problem-specifications at COMMIT. DIR defaults to docs/eval/tasks.
 The exercises taken, and their sets, are those of docs/eval/tasks/SELECTION.md. Everything a person
 decided per task is in SPECS below: the function in neutral types, how results are compared, what
-was removed from the statement, and which cases were left out and why. The rest is mechanical:
+was removed from the statement, and which cases were left out and why. Those of the held-back tasks
+are in held_back_specs.py, which a session that works on the language does not open. The rest is
+mechanical:
 
 - the statement is the exercise's instructions.md (description.md when there is none), without
   its first heading, with the removals applied; each removal is kept in `prose_removed`;
@@ -23,22 +25,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import held_back_specs  # noqa: E402
 from list_tasks import cases_of  # noqa: E402
+from task_spec import FLOATS, NOTE_FENCES, fn  # noqa: E402
 from tasklib import from_source, parse_type, records_of, snake  # noqa: E402
 
 COMMIT = "81954f93026566a011560c8ae3a9a58f18c6b0fd"
 REPOSITORY = "https://github.com/exercism/problem-specifications"
 LICENCE = "MIT"
 COPYRIGHT = "Copyright (c) 2014, 2019, 2021 Exercism"
-FLOATS = {"float_tolerance": 1e-9}
-
-NOTE_FENCES = ["~~~~exercism/note\n", "\n~~~~\n"]
-
-
-def fn(name, params, result, fails=False, records=None):
-    return {"name": name, "params": [{"name": n, "type": t} for n, t in params], "result": result,
-            "fails": fails, "records": {k: [{"name": n, "type": t} for n, t in v] for k, v in (records or {}).items()}}
-
 
 SPECS = [
     # The fixed set.
@@ -71,43 +66,7 @@ SPECS = [
     {"id": "save-the-cow", "set": "fixed", "family": "state",
      "function": fn("guess", [("word", "str"), ("guesses", "list<str>")], "GameState", fails=True,
                     records={"GameState": [("state", "str"), ("masked_word", "str"), ("remaining_failures", "int")]})},
-    # The held-back set.
-    {"id": "food-chain", "set": "held-back", "family": "text",
-     "function": fn("recite", [("start_verse", "int"), ("end_verse", "int")], "list<str>"),
-     "remove": ["While you could copy/paste the lyrics, or read them from a file, this problem is much more "
-                "interesting if you approach it algorithmically.\n"]},
-    {"id": "scrabble-score", "set": "held-back", "family": "text",
-     "function": fn("score", [("word", "str")], "int")},
-    {"id": "word-search", "set": "held-back", "family": "text",
-     "function": fn("search", [("grid", "list<str>"), ("words_to_search_for", "list<str>")], "map<str, option<Location>>",
-                    records={"Location": [("start", "Point"), ("end", "Point")],
-                             "Point": [("column", "int"), ("row", "int")]}),
-     "remove": ["For example:\n\n```text\njefblpepre\ncamdcimgtc\noivokprjsm\npbwasqroua\nrixilelhrs\nwolcqlirpc\n"
-                "screeaumgr\nalxhpburyi\njalaycalmp\nclojurermt\n```\n\nThere are several programming languages hidden "
-                "in the above square.\n"]},
-    {"id": "two-bucket", "set": "held-back", "family": "numbers",
-     "function": fn("measure", [("bucket_one", "int"), ("bucket_two", "int"), ("goal", "int"), ("start_bucket", "str")],
-                    "Measure", fails=True,
-                    records={"Measure": [("moves", "int"), ("goal_bucket", "str"), ("other_bucket", "int")]})},
-    {"id": "resistor-color-tolerance", "set": "held-back", "family": "numbers",
-     "function": fn("label_decoder", [("colors", "list<str>")], "Label",
-                    records={"Label": [("value", "float"), ("unit", "str"), ("tolerance", "option<str>")]}),
-     "compare": FLOATS,
-     "remove": ["In [`Resistor Color Trio`][resistor-color-trio-exercise] you decoded the first three color bands.\n",
-                "\n[resistor-color-trio-exercise]: https://exercism.org/tracks/python/exercises/resistor-color-trio\n"]},
-    {"id": "prism", "set": "held-back", "family": "numbers",
-     "function": fn("find_sequence", [("start", "Start"), ("prisms", "list<Prism>")], "Hits",
-                    records={"Start": [("x", "float"), ("y", "float"), ("angle", "float")],
-                             "Prism": [("id", "int"), ("x", "float"), ("y", "float"), ("angle", "float")],
-                             "Hits": [("sequence", "list<int>")]})},
-    {"id": "poker", "set": "held-back", "family": "collections",
-     "function": fn("best_hands", [("hands", "list<str>")], "list<str>"),
-     "compare": {"any_order": True}},
-    {"id": "flower-field", "set": "held-back", "family": "collections",
-     "function": fn("annotate", [("garden", "list<str>")], "list<str>")},
-    {"id": "game-of-life", "set": "held-back", "family": "collections",
-     "function": fn("tick", [("matrix", "list<list<int>>")], "list<list<int>>")},
-]
+] + held_back_specs.SPECS
 
 
 def statement(folder: Path, removals):

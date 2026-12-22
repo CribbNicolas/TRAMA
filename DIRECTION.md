@@ -14,7 +14,7 @@ This is the question that decides whether the project is worth anything, and the
 
 | What an agent pays for today | What TRAMA does about it |
 |---|---|
-| **Reading to find out where to write.** In a repository most of what an agent spends goes on reading files and bodies, much of it not needed for the change (measured on public trajectories: an ideal surface that knew the change would have shown a tenth or less of what was read; a ceiling, not a saving, [annex K](docs/research/annexes/K-The-ceiling-of-reading-less.md)) | The agent asks the program by writing a short piece of code and gets back only the answer. A signature is a complete contract: types, effects, failures, laws. The unit is a definition, never a file ([ADR-0020](spec/adr/0020-a-code-first-tool-surface.md)) |
+| **Reading to find out where to write.** In a repository most of what an agent spends goes on reading files and bodies, much of it not needed for the change (measured on public trajectories: an ideal surface that knew the change would have shown a tenth or less of what was read; a ceiling, not a saving, [annex K](docs/research/annexes/K-The-ceiling-of-reading-less.md)) | The agent asks the program by writing a short piece of code and gets back only the answer. A signature is meant to be a complete contract: types, effects, failures, laws. The unit is a definition, never a file ([ADR-0020](spec/adr/0020-a-code-first-tool-surface.md)) |
 | **Failures that are slow and expensive.** A compiler's message is long and written for a person; many mistakes only show when the program runs, or never | A wrong program is refused before it runs, as often as the language can manage. An answer is built for a model: bounded in size, naming what was found and what was expected, carrying the fix; a fix that is certain is applied |
 | **Deciding what the task never asked.** Ownership and lifetimes in one language, the plumbing of errors in another, layout, boilerplate | The model writes the plain version. What is copied, what is shared, how a failure travels and how the result is laid out are decided at translation, which costs the model nothing |
 | **Programs that run and are wrong.** A value changed through a second name, an absent value, an exception no signature mentions, a number that silently overflows or loses precision, a name that does not exist | Values without aliasing, failures in the signature, integers that stop on overflow, a closed world of names. These are meanings, and no linter over another language gives all of them |
@@ -45,7 +45,7 @@ The three pillars of [TRAMA-00](spec/TRAMA-00-Principles-and-Scope.md) are how t
 
 Said plainly, so that nobody mistakes the direction for a result.
 
-- Nothing executes TRAMA. Every measurement so far was made by reviewers on text.
+- Nothing executes TRAMA. What has been measured is text, public trajectories of agents in Python (annex K) and one small run of Python and Rust; no model has written TRAMA under measurement.
 - On small tasks current models solve almost everything in Rust for a little more than Python costs them. TRAMA's text was shorter than Rust's where a program is a pipeline or carries a law, and longer where it needs arithmetic the prelude lacks.
 - The claim is therefore made where a language has leverage: in the correction loop and inside a repository. Whether it holds there is what stages 1 and 2 measure.
 - The project stops after three months without a favourable measurement on some pillar, or after two reviews of its foundations each followed by a failed gate.

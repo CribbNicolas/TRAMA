@@ -23,7 +23,7 @@ The study does not design the surface. It brings back what others built and meas
 ## What exists today
 
 - Annex B covers code written against tool interfaces (Code Modes) and annex G covers edit formats, code as the action, repository maps, an agent interface's ablations and tool output. Both were written for other questions.
-- ADR-0020's "Context" rests one sentence on a study of agent trajectories that a reviewer read and nobody re-read at its source. T-007 takes that up; this study does not.
+- ADR-0020's "Context" rests on a study read at its source and on annex K, both from T-007; this study does not repeat them. Annex A §1.5 found lookup tools slower in most pairs, on edits of machine code: read it for question 7. Rounds 6 and 12 of `research/claude` have measurements for questions 4 and 6.
 - Not read by the project at all: what a language server offers and what agents do with it; query languages over code; environments where code is browsed by definition and not by file; stores of code addressed by content, beyond what annex A says of one of them.
 
 ## The questions

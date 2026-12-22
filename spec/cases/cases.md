@@ -6,8 +6,11 @@ their documentation and from memory, not re-run here (see "Not checked" in the r
 
 The rule behind every choice: (1) one answer on every machine and every version of the target's library; (2) where the
 languages models write disagree with each other, an error or a named function beats a silent choice; (3) where they agree,
-take what they agree on. Non-ASCII characters are written literally because the reference parser reads `"\u{00A0}"` as an
-interpolation (a bug: `"\u{41}"` parses only because `41` is an expression).
+take what they agree on. Non-ASCII characters are written literally; when this was written the reference parser misread `"\u{00A0}"`, which has been
+fixed since.
+
+**Section 1 is a proposal the creator answered otherwise**: integer `/` is an error, division has named functions, and `%` stays
+on `Nat` only (TRAMA-00, "Decisions").
 
 ## 1. Integer division and remainder (TRAMA-01 §12 items 17 and 24)
 

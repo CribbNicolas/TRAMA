@@ -1,6 +1,6 @@
 # Evaluating TRAMA
 
-Status: the way measuring starts is decided by the creator; the strict plan is **proposed**. Nothing here is implemented. It follows the pillars and the stages of [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md), [ADR-0018](../../spec/adr/0018-one-notation-translated.md), and the measurement advice of annexes [A](../research/annexes/A-Languages-for-agents.md) §3.3 and [C](../research/annexes/C-Performance-without-low-level-authoring.md) §6.
+Status: the way measuring starts is decided by the creator; the strict plan is **proposed**. The runner of the coarse tests exists and has run Python and Rust once; the strict plan is not implemented. It follows the pillars and the stages of [TRAMA-00](../../spec/TRAMA-00-Principles-and-Scope.md), [ADR-0018](../../spec/adr/0018-one-notation-translated.md), and the measurement advice of annexes [A](../research/annexes/A-Languages-for-agents.md) §3.3 and [C](../research/annexes/C-Performance-without-low-level-authoring.md) §6.
 
 ## The question
 
@@ -38,7 +38,7 @@ The numbers below are the prior. They are not favourable, and the plan is built 
 
 - **Models already write the fast language well on small tasks.** In the one study of whole trajectories across languages (annex A §3.3), the two proprietary models solve 96% and 98% of small tasks in Rust, spending 1.16 and 1.36 times the output tokens they spend in Python. The final file is about 300 tokens of several thousand written.
 - **So the proposed threshold asks for more than it seems.** "A fifth fewer tokens than the fast language" means a ratio of 0.8 against Rust. A TRAMA exactly as cheap as Python would score 1/1.16 = 0.86 for one model and 1/1.36 = 0.74 for the other. To meet 0.8 on tasks like these, TRAMA has to cost less than Python in process, while being absent from every model's training.
-- **In text, TRAMA is not shorter than Python.** Six samples total 479 tokens against 429 for untyped Python, once return types are written as the creator decided (annex D §5; 450 on the starting syntax). A reviewer who wrote sixteen tasks three times, as first attempts, counted 2,613 tokens of TRAMA against 2,075 of Python with type hints and 3,249 of Rust: 1.26 times Python and 0.80 times Rust, and 0.90 times Rust on the tasks where speed matters (`docs/review/_records/round-4`). Most of the gap to Python was a prelude that lacked what nine of the tasks needed.
+- **In text, TRAMA is not shorter than Python.** Six samples total 479 tokens against 429 for untyped Python, once return types are written as the creator decided (annex D §5; 450 on the starting syntax). A reviewer who wrote sixteen tasks three times, as first attempts, counted 2,613 tokens of TRAMA against 2,075 of Python with type hints and 3,249 of Rust: 1.26 times Python and 0.80 times Rust, and 0.90 times Rust on the tasks where speed matters (`docs/review/_records/round-4`). Those programs have neither `let` nor return types; added by hand, they give about 1.32 and 0.84. Most of the gap to Python was a prelude that lacked what nine of the tasks needed.
 - **A new language starts behind.** On a language first released in 2024, the best agent with documentation and a compiler passed 67% of small tasks (annex H §4.3).
 - **Where there is room.** On larger programs with shared state, the fast language is not at its ceiling; and TRAMA's semantics can only earn anything where a wrong program would otherwise run: overflow, aliasing, a failure nobody handled.
 
@@ -53,7 +53,7 @@ MEASURED: run `first` ([docs/eval/runs/first](runs/first/SUMMARY.md)), at commit
 - **The interval is narrower than round 13 expected.** The per-task spread of the log ratio was 0.28 against the 0.41 assumed, and the interval's half-width is within a quarter: at this spread, 11 tasks resolve a quarter, where only 1% of simulated runs did.
 - **The controls held.** The known answer, above. Sample 1 over sample 2: 1.14 in Python and 1.02 in Rust. The floor was 591 tokens at the start and at the end. The context check was clean.
 - **The instrument needed one correction before it was trusted.** The first calibration failed its own context check: every call ran in a directory named `trama-call-<random>`, which Claude Code shows the model, and the random part moved the floor by a token or two. Calls now run at one fixed path that names nothing; the rejected calibration is kept in the run directory.
-- **The pilot overestimated.** It projected 104,655 output tokens from its first task, `alphametics`, one of the two longest; the run took 30,197.
+- **The pilot overestimated.** It projected 104,655 output tokens from its first task, `alphametics`, one of the two longest; the run took 30,197. The projection is now scaled by the size of the pilot's task beside the set's.
 
 ## Stage 0.5: the census, in two phases
 
