@@ -72,6 +72,7 @@ MEASURED: run `trama-first` ([docs/eval/runs/trama-first](runs/trama-first/SUMMA
 - **The language can be written from a short reference.** 22 of 22 first attempts parse, and none uses a name that nothing defines. 15 and 10 were expected. With no failure in 22, the true share that does not parse can still be as high as 13% (95%, one-sided), and the two samples of a task are not independent.
 - **It cost far more to generate than expected**: 2.73 times Python (95% interval 2.01 to 3.70) and 2.08 times Rust (1.60 to 2.71); 1.6 and 1.35 were expected. The reference adds 3,311 input tokens to a first call, against Python's.
 - **Most of the excess is thinking, not text** (`node tools/measure_run.mjs docs/eval/runs/trama-first`). Thinking is 61% of what TRAMA generated and 36% in Python, and makes 79% of the difference between the two.
+- **It can be cut and is not yet cut enough** ([run `cost-cause`](runs/cost-cause/RESULT.md)): over Python at the same effort, 2.21 at medium and 1.72 at low, with every answer right. A long system text is not a cause; doubts, drafting in the thinking and effort are.
 
 | Ratio of TRAMA, geometric mean over 11 tasks | over Python | over Rust |
 |---|---|---|

@@ -50,6 +50,8 @@ Each has a prediction that another does not make, so that a test can discard it.
 
 The growth with the task fits C3, C4 and C5, which act on every line, better than C2 and C6, which would act once (INFERRED).
 
+**Tested** in run [`cost-cause`](../../eval/runs/cost-cause/RESULT.md): C2 is discarded; C1, C4, C6 and C7 each lower the cost; C3 is not shown; C5 is left for part 3.
+
 ## 5. What it says about a language for models
 
 INFERRED, from the above.

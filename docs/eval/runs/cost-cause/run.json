@@ -1,0 +1,43 @@
+{
+ "attempts": 4,
+ "effort": "high",
+ "feedback": {
+  "chars": 4000,
+  "lines": 60
+ },
+ "languages": [
+  "trama@medium",
+  "python@medium",
+  "trama@low",
+  "python@low",
+  "python@long",
+  "trama@settled",
+  "trama@checked",
+  "trama@direct",
+  "trama@conversation",
+  "python@conversation"
+ ],
+ "model": "claude-opus-5-5",
+ "prompts": {
+  "correction": "c49d2d6270555ef87f7a149383bcf60477e811905ac6b7972a1ab19c195a9481",
+  "first": "5eb5ac12c50961993292fc556423c564e4a568e2f835afb385e0d12837a323d9",
+  "python@conversation": "de99ea0b2e8f0b3cc879bfd36667dac5b4250346c47831a4540ab6f1be4bd3f5",
+  "python@long": "78297581ad1bdf635ba5b338c7082fa8436c988038b40cdf02be05088778acd7",
+  "python@low": "392ae99b3273274fb2aeab10f38d4929d9cd5ef56d19bb0337d5daa8a7a7ab9b",
+  "python@medium": "ea524552e25c2018c06f78cb69b292ff4f30b57eabf0e88ff20d5a220d6d4557",
+  "reference": "d2373b6cd2c3df4a075d6578deb25e35be47082601b4727fd8e213b921cfb6b1",
+  "system": "5c95752d6e484cbfe5b60b36ef7fe3b6f2bb127ea02ba01d694d73850d0757f0",
+  "trama@checked": "75e2e8b1ffb1b5a7631a2d548ebd1c1d2e7ab73f83642634b8c58e65f6654017",
+  "trama@conversation": "1772cbaccdfa37e8a3c3a71d46efc7f9223f29278b2cfa4c7442e99df3e471e0",
+  "trama@direct": "e8bcdad1929b76be4f82d5ccdbe8da808173f78ea54693e11e38bce377297f1f",
+  "trama@low": "3b9c626b361ca210595abe9aadb20c6383c89225190aaf848290eb99b9f93e62",
+  "trama@medium": "785b29e1c9a676c96ce8e80892b4dcfc6c524981d6c375d7f2285430db852054",
+  "trama@settled": "beed6094e29a02f51e1308e658b639a0f057b253dd46c27e4c8fe4760b5c1ca4"
+ },
+ "provider": "claude_code",
+ "samples": 1,
+ "set": "fixed",
+ "versions": [
+  "2.1.355 (Claude Code)"
+ ]
+}

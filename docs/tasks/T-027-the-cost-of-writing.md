@@ -42,7 +42,9 @@ MEASURED by the three scripts, on run `trama-first` and the trajectories of [ann
 
 **What the break-even assumes.** That the excess found on small tasks holds, token for token, inside a repository; that is INFERRED and may be wrong in either direction. The first line spreads the excess over the code written, the third over everything the agent generates, and the truth is expected between them. It leaves out fewer failures and fewer steps, which TRAMA claims and nothing has measured. The trajectories are of Opus 4.8 at extra high effort.
 
-## Part 2: find the cause (needs a yes: 110 calls, up to about 100,000 output tokens)
+## Part 2: find the cause (done)
+
+**Result: [run `cost-cause`](../eval/runs/cost-cause/RESULT.md).** Effort, doubts the reference leaves open, drafting the program in the thinking, and lack of habit each cost; the length of the system text does not. All 77 answers in TRAMA are right. No arm reaches 1.25 times Python: the nearest is 1.72, at low effort. With less thinking the model writes by habit, and 11 first answers were refused, 8 of them for `var total: Int = 0`.
 
 The candidate causes, with what was found about each, are in [annex M](../research/annexes/M-What-makes-a-model-think-more.md), §4. That the language is unfamiliar is one of six, and the growth of the excess with the task speaks against it as the only one.
 
@@ -68,6 +70,8 @@ C5, the decisions the language asks for, is tested in part 3, since it changes w
 The settled reference answers these doubts, seen in five of the eleven tasks it is then tried on. So a gain there is partly made to measure, and it counts only once it holds on the twelve tasks of T-017 (part 3).
 
 ## Part 3: try changes, one at a time (needs a yes: about 22 calls and up to 31,000 output tokens each)
+
+**First, from part 2**: the settled reference, the line against drafting and the type of a variable accepted on input, together, at high and at low effort (22 calls, up to about 25,000 output tokens). In the trial the runner drops the type before parsing, so the grammar does not change; whether it should is the creator's decision. A gain has then to hold on tasks the reference was not made with. The twelve of T-017 all ask for an interface, which the TRAMA arm cannot play yet: either it learns to, or new tasks of one function are written.
 
 - **A**: the reference asks for a law only when the task does.
 - **B**: the reference says that a literal and an empty list take their type from their use.

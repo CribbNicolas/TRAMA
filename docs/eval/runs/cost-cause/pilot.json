@@ -1,0 +1,10 @@
+{
+ "accepted": true,
+ "ceiling": 150000,
+ "cells": 110,
+ "corrections_per_cell": 0.3,
+ "output_per_correction": 1550,
+ "output_per_first_attempt": 2259,
+ "projected_output_tokens": 143030,
+ "size_share": 0.477
+}

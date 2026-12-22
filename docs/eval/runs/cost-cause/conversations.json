@@ -1,0 +1,24 @@
+{
+ "python@conversation": {
+  "cell": "yacht/python@conversation/1",
+  "session": "531898e9-8ab4-4c1d-8a78-c28d9acba319",
+  "total": {
+   "cache_read": 13306,
+   "cache_write": 1005,
+   "cost_usd": 0.2530958,
+   "input": 4,
+   "output": 560
+  }
+ },
+ "trama@conversation": {
+  "cell": "yacht/trama@conversation/1",
+  "session": "dddda872-474a-48b2-ade1-7236ab2dc8d2",
+  "total": {
+   "cache_read": 23430,
+   "cache_write": 1086,
+   "cost_usd": 0.4685823999999999,
+   "input": 4,
+   "output": 731
+  }
+ }
+}
