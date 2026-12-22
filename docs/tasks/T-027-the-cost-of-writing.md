@@ -42,19 +42,31 @@ MEASURED by the three scripts, on run `trama-first` and the trajectories of [ann
 
 **What the break-even assumes.** That the excess found on small tasks holds, token for token, inside a repository; that is INFERRED and may be wrong in either direction. The first line spreads the excess over the code written, the third over everything the agent generates, and the truth is expected between them. It leaves out fewer failures and fewer steps, which TRAMA claims and nothing has measured. The trajectories are of Opus 4.8 at extra high effort.
 
-## Part 2: find the cause (needs a yes: about 130 calls, up to 120,000 output tokens)
+## Part 2: find the cause (needs a yes: 110 calls, up to about 100,000 output tokens)
 
-The expectation of each is committed before its first call.
+The candidate causes, with what was found about each, are in [annex M](../research/annexes/M-What-makes-a-model-think-more.md), §4. That the language is unfamiliar is one of six, and the growth of the excess with the task speaks against it as the only one.
 
-- **The reference or the language?** Python with a reference text of the same length, on the fixed set.
-- **The effort?** The three languages at low effort, against the high effort already measured.
-- **The habit?** The eleven tasks one after another in one conversation, in TRAMA and in Python: does the thinking fall as the conversation goes on?
-- **What is thought about?** Whether Claude Code can show the thinking; if it can, a count of what it goes to.
+Ten arms of the eleven fixed tasks, one sample each, against the two samples of `trama-first`. One sample shows a change of about 15% or more in tokens generated, by the noise of that run; the effects looked for are larger, and an arm that decides something is repeated. Every answer is judged by the examples and the hidden cases, TRAMA's by `tools/evaluator`: an arm that thinks less and gets programs wrong has not saved anything. The expectation of each is committed before the first call.
+
+| Arm | Against | Asks about |
+|---|---|---|
+| TRAMA and Python at `medium` (2 arms) | the same at `high` | C1, effort |
+| TRAMA and Python at `low` (2) | the same at `high` | C1 |
+| Python with a reference of Python as long as TRAMA's | Python | C2, the long system text |
+| TRAMA, told that a parser and the examples will check the answer and that errors come back | TRAMA | C3, no verifier |
+| TRAMA, the same content shown by examples, with the rules that forbid cut to those that change a result | TRAMA | C4, rules against habit |
+| TRAMA with the provider's line for less thinking | TRAMA | whether wording is enough |
+| TRAMA and Python, the eleven tasks in one conversation (2) | the same apart | C6, habit |
+
+C5, the decisions the language asks for, is tested in part 3, since it changes what the model is told of the language.
+
+**First, one thing that costs a single call**: whether Claude Code returns a summary of the thinking. If it does not, a dozen calls through the API with `display: "summarized"` would show what the model doubts about, which no count can. That needs a key of the creator's and is his to decide.
 
 ## Part 3: try changes, one at a time (needs a yes: about 22 calls and up to 31,000 output tokens each)
 
 - **A**: the reference asks for a law only when the task does.
 - **B**: the reference says that a literal and an empty list take their type from their use.
+- **D**: one type for whole numbers in what the reference teaches, `Int` everywhere, so that no conversion is written. It is a trial of a decision of the creator's and changes nothing in the language.
 - **C**: two complete programs in the reference, in place of part of its explanation.
 
 A change is kept when it lowers the total by at least 10% and loses no correct program. The samples of `trama-first` put the noise of such a comparison near 10% at two samples. Those kept are joined and confirmed on the twelve tasks of T-017, which are not used for choosing.
@@ -62,6 +74,7 @@ A change is kept when it lowers the total by at least 10% and loses no correct p
 ## What follows from each result
 
 - **The cost falls with habit or with less effort**: it is a cost of starting. That way of working is fixed and T-026 goes on.
+- **What costs is having nothing to check the answer**: the checker and its fast answers come first, before any change of spelling.
 - **The unfamiliar syntax is what costs**: bring it nearer to Python or Rust, construct by construct, by measurement (T-011).
 - **It stays above 1.25**: writing costs more and that is accepted; the break-even becomes the condition T-026 has to meet.
 - **It cannot be paid even so**: the foundations are reviewed with the creator, by the stopping rule of TRAMA-00.

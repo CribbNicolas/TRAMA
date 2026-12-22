@@ -29,7 +29,7 @@ This is the question that decides whether the project is worth anything, and the
 
 1. **The gain is in the input.** The least that is precise and readable. A model given exact, short input answers better and faster and keeps a clean context. Everything else follows from this.
 2. **The language is the medium, not the engine.** Source of truth in the repository; translated by a command; specified without reference to any target.
-3. **The author and first reader is a model; the reviewer is a person.** Every choice is made for that pair, not for a person at a keyboard.
+3. **The author and the reader is a model.** The text is made to be practical for it, and need not be tidy or readable for a person. A person reviews through a view generated from the text, which must say faithfully what the program does. Practical is what makes a model spend less and err less, by measurement; it is not the same as short.
 4. **Failures are fast and cheap.** What leads the project is the cost of the correction loop: how many iterations a solution takes and what each adds to the context.
 5. **Read less.** A signature that says everything; a program that can be asked; nothing shown twice.
 6. **New meaning, the best existing spelling.** Novelty goes into what programs mean. The syntax is a merge of the best of every language, decided by measurement in this order: it cannot silently mean something else; models write and read it reliably; it costs fewest tokens.
