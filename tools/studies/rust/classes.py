@@ -77,7 +77,7 @@ def read(root: Path, reader: str, tasks: list):
         if not drawn:
             out.write_text(json.dumps({"classes": {}, "output": 0}), encoding="utf-8")
             continue
-        runs = "\n\n".join(f"<change number=\"{n}\">\n{cut(diff_of(r['patch'], False), 30_000)}\n\n{said_of(rows[r['id']], *replay.failing(rows, r['id']))}\n</change>" for n, r in enumerate(drawn, 1))
+        runs = "\n\n".join(f"<change number=\"{n}\">\n{cut(diff_of(r['patch'], False) or 'Only files of the tests, which the project\'s own then replaced:' + chr(10) + diff_of(r['patch'], True), 30_000)}\n\n{said_of(rows[r['id']], *replay.failing(rows, r['id']))}\n</change>" for n, r in enumerate(drawn, 1))
         prompt = PROMPT.format(issue=cut(drawn[0]["issue"], 14_000), project=cut(diff_of((root / f"{task}.pr.diff").read_text(encoding="utf-8"), True), 45_000), runs=runs)
         answer, _ = provider.call(run.PROTOCOL["model"]["model"], "high", "You are a careful reviewer of Rust code. You have no tools.", prompt, {})
         found = json.loads(re.findall(r"```json\n(.*?)\n```", answer["text"], re.S)[-1])

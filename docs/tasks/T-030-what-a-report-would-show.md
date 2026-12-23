@@ -42,6 +42,26 @@ A third of failures that a report *could* show is a ceiling: somebody still has 
 ## Risks
 
 - **The control was mended after a first reading.** The project's change ran at first only with the network, and tests that need it were counted against the agents in two tasks (lisette-491 and -627), which both readers put in D. The control without network was added and those two tasks are run and read again; the rule and the classes did not change.
+- **One task was read twice.** In vize-774 the script hid from the readers two changes that touch only test files; they were read again with the change in view, and the classes stayed the same.
 - **Not the official evaluation.** Its tests are not published for these tasks; they are rebuilt from each project's own change. A run that passes them here is D.
 - **Eighteen tasks from a few projects**, most of them compilers, linters and formatters: programs that are mostly pure, which favours the idea.
 - **The readers are a model too**, of the same family as some of the agents.
+
+## Result, with one task still running
+
+MEASURED with `tools/studies/rust/classes.py show`: 17 of 18 tasks, 64 of 68 runs. Turso-7117 is missing; it stands for 7 failures, and with all of them in B2 the share below would be 51%.
+
+| Class | Weight | Tasks |
+|---|---|---|
+| A | 12% | 4 |
+| B1 | 14% | 3 |
+| B2 | 21% | 7 |
+| C | 42% | 6 |
+| D | 12% | 3 |
+
+**The rule is met**: A and B1 are 54% of the failures that are not C or D, in ten tasks. How firm that is:
+
+- **It hangs on two tasks.** Without any one task the share stays between 41% and 71%; without both ironclaw-3694 and perry-3982 it is 24%, below the third. With every task weighing the same it is 40%.
+- **Much of A is not seen by running what is there.** In A, 10.5 failures break a test that the project already had, which `cargo test` shows today. In 14.5 the test that breaks came with the project's own change: a report shows it only if it is given that input, such as a message stored under the old key.
+- **Part of B1 was known.** In vize-774 (11 failures) the agents listed the missing cases as known failures instead of mending them. No report tells them anything new.
+- **B2 is spread over the most tasks** (7 of 10): nobody thought of the case.
