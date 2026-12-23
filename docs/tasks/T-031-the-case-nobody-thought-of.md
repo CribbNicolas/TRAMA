@@ -55,4 +55,4 @@ MEASURED with `tools/studies/rust/cases.py show`: ten tasks, 148 cases, 112,302 
 - **What the list misses is what breaks out of sight**: messages stored under the old key (ironclaw-3694), modules the issue does not speak of (perry-3982), output that other tests pin (vize-1508).
 - **No clear sign that the fix was known**: hardly any word that is only in the fix appears in a list.
 - **It says nothing of the failures in C**, 41% of all in T-030.
-- **Naming is not mending.** The list was made by a call that only had to make the list. Whether an agent that has it finishes more of these tasks, and for how many tokens, is the next thing to measure, against the same agent without it.
+- **Naming is not mending.** The list was made by a call that only had to make the list. Whether an agent that has it finishes more of these tasks, and for how many tokens, is the next thing to measure, against the same agent without it: [T-032](T-032-the-same-agent-with-and-without-the-list.md).
