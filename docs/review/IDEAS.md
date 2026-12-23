@@ -354,3 +354,12 @@ From [T-027](../tasks/T-027-the-cost-of-writing.md), tagged `T-027`.
 |---|---|---|
 | **Accepted, with a word on the better form**: a text written in a dearer way is taken as right, and the answer adds one line, "`x` is preferred", so that the next one is written the cheap way. Never asks for the text again; says each form once per conversation; speaks only where the other form saves tokens or doubts, and is silent about a variant that costs the same | T-027, the creator | candidate: to be measured in one conversation of several tasks, with and without the notes, once the variants are settled |
 | The forms seen more than once become the list of notes, and the list is what the next revision of the reference is written from | T-027 | candidate |
+
+## 19. From the failed rule of T-029
+
+| Idea | From | Status |
+|---|---|---|
+| A framework or helper for agents over Rust, with what TRAMA found | The creator | candidate; [annex N](../research/annexes/N-Helping-agents-write-Rust.md) |
+| **Behaviour and not text**: ordinary Rust; after a change, a report of which functions now behave otherwise, with an example of each, in the same answer as the compiler and the tests | annex N §6 | candidate; its first test is annex N §7 |
+| The request written as a few examples and laws, each marked as asked for or assumed, before the code | annex N §6 | candidate |
+| A tool for reading by parts over existing languages | T-029 | set back: others measured little or no saving (annex N §4) |
