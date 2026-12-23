@@ -38,3 +38,21 @@ Caught: B1 90%, A 40%, B2 45%; 55% in all, in six tasks of ten. Contradicted: 8%
 - **The fix may be known.** The projects' changes are from 2026 and may be in what the model was trained on.
 - **The author of the request for the list had seen the failures**, though not used them in it.
 - **The judges are the same model** as the one that writes the list.
+
+## Result
+
+MEASURED with `tools/studies/rust/cases.py show`: ten tasks, 148 cases, 112,302 output tokens. T-030's last task, turso-7117, was still running and is not in it.
+
+| Class | Caught |
+|---|---|
+| A | 8.5 of 26.5 (32%) |
+| B1 | 30.5 of 30.5 |
+| B2 | 40.2 of 48.0 (84%) |
+
+**The rule is met**: 75% caught (half asked), half or more in 9 tasks of 10 (half asked), 4 of 148 cases contradicted, 3% (at most 15%). B2 came out far above what was expected (45%), A a little below (40%).
+
+- **Read by hand, two catches are generous.** In lisette-627 the case names another built-in type than the one that failed, and in lisette-657 a lambda in place of a `match`; the judges held that the same defect fails both. Without them (21.25 failures) the share is 55%, in 8 tasks of 10: the rule still holds.
+- **What the list misses is what breaks out of sight**: messages stored under the old key (ironclaw-3694), modules the issue does not speak of (perry-3982), output that other tests pin (vize-1508).
+- **No clear sign that the fix was known**: hardly any word that is only in the fix appears in a list.
+- **It says nothing of the failures in C**, 42% of all in T-030.
+- **Naming is not mending.** The list was made by a call that only had to make the list. Whether an agent that has it finishes more of these tasks, and for how many tokens, is the next thing to measure, against the same agent without it.
