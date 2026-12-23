@@ -1,0 +1,7933 @@
+{
+ "id": "card-battle",
+ "change": "Creatures can now freeze each other.\n\nEvery creature record gets a new field `frost`, a whole number from 0 to 3. During the fight each creature also has a chill value. It starts at 0, has no upper limit and is not reported in the result. A creature is \"chilled\" while its chill is above 0. If every `frost` is 0, every result is as today.\n\n- Gaining chill. When the hit of a strike lands (its size is not 0 and no `shield` stops it), the target's chill rises by the striker's `frost`, at the same moment as its poison rises by `venom`. When a hit from a `burst` lands, the target's chill rises by the `frost` of the fallen creature that burst. Carry-over hits never bring chill.\n- Frozen strikes and thawing. When the strengths of the two front creatures are fixed, a chilled one has strength 0, whatever its `attack` and poison, so its strike does nothing at all. Right after both strengths are fixed and before either strike lands, every chilled creature in both rows, front or not, loses 1 chill. Chill gained later in that turn therefore counts from then on, and chill from a `burst` in the deaths after the poison step already counts for that turn's strikes.\n- Brittle. If a hit of any kind (strike, carry-over or `burst`) lands on a creature that is chilled just before that hit, it takes the full size from `health`. Its `armour` neither reduces the hit nor drops by 1. `shield` works as today and is checked first.\n- Poison pauses. In the poison step a chilled creature loses no health to poison, and its poison does not drop. Poison can still be added to it as today.\n- No regrouping. A front creature that is chilled when the rows regroup stays in front, however low its health. No other creature moves in its place.\n- Clearing. When `mend` reaches its target, the target's chill becomes 0 together with its poison, even if `power` is 0. A creature that returns through `rise` has chill 0 and keeps its `frost`.\n\nEverything else stays as it is, including the order of steps in a turn, the order of deaths, the attack gained for a kill, and how the winner is decided.",
+ "function": {
+  "name": "two_row_fight",
+  "params": [
+   {
+    "name": "left",
+    "type": "list<Creature>"
+   },
+   {
+    "name": "right",
+    "type": "list<Creature>"
+   },
+   {
+    "name": "max_turns",
+    "type": "int"
+   }
+  ],
+  "result": "Outcome",
+  "fails": false,
+  "records": {
+   "Creature": [
+    {
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "name": "attack",
+     "type": "int"
+    },
+    {
+     "name": "health",
+     "type": "int"
+    },
+    {
+     "name": "armour",
+     "type": "int"
+    },
+    {
+     "name": "shield",
+     "type": "int"
+    },
+    {
+     "name": "venom",
+     "type": "int"
+    },
+    {
+     "name": "death",
+     "type": "str"
+    },
+    {
+     "name": "power",
+     "type": "int"
+    },
+    {
+     "name": "frost",
+     "type": "int"
+    }
+   ],
+   "Survivor": [
+    {
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "name": "attack",
+     "type": "int"
+    },
+    {
+     "name": "health",
+     "type": "int"
+    },
+    {
+     "name": "armour",
+     "type": "int"
+    },
+    {
+     "name": "shield",
+     "type": "int"
+    },
+    {
+     "name": "poison",
+     "type": "int"
+    }
+   ],
+   "Outcome": [
+    {
+     "name": "winner",
+     "type": "str"
+    },
+    {
+     "name": "turns",
+     "type": "int"
+    },
+    {
+     "name": "left",
+     "type": "list<Survivor>"
+    },
+    {
+     "name": "right",
+     "type": "list<Survivor>"
+    },
+    {
+     "name": "fallen",
+     "type": "list<str>"
+    }
+   ]
+  }
+ },
+ "compare": {},
+ "examples": [
+  {
+   "description": "changed 1",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 7,
+      "health": 8,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 1,
+      "frost": 2
+     },
+     {
+      "name": "Koi",
+      "attack": 4,
+      "health": 32,
+      "armour": 4,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 6,
+      "frost": 1
+     },
+     {
+      "name": "Bee",
+      "attack": 6,
+      "health": 23,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 5,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 14,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 8,
+      "frost": 2
+     },
+     {
+      "name": "Fox",
+      "attack": 4,
+      "health": 56,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 10,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 13,
+      "health": 32,
+      "armour": 5,
+      "shield": 0,
+      "venom": 1,
+      "death": "rise",
+      "power": 9,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 12,
+      "health": 45,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 8,
+      "frost": 3
+     },
+     {
+      "name": "N3",
+      "attack": 19,
+      "health": 58,
+      "armour": 3,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 4,
+      "frost": 3
+     }
+    ],
+    "max_turns": 38
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 34,
+    "left": [],
+    "right": [
+     {
+      "name": "N3",
+      "attack": 20,
+      "health": 51,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N1",
+      "attack": 13,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Gnu",
+     "Lynx",
+     "Fox",
+     "N1",
+     "Bee",
+     "N2",
+     "Koi",
+     "Bee"
+    ]
+   }
+  },
+  {
+   "description": "changed 2",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 19,
+      "health": 23,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "plague",
+      "power": 4,
+      "frost": 2
+     },
+     {
+      "name": "Dog",
+      "attack": 20,
+      "health": 22,
+      "armour": 2,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 6,
+      "health": 34,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 10,
+      "health": 32,
+      "armour": 4,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "N3",
+      "attack": 20,
+      "health": 43,
+      "armour": 4,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 6,
+      "health": 56,
+      "armour": 5,
+      "shield": 1,
+      "venom": 3,
+      "death": "burst",
+      "power": 8,
+      "frost": 1
+     },
+     {
+      "name": "Imp",
+      "attack": 4,
+      "health": 41,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 3,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "plague",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "N4",
+      "attack": 9,
+      "health": 43,
+      "armour": 4,
+      "shield": 0,
+      "venom": 2,
+      "death": "none",
+      "power": 7,
+      "frost": 3
+     }
+    ],
+    "max_turns": 8
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 8,
+    "left": [
+     {
+      "name": "Dog",
+      "attack": 20,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 9
+     },
+     {
+      "name": "N1",
+      "attack": 6,
+      "health": 34,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 10,
+      "health": 32,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 20,
+      "health": 43,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 7,
+      "health": 26,
+      "armour": 4,
+      "shield": 0,
+      "poison": 4
+     },
+     {
+      "name": "Imp",
+      "attack": 4,
+      "health": 41,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 3,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N4",
+      "attack": 9,
+      "health": 43,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Ant"
+    ]
+   }
+  },
+  {
+   "description": "changed 3",
+   "input": {
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 18,
+      "health": 20,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 0,
+      "frost": 3
+     },
+     {
+      "name": "Jay",
+      "attack": 9,
+      "health": 46,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 12,
+      "frost": 1
+     },
+     {
+      "name": "Gnu",
+      "attack": 4,
+      "health": 47,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Dog",
+      "attack": 10,
+      "health": 2,
+      "armour": 1,
+      "shield": 2,
+      "venom": 0,
+      "death": "burst",
+      "power": 3,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 10,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 2
+     },
+     {
+      "name": "Bee",
+      "attack": 18,
+      "health": 3,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 6,
+      "frost": 1
+     },
+     {
+      "name": "Hen",
+      "attack": 9,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 1,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 14,
+      "health": 50,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 12,
+      "frost": 3
+     }
+    ],
+    "max_turns": 28
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 8,
+    "left": [],
+    "right": [
+     {
+      "name": "N1",
+      "attack": 16,
+      "health": 39,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Cat",
+     "Bee",
+     "Imp",
+     "Hen",
+     "Jay",
+     "Gnu",
+     "Dog"
+    ]
+   }
+  },
+  {
+   "description": "changed 4",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 17,
+      "health": 13,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "Imp",
+      "attack": 3,
+      "health": 36,
+      "armour": 2,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 8,
+      "frost": 1
+     },
+     {
+      "name": "Fox",
+      "attack": 9,
+      "health": 47,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 2,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Dog",
+      "attack": 5,
+      "health": 5,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 2,
+      "frost": 3
+     },
+     {
+      "name": "Lynx",
+      "attack": 3,
+      "health": 41,
+      "armour": 5,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 1,
+      "frost": 2
+     },
+     {
+      "name": "Koi",
+      "attack": 9,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 36,
+      "armour": 5,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 9,
+      "frost": 3
+     },
+     {
+      "name": "N2",
+      "attack": 16,
+      "health": 45,
+      "armour": 5,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 6,
+      "frost": 1
+     }
+    ],
+    "max_turns": 27
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 26,
+    "left": [],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 6,
+      "health": 15,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 9,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 35,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 16,
+      "health": 44,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Dog",
+     "Hen",
+     "Imp",
+     "Fox"
+    ]
+   }
+  }
+ ],
+ "vectors": [
+  {
+   "description": "changed 5",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 6,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Bee",
+      "attack": 8,
+      "health": 25,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "Jay",
+      "attack": 4,
+      "health": 39,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 5,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Imp",
+      "attack": 20,
+      "health": 23,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 4,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 12,
+      "health": 53,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 3
+     },
+     {
+      "name": "N2",
+      "attack": 5,
+      "health": 52,
+      "armour": 2,
+      "shield": 1,
+      "venom": 1,
+      "death": "rise",
+      "power": 6,
+      "frost": 1
+     },
+     {
+      "name": "N3",
+      "attack": 3,
+      "health": 16,
+      "armour": 4,
+      "shield": 0,
+      "venom": 0,
+      "death": "none",
+      "power": 11,
+      "frost": 3
+     },
+     {
+      "name": "N4",
+      "attack": 4,
+      "health": 34,
+      "armour": 4,
+      "shield": 1,
+      "venom": 1,
+      "death": "burst",
+      "power": 2,
+      "frost": 3
+     }
+    ],
+    "max_turns": 14
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 14,
+    "left": [
+     {
+      "name": "Jay",
+      "attack": 4,
+      "health": 39,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "N1",
+      "attack": 13,
+      "health": 4,
+      "armour": 0,
+      "shield": 0,
+      "poison": 3
+     },
+     {
+      "name": "N2",
+      "attack": 5,
+      "health": 52,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 3,
+      "health": 15,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N4",
+      "attack": 4,
+      "health": 34,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Gnu",
+     "Imp",
+     "Bee"
+    ]
+   }
+  },
+  {
+   "description": "changed 6",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 5,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 1,
+      "frost": 3
+     },
+     {
+      "name": "Gnu",
+      "attack": 5,
+      "health": 15,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "N1",
+      "attack": 18,
+      "health": 56,
+      "armour": 6,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 11,
+      "health": 29,
+      "armour": 4,
+      "shield": 0,
+      "venom": 2,
+      "death": "plague",
+      "power": 9,
+      "frost": 2
+     }
+    ],
+    "right": [
+     {
+      "name": "Imp",
+      "attack": 17,
+      "health": 24,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 9,
+      "frost": 2
+     },
+     {
+      "name": "N3",
+      "attack": 6,
+      "health": 34,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "N4",
+      "attack": 11,
+      "health": 17,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 7,
+      "frost": 0
+     },
+     {
+      "name": "N5",
+      "attack": 14,
+      "health": 48,
+      "armour": 6,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 11,
+      "frost": 2
+     },
+     {
+      "name": "N6",
+      "attack": 6,
+      "health": 36,
+      "armour": 6,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "max_turns": 31
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 26,
+    "left": [
+     {
+      "name": "N2",
+      "attack": 13,
+      "health": 11,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Hen",
+     "Imp",
+     "Gnu",
+     "N3",
+     "N4",
+     "N1",
+     "N5",
+     "N6"
+    ]
+   }
+  },
+  {
+   "description": "changed 7",
+   "input": {
+    "left": [
+     {
+      "name": "Fox",
+      "attack": 6,
+      "health": 18,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "none",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 18,
+      "health": 46,
+      "armour": 2,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 8,
+      "frost": 2
+     },
+     {
+      "name": "N2",
+      "attack": 15,
+      "health": 44,
+      "armour": 5,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 8,
+      "frost": 1
+     },
+     {
+      "name": "N3",
+      "attack": 12,
+      "health": 49,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "N4",
+      "attack": 4,
+      "health": 19,
+      "armour": 5,
+      "shield": 0,
+      "venom": 0,
+      "death": "plague",
+      "power": 1,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Ant",
+      "attack": 15,
+      "health": 5,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "N5",
+      "attack": 8,
+      "health": 44,
+      "armour": 2,
+      "shield": 0,
+      "venom": 1,
+      "death": "none",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "N6",
+      "attack": 10,
+      "health": 27,
+      "armour": 4,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 5,
+      "frost": 2
+     }
+    ],
+    "max_turns": 21
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 8,
+    "left": [
+     {
+      "name": "N1",
+      "attack": 20,
+      "health": 14,
+      "armour": 0,
+      "shield": 0,
+      "poison": 1
+     },
+     {
+      "name": "N2",
+      "attack": 15,
+      "health": 43,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 12,
+      "health": 47,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N4",
+      "attack": 4,
+      "health": 18,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Ant",
+     "N5",
+     "N6",
+     "Fox"
+    ]
+   }
+  },
+  {
+   "description": "changed 8",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 9,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 6,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 0,
+      "health": 24,
+      "armour": 5,
+      "shield": 2,
+      "venom": 2,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 3,
+      "health": 21,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 0,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 0,
+      "health": 28,
+      "armour": 6,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "Koi",
+      "attack": 4,
+      "health": 43,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 1,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 18,
+      "health": 13,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 12,
+      "frost": 1
+     }
+    ],
+    "max_turns": 19
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 19,
+    "left": [
+     {
+      "name": "Cat",
+      "attack": 3,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 6,
+      "health": 28,
+      "armour": 0,
+      "shield": 0,
+      "poison": 3
+     },
+     {
+      "name": "N1",
+      "attack": 18,
+      "health": 13,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 0,
+      "health": 3,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Ant",
+     "Jay"
+    ]
+   }
+  },
+  {
+   "description": "changed 9",
+   "input": {
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 12,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 2,
+      "frost": 3
+     },
+     {
+      "name": "Hen",
+      "attack": 6,
+      "health": 57,
+      "armour": 6,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 0,
+      "frost": 1
+     },
+     {
+      "name": "Fox",
+      "attack": 14,
+      "health": 28,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 11,
+      "health": 30,
+      "armour": 1,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 12,
+      "health": 27,
+      "armour": 2,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 12,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 7,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "Lynx",
+      "attack": 5,
+      "health": 43,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 5,
+      "frost": 1
+     },
+     {
+      "name": "Ant",
+      "attack": 4,
+      "health": 43,
+      "armour": 4,
+      "shield": 1,
+      "venom": 0,
+      "death": "rise",
+      "power": 1,
+      "frost": 3
+     },
+     {
+      "name": "Jay",
+      "attack": 8,
+      "health": 24,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 12,
+      "frost": 3
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 20,
+    "left": [
+     {
+      "name": "N1",
+      "attack": 11,
+      "health": 23,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 12,
+      "health": 26,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Ant",
+      "attack": 5,
+      "health": 43,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 8,
+      "health": 24,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 6,
+      "health": 13,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Imp",
+     "Bee",
+     "Hen",
+     "Fox"
+    ]
+   }
+  },
+  {
+   "description": "changed 10",
+   "input": {
+    "left": [
+     {
+      "name": "Cat",
+      "attack": 5,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 3,
+      "frost": 3
+     },
+     {
+      "name": "Ant",
+      "attack": 12,
+      "health": 10,
+      "armour": 5,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 1,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 35,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "rise",
+      "power": 10,
+      "frost": 2
+     },
+     {
+      "name": "N2",
+      "attack": 12,
+      "health": 29,
+      "armour": 5,
+      "shield": 0,
+      "venom": 2,
+      "death": "plague",
+      "power": 5,
+      "frost": 2
+     },
+     {
+      "name": "N3",
+      "attack": 8,
+      "health": 44,
+      "armour": 5,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 12,
+      "frost": 2
+     }
+    ],
+    "right": [
+     {
+      "name": "Hen",
+      "attack": 13,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 3,
+      "frost": 3
+     },
+     {
+      "name": "Bee",
+      "attack": 1,
+      "health": 52,
+      "armour": 6,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 6,
+      "health": 5,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "N4",
+      "attack": 15,
+      "health": 46,
+      "armour": 6,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 11,
+      "frost": 0
+     }
+    ],
+    "max_turns": 36
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 12,
+    "left": [
+     {
+      "name": "N2",
+      "attack": 13,
+      "health": 28,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 8,
+      "health": 43,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 14,
+      "health": 3,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N1",
+      "attack": 16,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Cat",
+     "Hen",
+     "Bee",
+     "Jay",
+     "Jay",
+     "N4",
+     "N4"
+    ]
+   }
+  },
+  {
+   "description": "changed 11",
+   "input": {
+    "left": [
+     {
+      "name": "Koi",
+      "attack": 12,
+      "health": 21,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 10,
+      "frost": 1
+     },
+     {
+      "name": "Jay",
+      "attack": 9,
+      "health": 37,
+      "armour": 2,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 0,
+      "frost": 2
+     }
+    ],
+    "right": [
+     {
+      "name": "Dog",
+      "attack": 6,
+      "health": 5,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 2,
+      "frost": 3
+     },
+     {
+      "name": "Imp",
+      "attack": 1,
+      "health": 21,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 12,
+      "frost": 1
+     },
+     {
+      "name": "Bee",
+      "attack": 10,
+      "health": 17,
+      "armour": 4,
+      "shield": 1,
+      "venom": 0,
+      "death": "rise",
+      "power": 4,
+      "frost": 2
+     }
+    ],
+    "max_turns": 35
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 20,
+    "left": [],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 11,
+      "health": 17,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Dog",
+     "Koi",
+     "Imp",
+     "Jay"
+    ]
+   }
+  },
+  {
+   "description": "changed 12",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 4,
+      "health": 12,
+      "armour": 6,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "Cat",
+      "attack": 1,
+      "health": 7,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 2,
+      "health": 48,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 5,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Fox",
+      "attack": 9,
+      "health": 12,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 8,
+      "frost": 1
+     },
+     {
+      "name": "Elk",
+      "attack": 6,
+      "health": 7,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 12,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 2,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 8,
+      "frost": 0
+     }
+    ],
+    "max_turns": 36
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 13,
+    "left": [
+     {
+      "name": "Lynx",
+      "attack": 2,
+      "health": 14,
+      "armour": 0,
+      "shield": 0,
+      "poison": 4
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Gnu",
+     "Fox",
+     "Cat",
+     "Elk",
+     "Ant"
+    ]
+   }
+  },
+  {
+   "description": "changed 13",
+   "input": {
+    "left": [
+     {
+      "name": "Fox",
+      "attack": 17,
+      "health": 17,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 7,
+      "health": 46,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 42,
+      "armour": 6,
+      "shield": 0,
+      "venom": 1,
+      "death": "rise",
+      "power": 6,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 5,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Gnu",
+      "attack": 9,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 4,
+      "frost": 1
+     }
+    ],
+    "max_turns": 17
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 4,
+    "left": [
+     {
+      "name": "Cat",
+      "attack": 8,
+      "health": 24,
+      "armour": 0,
+      "shield": 0,
+      "poison": 1
+     },
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 40,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Koi",
+     "Fox",
+     "Gnu"
+    ]
+   }
+  },
+  {
+   "description": "changed 14",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 19,
+      "health": 32,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 12,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 4,
+      "health": 50,
+      "armour": 5,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 15,
+      "health": 11,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 8,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 6,
+      "health": 6,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 16,
+      "health": 19,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 7,
+      "frost": 3
+     },
+     {
+      "name": "N3",
+      "attack": 14,
+      "health": 12,
+      "armour": 5,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 8,
+      "frost": 1
+     },
+     {
+      "name": "N4",
+      "attack": 5,
+      "health": 30,
+      "armour": 3,
+      "shield": 1,
+      "venom": 1,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     }
+    ],
+    "max_turns": 34
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 14,
+    "left": [],
+    "right": [
+     {
+      "name": "N4",
+      "attack": 6,
+      "health": 16,
+      "armour": 2,
+      "shield": 0,
+      "poison": 1
+     },
+     {
+      "name": "N3",
+      "attack": 15,
+      "health": 1,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Elk",
+     "Cat",
+     "Hen",
+     "N1",
+     "N2"
+    ]
+   }
+  },
+  {
+   "description": "changed 15",
+   "input": {
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 10,
+      "health": 2,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 8,
+      "health": 3,
+      "armour": 6,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 9,
+      "frost": 1
+     },
+     {
+      "name": "Dog",
+      "attack": 5,
+      "health": 48,
+      "armour": 1,
+      "shield": 1,
+      "venom": 2,
+      "death": "mend",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 13,
+      "health": 52,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 3,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 7,
+      "health": 59,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 8,
+      "frost": 1
+     },
+     {
+      "name": "Jay",
+      "attack": 1,
+      "health": 49,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 7,
+      "frost": 1
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 28,
+      "armour": 1,
+      "shield": 1,
+      "venom": 2,
+      "death": "none",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "N2",
+      "attack": 9,
+      "health": 22,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "N3",
+      "attack": 6,
+      "health": 33,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     }
+    ],
+    "max_turns": 15
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 15,
+    "left": [
+     {
+      "name": "Dog",
+      "attack": 5,
+      "health": 35,
+      "armour": 0,
+      "shield": 0,
+      "poison": 23
+     },
+     {
+      "name": "Elk",
+      "attack": 13,
+      "health": 52,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Jay",
+      "attack": 1,
+      "health": 48,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 28,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 9,
+      "health": 21,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 6,
+      "health": 32,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 8,
+      "health": 30,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Imp",
+     "Ant",
+     "Koi"
+    ]
+   }
+  },
+  {
+   "description": "changed 16",
+   "input": {
+    "left": [
+     {
+      "name": "Bee",
+      "attack": 7,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 3,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 18,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 6,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 3,
+      "health": 56,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 3,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 16,
+      "health": 19,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "Hen",
+      "attack": 12,
+      "health": 28,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 10,
+      "frost": 0
+     },
+     {
+      "name": "N3",
+      "attack": 15,
+      "health": 26,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 12,
+      "frost": 0
+     },
+     {
+      "name": "N4",
+      "attack": 16,
+      "health": 50,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 0,
+      "frost": 3
+     }
+    ],
+    "max_turns": 9
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 9,
+    "left": [
+     {
+      "name": "N2",
+      "attack": 4,
+      "health": 49,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "N3",
+      "attack": 15,
+      "health": 21,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N4",
+      "attack": 16,
+      "health": 42,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Bee",
+     "Elk",
+     "N1",
+     "Hen"
+    ]
+   }
+  },
+  {
+   "description": "changed 17",
+   "input": {
+    "left": [
+     {
+      "name": "Fox",
+      "attack": 16,
+      "health": 40,
+      "armour": 2,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 10,
+      "frost": 2
+     },
+     {
+      "name": "Gnu",
+      "attack": 17,
+      "health": 57,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "gift",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Imp",
+      "attack": 20,
+      "health": 6,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 10,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 0,
+      "health": 48,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "plague",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 8,
+      "health": 42,
+      "armour": 3,
+      "shield": 1,
+      "venom": 0,
+      "death": "burst",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 5,
+      "health": 6,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "gift",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Jay",
+      "attack": 6,
+      "health": 2,
+      "armour": 0,
+      "shield": 1,
+      "venom": 2,
+      "death": "plague",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "Koi",
+      "attack": 16,
+      "health": 40,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 20,
+    "left": [
+     {
+      "name": "Lynx",
+      "attack": 0,
+      "health": 25,
+      "armour": 0,
+      "shield": 0,
+      "poison": 6
+     },
+     {
+      "name": "N1",
+      "attack": 8,
+      "health": 42,
+      "armour": 3,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Imp",
+      "attack": 20,
+      "health": 1,
+      "armour": 2,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Jay",
+      "attack": 8,
+      "health": 2,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 16,
+      "health": 40,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Cat",
+     "Fox",
+     "Gnu"
+    ]
+   }
+  },
+  {
+   "description": "changed 18",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 10,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Koi",
+      "attack": 9,
+      "health": 24,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 0,
+      "frost": 1
+     },
+     {
+      "name": "Gnu",
+      "attack": 7,
+      "health": 38,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "Dog",
+      "attack": 7,
+      "health": 4,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 1,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 43,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 13,
+      "health": 22,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 4,
+      "frost": 3
+     },
+     {
+      "name": "Cat",
+      "attack": 0,
+      "health": 46,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "rise",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "Jay",
+      "attack": 1,
+      "health": 7,
+      "armour": 4,
+      "shield": 1,
+      "venom": 1,
+      "death": "rise",
+      "power": 3,
+      "frost": 3
+     },
+     {
+      "name": "Ant",
+      "attack": 0,
+      "health": 2,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "max_turns": 30
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 12,
+    "left": [
+     {
+      "name": "Koi",
+      "attack": 13,
+      "health": 21,
+      "armour": 0,
+      "shield": 0,
+      "poison": 1
+     },
+     {
+      "name": "Gnu",
+      "attack": 7,
+      "health": 38,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Dog",
+      "attack": 7,
+      "health": 4,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 43,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Hen",
+     "Ant",
+     "Bee",
+     "Cat",
+     "Cat",
+     "Jay",
+     "Jay"
+    ]
+   }
+  },
+  {
+   "description": "changed 19",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 8,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 1,
+      "frost": 2
+     },
+     {
+      "name": "Koi",
+      "attack": 6,
+      "health": 1,
+      "armour": 2,
+      "shield": 1,
+      "venom": 1,
+      "death": "rise",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 14,
+      "health": 4,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 4,
+      "frost": 3
+     },
+     {
+      "name": "Bee",
+      "attack": 7,
+      "health": 5,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 1,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Dog",
+      "attack": 19,
+      "health": 16,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 6,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 8,
+      "health": 35,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "plague",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "N2",
+      "attack": 16,
+      "health": 24,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 4,
+      "frost": 1
+     },
+     {
+      "name": "N3",
+      "attack": 8,
+      "health": 22,
+      "armour": 2,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 1,
+      "frost": 3
+     },
+     {
+      "name": "N4",
+      "attack": 9,
+      "health": 52,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "rise",
+      "power": 7,
+      "frost": 2
+     }
+    ],
+    "max_turns": 25
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 6,
+    "left": [],
+    "right": [
+     {
+      "name": "N1",
+      "attack": 11,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 16,
+      "health": 23,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 8,
+      "health": 21,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N4",
+      "attack": 9,
+      "health": 51,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Gnu",
+     "Dog",
+     "Koi",
+     "Koi",
+     "Lynx",
+     "Bee"
+    ]
+   }
+  },
+  {
+   "description": "changed 20",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 3,
+      "health": 5,
+      "armour": 0,
+      "shield": 2,
+      "venom": 4,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Fox",
+      "attack": 2,
+      "health": 43,
+      "armour": 1,
+      "shield": 1,
+      "venom": 2,
+      "death": "none",
+      "power": 0,
+      "frost": 1
+     },
+     {
+      "name": "Dog",
+      "attack": 7,
+      "health": 53,
+      "armour": 4,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 11,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 52,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 0,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 15,
+      "health": 7,
+      "armour": 3,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 0,
+      "frost": 1
+     },
+     {
+      "name": "Jay",
+      "attack": 7,
+      "health": 7,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 9,
+      "frost": 1
+     },
+     {
+      "name": "Hen",
+      "attack": 6,
+      "health": 4,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "Elk",
+      "attack": 3,
+      "health": 21,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 11,
+      "frost": 3
+     }
+    ],
+    "max_turns": 23
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 23,
+    "left": [
+     {
+      "name": "Dog",
+      "attack": 7,
+      "health": 49,
+      "armour": 1,
+      "shield": 0,
+      "poison": 6
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 52,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 4,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Bee",
+     "Ant",
+     "Jay",
+     "Ant",
+     "Hen",
+     "Fox"
+    ]
+   }
+  },
+  {
+   "description": "changed 21",
+   "input": {
+    "left": [
+     {
+      "name": "Bee",
+      "attack": 4,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 12,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 7,
+      "health": 3,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "Hen",
+      "attack": 6,
+      "health": 7,
+      "armour": 5,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 1,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 6,
+      "health": 17,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "rise",
+      "power": 10,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Gnu",
+      "attack": 17,
+      "health": 3,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 4,
+      "frost": 1
+     },
+     {
+      "name": "Cat",
+      "attack": 17,
+      "health": 46,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "gift",
+      "power": 1,
+      "frost": 2
+     },
+     {
+      "name": "Jay",
+      "attack": 1,
+      "health": 6,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "rise",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 1,
+      "health": 24,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 9,
+      "frost": 3
+     },
+     {
+      "name": "N2",
+      "attack": 11,
+      "health": 27,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "max_turns": 32
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 26,
+    "left": [],
+    "right": [
+     {
+      "name": "N2",
+      "attack": 12,
+      "health": 17,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 2,
+      "health": 5,
+      "armour": 0,
+      "shield": 0,
+      "poison": 1
+     }
+    ],
+    "fallen": [
+     "Bee",
+     "Ant",
+     "Gnu",
+     "Jay",
+     "Hen",
+     "Cat",
+     "Jay",
+     "N1",
+     "N1"
+    ]
+   }
+  },
+  {
+   "description": "changed 22",
+   "input": {
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 7,
+      "health": 20,
+      "armour": 0,
+      "shield": 1,
+      "venom": 3,
+      "death": "mend",
+      "power": 7,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 4,
+      "health": 47,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 10,
+      "health": 44,
+      "armour": 5,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 9,
+      "frost": 2
+     },
+     {
+      "name": "N3",
+      "attack": 7,
+      "health": 21,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 8,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 3,
+      "health": 10,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "N4",
+      "attack": 11,
+      "health": 32,
+      "armour": 4,
+      "shield": 1,
+      "venom": 1,
+      "death": "rise",
+      "power": 7,
+      "frost": 3
+     }
+    ],
+    "max_turns": 38
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 24,
+    "left": [],
+    "right": [
+     {
+      "name": "N4",
+      "attack": 16,
+      "health": 16,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Lynx",
+     "Imp",
+     "N1",
+     "N1",
+     "N2",
+     "N4",
+     "N3"
+    ]
+   }
+  },
+  {
+   "description": "changed 23",
+   "input": {
+    "left": [
+     {
+      "name": "Cat",
+      "attack": 4,
+      "health": 47,
+      "armour": 5,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 8,
+      "frost": 1
+     },
+     {
+      "name": "N1",
+      "attack": 10,
+      "health": 44,
+      "armour": 3,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "N2",
+      "attack": 10,
+      "health": 48,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "N3",
+      "attack": 16,
+      "health": 46,
+      "armour": 5,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "N4",
+      "attack": 19,
+      "health": 39,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "rise",
+      "power": 9,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Gnu",
+      "attack": 6,
+      "health": 11,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 11,
+      "frost": 1
+     },
+     {
+      "name": "Jay",
+      "attack": 2,
+      "health": 43,
+      "armour": 5,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 12,
+      "frost": 1
+     }
+    ],
+    "max_turns": 26
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 26,
+    "left": [
+     {
+      "name": "N1",
+      "attack": 10,
+      "health": 30,
+      "armour": 0,
+      "shield": 0,
+      "poison": 9
+     },
+     {
+      "name": "N2",
+      "attack": 10,
+      "health": 38,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 16,
+      "health": 40,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N4",
+      "attack": 19,
+      "health": 30,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Jay",
+      "attack": 3,
+      "health": 10,
+      "armour": 2,
+      "shield": 0,
+      "poison": 5
+     }
+    ],
+    "fallen": [
+     "Gnu",
+     "Cat"
+    ]
+   }
+  },
+  {
+   "description": "changed 24",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 12,
+      "health": 9,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 7,
+      "frost": 1
+     },
+     {
+      "name": "Lynx",
+      "attack": 5,
+      "health": 11,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 7,
+      "frost": 1
+     },
+     {
+      "name": "Koi",
+      "attack": 13,
+      "health": 7,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 11,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 6,
+      "health": 31,
+      "armour": 5,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 11,
+      "frost": 0
+     },
+     {
+      "name": "N2",
+      "attack": 15,
+      "health": 47,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 1,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 19,
+      "health": 25,
+      "armour": 1,
+      "shield": 1,
+      "venom": 1,
+      "death": "burst",
+      "power": 7,
+      "frost": 2
+     },
+     {
+      "name": "N3",
+      "attack": 15,
+      "health": 43,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "rise",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "N4",
+      "attack": 4,
+      "health": 38,
+      "armour": 5,
+      "shield": 0,
+      "venom": 4,
+      "death": "plague",
+      "power": 7,
+      "frost": 3
+     },
+     {
+      "name": "N5",
+      "attack": 14,
+      "health": 20,
+      "armour": 3,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 2,
+      "frost": 1
+     }
+    ],
+    "max_turns": 19
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 17,
+    "left": [],
+    "right": [
+     {
+      "name": "N3",
+      "attack": 16,
+      "health": 22,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Hen",
+     "Koi",
+     "Cat",
+     "Lynx",
+     "N1",
+     "N5",
+     "N4",
+     "N5",
+     "N3",
+     "N2"
+    ]
+   }
+  },
+  {
+   "description": "changed 25",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 16,
+      "health": 16,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 7,
+      "frost": 0
+     },
+     {
+      "name": "Hen",
+      "attack": 9,
+      "health": 55,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "none",
+      "power": 0,
+      "frost": 1
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 34,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 9,
+      "frost": 2
+     }
+    ],
+    "right": [
+     {
+      "name": "Gnu",
+      "attack": 8,
+      "health": 6,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 2,
+      "frost": 3
+     },
+     {
+      "name": "N2",
+      "attack": 7,
+      "health": 36,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "plague",
+      "power": 1,
+      "frost": 2
+     },
+     {
+      "name": "N3",
+      "attack": 19,
+      "health": 36,
+      "armour": 6,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 2,
+      "frost": 3
+     },
+     {
+      "name": "N4",
+      "attack": 15,
+      "health": 30,
+      "armour": 5,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 11,
+      "frost": 1
+     }
+    ],
+    "max_turns": 25
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 20,
+    "left": [],
+    "right": [
+     {
+      "name": "N2",
+      "attack": 9,
+      "health": 3,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 19,
+      "health": 33,
+      "armour": 5,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N4",
+      "attack": 15,
+      "health": 26,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Gnu",
+     "Ant",
+     "Hen",
+     "N1"
+    ]
+   }
+  },
+  {
+   "description": "changed 26",
+   "input": {
+    "left": [
+     {
+      "name": "Dog",
+      "attack": 19,
+      "health": 19,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 7,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 12,
+      "health": 40,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 0,
+      "frost": 1
+     },
+     {
+      "name": "Koi",
+      "attack": 9,
+      "health": 23,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "none",
+      "power": 2,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 10,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "Fox",
+      "attack": 7,
+      "health": 21,
+      "armour": 1,
+      "shield": 1,
+      "venom": 4,
+      "death": "rise",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 8,
+      "health": 22,
+      "armour": 3,
+      "shield": 0,
+      "venom": 3,
+      "death": "gift",
+      "power": 6,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 8,
+      "health": 58,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "gift",
+      "power": 9,
+      "frost": 1
+     },
+     {
+      "name": "N3",
+      "attack": 8,
+      "health": 57,
+      "armour": 4,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 5,
+      "frost": 1
+     }
+    ],
+    "max_turns": 33
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 11,
+    "left": [],
+    "right": [
+     {
+      "name": "Fox",
+      "attack": 10,
+      "health": 11,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N1",
+      "attack": 8,
+      "health": 22,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 8,
+      "health": 58,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 8,
+      "health": 57,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Lynx",
+     "Dog",
+     "Ant",
+     "Fox",
+     "Koi"
+    ]
+   }
+  },
+  {
+   "description": "changed 27",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 1,
+      "health": 8,
+      "armour": 3,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 11,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 9,
+      "health": 21,
+      "armour": 6,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "N2",
+      "attack": 5,
+      "health": 57,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Hen",
+      "attack": 4,
+      "health": 30,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 12,
+      "health": 45,
+      "armour": 6,
+      "shield": 0,
+      "venom": 2,
+      "death": "plague",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "Gnu",
+      "attack": 5,
+      "health": 38,
+      "armour": 2,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 5,
+      "frost": 3
+     },
+     {
+      "name": "N3",
+      "attack": 10,
+      "health": 24,
+      "armour": 2,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 9,
+      "frost": 1
+     }
+    ],
+    "max_turns": 33
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 33,
+    "left": [
+     {
+      "name": "N1",
+      "attack": 9,
+      "health": 21,
+      "armour": 5,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 5,
+      "health": 57,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 13,
+      "health": 26,
+      "armour": 5,
+      "shield": 0,
+      "poison": 1
+     },
+     {
+      "name": "Gnu",
+      "attack": 5,
+      "health": 38,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 10,
+      "health": 24,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Hen",
+     "Ant"
+    ]
+   }
+  },
+  {
+   "description": "changed 28",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 8,
+      "health": 11,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 9,
+      "health": 18,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "rise",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "N2",
+      "attack": 6,
+      "health": 22,
+      "armour": 4,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 4,
+      "frost": 2
+     },
+     {
+      "name": "N3",
+      "attack": 17,
+      "health": 44,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 1,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 18,
+      "health": 8,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "N4",
+      "attack": 8,
+      "health": 51,
+      "armour": 5,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 5,
+      "frost": 1
+     },
+     {
+      "name": "N5",
+      "attack": 15,
+      "health": 22,
+      "armour": 5,
+      "shield": 0,
+      "venom": 1,
+      "death": "plague",
+      "power": 6,
+      "frost": 2
+     }
+    ],
+    "max_turns": 10
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 10,
+    "left": [
+     {
+      "name": "N2",
+      "attack": 6,
+      "health": 11,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 17,
+      "health": 44,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "N4",
+      "attack": 10,
+      "health": 17,
+      "armour": 0,
+      "shield": 0,
+      "poison": 16
+     },
+     {
+      "name": "N5",
+      "attack": 15,
+      "health": 21,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Ant",
+     "Bee",
+     "N1",
+     "N1"
+    ]
+   }
+  },
+  {
+   "description": "changed 29",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 1,
+      "health": 48,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 2,
+      "frost": 1
+     },
+     {
+      "name": "Jay",
+      "attack": 0,
+      "health": 3,
+      "armour": 3,
+      "shield": 1,
+      "venom": 2,
+      "death": "burst",
+      "power": 6,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 48,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "none",
+      "power": 4,
+      "frost": 2
+     },
+     {
+      "name": "N2",
+      "attack": 11,
+      "health": 59,
+      "armour": 3,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 11,
+      "frost": 0
+     }
+    ],
+    "max_turns": 9
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 7,
+    "left": [],
+    "right": [
+     {
+      "name": "N1",
+      "attack": 17,
+      "health": 42,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 11,
+      "health": 54,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Hen",
+     "Jay"
+    ]
+   }
+  },
+  {
+   "description": "changed 30",
+   "input": {
+    "left": [
+     {
+      "name": "Jay",
+      "attack": 5,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 1,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 8,
+      "health": 40,
+      "armour": 3,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 4,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 3,
+      "health": 18,
+      "armour": 5,
+      "shield": 0,
+      "venom": 0,
+      "death": "gift",
+      "power": 10,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 16,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 11,
+      "health": 27,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 5,
+      "frost": 1
+     },
+     {
+      "name": "Imp",
+      "attack": 6,
+      "health": 3,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "rise",
+      "power": 8,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 6,
+      "health": 6,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 2,
+      "frost": 3
+     }
+    ],
+    "max_turns": 22
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 13,
+    "left": [],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 7,
+      "health": 2,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Jay",
+     "Elk",
+     "Lynx",
+     "N1",
+     "Imp",
+     "Imp",
+     "N2"
+    ]
+   }
+  },
+  {
+   "description": "changed 31",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 18,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 50,
+      "armour": 4,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "N2",
+      "attack": 12,
+      "health": 36,
+      "armour": 2,
+      "shield": 1,
+      "venom": 1,
+      "death": "rise",
+      "power": 4,
+      "frost": 3
+     },
+     {
+      "name": "N3",
+      "attack": 7,
+      "health": 17,
+      "armour": 6,
+      "shield": 0,
+      "venom": 4,
+      "death": "rise",
+      "power": 3,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Gnu",
+      "attack": 5,
+      "health": 11,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Jay",
+      "attack": 13,
+      "health": 51,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 7,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 4,
+      "health": 27,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "N4",
+      "attack": 5,
+      "health": 34,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     }
+    ],
+    "max_turns": 8
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 8,
+    "left": [
+     {
+      "name": "N1",
+      "attack": 16,
+      "health": 16,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 12,
+      "health": 31,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N3",
+      "attack": 7,
+      "health": 14,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 4,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N4",
+      "attack": 5,
+      "health": 34,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Gnu",
+     "Ant",
+     "Jay"
+    ]
+   }
+  },
+  {
+   "description": "changed 32",
+   "input": {
+    "left": [
+     {
+      "name": "Lynx",
+      "attack": 14,
+      "health": 18,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 10,
+      "frost": 3
+     },
+     {
+      "name": "Jay",
+      "attack": 10,
+      "health": 46,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 5,
+      "frost": 1
+     },
+     {
+      "name": "Imp",
+      "attack": 0,
+      "health": 51,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 9,
+      "frost": 1
+     },
+     {
+      "name": "Ant",
+      "attack": 16,
+      "health": 44,
+      "armour": 6,
+      "shield": 1,
+      "venom": 3,
+      "death": "rise",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 54,
+      "armour": 6,
+      "shield": 1,
+      "venom": 2,
+      "death": "rise",
+      "power": 2,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 6,
+      "health": 11,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 3,
+      "frost": 3
+     },
+     {
+      "name": "Gnu",
+      "attack": 7,
+      "health": 32,
+      "armour": 4,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 4,
+      "frost": 2
+     },
+     {
+      "name": "Cat",
+      "attack": 3,
+      "health": 26,
+      "armour": 6,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 12,
+      "frost": 3
+     }
+    ],
+    "max_turns": 12
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 12,
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 0,
+      "health": 42,
+      "armour": 0,
+      "shield": 0,
+      "poison": 2
+     },
+     {
+      "name": "Ant",
+      "attack": 16,
+      "health": 44,
+      "armour": 6,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 54,
+      "armour": 6,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Gnu",
+      "attack": 9,
+      "health": 24,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 3,
+      "health": 26,
+      "armour": 6,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Koi",
+     "Lynx",
+     "Jay"
+    ]
+   }
+  },
+  {
+   "description": "changed 33",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 0,
+      "health": 4,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 1
+     },
+     {
+      "name": "Koi",
+      "attack": 15,
+      "health": 56,
+      "armour": 2,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Imp",
+      "attack": 11,
+      "health": 2,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "rise",
+      "power": 8,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 16,
+      "health": 56,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "Cat",
+      "attack": 9,
+      "health": 40,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 5,
+      "frost": 2
+     },
+     {
+      "name": "Hen",
+      "attack": 4,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "Bee",
+      "attack": 4,
+      "health": 25,
+      "armour": 6,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 6,
+      "frost": 1
+     }
+    ],
+    "max_turns": 18
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 11,
+    "left": [],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 11,
+      "health": 21,
+      "armour": 0,
+      "shield": 0,
+      "poison": 2
+     },
+     {
+      "name": "Bee",
+      "attack": 4,
+      "health": 25,
+      "armour": 5,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Gnu",
+     "Hen",
+     "Lynx",
+     "Imp",
+     "Koi",
+     "Imp"
+    ]
+   }
+  },
+  {
+   "description": "changed 34",
+   "input": {
+    "left": [
+     {
+      "name": "Elk",
+      "attack": 5,
+      "health": 3,
+      "armour": 6,
+      "shield": 1,
+      "venom": 3,
+      "death": "rise",
+      "power": 4,
+      "frost": 1
+     },
+     {
+      "name": "Hen",
+      "attack": 6,
+      "health": 1,
+      "armour": 5,
+      "shield": 1,
+      "venom": 3,
+      "death": "rise",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 14,
+      "health": 1,
+      "armour": 3,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 3,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 4,
+      "health": 26,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 1,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 6,
+      "health": 3,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "Dog",
+      "attack": 19,
+      "health": 39,
+      "armour": 3,
+      "shield": 1,
+      "venom": 2,
+      "death": "rise",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 6,
+      "health": 27,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "none",
+      "power": 8,
+      "frost": 0
+     }
+    ],
+    "max_turns": 15
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 15,
+    "left": [
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 8,
+      "armour": 2,
+      "shield": 0,
+      "poison": 2
+     }
+    ],
+    "right": [
+     {
+      "name": "Dog",
+      "attack": 21,
+      "health": 15,
+      "armour": 0,
+      "shield": 0,
+      "poison": 4
+     },
+     {
+      "name": "N2",
+      "attack": 6,
+      "health": 26,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Koi",
+     "Bee",
+     "Elk",
+     "Hen",
+     "Elk",
+     "Hen",
+     "Dog"
+    ]
+   }
+  },
+  {
+   "description": "changed 35",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 19,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 5,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 14,
+      "health": 25,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "N2",
+      "attack": 13,
+      "health": 60,
+      "armour": 5,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "N3",
+      "attack": 6,
+      "health": 36,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "rise",
+      "power": 7,
+      "frost": 3
+     },
+     {
+      "name": "N4",
+      "attack": 9,
+      "health": 33,
+      "armour": 5,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 3,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 5,
+      "health": 6,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Bee",
+      "attack": 6,
+      "health": 8,
+      "armour": 3,
+      "shield": 0,
+      "venom": 3,
+      "death": "none",
+      "power": 5,
+      "frost": 2
+     },
+     {
+      "name": "Jay",
+      "attack": 6,
+      "health": 4,
+      "armour": 1,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 8,
+      "frost": 1
+     },
+     {
+      "name": "Imp",
+      "attack": 17,
+      "health": 40,
+      "armour": 3,
+      "shield": 1,
+      "venom": 4,
+      "death": "rise",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "N5",
+      "attack": 8,
+      "health": 10,
+      "armour": 0,
+      "shield": 1,
+      "venom": 2,
+      "death": "mend",
+      "power": 12,
+      "frost": 3
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 15,
+    "left": [
+     {
+      "name": "N3",
+      "attack": 9,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 2
+     },
+     {
+      "name": "N4",
+      "attack": 9,
+      "health": 23,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Koi",
+     "Bee",
+     "Ant",
+     "Jay",
+     "N1",
+     "N2",
+     "Imp",
+     "N3",
+     "Imp",
+     "N5"
+    ]
+   }
+  },
+  {
+   "description": "changed 36",
+   "input": {
+    "left": [
+     {
+      "name": "Koi",
+      "attack": 9,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 5,
+      "health": 20,
+      "armour": 4,
+      "shield": 1,
+      "venom": 2,
+      "death": "none",
+      "power": 0,
+      "frost": 3
+     },
+     {
+      "name": "N2",
+      "attack": 20,
+      "health": 26,
+      "armour": 0,
+      "shield": 0,
+      "venom": 4,
+      "death": "plague",
+      "power": 7,
+      "frost": 0
+     },
+     {
+      "name": "N3",
+      "attack": 14,
+      "health": 16,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 11,
+      "frost": 0
+     },
+     {
+      "name": "N4",
+      "attack": 8,
+      "health": 30,
+      "armour": 5,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 3,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Hen",
+      "attack": 16,
+      "health": 14,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 16,
+      "health": 51,
+      "armour": 6,
+      "shield": 0,
+      "venom": 3,
+      "death": "gift",
+      "power": 3,
+      "frost": 3
+     },
+     {
+      "name": "N5",
+      "attack": 8,
+      "health": 53,
+      "armour": 5,
+      "shield": 1,
+      "venom": 0,
+      "death": "gift",
+      "power": 9,
+      "frost": 1
+     },
+     {
+      "name": "N6",
+      "attack": 7,
+      "health": 46,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "rise",
+      "power": 11,
+      "frost": 0
+     }
+    ],
+    "max_turns": 36
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 26,
+    "left": [],
+    "right": [
+     {
+      "name": "N6",
+      "attack": 7,
+      "health": 33,
+      "armour": 8,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Koi",
+     "Hen",
+     "N1",
+     "Cat",
+     "N2",
+     "N3",
+     "N5",
+     "N4"
+    ]
+   }
+  },
+  {
+   "description": "changed 37",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 11,
+      "health": 5,
+      "armour": 1,
+      "shield": 0,
+      "venom": 4,
+      "death": "rise",
+      "power": 6,
+      "frost": 1
+     },
+     {
+      "name": "N1",
+      "attack": 4,
+      "health": 11,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 8,
+      "frost": 0
+     },
+     {
+      "name": "N2",
+      "attack": 8,
+      "health": 45,
+      "armour": 4,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 10,
+      "frost": 2
+     },
+     {
+      "name": "N3",
+      "attack": 9,
+      "health": 33,
+      "armour": 6,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 12,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 19,
+      "health": 34,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "rise",
+      "power": 9,
+      "frost": 2
+     },
+     {
+      "name": "N4",
+      "attack": 15,
+      "health": 16,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "gift",
+      "power": 10,
+      "frost": 1
+     },
+     {
+      "name": "N5",
+      "attack": 4,
+      "health": 14,
+      "armour": 3,
+      "shield": 0,
+      "venom": 1,
+      "death": "plague",
+      "power": 11,
+      "frost": 1
+     },
+     {
+      "name": "N6",
+      "attack": 19,
+      "health": 19,
+      "armour": 4,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "N7",
+      "attack": 10,
+      "health": 29,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 2,
+      "frost": 1
+     }
+    ],
+    "max_turns": 39
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 30,
+    "left": [],
+    "right": [
+     {
+      "name": "N6",
+      "attack": 20,
+      "health": 2,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N7",
+      "attack": 10,
+      "health": 18,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Gnu",
+     "N1",
+     "Koi",
+     "Gnu",
+     "Koi",
+     "N4",
+     "N2",
+     "N3",
+     "N5"
+    ]
+   }
+  },
+  {
+   "description": "changed 38",
+   "input": {
+    "left": [
+     {
+      "name": "Bee",
+      "attack": 20,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 8,
+      "frost": 0
+     },
+     {
+      "name": "N1",
+      "attack": 14,
+      "health": 42,
+      "armour": 4,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 7,
+      "frost": 2
+     },
+     {
+      "name": "N2",
+      "attack": 20,
+      "health": 38,
+      "armour": 1,
+      "shield": 1,
+      "venom": 3,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "N3",
+      "attack": 8,
+      "health": 20,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 5,
+      "frost": 1
+     },
+     {
+      "name": "N4",
+      "attack": 7,
+      "health": 21,
+      "armour": 6,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 2,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Hen",
+      "attack": 8,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 5,
+      "frost": 2
+     },
+     {
+      "name": "Koi",
+      "attack": 16,
+      "health": 24,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 2,
+      "frost": 3
+     },
+     {
+      "name": "Lynx",
+      "attack": 3,
+      "health": 50,
+      "armour": 2,
+      "shield": 1,
+      "venom": 2,
+      "death": "mend",
+      "power": 3,
+      "frost": 2
+     },
+     {
+      "name": "Ant",
+      "attack": 2,
+      "health": 2,
+      "armour": 4,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 4,
+      "frost": 3
+     }
+    ],
+    "max_turns": 39
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 32,
+    "left": [
+     {
+      "name": "N4",
+      "attack": 8,
+      "health": 19,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Hen",
+     "Bee",
+     "Koi",
+     "N1",
+     "Ant",
+     "N2",
+     "N3",
+     "Lynx"
+    ]
+   }
+  },
+  {
+   "description": "changed 39",
+   "input": {
+    "left": [
+     {
+      "name": "Bee",
+      "attack": 5,
+      "health": 5,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 3,
+      "frost": 3
+     },
+     {
+      "name": "N1",
+      "attack": 9,
+      "health": 44,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "N2",
+      "attack": 9,
+      "health": 33,
+      "armour": 6,
+      "shield": 0,
+      "venom": 4,
+      "death": "rise",
+      "power": 11,
+      "frost": 0
+     },
+     {
+      "name": "N3",
+      "attack": 20,
+      "health": 32,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "none",
+      "power": 0,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 16,
+      "health": 18,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 7,
+      "frost": 1
+     },
+     {
+      "name": "Elk",
+      "attack": 5,
+      "health": 40,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 9,
+      "frost": 3
+     },
+     {
+      "name": "Cat",
+      "attack": 17,
+      "health": 22,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 9,
+      "frost": 3
+     },
+     {
+      "name": "Koi",
+      "attack": 15,
+      "health": 25,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "mend",
+      "power": 8,
+      "frost": 1
+     }
+    ],
+    "max_turns": 18
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 18,
+    "left": [
+     {
+      "name": "N3",
+      "attack": 20,
+      "health": 28,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 19,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 4
+     },
+     {
+      "name": "Koi",
+      "attack": 15,
+      "health": 23,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 6,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Bee",
+     "Lynx",
+     "N1",
+     "N2",
+     "N2"
+    ]
+   }
+  },
+  {
+   "description": "changed 40",
+   "input": {
+    "left": [
+     {
+      "name": "N1",
+      "attack": 13,
+      "health": 43,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 9,
+      "frost": 1
+     },
+     {
+      "name": "N2",
+      "attack": 13,
+      "health": 33,
+      "armour": 5,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 6,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "N3",
+      "attack": 8,
+      "health": 31,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 3,
+      "frost": 1
+     },
+     {
+      "name": "N4",
+      "attack": 14,
+      "health": 23,
+      "armour": 5,
+      "shield": 0,
+      "venom": 4,
+      "death": "plague",
+      "power": 5,
+      "frost": 2
+     },
+     {
+      "name": "N5",
+      "attack": 7,
+      "health": 40,
+      "armour": 6,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 2,
+      "frost": 2
+     }
+    ],
+    "max_turns": 12
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 12,
+    "left": [
+     {
+      "name": "N2",
+      "attack": 14,
+      "health": 9,
+      "armour": 3,
+      "shield": 0,
+      "poison": 8
+     }
+    ],
+    "right": [
+     {
+      "name": "N5",
+      "attack": 7,
+      "health": 33,
+      "armour": 3,
+      "shield": 0,
+      "poison": 3
+     }
+    ],
+    "fallen": [
+     "N1",
+     "N3",
+     "N4"
+    ]
+   }
+  },
+  {
+   "description": "changed 41",
+   "input": {
+    "left": [
+     {
+      "name": "Elk",
+      "attack": 16,
+      "health": 30,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "none",
+      "power": 4,
+      "frost": 3
+     },
+     {
+      "name": "Cat",
+      "attack": 4,
+      "health": 6,
+      "armour": 3,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 3,
+      "frost": 2
+     }
+    ],
+    "right": [
+     {
+      "name": "Jay",
+      "attack": 6,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "gift",
+      "power": 5,
+      "frost": 1
+     },
+     {
+      "name": "Dog",
+      "attack": 7,
+      "health": 1,
+      "armour": 6,
+      "shield": 2,
+      "venom": 1,
+      "death": "rise",
+      "power": 6,
+      "frost": 1
+     },
+     {
+      "name": "Fox",
+      "attack": 3,
+      "health": 9,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 4,
+      "frost": 3
+     },
+     {
+      "name": "Gnu",
+      "attack": 5,
+      "health": 12,
+      "armour": 4,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 12,
+      "frost": 1
+     },
+     {
+      "name": "N1",
+      "attack": 20,
+      "health": 17,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 7,
+      "frost": 1
+     }
+    ],
+    "max_turns": 38
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 6,
+    "left": [],
+    "right": [
+     {
+      "name": "Dog",
+      "attack": 9,
+      "health": 1,
+      "armour": 11,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Fox",
+      "attack": 3,
+      "health": 9,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 5,
+      "health": 12,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N1",
+      "attack": 20,
+      "health": 17,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Jay",
+     "Elk",
+     "Cat"
+    ]
+   }
+  },
+  {
+   "description": "changed 42",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 19,
+      "health": 8,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 9,
+      "frost": 1
+     },
+     {
+      "name": "Cat",
+      "attack": 9,
+      "health": 37,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "plague",
+      "power": 4,
+      "frost": 1
+     },
+     {
+      "name": "N1",
+      "attack": 13,
+      "health": 25,
+      "armour": 3,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 2,
+      "frost": 3
+     },
+     {
+      "name": "N2",
+      "attack": 7,
+      "health": 48,
+      "armour": 3,
+      "shield": 0,
+      "venom": 1,
+      "death": "none",
+      "power": 7,
+      "frost": 1
+     }
+    ],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 9,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 1,
+      "frost": 3
+     },
+     {
+      "name": "N3",
+      "attack": 5,
+      "health": 40,
+      "armour": 4,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 10,
+      "frost": 0
+     },
+     {
+      "name": "N4",
+      "attack": 6,
+      "health": 37,
+      "armour": 2,
+      "shield": 0,
+      "venom": 4,
+      "death": "mend",
+      "power": 10,
+      "frost": 1
+     }
+    ],
+    "max_turns": 40
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 14,
+    "left": [
+     {
+      "name": "N1",
+      "attack": 15,
+      "health": 10,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "N2",
+      "attack": 7,
+      "health": 47,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Hen",
+     "Lynx",
+     "Cat",
+     "N3",
+     "N4"
+    ]
+   }
+  },
+  {
+   "description": "changed 43",
+   "input": {
+    "left": [
+     {
+      "name": "Dog",
+      "attack": 12,
+      "health": 14,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 8,
+      "frost": 3
+     },
+     {
+      "name": "Cat",
+      "attack": 7,
+      "health": 38,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 6,
+      "frost": 1
+     },
+     {
+      "name": "Fox",
+      "attack": 16,
+      "health": 4,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 0,
+      "frost": 3
+     }
+    ],
+    "right": [
+     {
+      "name": "Ant",
+      "attack": 5,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 2,
+      "frost": 2
+     },
+     {
+      "name": "Jay",
+      "attack": 19,
+      "health": 1,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 1,
+      "frost": 1
+     },
+     {
+      "name": "Koi",
+      "attack": 20,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 6,
+      "frost": 3
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 3,
+    "left": [
+     {
+      "name": "Cat",
+      "attack": 8,
+      "health": 5,
+      "armour": 0,
+      "shield": 0,
+      "poison": 3
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Ant",
+     "Jay",
+     "Dog",
+     "Koi",
+     "Fox"
+    ]
+   }
+  },
+  {
+   "description": "changed 44",
+   "input": {
+    "left": [
+     {
+      "name": "Jay",
+      "attack": 7,
+      "health": 49,
+      "armour": 1,
+      "shield": 0,
+      "venom": 4,
+      "death": "burst",
+      "power": 5,
+      "frost": 1
+     },
+     {
+      "name": "Fox",
+      "attack": 11,
+      "health": 53,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "mend",
+      "power": 5,
+      "frost": 2
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 7,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 5,
+      "frost": 2
+     },
+     {
+      "name": "Hen",
+      "attack": 5,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 4,
+      "frost": 1
+     },
+     {
+      "name": "Dog",
+      "attack": 9,
+      "health": 10,
+      "armour": 5,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 8,
+      "frost": 2
+     },
+     {
+      "name": "N1",
+      "attack": 10,
+      "health": 35,
+      "armour": 4,
+      "shield": 0,
+      "venom": 1,
+      "death": "gift",
+      "power": 0,
+      "frost": 3
+     }
+    ],
+    "max_turns": 31
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 11,
+    "left": [],
+    "right": [
+     {
+      "name": "N1",
+      "attack": 11,
+      "health": 28,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Koi",
+     "Hen",
+     "Jay",
+     "Dog",
+     "Fox"
+    ]
+   }
+  },
+  {
+   "description": "carried 1",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 7,
+      "health": 4,
+      "armour": 3,
+      "shield": 2,
+      "venom": 1,
+      "death": "plague",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 2,
+      "health": 1,
+      "armour": 3,
+      "shield": 2,
+      "venom": 2,
+      "death": "burst",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 6,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 5,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 9,
+      "health": 3,
+      "armour": 3,
+      "shield": 2,
+      "venom": 0,
+      "death": "mend",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Fox",
+      "attack": 4,
+      "health": 2,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "max_turns": 8
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 4,
+    "left": [
+     {
+      "name": "Koi",
+      "attack": 3,
+      "health": 1,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 6,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Gnu",
+     "Lynx",
+     "Fox"
+    ]
+   }
+  },
+  {
+   "description": "carried 2",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 0,
+      "health": 1,
+      "armour": 3,
+      "shield": 2,
+      "venom": 2,
+      "death": "plague",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Dog",
+      "attack": 2,
+      "health": 1,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 6,
+      "health": 10,
+      "armour": 0,
+      "shield": 1,
+      "venom": 3,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Imp",
+      "attack": 4,
+      "health": 6,
+      "armour": 0,
+      "shield": 1,
+      "venom": 0,
+      "death": "burst",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 3,
+      "health": 1,
+      "armour": 1,
+      "shield": 1,
+      "venom": 1,
+      "death": "plague",
+      "power": 1,
+      "frost": 0
+     }
+    ],
+    "max_turns": 8
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 3,
+    "left": [],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 7,
+      "health": 10,
+      "armour": 0,
+      "shield": 1,
+      "poison": 4
+     },
+     {
+      "name": "Imp",
+      "attack": 4,
+      "health": 6,
+      "armour": 0,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 3,
+      "health": 1,
+      "armour": 1,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Ant",
+     "Dog"
+    ]
+   }
+  },
+  {
+   "description": "carried 3",
+   "input": {
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 9,
+      "health": 1,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 9,
+      "health": 11,
+      "armour": 0,
+      "shield": 1,
+      "venom": 0,
+      "death": "mend",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 4,
+      "health": 2,
+      "armour": 2,
+      "shield": 1,
+      "venom": 2,
+      "death": "mend",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Dog",
+      "attack": 1,
+      "health": 2,
+      "armour": 1,
+      "shield": 2,
+      "venom": 0,
+      "death": "burst",
+      "power": 3,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 2,
+      "health": 10,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 9,
+      "health": 3,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Hen",
+      "attack": 7,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "none",
+      "power": 1,
+      "frost": 0
+     }
+    ],
+    "max_turns": 3
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 3,
+    "left": [
+     {
+      "name": "Dog",
+      "attack": 1,
+      "health": 2,
+      "armour": 1,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Imp",
+     "Bee",
+     "Hen",
+     "Imp",
+     "Bee",
+     "Cat",
+     "Gnu",
+     "Jay"
+    ]
+   }
+  },
+  {
+   "description": "carried 4",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 9,
+      "health": 2,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "none",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Imp",
+      "attack": 3,
+      "health": 11,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "gift",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Fox",
+      "attack": 9,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Dog",
+      "attack": 9,
+      "health": 2,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "none",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 3,
+      "health": 11,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "gift",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 9,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "max_turns": 2
+   },
+   "expected": {
+    "winner": "draw",
+    "turns": 2,
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 3,
+      "health": 10,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Fox",
+      "attack": 9,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 3,
+      "health": 10,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 9,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Hen",
+     "Dog"
+    ]
+   }
+  },
+  {
+   "description": "carried 5",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 1,
+      "health": 9,
+      "armour": 0,
+      "shield": 2,
+      "venom": 0,
+      "death": "burst",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 0,
+      "health": 3,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "gift",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 4,
+      "health": 1,
+      "armour": 0,
+      "shield": 1,
+      "venom": 0,
+      "death": "rise",
+      "power": 5,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Imp",
+      "attack": 4,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "max_turns": 6
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 6,
+    "left": [
+     {
+      "name": "Jay",
+      "attack": 4,
+      "health": 1,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 1,
+      "health": 1,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Imp",
+      "attack": 5,
+      "health": 1,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Bee"
+    ]
+   }
+  },
+  {
+   "description": "carried 6",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 0,
+      "health": 11,
+      "armour": 3,
+      "shield": 1,
+      "venom": 0,
+      "death": "mend",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 5,
+      "health": 8,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Imp",
+      "attack": 7,
+      "health": 4,
+      "armour": 2,
+      "shield": 1,
+      "venom": 1,
+      "death": "none",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 5,
+    "left": [],
+    "right": [
+     {
+      "name": "Imp",
+      "attack": 7,
+      "health": 3,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Hen",
+     "Gnu"
+    ]
+   }
+  },
+  {
+   "description": "carried 7",
+   "input": {
+    "left": [
+     {
+      "name": "Fox",
+      "attack": 6,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "none",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Ant",
+      "attack": 0,
+      "health": 5,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 2,
+    "left": [
+     {
+      "name": "Fox",
+      "attack": 8,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Ant",
+     "Ant"
+    ]
+   }
+  },
+  {
+   "description": "carried 8",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 0,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 0,
+      "health": 5,
+      "armour": 3,
+      "shield": 2,
+      "venom": 2,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 3,
+      "health": 11,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "gift",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 0,
+      "health": 1,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "rise",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 4,
+      "health": 7,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 3,
+      "frost": 0
+     }
+    ],
+    "max_turns": 3
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 3,
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 0,
+      "health": 1,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 0,
+      "health": 5,
+      "armour": 3,
+      "shield": 2,
+      "poison": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 3,
+      "health": 11,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 0,
+      "health": 1,
+      "armour": 2,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 4,
+      "health": 7,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": []
+   }
+  },
+  {
+   "description": "carried 9",
+   "input": {
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 4,
+      "health": 4,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "none",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Hen",
+      "attack": 2,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Fox",
+      "attack": 1,
+      "health": 3,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "plague",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 7,
+      "health": 5,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "gift",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 5,
+      "health": 11,
+      "armour": 1,
+      "shield": 2,
+      "venom": 1,
+      "death": "gift",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 5,
+      "health": 1,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "rise",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 4,
+      "health": 1,
+      "armour": 0,
+      "shield": 1,
+      "venom": 1,
+      "death": "gift",
+      "power": 3,
+      "frost": 0
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 5,
+    "left": [],
+    "right": [
+     {
+      "name": "Lynx",
+      "attack": 7,
+      "health": 10,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 5,
+      "health": 1,
+      "armour": 2,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 4,
+      "health": 1,
+      "armour": 0,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Imp",
+     "Bee",
+     "Hen",
+     "Fox"
+    ]
+   }
+  },
+  {
+   "description": "carried 10",
+   "input": {
+    "left": [
+     {
+      "name": "Cat",
+      "attack": 3,
+      "health": 10,
+      "armour": 0,
+      "shield": 2,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 1,
+      "health": 10,
+      "armour": 1,
+      "shield": 1,
+      "venom": 0,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Hen",
+      "attack": 3,
+      "health": 10,
+      "armour": 0,
+      "shield": 2,
+      "venom": 2,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 1,
+      "health": 5,
+      "armour": 1,
+      "shield": 1,
+      "venom": 0,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 1,
+      "health": 5,
+      "armour": 1,
+      "shield": 1,
+      "venom": 0,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "max_turns": 1
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 1,
+    "left": [
+     {
+      "name": "Cat",
+      "attack": 3,
+      "health": 10,
+      "armour": 0,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 1,
+      "health": 10,
+      "armour": 1,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Hen",
+      "attack": 3,
+      "health": 10,
+      "armour": 0,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 1,
+      "health": 5,
+      "armour": 1,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 1,
+      "health": 5,
+      "armour": 1,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "fallen": []
+   }
+  },
+  {
+   "description": "carried 11",
+   "input": {
+    "left": [
+     {
+      "name": "Koi",
+      "attack": 1,
+      "health": 12,
+      "armour": 2,
+      "shield": 2,
+      "venom": 3,
+      "death": "gift",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 2,
+      "health": 7,
+      "armour": 1,
+      "shield": 1,
+      "venom": 1,
+      "death": "burst",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Dog",
+      "attack": 2,
+      "health": 3,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "plague",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Imp",
+      "attack": 1,
+      "health": 12,
+      "armour": 0,
+      "shield": 2,
+      "venom": 0,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 0,
+      "health": 10,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "mend",
+      "power": 1,
+      "frost": 0
+     }
+    ],
+    "max_turns": 3
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 3,
+    "left": [
+     {
+      "name": "Koi",
+      "attack": 1,
+      "health": 8,
+      "armour": 1,
+      "shield": 0,
+      "poison": 2
+     },
+     {
+      "name": "Jay",
+      "attack": 2,
+      "health": 7,
+      "armour": 1,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Imp",
+      "attack": 1,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 0,
+      "health": 10,
+      "armour": 2,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Dog"
+    ]
+   }
+  },
+  {
+   "description": "carried 12",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 4,
+      "health": 12,
+      "armour": 1,
+      "shield": 1,
+      "venom": 0,
+      "death": "gift",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 1,
+      "health": 7,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "none",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 2,
+      "health": 9,
+      "armour": 0,
+      "shield": 2,
+      "venom": 1,
+      "death": "burst",
+      "power": 5,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Fox",
+      "attack": 4,
+      "health": 12,
+      "armour": 1,
+      "shield": 1,
+      "venom": 0,
+      "death": "gift",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 1,
+      "health": 7,
+      "armour": 2,
+      "shield": 0,
+      "venom": 2,
+      "death": "none",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 2,
+      "health": 9,
+      "armour": 0,
+      "shield": 2,
+      "venom": 1,
+      "death": "burst",
+      "power": 5,
+      "frost": 0
+     }
+    ],
+    "max_turns": 2
+   },
+   "expected": {
+    "winner": "draw",
+    "turns": 2,
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 4,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 1,
+      "health": 7,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 2,
+      "health": 9,
+      "armour": 0,
+      "shield": 2,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Fox",
+      "attack": 4,
+      "health": 9,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 1,
+      "health": 7,
+      "armour": 2,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 2,
+      "health": 9,
+      "armour": 0,
+      "shield": 2,
+      "poison": 0
+     }
+    ],
+    "fallen": []
+   }
+  },
+  {
+   "description": "carried 13",
+   "input": {
+    "left": [
+     {
+      "name": "Fox",
+      "attack": 2,
+      "health": 8,
+      "armour": 1,
+      "shield": 0,
+      "venom": 2,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 7,
+      "health": 10,
+      "armour": 0,
+      "shield": 1,
+      "venom": 2,
+      "death": "gift",
+      "power": 1,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 6,
+      "health": 9,
+      "armour": 0,
+      "shield": 1,
+      "venom": 3,
+      "death": "mend",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 1,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 1,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "max_turns": 2
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 2,
+    "left": [
+     {
+      "name": "Cat",
+      "attack": 7,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 7,
+      "health": 7,
+      "armour": 0,
+      "shield": 0,
+      "poison": 2
+     },
+     {
+      "name": "Gnu",
+      "attack": 1,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Fox",
+     "Fox"
+    ]
+   }
+  },
+  {
+   "description": "carried 14",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 7,
+      "health": 11,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 6,
+      "health": 6,
+      "armour": 1,
+      "shield": 2,
+      "venom": 0,
+      "death": "burst",
+      "power": 5,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 2,
+      "health": 7,
+      "armour": 0,
+      "shield": 1,
+      "venom": 0,
+      "death": "rise",
+      "power": 3,
+      "frost": 0
+     }
+    ],
+    "max_turns": 8
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 2,
+    "left": [],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 7,
+      "health": 6,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 2,
+      "health": 7,
+      "armour": 0,
+      "shield": 1,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Hen"
+    ]
+   }
+  },
+  {
+   "description": "carried 15",
+   "input": {
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 7,
+      "health": 2,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 9,
+      "health": 3,
+      "armour": 1,
+      "shield": 1,
+      "venom": 1,
+      "death": "plague",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Dog",
+      "attack": 3,
+      "health": 1,
+      "armour": 1,
+      "shield": 1,
+      "venom": 2,
+      "death": "gift",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 6,
+      "health": 2,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Koi",
+      "attack": 7,
+      "health": 12,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "plague",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 1,
+      "health": 12,
+      "armour": 3,
+      "shield": 2,
+      "venom": 2,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "max_turns": 6
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 6,
+    "left": [
+     {
+      "name": "Elk",
+      "attack": 8,
+      "health": 1,
+      "armour": 3,
+      "shield": 0,
+      "poison": 2
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Imp",
+     "Koi",
+     "Ant",
+     "Dog",
+     "Jay",
+     "Jay"
+    ]
+   }
+  },
+  {
+   "description": "carried 16",
+   "input": {
+    "left": [
+     {
+      "name": "Bee",
+      "attack": 6,
+      "health": 8,
+      "armour": 1,
+      "shield": 1,
+      "venom": 1,
+      "death": "plague",
+      "power": 5,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Elk",
+      "attack": 4,
+      "health": 1,
+      "armour": 0,
+      "shield": 1,
+      "venom": 2,
+      "death": "burst",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Hen",
+      "attack": 4,
+      "health": 7,
+      "armour": 1,
+      "shield": 1,
+      "venom": 2,
+      "death": "mend",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "max_turns": 8
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 3,
+    "left": [],
+    "right": [
+     {
+      "name": "Hen",
+      "attack": 5,
+      "health": 4,
+      "armour": 0,
+      "shield": 0,
+      "poison": 6
+     }
+    ],
+    "fallen": [
+     "Elk",
+     "Bee"
+    ]
+   }
+  },
+  {
+   "description": "carried 17",
+   "input": {
+    "left": [
+     {
+      "name": "Fox",
+      "attack": 9,
+      "health": 7,
+      "armour": 2,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 1,
+      "health": 10,
+      "armour": 1,
+      "shield": 0,
+      "venom": 1,
+      "death": "gift",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Imp",
+      "attack": 5,
+      "health": 6,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "gift",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 0,
+      "health": 11,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "plague",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Cat",
+      "attack": 5,
+      "health": 6,
+      "armour": 2,
+      "shield": 0,
+      "venom": 1,
+      "death": "gift",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 6,
+      "health": 2,
+      "armour": 0,
+      "shield": 1,
+      "venom": 2,
+      "death": "plague",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 3,
+      "health": 5,
+      "armour": 2,
+      "shield": 0,
+      "venom": 0,
+      "death": "burst",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 4,
+    "left": [
+     {
+      "name": "Imp",
+      "attack": 5,
+      "health": 5,
+      "armour": 2,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 0,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Cat",
+     "Fox",
+     "Fox",
+     "Jay",
+     "Koi",
+     "Gnu"
+    ]
+   }
+  },
+  {
+   "description": "carried 18",
+   "input": {
+    "left": [
+     {
+      "name": "Hen",
+      "attack": 9,
+      "health": 11,
+      "armour": 1,
+      "shield": 1,
+      "venom": 2,
+      "death": "gift",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 9,
+      "health": 12,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 7,
+      "health": 5,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Dog",
+      "attack": 7,
+      "health": 4,
+      "armour": 1,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 1,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 6,
+      "health": 7,
+      "armour": 1,
+      "shield": 0,
+      "venom": 0,
+      "death": "rise",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Cat",
+      "attack": 0,
+      "health": 11,
+      "armour": 2,
+      "shield": 2,
+      "venom": 0,
+      "death": "plague",
+      "power": 4,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 1,
+      "health": 7,
+      "armour": 1,
+      "shield": 1,
+      "venom": 1,
+      "death": "rise",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Ant",
+      "attack": 0,
+      "health": 2,
+      "armour": 0,
+      "shield": 0,
+      "venom": 2,
+      "death": "mend",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "max_turns": 12
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 6,
+    "left": [
+     {
+      "name": "Koi",
+      "attack": 11,
+      "health": 12,
+      "armour": 4,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Gnu",
+      "attack": 7,
+      "health": 5,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Dog",
+      "attack": 7,
+      "health": 4,
+      "armour": 1,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Bee",
+     "Bee",
+     "Cat",
+     "Hen",
+     "Jay",
+     "Jay",
+     "Ant"
+    ]
+   }
+  },
+  {
+   "description": "carried 19",
+   "input": {
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 3,
+      "health": 2,
+      "armour": 3,
+      "shield": 2,
+      "venom": 2,
+      "death": "burst",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 6,
+      "health": 1,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "rise",
+      "power": 2,
+      "frost": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 1,
+      "health": 4,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "gift",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 7,
+      "health": 5,
+      "armour": 0,
+      "shield": 0,
+      "venom": 0,
+      "death": "none",
+      "power": 2,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Dog",
+      "attack": 2,
+      "health": 3,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "none",
+      "power": 0,
+      "frost": 0
+     }
+    ],
+    "max_turns": 8
+   },
+   "expected": {
+    "winner": "left",
+    "turns": 3,
+    "left": [
+     {
+      "name": "Gnu",
+      "attack": 3,
+      "health": 2,
+      "armour": 3,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Koi",
+      "attack": 6,
+      "health": 1,
+      "armour": 2,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Lynx",
+      "attack": 1,
+      "health": 4,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     },
+     {
+      "name": "Bee",
+      "attack": 7,
+      "health": 5,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "right": [],
+    "fallen": [
+     "Dog"
+    ]
+   }
+  },
+  {
+   "description": "carried 20",
+   "input": {
+    "left": [
+     {
+      "name": "Ant",
+      "attack": 3,
+      "health": 5,
+      "armour": 0,
+      "shield": 2,
+      "venom": 1,
+      "death": "rise",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Fox",
+      "attack": 2,
+      "health": 8,
+      "armour": 1,
+      "shield": 1,
+      "venom": 2,
+      "death": "none",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Dog",
+      "attack": 7,
+      "health": 3,
+      "armour": 2,
+      "shield": 0,
+      "venom": 3,
+      "death": "rise",
+      "power": 3,
+      "frost": 0
+     }
+    ],
+    "right": [
+     {
+      "name": "Bee",
+      "attack": 2,
+      "health": 7,
+      "armour": 3,
+      "shield": 0,
+      "venom": 0,
+      "death": "mend",
+      "power": 0,
+      "frost": 0
+     },
+     {
+      "name": "Jay",
+      "attack": 7,
+      "health": 7,
+      "armour": 2,
+      "shield": 1,
+      "venom": 0,
+      "death": "mend",
+      "power": 1,
+      "frost": 0
+     },
+     {
+      "name": "Hen",
+      "attack": 6,
+      "health": 4,
+      "armour": 1,
+      "shield": 2,
+      "venom": 2,
+      "death": "plague",
+      "power": 3,
+      "frost": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 3,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "venom": 3,
+      "death": "burst",
+      "power": 4,
+      "frost": 0
+     }
+    ],
+    "max_turns": 20
+   },
+   "expected": {
+    "winner": "right",
+    "turns": 7,
+    "left": [],
+    "right": [
+     {
+      "name": "Hen",
+      "attack": 6,
+      "health": 4,
+      "armour": 1,
+      "shield": 1,
+      "poison": 0
+     },
+     {
+      "name": "Elk",
+      "attack": 3,
+      "health": 10,
+      "armour": 0,
+      "shield": 0,
+      "poison": 0
+     }
+    ],
+    "fallen": [
+     "Bee",
+     "Ant",
+     "Ant",
+     "Fox",
+     "Dog",
+     "Dog",
+     "Jay"
+    ]
+   }
+  }
+ ],
+ "solution": "def two_row_fight(left, right, max_turns):\n    def enter(creature):\n        c = dict(creature)\n        c[\"max_health\"] = c[\"health\"]\n        c[\"chill\"] = 0\n        c[\"poison\"] = 0\n        c[\"is_fallen\"] = False\n        return c\n\n    # rows[0] is the left row, rows[1] the right row; index 0 is the front.\n    rows = [[enter(c) for c in left], [enter(c) for c in right]]\n    fallen_names = []\n\n    def standing(c):\n        return c[\"health\"] > 0 and not c[\"is_fallen\"]\n\n    def hit(target, size):\n        \"\"\"Resolve one hit; return True if it lands.\"\"\"\n        if size == 0:\n            return False\n        if target[\"shield\"] > 0:\n            target[\"shield\"] -= 1\n            return False\n        if target[\"chill\"] > 0:\n            # Brittle: armour neither helps nor wears.\n            target[\"health\"] -= size\n            return True\n        target[\"health\"] -= max(1, size - target[\"armour\"])\n        if target[\"armour\"] > 0:\n            target[\"armour\"] -= 1\n        return True\n\n    def poison_step():\n        for row in rows:\n            for c in row:\n                if c[\"poison\"] > 0 and c[\"chill\"] == 0:\n                    c[\"health\"] -= c[\"poison\"]\n                    c[\"poison\"] -= 1\n\n    def strength(c):\n        if c[\"chill\"] > 0:\n            return 0\n        if c[\"poison\"] > 0:\n            return (c[\"attack\"] + 1) // 2\n        return c[\"attack\"]\n\n    def strike_step():\n        fronts = [rows[0][0], rows[1][0]]\n        strengths = [strength(fronts[0]), strength(fronts[1])]\n        # Thaw after the strengths are fixed, before any hit.\n        for row in rows:\n            for c in row:\n                if c[\"chill\"] > 0:\n                    c[\"chill\"] -= 1\n        for side in (0, 1):\n            striker = fronts[side]\n            target = fronts[1 - side]\n            if hit(target, strengths[side]):\n                target[\"poison\"] += striker[\"venom\"]\n                target[\"chill\"] += striker[\"frost\"]\n            enemy_row = rows[1 - side]\n            if target[\"health\"] < 0 and len(enemy_row) > 1:\n                hit(enemy_row[1], -target[\"health\"])\n        for side in (0, 1):\n            if fronts[side][\"health\"] > 0 and fronts[1 - side][\"health\"] <= 0:\n                fronts[side][\"attack\"] += 1\n\n    def first_standing(creatures):\n        for c in creatures:\n            if standing(c):\n                return c\n        return None\n\n    def death_effect(side, position):\n        c = rows[side][position]\n        enemies = rows[1 - side]\n        kind = c[\"death\"]\n        power = c[\"power\"]\n        if kind == \"burst\":\n            for enemy in enemies:\n                if standing(enemy):\n                    if hit(enemy, power):\n                        enemy[\"chill\"] += c[\"frost\"]\n        elif kind == \"plague\":\n            target = first_standing(enemies)\n            if target is not None:\n                target[\"poison\"] += power\n        elif kind == \"mend\":\n            target = first_standing(rows[side][position + 1:])\n            if target is not None:\n                target[\"health\"] = min(target[\"max_health\"],\n                                       target[\"health\"] + power)\n                target[\"poison\"] = 0\n                target[\"chill\"] = 0\n        elif kind == \"gift\":\n            target = first_standing(rows[side][position + 1:])\n            if target is not None:\n                target[\"armour\"] += power\n                target[\"shield\"] += 1\n        elif kind == \"rise\":\n            c[\"health\"] = (c[\"max_health\"] + 1) // 2\n            c[\"armour\"] = 0\n            c[\"shield\"] = 0\n            c[\"chill\"] = 0\n            c[\"poison\"] = 0\n            c[\"death\"] = \"none\"\n            c[\"is_fallen\"] = False\n\n    def death_step(turn):\n        side_order = (0, 1) if turn % 2 == 1 else (1, 0)\n        while True:\n            wave = []\n            for side in side_order:\n                for position, c in enumerate(rows[side]):\n                    if c[\"health\"] <= 0:\n                        c[\"is_fallen\"] = True\n                        wave.append((side, position))\n                        fallen_names.append(c[\"name\"])\n            if not wave:\n                return\n            # Positions stay valid: nobody is removed before the wave ends.\n            for side, position in wave:\n                death_effect(side, position)\n            for side in (0, 1):\n                rows[side] = [c for c in rows[side] if not c[\"is_fallen\"]]\n\n    def regroup_step():\n        for row in rows:\n            if (len(row) >= 2 and row[0][\"chill\"] == 0\n                    and 3 * row[0][\"health\"] < row[0][\"max_health\"]):\n                row.append(row.pop(0))\n\n    def some_row_empty():\n        return not rows[0] or not rows[1]\n\n    turns = 0\n    while not some_row_empty() and turns < max_turns:\n        turns += 1\n        poison_step()\n        death_step(turns)\n        if some_row_empty():\n            break\n        strike_step()\n        death_step(turns)\n        if some_row_empty():\n            break\n        regroup_step()\n\n    def verdict():\n        if not rows[0] and not rows[1]:\n            return \"draw\"\n        if not rows[1]:\n            return \"left\"\n        if not rows[0]:\n            return \"right\"\n        scores = [(sum(c[\"health\"] for c in row), len(row)) for row in rows]\n        if scores[0] > scores[1]:\n            return \"left\"\n        if scores[1] > scores[0]:\n            return \"right\"\n        return \"draw\"\n\n    def survivors(row):\n        keys = (\"name\", \"attack\", \"health\", \"armour\", \"shield\", \"poison\")\n        return [{key: c[key] for key in keys} for c in row]\n\n    return {\n        \"winner\": verdict(),\n        \"turns\": turns,\n        \"left\": survivors(rows[0]),\n        \"right\": survivors(rows[1]),\n        \"fallen\": fallen_names,\n    }\n"
+}
