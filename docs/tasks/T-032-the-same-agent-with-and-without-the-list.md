@@ -4,7 +4,7 @@
 |---|---|
 | Stage | 0.5 |
 | Depends on | [T-031](T-031-the-case-nobody-thought-of.md) |
-| Needs the creator | the rule below, and an allowance of 400,000 output tokens in place of 150,000 for this run |
+| Needs the creator | nothing more: he agreed to the rule below and to 400,000 output tokens for this run, before any call |
 | Size | the runner and its checks, then two to three hours of the machine |
 
 ## Why
@@ -20,7 +20,7 @@ Five tasks of T-030 where strong agents seldom finish, so that there is room to 
 
 Both arms are scored as in T-030: the tests of the project's own change, with those that pass without network and fail without the change, and no test broken. The order of the arms alternates. Every run is recorded.
 
-## The rule, proposed, to be agreed before any call
+## The rule, agreed before any call
 
 The way of working goes on to be built if the arm with cases:
 
@@ -28,6 +28,10 @@ The way of working goes on to be built if the arm with cases:
 2. writes at most 1.5 times its output tokens over the five.
 
 Output tokens for each task finished are reported beside it, and so are the tests that still fail. If neither arm finishes a task, or both finish the same number, the rule is not met.
+
+## What is expected
+
+Written before any call. Plain: one task of five, gleam-5798. Cases: two of five, with perry-3982. Output 1.4 times. By the rule that is a failure by one task: T-031's lists were made by a model that had only that to do, and three of these five were never finished in the public runs.
 
 ## What it costs
 
@@ -41,7 +45,7 @@ MEASURED on the public runs (`tools/studies/rust/loop.mjs`), Claude Code, median
 | ironclaw-3694 | 0 of 5 | 42,294 | 14.1 |
 | vize-774 | 0 of 5 | 49,416 | 16.6 |
 
-That is 183,438 for one arm and about 367,000 for two if the list costs nothing; the arm with cases is likely to cost more. The runner stops at 400,000, and what is not played is said so.
+That is 183,438 for one arm and about 367,000 for two if the list costs nothing; the arm with cases is likely to cost more. The runner stops at 400,000, and what is not played is said so. Before the run, the scoring was tried on every task with no change (not finished) and with the project's own change (finished), and the runner on a request of one line with a small model (5,858 output tokens, not counted here).
 
 ## Risks
 
