@@ -13,7 +13,7 @@ Annex N finds that agents of the frontier fail in Rust with code that compiles a
 
 ## What is done
 
-The 625 runs in Rust of annex N §3 have 232 not resolved, in 18 tasks. For each task, up to four are drawn (all when there are four or fewer), by a generator seeded with 3030. `tools/studies/rust/replay.py` puts each patch on the project's own code, takes the test files of the project's own change over it, and runs the tests of the packages those files belong to, in a container with no network. The same is run with the project's change and with none.
+The 625 runs in Rust of annex N §3 have 232 not resolved, in 18 tasks. For each task, up to four are drawn (all when there are four or fewer), by a generator seeded with 3030. `tools/studies/rust/replay.py` puts each patch on the project's own code, takes the test files of the project's own change over it, and runs the tests of the packages those files belong to, in a container with no network. The same is run with the project's change, with the network and without, and with no change; only a test that passes with the project's change both times counts.
 
 Then two readers, apart, each a call to Opus 5.6 with no tools and no knowledge of this project, get the issue as the agent had it, the project's change, the agent's change and the tests that fail, and give each run one class:
 
@@ -41,6 +41,7 @@ A third of failures that a report *could* show is a ceiling: somebody still has 
 
 ## Risks
 
+- **The control was mended after a first reading.** The project's change ran at first only with the network, and tests that need it were counted against the agents in two tasks (lisette-491 and -627), which both readers put in D. The control without network was added and those two tasks are run and read again; the rule and the classes did not change.
 - **Not the official evaluation.** Its tests are not published for these tasks; they are rebuilt from each project's own change. A run that passes them here is D.
 - **Eighteen tasks from a few projects**, most of them compilers, linters and formatters: programs that are mostly pure, which favours the idea.
 - **The readers are a model too**, of the same family as some of the agents.

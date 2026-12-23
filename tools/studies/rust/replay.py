@@ -9,7 +9,7 @@ project's own change, from GitHub), work/<task>/ and <task>.replay.json. For eac
 at the commit the change started from. Then, for the project's change, for no change and for each drawn
 patch: the patch goes on, the project's test files go over it, and the tests of the packages that the
 project's change touches run. The project's change runs first and with the network, so that the
-dependencies are there; everything else runs with none. Nothing of an agent runs outside the container.
+dependencies are there; it runs once more with none, and so does everything else. Nothing of an agent runs outside the container.
 """
 
 import json
@@ -111,10 +111,10 @@ def replay(root: Path, task: str):
     if not packages:
         raise RuntimeError(f"{task}: no package")
     drawn = [r for r in json.loads((root / "drawn.json").read_text(encoding="utf-8")) if r["task"] == task]
-    for key, patch in [("project", None), ("nothing", "")] + [(r["id"], r["patch"]) for r in drawn]:
+    for key, patch in [("project", None), ("again", None), ("nothing", "")] + [(r["id"], r["patch"]) for r in drawn]:
         if key in rows:
             continue
-        sh("git", "checkout", "-qf", "project" if key == "project" else "base", cwd=src)
+        sh("git", "checkout", "-qf", "project" if patch is None else "base", cwd=src)
         sh("git", "clean", "-qfd", cwd=src)
         how = "whole"
         if patch:
@@ -123,7 +123,7 @@ def replay(root: Path, task: str):
                 # a file the project does not keep, or one that is itself a test file taken from the project's change
                 done = sh("git", "apply", "--whitespace=nowarn", "--reject", "-", cwd=src, text=patch, check=False)
                 how = "in part: " + "; ".join(re.findall(r"Rejected.*|error: .*", done.stderr))[:500]
-        if key != "project":
+        if patch is not None:
             sh("git", "checkout", "project", "--", *kept, cwd=src)
         rows[key] = dict(cargo(work, packages, key == "project"), applied=how)
         counts = {k: list(rows[key]["tests"].values()).count(k) for k in ("ok", "FAILED")}
@@ -139,7 +139,8 @@ def replay(root: Path, task: str):
 
 def failing(rows: dict, key: str) -> tuple:
     """(tests that worked before and fail now, tests of the change that fail), or None twice when it does not build."""
-    passes, before, now = ({t for t, r in rows[k]["tests"].items() if r == "ok"} for k in ("project", "nothing", key))
+    passes, again, before, now = ({t for t, r in rows[k]["tests"].items() if r == "ok"} for k in ("project", "again" if "again" in rows else "project", "nothing", key))
+    passes &= again   # a test that needs the network says nothing about a change that runs without it
     return sorted((passes & before) - now), sorted(passes - before - now)
 
 
@@ -155,7 +156,7 @@ def main():
     for file in sorted(root.glob("*.replay.json")):
         rows = json.loads(file.read_text(encoding="utf-8"))
         for key in rows:
-            if key not in ("project", "nothing"):
+            if key not in ("project", "again", "nothing"):
                 broke, missing = failing(rows, key)
                 print(key, f"broke {len(broke)}, missing {len(missing)}", rows[key]["errors"][:1] if not rows[key]["tests"] else "", (broke + missing)[:3])
 
