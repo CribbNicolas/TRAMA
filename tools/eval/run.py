@@ -478,7 +478,7 @@ def main(argv):
     c.add_argument("--end", action="store_true")
     r = sub.add_parser("cells")
     r.add_argument("run_id")
-    r.add_argument("--set", default="fixed", choices=["fixed", "held-back", "confirm", "loop/fixed", "loop/held-back"])
+    r.add_argument("--set", default="fixed", choices=["fixed", "held-back", "confirm", "hard", "loop/fixed", "loop/held-back"])
     r.add_argument("--languages", nargs="+", default=["python", "rust"], metavar="LANGUAGE",
                    help="python, rust or trama, each alone or with a variant of docs/eval/variants: python@low")
     r.add_argument("--samples", type=int, default=PROTOCOL["run"]["samples"])

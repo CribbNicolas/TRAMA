@@ -1,0 +1,7607 @@
+{
+ "id": "parking-charges",
+ "source": {
+  "repository": "https://github.com/CribbNicolas/TRAMA",
+  "commit": "a64fa33c89071fc675e4bcec6af2c743ac93e000ef81e67b8455ada95e84bc91",
+  "path": "tools/eval/hard.py",
+  "statement": "description.md",
+  "licence": "that of this repository",
+  "copyright": "the authors of TRAMA"
+ },
+ "family": "state",
+ "prose": "# Car park charges\n\nCompute what each car owes from a car park's log of entries and exits, the passes in force and the tariff. Write one pure function that returns a report.\n\n## Input\n\n**events** is a list of Event records, in any order, possibly empty:\n\n- time: whole minutes since minute 0 of day 0, from 0 to 100000\n- plate: a non-empty string of characters A to Z and 0 to 9\n- kind: \"in\" (entry), \"out\" (normal exit) or \"lost\" (exit with a lost ticket)\n\n**passes** is a list of Pass records, possibly empty:\n\n- plate: as above; it need not occur in the events\n- kind: \"full\" or \"night\"\n- first_day, last_day: day numbers, 0 <= first_day <= last_day <= 1000, both days included\n\nA plate may have several passes, and they may overlap.\n\n**tariff** is one Tariff record of whole numbers, each at most 1000000: free_minutes, reentry_gap, block_price, daily_cap and lost_fee are at least 0, and block_minutes is at least 1.\n\nEvery input of this shape is valid, including logs with missing or repeated events. The function never fails.\n\n## Days\n\nDay d consists of the minutes from 1440 × d to 1440 × d + 1439. The day of a time t is t divided by 1440, rounded down. The minute of the day is the remainder. Day 0 is a Monday, so day d is a weekend day when d modulo 7 is 5 or 6.\n\n## Rules\n\nApply the rules in the order given. Plates never influence one another.\n\n### From events to stays\n\n1. **Order of events.** Process events by increasing time. At equal times, \"out\" and \"lost\" events come before \"in\" events. Remaining ties follow the position in the input list.\n\n2. **Pairing.** An \"in\" event for a plate that is not inside puts it inside. An \"out\" or \"lost\" event for a plate that is inside closes a stay, which runs from the entry time to the exit time, and the plate is no longer inside. A stay closed by \"lost\" is a lost stay; the others are normal stays.\n\n3. **Ignored events.** An \"in\" event for a plate already inside is ignored, and the original entry stands. An \"out\" or \"lost\" event for a plate not inside is ignored. Count all ignored events, over all plates.\n\n4. **Cars still inside.** A plate inside after the last event has an open stay. It is not billed and affects no bill; the plate is only reported.\n\n### From stays to chargeable minutes\n\nTake each plate's closed stays in chronological order.\n\n5. **Start of a lost stay.** The entry time of a lost stay is not trusted. Its start is moved back to minute 0 of the day of its entry, but never before the exit time of the plate's previous closed stay, if there is one. A normal stay starts at its entry time. A stay occupies every minute from its start up to, but not including, its exit time.\n\n6. **Visits.** A normal stay continues the visit of the plate's previous closed stay when that previous stay was also normal and the entry time minus the previous exit time is at most reentry_gap. Otherwise it begins a new visit. A lost stay is always a visit of its own, which no later stay continues. Minutes between two stays are never charged.\n\n7. **Free allowance.** A visit that begins with a normal stay receives an allowance of free_minutes, unless an earlier visit of the same plate that began on the same day already received one. An allowance counts as received even if none of it is used, or if free_minutes is 0. The day a visit begins is the day of the entry of its first stay. The allowance is shared by all stays of the visit. Lost stays receive no allowance and do not prevent a later visit from receiving one.\n\n8. **Passes.** Remove from each stay the minutes covered by any pass of the plate. On each of its days, a full pass covers all minutes, and a night pass covers those whose minute of the day is below 420 or at least 1140.\n\n9. **Using the allowance.** The minutes left after rule 8 use up what remains of the visit's allowance, earliest minute first, across stays and across midnights. Those minutes are free. Minutes covered by a pass use none of the allowance. The minutes still left are chargeable.\n\n### From minutes to money\n\n10. **Blocks.** Split each stay at midnight into one piece per day. For each piece separately, divide its number of chargeable minutes by block_minutes and round up to get the number of blocks. A piece with no chargeable minutes has 0 blocks. Pieces of different stays are never joined before rounding, even within one visit.\n\n11. **Block price.** A block costs block_price on a weekday. On a weekend day it costs half of block_price, rounded up to a whole number. The day of the piece decides.\n\n12. **Daily cap.** For each plate and day, add the prices of all pieces on that day, from all visits and including lost stays. The day's charge is this sum or the cap, whichever is smaller. The cap is daily_cap, but on a day included in a night pass of the plate it is half of daily_cap, rounded down.\n\n13. **Long parking.** If a plate's charges after rule 12 are above 0 on day d, day d − 1 and day d − 2, then the charge of day d is halved, rounded down. The test always uses the charges as they stood after rule 12, before any halving. Thus in a run of charged days, the third and all later days are halved.\n\n14. **Rounding.** Add the plate's daily charges after rule 13 and round the sum to the nearest multiple of 10, with a remainder of exactly 5 going up. This is its time charge.\n\n15. **Lost ticket fees.** Each lost stay incurs a fee, unless the day of its exit time is included in a full pass of the plate, in which case the fee is waived. The day of the exit time decides even if the exit is at minute 0 of that day. For each plate, the first fee not waived is lost_fee, and each later one is twice lost_fee. Waived fees do not count towards this. The sum of the fees is the lost charge. It is subject to no cap, halving or rounding.\n\n## Result\n\n16. Return a Report record:\n\n- bills: one Bill for each plate with at least one closed stay, even if it owes 0. A Bill has plate, visits (the number of visits under rule 6, lost stays included), time_charge, lost_charge and total, the sum of the two charges. Sort by total, largest first, and then by plate in ascending order.\n- still_inside: the plates with an open stay, in ascending order.\n- ignored: the count from rule 3.\n\nPlates are compared character by character, with digits before letters; a plate that is a prefix of another comes first.\n\n## Example\n\nThe tariff has free_minutes 30, reentry_gap 15, block_minutes 60, block_price 200, daily_cap 900 and lost_fee 2500. There are no passes. Plate AB1 has these events: in at 600, out at 620, in at 630, out at 700, in at 1000, lost at 1100.\n\n- The first stay has 20 minutes, all free, leaving 10 minutes of allowance.\n- The second stay continues the visit, since the gap is 10. Of its 70 minutes, 10 are free and 60 are chargeable: one block, 200.\n- The lost stay starts at 700, not at 0, because of the previous exit. Its 400 minutes make 7 blocks, 1400.\n- Day 0 adds up to 1600, capped at 900. The time charge is 900 and the lost charge is 2500.\n\nThe only bill has 2 visits and a total of 3400. Nobody is still inside and no event is ignored.",
+ "prose_removed": [],
+ "function": {
+  "name": "car_park_charges",
+  "params": [
+   {
+    "name": "events",
+    "type": "list<Event>"
+   },
+   {
+    "name": "passes",
+    "type": "list<Pass>"
+   },
+   {
+    "name": "tariff",
+    "type": "Tariff"
+   }
+  ],
+  "result": "Report",
+  "fails": false,
+  "records": {
+   "Event": [
+    {
+     "name": "time",
+     "type": "int"
+    },
+    {
+     "name": "plate",
+     "type": "str"
+    },
+    {
+     "name": "kind",
+     "type": "str"
+    }
+   ],
+   "Pass": [
+    {
+     "name": "plate",
+     "type": "str"
+    },
+    {
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "name": "first_day",
+     "type": "int"
+    },
+    {
+     "name": "last_day",
+     "type": "int"
+    }
+   ],
+   "Tariff": [
+    {
+     "name": "free_minutes",
+     "type": "int"
+    },
+    {
+     "name": "reentry_gap",
+     "type": "int"
+    },
+    {
+     "name": "block_minutes",
+     "type": "int"
+    },
+    {
+     "name": "block_price",
+     "type": "int"
+    },
+    {
+     "name": "daily_cap",
+     "type": "int"
+    },
+    {
+     "name": "lost_fee",
+     "type": "int"
+    }
+   ],
+   "Bill": [
+    {
+     "name": "plate",
+     "type": "str"
+    },
+    {
+     "name": "visits",
+     "type": "int"
+    },
+    {
+     "name": "time_charge",
+     "type": "int"
+    },
+    {
+     "name": "lost_charge",
+     "type": "int"
+    },
+    {
+     "name": "total",
+     "type": "int"
+    }
+   ],
+   "Report": [
+    {
+     "name": "bills",
+     "type": "list<Bill>"
+    },
+    {
+     "name": "still_inside",
+     "type": "list<str>"
+    },
+    {
+     "name": "ignored",
+     "type": "int"
+    }
+   ]
+  }
+ },
+ "compare": {},
+ "examples": [
+  {
+   "description": "input 1",
+   "input": {
+    "events": [
+     {
+      "time": 5215,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 5247,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 5512,
+      "plate": "ZZ0",
+      "kind": "in"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 15,
+     "block_minutes": 15,
+     "block_price": 125,
+     "daily_cap": 805,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 2",
+   "input": {
+    "events": [
+     {
+      "time": 9406,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 9785,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 10185,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 10823,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 10850,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 11051,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 11520,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 11623,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "full",
+      "first_day": 9,
+      "last_day": 9
+     }
+    ],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 0,
+     "block_minutes": 20,
+     "block_price": 33,
+     "daily_cap": 1500,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 1850,
+      "lost_charge": 2000,
+      "total": 3850
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 3",
+   "input": {
+    "events": [
+     {
+      "time": 3379,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 8653,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3771,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 10854,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 6436,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 3598,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 6867,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 6468,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8640,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 10080,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 10850,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 6468,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 3187,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 3598,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 8653,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 7784,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3771,
+      "plate": "AB12",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 2,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 30,
+     "reentry_gap": 30,
+     "block_minutes": 60,
+     "block_price": 50,
+     "daily_cap": 605,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 5,
+      "time_charge": 2130,
+      "lost_charge": 1500,
+      "total": 3630
+     },
+     {
+      "plate": "AB1",
+      "visits": 1,
+      "time_charge": 250,
+      "lost_charge": 500,
+      "total": 750
+     }
+    ],
+    "still_inside": [],
+    "ignored": 5
+   }
+  },
+  {
+   "description": "input 4",
+   "input": {
+    "events": [
+     {
+      "time": 6122,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5090,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5509,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5005,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 6380,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 5831,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 4726,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5499,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 5486,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 5451,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 5499,
+      "plate": "AB1",
+      "kind": "lost"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 6
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 30,
+     "block_minutes": 30,
+     "block_price": 50,
+     "daily_cap": 2500,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 3,
+      "time_charge": 3000,
+      "lost_charge": 6000,
+      "total": 9000
+     },
+     {
+      "plate": "CAR9",
+      "visits": 1,
+      "time_charge": 150,
+      "lost_charge": 0,
+      "total": 150
+     },
+     {
+      "plate": "ZZ0",
+      "visits": 1,
+      "time_charge": 50,
+      "lost_charge": 0,
+      "total": 50
+     }
+    ],
+    "still_inside": [],
+    "ignored": 1
+   }
+  }
+ ],
+ "vectors": [
+  {
+   "description": "input 5",
+   "input": {
+    "events": [
+     {
+      "time": 12088,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 12409,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 12088,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7256,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 8235,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8237,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 7582,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 12103,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8237,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 7291,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 8239,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 8237,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8239,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 12103,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 7552,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7582,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 8,
+      "last_day": 8
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 6
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 8
+     },
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 7
+     },
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 7,
+      "last_day": 9
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 0,
+     "block_minutes": 20,
+     "block_price": 50,
+     "daily_cap": 805,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 1610,
+      "lost_charge": 0,
+      "total": 1610
+     },
+     {
+      "plate": "AB12",
+      "visits": 2,
+      "time_charge": 30,
+      "lost_charge": 0,
+      "total": 30
+     }
+    ],
+    "still_inside": [
+     "AB1",
+     "AB12"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 6",
+   "input": {
+    "events": [
+     {
+      "time": 5017,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5649,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7492,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5760,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 4320,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 7305,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5355,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 4069,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5307,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 4105,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7490,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 5802,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 4255,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5017,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 8640,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 4052,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 5026,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5321,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7038,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 4129,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4105,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 5031,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4320,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 4336,
+      "plate": "AB1",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "full",
+      "first_day": 2,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 15,
+     "block_minutes": 60,
+     "block_price": 150,
+     "daily_cap": 2500,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 4,
+      "time_charge": 4340,
+      "lost_charge": 1234,
+      "total": 5574
+     },
+     {
+      "plate": "CAR9",
+      "visits": 1,
+      "time_charge": 2950,
+      "lost_charge": 0,
+      "total": 2950
+     },
+     {
+      "plate": "AB12",
+      "visits": 3,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 7",
+   "input": {
+    "events": [
+     {
+      "time": 6175,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 6820,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 7068,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 7073,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 7073,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 7229,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 7476,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 11529,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 11819,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 11822,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 11822,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 11822,
+      "plate": "AB12",
+      "kind": "lost"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 7,
+      "last_day": 7
+     },
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 5
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 7,
+      "last_day": 7
+     }
+    ],
+    "tariff": {
+     "free_minutes": 15,
+     "reentry_gap": 0,
+     "block_minutes": 20,
+     "block_price": 125,
+     "daily_cap": 400,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 2,
+      "time_charge": 1160,
+      "lost_charge": 500,
+      "total": 1660
+     },
+     {
+      "plate": "AB1",
+      "visits": 2,
+      "time_charge": 200,
+      "lost_charge": 500,
+      "total": 700
+     }
+    ],
+    "still_inside": [
+     "AB12"
+    ],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 8",
+   "input": {
+    "events": [
+     {
+      "time": 6281,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 8031,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 6113,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 6281,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 4320,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 4074,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2501,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 8031,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 9535,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 4100,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8031,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 4102,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 9501,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2880,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 4609,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 6113,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 4320,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8057,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 1549,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2880,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 2499,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2720,
+      "plate": "AB12",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 2,
+      "last_day": 2
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 5
+     }
+    ],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 0,
+     "block_minutes": 20,
+     "block_price": 75,
+     "daily_cap": 2500,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 2,
+      "time_charge": 7090,
+      "lost_charge": 0,
+      "total": 7090
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 3890,
+      "lost_charge": 500,
+      "total": 4390
+     },
+     {
+      "plate": "AB12",
+      "visits": 1,
+      "time_charge": 4350,
+      "lost_charge": 0,
+      "total": 4350
+     }
+    ],
+    "still_inside": [
+     "AB12"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 9",
+   "input": {
+    "events": [
+     {
+      "time": 866,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 706,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 638,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 1315,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 220,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 614,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 931,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 1,
+      "last_day": 2
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "full",
+      "first_day": 1,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 30,
+     "reentry_gap": 15,
+     "block_minutes": 30,
+     "block_price": 33,
+     "daily_cap": 2500,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 2,
+      "time_charge": 500,
+      "lost_charge": 0,
+      "total": 500
+     }
+    ],
+    "still_inside": [
+     "AB1",
+     "AB12"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 10",
+   "input": {
+    "events": [
+     {
+      "time": 9503,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 9127,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 9140,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 9141,
+      "plate": "ZZ0",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "ZZ0",
+      "kind": "night",
+      "first_day": 9,
+      "last_day": 10
+     }
+    ],
+    "tariff": {
+     "free_minutes": 10,
+     "reentry_gap": 0,
+     "block_minutes": 60,
+     "block_price": 33,
+     "daily_cap": 2500,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 2,
+      "time_charge": 140,
+      "lost_charge": 0,
+      "total": 140
+     }
+    ],
+    "still_inside": [],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 11",
+   "input": {
+    "events": [
+     {
+      "time": 5610,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 5214,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 5837,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 5610,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 5584,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 5803,
+      "plate": "AB12",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 45,
+     "reentry_gap": 30,
+     "block_minutes": 20,
+     "block_price": 150,
+     "daily_cap": 400,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 2,
+      "time_charge": 200,
+      "lost_charge": 2000,
+      "total": 2200
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 12",
+   "input": {
+    "events": [
+     {
+      "time": 4396,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 4409,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 4420,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 4563,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4852,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 5002,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5039,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 5236,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5841,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 5852,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 6592,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 6673,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 6680,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 6723,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 6728,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 9715,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 9725,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 10513,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 10515,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 11520,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 13293,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 13326,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 13335,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 13340,
+      "plate": "AB1",
+      "kind": "lost"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 6
+     },
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 7
+     },
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 7
+     }
+    ],
+    "tariff": {
+     "free_minutes": 15,
+     "reentry_gap": 10,
+     "block_minutes": 15,
+     "block_price": 125,
+     "daily_cap": 605,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 1210,
+      "lost_charge": 10000,
+      "total": 11210
+     },
+     {
+      "plate": "AB1",
+      "visits": 3,
+      "time_charge": 2040,
+      "lost_charge": 2000,
+      "total": 4040
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 610,
+      "lost_charge": 2000,
+      "total": 2610
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 13",
+   "input": {
+    "events": [
+     {
+      "time": 3193,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 3287,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 3291,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 3609,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3640,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3676,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 3699,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3733,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 3776,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3964,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 3968,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 4050,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 4052,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4157,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 4163,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 4272,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 4320,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 4357,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 6
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 5
+     }
+    ],
+    "tariff": {
+     "free_minutes": 15,
+     "reentry_gap": 5,
+     "block_minutes": 20,
+     "block_price": 125,
+     "daily_cap": 605,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 4,
+      "time_charge": 610,
+      "lost_charge": 0,
+      "total": 610
+     },
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 610,
+      "lost_charge": 0,
+      "total": 610
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 14",
+   "input": {
+    "events": [
+     {
+      "time": 6569,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 6569,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4852,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 4823,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 6608,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 6602,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4823,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 6117,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 6558,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 4831,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 7
+     },
+     {
+      "plate": "NOCAR",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 10,
+     "block_minutes": 20,
+     "block_price": 150,
+     "daily_cap": 1500,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 1650,
+      "lost_charge": 0,
+      "total": 1650
+     }
+    ],
+    "still_inside": [],
+    "ignored": 4
+   }
+  },
+  {
+   "description": "input 15",
+   "input": {
+    "events": [
+     {
+      "time": 4515,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 6371,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5480,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 8447,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4553,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 5077,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8640,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5711,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 4515,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7707,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6365,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7684,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4481,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 5370,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6371,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4364,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7200,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 7405,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4481,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7706,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 6346,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7450,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7067,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4708,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 8640,
+      "plate": "ZZ0",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "ZZ0",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 6
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 6
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 30,
+     "reentry_gap": 0,
+     "block_minutes": 20,
+     "block_price": 75,
+     "daily_cap": 400,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 3,
+      "time_charge": 700,
+      "lost_charge": 2000,
+      "total": 2700
+     },
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 800,
+      "lost_charge": 0,
+      "total": 800
+     },
+     {
+      "plate": "AB12",
+      "visits": 1,
+      "time_charge": 400,
+      "lost_charge": 0,
+      "total": 400
+     }
+    ],
+    "still_inside": [],
+    "ignored": 5
+   }
+  },
+  {
+   "description": "input 16",
+   "input": {
+    "events": [
+     {
+      "time": 3859,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3943,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 3943,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 3947,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 3958,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 4281,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 4410,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4425,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 4719,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4793,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4850,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 5034,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 5762,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 7189,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8175,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8300,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8302,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8302,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 8337,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8349,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 10,
+     "block_minutes": 60,
+     "block_price": 150,
+     "daily_cap": 2500,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 3,
+      "time_charge": 2400,
+      "lost_charge": 2000,
+      "total": 4400
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 3850,
+      "lost_charge": 0,
+      "total": 3850
+     }
+    ],
+    "still_inside": [
+     "7XYZ",
+     "ZZ0"
+    ],
+    "ignored": 4
+   }
+  },
+  {
+   "description": "input 17",
+   "input": {
+    "events": [
+     {
+      "time": 7271,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 7562,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8008,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8161,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8813,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 8824,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 8843,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 8851,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 8884,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 9124,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 10031,
+      "plate": "AB1",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 8,
+      "last_day": 10
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 6
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 8,
+      "last_day": 10
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 8,
+      "last_day": 9
+     },
+     {
+      "plate": "AB12",
+      "kind": "full",
+      "first_day": 6,
+      "last_day": 8
+     }
+    ],
+    "tariff": {
+     "free_minutes": 15,
+     "reentry_gap": 15,
+     "block_minutes": 30,
+     "block_price": 201,
+     "daily_cap": 1500,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 4,
+      "time_charge": 3000,
+      "lost_charge": 1500,
+      "total": 4500
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 1,
+      "time_charge": 510,
+      "lost_charge": 0,
+      "total": 510
+     }
+    ],
+    "still_inside": [
+     "AB12"
+    ],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 18",
+   "input": {
+    "events": [
+     {
+      "time": 868,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2244,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 1621,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 583,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 873,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 1948,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 856,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 972,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2880,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 1403,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 1638,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2244,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 2900,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 972,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 845,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 847,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2896,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 1165,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1390,
+      "plate": "AB1",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 5
+     },
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 0,
+      "last_day": 1
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 15,
+     "block_minutes": 20,
+     "block_price": 33,
+     "daily_cap": 805,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 5,
+      "time_charge": 680,
+      "lost_charge": 3702,
+      "total": 4382
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 500,
+      "lost_charge": 1234,
+      "total": 1734
+     }
+    ],
+    "still_inside": [
+     "7XYZ"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 19",
+   "input": {
+    "events": [
+     {
+      "time": 1671,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 1785,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 1786,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 1802,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 1823,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 1833,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 1939,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2452,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2630,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 2897,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3211,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 3211,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 3312,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3326,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 4834,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 7385,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 7387,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7419,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 7419,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 7420,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 10800,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 11642,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 15664,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 15664,
+      "plate": "CAR9",
+      "kind": "lost"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 15,
+     "block_minutes": 15,
+     "block_price": 201,
+     "daily_cap": 605,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 4,
+      "time_charge": 3630,
+      "lost_charge": 1234,
+      "total": 4864
+     },
+     {
+      "plate": "AB1",
+      "visits": 1,
+      "time_charge": 1210,
+      "lost_charge": 0,
+      "total": 1210
+     },
+     {
+      "plate": "AB12",
+      "visits": 3,
+      "time_charge": 1210,
+      "lost_charge": 0,
+      "total": 1210
+     }
+    ],
+    "still_inside": [],
+    "ignored": 6
+   }
+  },
+  {
+   "description": "input 20",
+   "input": {
+    "events": [
+     {
+      "time": 6292,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6400,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 6404,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6552,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 6575,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 6586,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 6724,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 6734,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 6759,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 6929,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 6949,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 7041,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7103,
+      "plate": "ZZ0",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 5
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 10,
+     "block_minutes": 20,
+     "block_price": 33,
+     "daily_cap": 605,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 2,
+      "time_charge": 610,
+      "lost_charge": 2000,
+      "total": 2610
+     },
+     {
+      "plate": "AB12",
+      "visits": 3,
+      "time_charge": 400,
+      "lost_charge": 2000,
+      "total": 2400
+     }
+    ],
+    "still_inside": [
+     "7XYZ",
+     "ZZ0"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 21",
+   "input": {
+    "events": [
+     {
+      "time": 4053,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3431,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3677,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3463,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4053,
+      "plate": "ZZ0",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "ZZ0",
+      "kind": "full",
+      "first_day": 4,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 0,
+     "block_minutes": 60,
+     "block_price": 125,
+     "daily_cap": 1500,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 1,
+      "time_charge": 1380,
+      "lost_charge": 0,
+      "total": 1380
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 22",
+   "input": {
+    "events": [
+     {
+      "time": 7625,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 6630,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 14552,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 5825,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 5799,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 6859,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7166,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 7644,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 7159,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7806,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 7806,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 6597,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 9503,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6966,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 6578,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 7,
+      "last_day": 7
+     },
+     {
+      "plate": "CAR9",
+      "kind": "full",
+      "first_day": 5,
+      "last_day": 7
+     },
+     {
+      "plate": "NOCAR",
+      "kind": "full",
+      "first_day": 4,
+      "last_day": 5
+     }
+    ],
+    "tariff": {
+     "free_minutes": 30,
+     "reentry_gap": 30,
+     "block_minutes": 20,
+     "block_price": 150,
+     "daily_cap": 605,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 2,
+      "time_charge": 2720,
+      "lost_charge": 0,
+      "total": 2720
+     },
+     {
+      "plate": "CAR9",
+      "visits": 4,
+      "time_charge": 610,
+      "lost_charge": 1234,
+      "total": 1844
+     }
+    ],
+    "still_inside": [],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 23",
+   "input": {
+    "events": [
+     {
+      "time": 7312,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7337,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 7342,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7342,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 7878,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7890,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 7894,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 8165,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 8640,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 8640,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 8640,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 8674,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 12436,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 12439,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 12473,
+      "plate": "AB12",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 8
+     }
+    ],
+    "tariff": {
+     "free_minutes": 10,
+     "reentry_gap": 15,
+     "block_minutes": 30,
+     "block_price": 33,
+     "daily_cap": 999,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 1,
+      "time_charge": 2580,
+      "lost_charge": 0,
+      "total": 2580
+     },
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 440,
+      "lost_charge": 0,
+      "total": 440
+     }
+    ],
+    "still_inside": [],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 24",
+   "input": {
+    "events": [
+     {
+      "time": 547,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 752,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 787,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 855,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 885,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 894,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 912,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 912,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 1058,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 1111,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 1243,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 1292,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 1302,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3587,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 3761,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 6566,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 6675,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 6688,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 6857,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 6914,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7071,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 8059,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8068,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8068,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 12686,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 12702,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "full",
+      "first_day": 0,
+      "last_day": 2
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 15,
+     "block_minutes": 60,
+     "block_price": 50,
+     "daily_cap": 999,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 2,
+      "time_charge": 2950,
+      "lost_charge": 1234,
+      "total": 4184
+     },
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 2950,
+      "lost_charge": 1234,
+      "total": 4184
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 2,
+      "time_charge": 3610,
+      "lost_charge": 0,
+      "total": 3610
+     }
+    ],
+    "still_inside": [
+     "7XYZ"
+    ],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 25",
+   "input": {
+    "events": [
+     {
+      "time": 4516,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 4526,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 4637,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 4649,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4925,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 5306,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5306,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 7850,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 7851,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7935,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8001,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 8187,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 10843,
+      "plate": "AB12",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 5
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 8
+     },
+     {
+      "plate": "AB12",
+      "kind": "full",
+      "first_day": 4,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 0,
+     "block_minutes": 60,
+     "block_price": 125,
+     "daily_cap": 805,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 3,
+      "time_charge": 2210,
+      "lost_charge": 0,
+      "total": 2210
+     },
+     {
+      "plate": "ZZ0",
+      "visits": 1,
+      "time_charge": 810,
+      "lost_charge": 0,
+      "total": 810
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "7XYZ"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 26",
+   "input": {
+    "events": [
+     {
+      "time": 12483,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 12483,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 8590,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 12164,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7646,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8142,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8574,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7930,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7974,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 7640,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 12486,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8317,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 8572,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 7847,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7890,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 12164,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 7647,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7866,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 7646,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 11989,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 11991,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8317,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8304,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 8
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 7,
+      "last_day": 7
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 5
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "full",
+      "first_day": 8,
+      "last_day": 8
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 7
+     }
+    ],
+    "tariff": {
+     "free_minutes": 10,
+     "reentry_gap": 0,
+     "block_minutes": 15,
+     "block_price": 50,
+     "daily_cap": 805,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 4,
+      "time_charge": 810,
+      "lost_charge": 1500,
+      "total": 2310
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 5,
+      "time_charge": 1010,
+      "lost_charge": 500,
+      "total": 1510
+     },
+     {
+      "plate": "CAR9",
+      "visits": 2,
+      "time_charge": 400,
+      "lost_charge": 0,
+      "total": 400
+     }
+    ],
+    "still_inside": [],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 27",
+   "input": {
+    "events": [
+     {
+      "time": 1865,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1903,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 1919,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1953,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 2194,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 2236,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2246,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 2263,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2263,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 2545,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 2643,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 2810,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 2810,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 2880,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 2881,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 2881,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 2997,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3381,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 3385,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3402,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 3408,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3573,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 3586,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 4253,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 4270,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4786,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 4982,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 5
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 3
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 4
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "full",
+      "first_day": 4,
+      "last_day": 5
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 2,
+      "last_day": 2
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 15,
+     "block_minutes": 30,
+     "block_price": 125,
+     "daily_cap": 2500,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 4,
+      "time_charge": 5000,
+      "lost_charge": 6170,
+      "total": 11170
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 4,
+      "time_charge": 4750,
+      "lost_charge": 1234,
+      "total": 5984
+     },
+     {
+      "plate": "CAR9",
+      "visits": 2,
+      "time_charge": 4000,
+      "lost_charge": 1234,
+      "total": 5234
+     }
+    ],
+    "still_inside": [
+     "7XYZ",
+     "CAR9",
+     "ZZ0"
+    ],
+    "ignored": 4
+   }
+  },
+  {
+   "description": "input 28",
+   "input": {
+    "events": [
+     {
+      "time": 159,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 204,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 204,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 1042,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1044,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 1440,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 1546,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1817,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 1819,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1855,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 3343,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 3473,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 3491,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 3491,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 3659,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 4594,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5865,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 6097,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 6248,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 11474,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 11474,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 11474,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 11474,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 11491,
+      "plate": "AB1",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 0,
+      "last_day": 2
+     },
+     {
+      "plate": "NOCAR",
+      "kind": "full",
+      "first_day": 0,
+      "last_day": 1
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 0,
+     "block_minutes": 15,
+     "block_price": 150,
+     "daily_cap": 999,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 4,
+      "time_charge": 2500,
+      "lost_charge": 1500,
+      "total": 4000
+     },
+     {
+      "plate": "AB1",
+      "visits": 5,
+      "time_charge": 3500,
+      "lost_charge": 500,
+      "total": 4000
+     },
+     {
+      "plate": "CAR9",
+      "visits": 1,
+      "time_charge": 3500,
+      "lost_charge": 0,
+      "total": 3500
+     }
+    ],
+    "still_inside": [],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 29",
+   "input": {
+    "events": [
+     {
+      "time": 5798,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 4726,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 5916,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7200,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5107,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4726,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 5119,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8640,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 5127,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 5118,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 5736,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 8117,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 5767,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7222,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 5160,
+      "plate": "ZZ0",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "ZZ0",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 6
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "full",
+      "first_day": 5,
+      "last_day": 6
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 6
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 30,
+     "block_minutes": 60,
+     "block_price": 201,
+     "daily_cap": 805,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 5,
+      "time_charge": 1810,
+      "lost_charge": 1500,
+      "total": 3310
+     },
+     {
+      "plate": "ZZ0",
+      "visits": 1,
+      "time_charge": 1210,
+      "lost_charge": 0,
+      "total": 1210
+     }
+    ],
+    "still_inside": [],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 30",
+   "input": {
+    "events": [
+     {
+      "time": 6256,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 2893,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 4346,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2893,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 3728,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 2912,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 3732,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 6258,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 3441,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "full",
+      "first_day": 2,
+      "last_day": 4
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 3
+     },
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 2,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 30,
+     "reentry_gap": 10,
+     "block_minutes": 20,
+     "block_price": 201,
+     "daily_cap": 1500,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 2000,
+      "total": 2000
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 2,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "7XYZ"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 31",
+   "input": {
+    "events": [
+     {
+      "time": 9351,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 8989,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 9041,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8968,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8989,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8968,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 8952,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8665,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8952,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 9459,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 8932,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 8932,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8882,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 8893,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 9024,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 9396,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 9354,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 9571,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 9312,
+      "plate": "AB12",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 6
+     },
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 7,
+      "last_day": 8
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 7,
+      "last_day": 9
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 15,
+     "block_minutes": 20,
+     "block_price": 201,
+     "daily_cap": 605,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 3,
+      "time_charge": 610,
+      "lost_charge": 2000,
+      "total": 2610
+     },
+     {
+      "plate": "AB1",
+      "visits": 1,
+      "time_charge": 300,
+      "lost_charge": 0,
+      "total": 300
+     },
+     {
+      "plate": "CAR9",
+      "visits": 2,
+      "time_charge": 300,
+      "lost_charge": 0,
+      "total": 300
+     }
+    ],
+    "still_inside": [],
+    "ignored": 5
+   }
+  },
+  {
+   "description": "input 32",
+   "input": {
+    "events": [
+     {
+      "time": 7899,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1197,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 812,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8502,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 6561,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 5338,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 6280,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1542,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 1513,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 1559,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 1538,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 1481,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5291,
+      "plate": "7XYZ",
+      "kind": "lost"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 1,
+      "last_day": 2
+     }
+    ],
+    "tariff": {
+     "free_minutes": 45,
+     "reentry_gap": 30,
+     "block_minutes": 15,
+     "block_price": 33,
+     "daily_cap": 805,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 2540,
+      "lost_charge": 1234,
+      "total": 3774
+     },
+     {
+      "plate": "CAR9",
+      "visits": 2,
+      "time_charge": 560,
+      "lost_charge": 0,
+      "total": 560
+     }
+    ],
+    "still_inside": [],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 33",
+   "input": {
+    "events": [
+     {
+      "time": 4785,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5058,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 5165,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 5760,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 5776,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5843,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 5874,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5981,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 6091,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 6123,
+      "plate": "AB1",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 30,
+     "block_minutes": 60,
+     "block_price": 50,
+     "daily_cap": 805,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 2,
+      "time_charge": 1150,
+      "lost_charge": 500,
+      "total": 1650
+     },
+     {
+      "plate": "AB12",
+      "visits": 1,
+      "time_charge": 400,
+      "lost_charge": 500,
+      "total": 900
+     }
+    ],
+    "still_inside": [
+     "AB1"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 34",
+   "input": {
+    "events": [
+     {
+      "time": 7782,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 7785,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 7786,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 7968,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7975,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7979,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 8185,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8267,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 8267,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 8475,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 8475,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 8481,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 8581,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 8851,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 11232,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 12025,
+      "plate": "ZZ0",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 7,
+      "last_day": 8
+     },
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 6,
+      "last_day": 7
+     },
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 6,
+      "last_day": 6
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "night",
+      "first_day": 8,
+      "last_day": 8
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 6
+     }
+    ],
+    "tariff": {
+     "free_minutes": 45,
+     "reentry_gap": 5,
+     "block_minutes": 30,
+     "block_price": 125,
+     "daily_cap": 400,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 1,
+      "time_charge": 800,
+      "lost_charge": 0,
+      "total": 800
+     },
+     {
+      "plate": "AB12",
+      "visits": 2,
+      "time_charge": 190,
+      "lost_charge": 0,
+      "total": 190
+     },
+     {
+      "plate": "AB1",
+      "visits": 2,
+      "time_charge": 130,
+      "lost_charge": 0,
+      "total": 130
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 35",
+   "input": {
+    "events": [
+     {
+      "time": 473,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 477,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 477,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 0,
+     "block_minutes": 15,
+     "block_price": 33,
+     "daily_cap": 400,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 36",
+   "input": {
+    "events": [
+     {
+      "time": 570,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 564,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 517,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 517,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 564,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 105,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 114,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 114,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 555,
+      "plate": "AB1",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 2,
+      "last_day": 2
+     },
+     {
+      "plate": "AB12",
+      "kind": "full",
+      "first_day": 0,
+      "last_day": 0
+     }
+    ],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 15,
+     "block_minutes": 20,
+     "block_price": 75,
+     "daily_cap": 605,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     },
+     {
+      "plate": "AB12",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 37",
+   "input": {
+    "events": [
+     {
+      "time": 5168,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5168,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 5048,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5191,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 5081,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 5148,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5191,
+      "plate": "AB1",
+      "kind": "lost"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 0,
+     "block_minutes": 15,
+     "block_price": 33,
+     "daily_cap": 400,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 2,
+      "time_charge": 400,
+      "lost_charge": 1234,
+      "total": 1634
+     }
+    ],
+    "still_inside": [],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 38",
+   "input": {
+    "events": [
+     {
+      "time": 902,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 1280,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2313,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 2831,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 2979,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 3004,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 3286,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3555,
+      "plate": "AB12",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 15,
+     "block_minutes": 60,
+     "block_price": 201,
+     "daily_cap": 400,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 2,
+      "time_charge": 1000,
+      "lost_charge": 0,
+      "total": 1000
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 2,
+      "time_charge": 900,
+      "lost_charge": 0,
+      "total": 900
+     }
+    ],
+    "still_inside": [],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 39",
+   "input": {
+    "events": [
+     {
+      "time": 5279,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 5764,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 5540,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 5279,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 5285,
+      "plate": "CAR9",
+      "kind": "out"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 0,
+     "block_minutes": 30,
+     "block_price": 50,
+     "daily_cap": 400,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 1,
+      "time_charge": 50,
+      "lost_charge": 0,
+      "total": 50
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 40",
+   "input": {
+    "events": [
+     {
+      "time": 6485,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 1810,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 6266,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 5824,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 2103,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 5884,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 6060,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 5962,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 3351,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 6052,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 1786,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 6517,
+      "plate": "AB12",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 45,
+     "reentry_gap": 5,
+     "block_minutes": 20,
+     "block_price": 201,
+     "daily_cap": 400,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 4,
+      "time_charge": 1100,
+      "lost_charge": 0,
+      "total": 1100
+     },
+     {
+      "plate": "AB1",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 41",
+   "input": {
+    "events": [
+     {
+      "time": 510,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 626,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 825,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 827,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1920,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 1933,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 2567,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 2573,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 2985,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3000,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 3149,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3316,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 3646,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 3851,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 4332,
+      "plate": "7XYZ",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "ZZ0",
+      "kind": "full",
+      "first_day": 1,
+      "last_day": 3
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 5
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 2,
+      "last_day": 3
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 2,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 15,
+     "reentry_gap": 5,
+     "block_minutes": 20,
+     "block_price": 201,
+     "daily_cap": 805,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 1810,
+      "lost_charge": 0,
+      "total": 1810
+     },
+     {
+      "plate": "ZZ0",
+      "visits": 2,
+      "time_charge": 810,
+      "lost_charge": 0,
+      "total": 810
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 42",
+   "input": {
+    "events": [
+     {
+      "time": 8798,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 10365,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 10639,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 15719,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 16427,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 16739,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 17956,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 18393,
+      "plate": "AB12",
+      "kind": "out"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 5,
+     "block_minutes": 60,
+     "block_price": 125,
+     "daily_cap": 400,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 4,
+      "time_charge": 1800,
+      "lost_charge": 0,
+      "total": 1800
+     }
+    ],
+    "still_inside": [],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 43",
+   "input": {
+    "events": [
+     {
+      "time": 5728,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 4840,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 4826,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 4833,
+      "plate": "AB12",
+      "kind": "lost"
+     },
+     {
+      "time": 5121,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 7284,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7189,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 4826,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7189,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 5305,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7985,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 7429,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7286,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7321,
+      "plate": "7XYZ",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "full",
+      "first_day": 6,
+      "last_day": 8
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 5
+     },
+     {
+      "plate": "NOCAR",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 10,
+     "reentry_gap": 5,
+     "block_minutes": 30,
+     "block_price": 33,
+     "daily_cap": 805,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 1780,
+      "lost_charge": 1234,
+      "total": 3014
+     },
+     {
+      "plate": "AB12",
+      "visits": 2,
+      "time_charge": 810,
+      "lost_charge": 1234,
+      "total": 2044
+     }
+    ],
+    "still_inside": [],
+    "ignored": 4
+   }
+  },
+  {
+   "description": "input 44",
+   "input": {
+    "events": [
+     {
+      "time": 479,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 2858,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2206,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 640,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 779,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 709,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2705,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 473,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 771,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 2882,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 1440,
+      "plate": "7XYZ",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 2,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 30,
+     "reentry_gap": 10,
+     "block_minutes": 30,
+     "block_price": 125,
+     "daily_cap": 605,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 4,
+      "time_charge": 1270,
+      "lost_charge": 0,
+      "total": 1270
+     },
+     {
+      "plate": "AB12",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 45",
+   "input": {
+    "events": [
+     {
+      "time": 8938,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 10150,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 11328,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 10080,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 13588,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 10093,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 12596,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 13587,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 12305,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 11331,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 9775,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 16281,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 10093,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 14202,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 14202,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 9889,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 16281,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 14531,
+      "plate": "AB1",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 7,
+      "last_day": 8
+     },
+     {
+      "plate": "CAR9",
+      "kind": "full",
+      "first_day": 6,
+      "last_day": 7
+     }
+    ],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 5,
+     "block_minutes": 30,
+     "block_price": 125,
+     "daily_cap": 2500,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 7190,
+      "lost_charge": 0,
+      "total": 7190
+     },
+     {
+      "plate": "AB1",
+      "visits": 2,
+      "time_charge": 2810,
+      "lost_charge": 0,
+      "total": 2810
+     },
+     {
+      "plate": "ZZ0",
+      "visits": 1,
+      "time_charge": 2330,
+      "lost_charge": 0,
+      "total": 2330
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 46",
+   "input": {
+    "events": [
+     {
+      "time": 5287,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5925,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5667,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5778,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5922,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 5922,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 5683,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 5922,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 45,
+     "reentry_gap": 0,
+     "block_minutes": 60,
+     "block_price": 125,
+     "daily_cap": 999,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 2,
+      "time_charge": 1130,
+      "lost_charge": 0,
+      "total": 1130
+     }
+    ],
+    "still_inside": [
+     "7XYZ"
+    ],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 47",
+   "input": {
+    "events": [
+     {
+      "time": 8731,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8744,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 8767,
+      "plate": "AB12",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "full",
+      "first_day": 6,
+      "last_day": 8
+     },
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 9,
+      "last_day": 10
+     }
+    ],
+    "tariff": {
+     "free_minutes": 20,
+     "reentry_gap": 30,
+     "block_minutes": 60,
+     "block_price": 33,
+     "daily_cap": 805,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB12",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "AB12"
+    ],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 48",
+   "input": {
+    "events": [
+     {
+      "time": 5548,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5718,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 5434,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5442,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 5439,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "NOCAR",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 4
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 10,
+     "block_minutes": 60,
+     "block_price": 75,
+     "daily_cap": 999,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 2,
+      "time_charge": 300,
+      "lost_charge": 0,
+      "total": 300
+     }
+    ],
+    "still_inside": [],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 49",
+   "input": {
+    "events": [
+     {
+      "time": 3043,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 3044,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 3044,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 3074,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 4260,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4322,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4444,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 4455,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 15,
+     "reentry_gap": 10,
+     "block_minutes": 20,
+     "block_price": 50,
+     "daily_cap": 400,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 750,
+      "lost_charge": 0,
+      "total": 750
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 50",
+   "input": {
+    "events": [
+     {
+      "time": 6503,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 3971,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 11603,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 6055,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 6087,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 11080,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 4068,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 2920,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5596,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 14120,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 11174,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 11572,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 2923,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 5596,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 5366,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 7702,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 12960,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 14113,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5413,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 14120,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2910,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5371,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 3530,
+      "plate": "AB1",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 6
+     }
+    ],
+    "tariff": {
+     "free_minutes": 45,
+     "reentry_gap": 30,
+     "block_minutes": 60,
+     "block_price": 33,
+     "daily_cap": 605,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 4,
+      "time_charge": 1990,
+      "lost_charge": 0,
+      "total": 1990
+     },
+     {
+      "plate": "AB12",
+      "visits": 4,
+      "time_charge": 460,
+      "lost_charge": 0,
+      "total": 460
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "AB1"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 51",
+   "input": {
+    "events": [
+     {
+      "time": 64,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 5022,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5054,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 5067,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5099,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 9453,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 9453,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 15,
+     "reentry_gap": 30,
+     "block_minutes": 60,
+     "block_price": 125,
+     "daily_cap": 805,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 3620,
+      "lost_charge": 0,
+      "total": 3620
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 52",
+   "input": {
+    "events": [
+     {
+      "time": 9507,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 3788,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 9467,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3898,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 9511,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3818,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 9511,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 9507,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 3981,
+      "plate": "ZZ0",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 4,
+      "last_day": 4
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 6
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 0,
+     "block_minutes": 30,
+     "block_price": 125,
+     "daily_cap": 2500,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 2,
+      "time_charge": 7380,
+      "lost_charge": 1500,
+      "total": 8880
+     },
+     {
+      "plate": "AB1",
+      "visits": 1,
+      "time_charge": 130,
+      "lost_charge": 0,
+      "total": 130
+     }
+    ],
+    "still_inside": [
+     "AB1",
+     "ZZ0"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 53",
+   "input": {
+    "events": [
+     {
+      "time": 1552,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 1572,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 1572,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 1797,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2239,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 2428,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2709,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 2711,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 2873,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 3108,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 3301,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 8453,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 9769,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 9785,
+      "plate": "AB1",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 4
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 4
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 1,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 10,
+     "reentry_gap": 0,
+     "block_minutes": 30,
+     "block_price": 50,
+     "daily_cap": 999,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 4,
+      "time_charge": 3020,
+      "lost_charge": 2000,
+      "total": 5020
+     },
+     {
+      "plate": "CAR9",
+      "visits": 2,
+      "time_charge": 500,
+      "lost_charge": 2000,
+      "total": 2500
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 54",
+   "input": {
+    "events": [
+     {
+      "time": 7729,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8036,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8036,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 8045,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8307,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8389,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8415,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 8487,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 8520,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 8708,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8839,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 8892,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 9057,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 9609,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 9611,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 10062,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 10073,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 10540,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 10548,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 10548,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 10780,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 10791,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 10791,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 11058,
+      "plate": "AB12",
+      "kind": "out"
+     },
+     {
+      "time": 11069,
+      "plate": "AB12",
+      "kind": "in"
+     },
+     {
+      "time": 11224,
+      "plate": "AB12",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB12",
+      "kind": "night",
+      "first_day": 8,
+      "last_day": 9
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 7
+     }
+    ],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 10,
+     "block_minutes": 30,
+     "block_price": 201,
+     "daily_cap": 2500,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 4,
+      "time_charge": 3880,
+      "lost_charge": 1234,
+      "total": 5114
+     },
+     {
+      "plate": "AB12",
+      "visits": 3,
+      "time_charge": 4180,
+      "lost_charge": 0,
+      "total": 4180
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 1250,
+      "lost_charge": 0,
+      "total": 1250
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 3
+   }
+  },
+  {
+   "description": "input 55",
+   "input": {
+    "events": [
+     {
+      "time": 6872,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 6856,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 14171,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 2601,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 11006,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1941,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 10699,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 1909,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 1950,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 14340,
+      "plate": "7XYZ",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 3
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 30,
+     "block_minutes": 15,
+     "block_price": 150,
+     "daily_cap": 1500,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 4,
+      "time_charge": 7880,
+      "lost_charge": 1500,
+      "total": 9380
+     }
+    ],
+    "still_inside": [
+     "7XYZ",
+     "CAR9"
+    ],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 56",
+   "input": {
+    "events": [
+     {
+      "time": 4531,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4565,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 5152,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6096,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 6511,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 6511,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 10137,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 10196,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 10392,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 10656,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 10658,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 5
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 6
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 0,
+     "block_minutes": 30,
+     "block_price": 150,
+     "daily_cap": 2500,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 3750,
+      "lost_charge": 500,
+      "total": 4250
+     }
+    ],
+    "still_inside": [
+     "CAR9",
+     "ZZ0"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 57",
+   "input": {
+    "events": [
+     {
+      "time": 7277,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6818,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 8739,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6818,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 6818,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 7200,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 6803,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 6803,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 8640,
+      "plate": "ZZ0",
+      "kind": "out"
+     }
+    ],
+    "passes": [],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 5,
+     "block_minutes": 30,
+     "block_price": 50,
+     "daily_cap": 805,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 2,
+      "time_charge": 1510,
+      "lost_charge": 0,
+      "total": 1510
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 2
+   }
+  },
+  {
+   "description": "input 58",
+   "input": {
+    "events": [
+     {
+      "time": 1818,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2155,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 2178,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 2354,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2530,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 2722,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 2839,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 2839,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 2880,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 3135,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 3360,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 3775,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 4025,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 4584,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 6322,
+      "plate": "CAR9",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "full",
+      "first_day": 2,
+      "last_day": 4
+     },
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 1,
+      "last_day": 3
+     },
+     {
+      "plate": "NOCAR",
+      "kind": "full",
+      "first_day": 1,
+      "last_day": 2
+     }
+    ],
+    "tariff": {
+     "free_minutes": 60,
+     "reentry_gap": 30,
+     "block_minutes": 20,
+     "block_price": 125,
+     "daily_cap": 805,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 3,
+      "time_charge": 2010,
+      "lost_charge": 500,
+      "total": 2510
+     },
+     {
+      "plate": "AB1",
+      "visits": 3,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "7XYZ",
+     "CAR9"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 59",
+   "input": {
+    "events": [
+     {
+      "time": 1582,
+      "plate": "AB1",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 1,
+      "last_day": 3
+     },
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 3,
+      "last_day": 5
+     }
+    ],
+    "tariff": {
+     "free_minutes": 15,
+     "reentry_gap": 30,
+     "block_minutes": 20,
+     "block_price": 50,
+     "daily_cap": 400,
+     "lost_fee": 2000
+    }
+   },
+   "expected": {
+    "bills": [],
+    "still_inside": [
+     "AB1"
+    ],
+    "ignored": 0
+   }
+  },
+  {
+   "description": "input 60",
+   "input": {
+    "events": [
+     {
+      "time": 6425,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 9085,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 5437,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 13424,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 12346,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7160,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 17280,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 7364,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 5510,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 5958,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 7074,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 17280,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 8640,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 13424,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5931,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 7076,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 4440,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 17754,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 6425,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 15916,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5931,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 14748,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 9087,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 5958,
+      "plate": "AB1",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 5
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "full",
+      "first_day": 4,
+      "last_day": 4
+     },
+     {
+      "plate": "ZZ0",
+      "kind": "full",
+      "first_day": 3,
+      "last_day": 5
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 0,
+     "block_minutes": 15,
+     "block_price": 50,
+     "daily_cap": 1500,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "7XYZ",
+      "visits": 5,
+      "time_charge": 7380,
+      "lost_charge": 0,
+      "total": 7380
+     },
+     {
+      "plate": "AB1",
+      "visits": 5,
+      "time_charge": 3750,
+      "lost_charge": 0,
+      "total": 3750
+     },
+     {
+      "plate": "ZZ0",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "ZZ0"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 61",
+   "input": {
+    "events": [
+     {
+      "time": 1772,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 2880,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 2904,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 8068,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 8068,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 8109,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 8148,
+      "plate": "ZZ0",
+      "kind": "out"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "ZZ0",
+      "kind": "full",
+      "first_day": 2,
+      "last_day": 2
+     }
+    ],
+    "tariff": {
+     "free_minutes": 10,
+     "reentry_gap": 5,
+     "block_minutes": 15,
+     "block_price": 33,
+     "daily_cap": 2500,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "ZZ0",
+      "visits": 2,
+      "time_charge": 7990,
+      "lost_charge": 0,
+      "total": 7990
+     }
+    ],
+    "still_inside": [],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 62",
+   "input": {
+    "events": [
+     {
+      "time": 6578,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 6605,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 6917,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 6652,
+      "plate": "AB1",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 7,
+      "last_day": 7
+     }
+    ],
+    "tariff": {
+     "free_minutes": 30,
+     "reentry_gap": 10,
+     "block_minutes": 30,
+     "block_price": 50,
+     "daily_cap": 999,
+     "lost_fee": 1234
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "AB1",
+      "visits": 1,
+      "time_charge": 0,
+      "lost_charge": 0,
+      "total": 0
+     }
+    ],
+    "still_inside": [
+     "AB1"
+    ],
+    "ignored": 1
+   }
+  },
+  {
+   "description": "input 63",
+   "input": {
+    "events": [
+     {
+      "time": 11437,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 11414,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 11414,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 11966,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 10311,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 11469,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 10246,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 9758,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 10080,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 9658,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 15160,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 11409,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 9647,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 17607,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 15851,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 9613,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 11413,
+      "plate": "ZZ0",
+      "kind": "lost"
+     },
+     {
+      "time": 9595,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 11425,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 10670,
+      "plate": "AB1",
+      "kind": "lost"
+     },
+     {
+      "time": 10086,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 15183,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 15851,
+      "plate": "CAR9",
+      "kind": "lost"
+     },
+     {
+      "time": 15184,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 9762,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 10893,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 9731,
+      "plate": "ZZ0",
+      "kind": "in"
+     },
+     {
+      "time": 8752,
+      "plate": "AB1",
+      "kind": "in"
+     },
+     {
+      "time": 11436,
+      "plate": "ZZ0",
+      "kind": "out"
+     },
+     {
+      "time": 15158,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8775,
+      "plate": "AB1",
+      "kind": "out"
+     },
+     {
+      "time": 15408,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 9764,
+      "plate": "ZZ0",
+      "kind": "in"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "AB1",
+      "kind": "night",
+      "first_day": 6,
+      "last_day": 8
+     },
+     {
+      "plate": "AB1",
+      "kind": "full",
+      "first_day": 9,
+      "last_day": 11
+     }
+    ],
+    "tariff": {
+     "free_minutes": 0,
+     "reentry_gap": 5,
+     "block_minutes": 30,
+     "block_price": 150,
+     "daily_cap": 2500,
+     "lost_fee": 0
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 4,
+      "time_charge": 4500,
+      "lost_charge": 0,
+      "total": 4500
+     },
+     {
+      "plate": "ZZ0",
+      "visits": 5,
+      "time_charge": 3400,
+      "lost_charge": 0,
+      "total": 3400
+     },
+     {
+      "plate": "AB1",
+      "visits": 5,
+      "time_charge": 1480,
+      "lost_charge": 0,
+      "total": 1480
+     }
+    ],
+    "still_inside": [
+     "CAR9"
+    ],
+    "ignored": 4
+   }
+  },
+  {
+   "description": "input 64",
+   "input": {
+    "events": [
+     {
+      "time": 7854,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 11631,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 11711,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 14722,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 8715,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8564,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 7857,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 9941,
+      "plate": "7XYZ",
+      "kind": "lost"
+     },
+     {
+      "time": 15470,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 6677,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8135,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 15335,
+      "plate": "CAR9",
+      "kind": "out"
+     },
+     {
+      "time": 14728,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 8218,
+      "plate": "7XYZ",
+      "kind": "in"
+     },
+     {
+      "time": 8218,
+      "plate": "7XYZ",
+      "kind": "out"
+     },
+     {
+      "time": 7057,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 7097,
+      "plate": "CAR9",
+      "kind": "in"
+     },
+     {
+      "time": 15478,
+      "plate": "CAR9",
+      "kind": "lost"
+     }
+    ],
+    "passes": [
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 7
+     },
+     {
+      "plate": "CAR9",
+      "kind": "night",
+      "first_day": 5,
+      "last_day": 5
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "night",
+      "first_day": 4,
+      "last_day": 4
+     },
+     {
+      "plate": "7XYZ",
+      "kind": "full",
+      "first_day": 5,
+      "last_day": 7
+     }
+    ],
+    "tariff": {
+     "free_minutes": 10,
+     "reentry_gap": 5,
+     "block_minutes": 60,
+     "block_price": 150,
+     "daily_cap": 1500,
+     "lost_fee": 500
+    }
+   },
+   "expected": {
+    "bills": [
+     {
+      "plate": "CAR9",
+      "visits": 4,
+      "time_charge": 4200,
+      "lost_charge": 500,
+      "total": 4700
+     },
+     {
+      "plate": "7XYZ",
+      "visits": 3,
+      "time_charge": 600,
+      "lost_charge": 0,
+      "total": 600
+     }
+    ],
+    "still_inside": [],
+    "ignored": 2
+   }
+  }
+ ],
+ "left_out": []
+}

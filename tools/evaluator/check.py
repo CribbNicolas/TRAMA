@@ -48,8 +48,11 @@ INTEGERS, NUMBERS = ("Int", "Nat"), ("Int", "Nat", "Float")
 # With `lean-nat`, `Nat` and `Int` stay apart, and the rest is the same.
 # `hebra-lib` is `lean-nat` with the functions that short programs use most and the prelude lacks
 # (tools/studies/library/used.py).
-LEAN = os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat", "hebra-lib")
-WIDE = os.environ.get("TRAMA_TRIAL") == "hebra-lib"
+LEAN = os.environ.get("TRAMA_TRIAL") in ("lean", "lean-nat", "hebra-lib", "hebra-long")
+WIDE = os.environ.get("TRAMA_TRIAL") in ("hebra-lib", "hebra-long")
+# `hebra-long` is `hebra-lib` after its first programs of 150 lines and more (T-028): `+` joins lists,
+# a field may be read before the text says of what, maps have `keys`, `values` and `remove`.
+LONG = os.environ.get("TRAMA_TRIAL") == "hebra-long"
 ONE_INTEGER = os.environ.get("TRAMA_TRIAL") == "lean"
 if ONE_INTEGER:
     NAT = INT
@@ -232,6 +235,9 @@ if WIDE:
     OPEN |= {"zip": Scheme([lst(Con("'a")), lst(Con("'b"))], lst(Con("Tuple", Con("'a"), Con("'b")))),
              "index_of": Scheme([lst(Con("'a")), Con("'a")], Con("Option", NAT)), "replace": Scheme([STR, STR, STR], STR),
              "sqrt": Scheme([FLOAT], FLOAT), "ord": Scheme([STR], NAT), "chr": Scheme([Con("'a")], STR, {"'a": "int"})}
+if LONG:
+    OPEN |= {"keys": Scheme([Con("Map", Con("'k"), Con("'v"))], lst(Con("'k"))), "values": Scheme([Con("Map", Con("'k"), Con("'v"))], lst(Con("'v"))),
+             "remove": Scheme([Con("Map", Con("'k"), Con("'v")), Con("'k")], Con("Map", Con("'k"), Con("'v")))}
 
 
 def prelude():
@@ -293,12 +299,14 @@ class Checker:
     def definition(self, item):
         params, result = item.aux
         self.late, self.empties, self.called, self.locals, self.count = [], [], set(), set(), 0
+        self.reads = []
         scope, slots = {}, []
         for name, t in params:
             slots.append(self.bind(scope, name, t))
         body = item.one("Body", "BodyBlock").kids[0]
         self.result = result
         self.same(result, self.expr(body, scope, result), body, "the result")
+        self.settle(True)
         for phase in ("Remainder", "Negate"):
             for kind, node, t in self.late:
                 if kind == phase and isinstance(prune(t), Var):
@@ -321,6 +329,26 @@ class Checker:
         if both:
             self.problem("T2009", item, f"`{sorted(both)[0]}` is a local and a prelude function called in the same function")
         return slots, body
+
+    def settle(self, last=False):
+        """Give their types to the fields read before the text said of what (hebra-long)."""
+        moved = True
+        while moved:
+            moved = False
+            for read in list(self.reads):
+                t, node, result = read
+                if last or not isinstance(prune(t), Var):
+                    if isinstance(prune(t), Var):
+                        continue
+                    self.reads.remove(read)
+                    if node.kind == "With":
+                        self.updated(prune(t), node, result)
+                    else:
+                        self.same(self.member_of(t, node), result, node, "the field")
+                    moved = True
+        if last and self.reads:
+            t, node, _ = self.reads[0]
+            self.problem("T3011", node, "the type of what is read here is not known by the end of the function")
 
     def bind(self, scope, name, t, mutable=False):
         if name == "_":
@@ -631,7 +659,7 @@ class Checker:
         return t
 
     def arithmetic(self, operator, node, t):
-        if LEAN and operator == "Add" and getattr(prune(t), "name", None) == "Str":
+        if LEAN and operator == "Add" and getattr(prune(t), "name", None) in ("Str", "List" if LONG else "Str"):
             return
         if operator == "Divide":
             p = prune(t)
@@ -705,8 +733,13 @@ class Checker:
 
     def member_of(self, t, node):
         name = node.text if node.text is not None else node.words[0].lstrip("#")
+        if LONG and self.reads and isinstance(prune(t), Var):
+            self.settle()
         t = prune(t)
         if isinstance(t, Var):
+            if LONG and not name.isdigit():
+                self.reads.append((t, node, result := Var()))
+                return result
             self.problem("T3011", node, f"the type of what `.{name}` reads is not known here")
         if t.name == "Tuple" and name.isdigit():
             if int(name) >= len(t.args):
@@ -755,13 +788,22 @@ class Checker:
     def x_With(self, node, scope, expected):
         t = self.expr(node.kids[0], scope)
         node.aux = []
-        for a in node.all("Argument"):
-            field = self.field(prune(t), a.text)
+        if LONG and isinstance(prune(t), Var):
+            self.settle()
+        if LONG and isinstance(prune(t), Var):
+            self.reads.append((t, node, [self.expr(a.kids[0], scope) for a in node.all("Argument")]))
+            return t
+        self.updated(prune(t), node, None, scope)
+        return t
+
+    def updated(self, t, node, given, scope=None):
+        """The fields of a `with`: `given` has the types of their values when they were read before."""
+        for i, a in enumerate(node.all("Argument")):
+            field = self.field(t, a.text)
             if field is None:
                 self.problem("T3001", a, f"{show(t)} has no field `{a.text}`")
-            self.same(field[1], self.expr(a.kids[0], scope, field[1]), a, f"`{a.text}`")
+            self.same(field[1], given[i] if given is not None else self.expr(a.kids[0], scope, field[1]), a, f"`{a.text}`")
             node.aux.append(field[0])
-        return t
 
     def x_Lambda(self, node, scope, expected):
         params = node.one("Params").kids if node.one("Params") else node.kids[:1]

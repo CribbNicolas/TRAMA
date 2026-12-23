@@ -6,7 +6,7 @@ tuples and maps are dictionaries that are never changed in place, so a value beh
 
 import math
 
-from check import LEAN, ONE_INTEGER, WIDE, PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
+from check import LEAN, LONG, ONE_INTEGER, WIDE, PRELUDE, Checker, Con, TypeProblem, Unsupported, prune
 from tree import parse, parse_typed
 
 
@@ -248,6 +248,9 @@ if WIDE:
                 "replace": lambda s, old, new: s.replace(old, new) if old else panic("replace: an empty text"),
                 "sqrt": lambda x: math.sqrt(x) if x >= 0 else math.nan, "chr": character,
                 "ord": lambda c: ord(c) if len(c) == 1 else panic(f"ord: a text of {len(c)}")}
+if LONG:
+    LIBRARY |= {"keys": lambda m: tuple(m), "values": lambda m: tuple(m.values()),
+                "remove": lambda m, k: {a: b for a, b in m.items() if not equal(a, k)}}
 if LEAN:
     LIBRARY |= {"pow": power, "abs": lambda x: fits(abs(x), "Int") if isinstance(x, int) else abs(x)}
 
@@ -278,7 +281,7 @@ def operator(name, whole, at):
                 return a / b
             return math.nan if a == 0 or math.isnan(a) else math.copysign(math.inf, a) * math.copysign(1, b)
         return divide if name == "Divide" else raw[name]
-    if LEAN and name == "Add" and t == "Str":
+    if LEAN and name == "Add" and (t == "Str" or LONG and t == "List"):
         return raw[name]
     if t not in LIMITS:
         raise Unsupported(f"arithmetic on {t} at {at}")

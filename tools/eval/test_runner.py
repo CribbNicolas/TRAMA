@@ -421,6 +421,20 @@ def test_variants(scratch: Path):
     lib = trama.judge_running(shift, dict(cipher, examples=cipher["examples"] + cipher["vectors"]), 99, True, "hebra-lib")
     check(lib["built"] and {c["verdict"] for c in lib["cases"]} == {"ok"} and not trama.judge_running(shift, cipher, 2, True, "lean-nat")["built"],
           "`hebra-lib` has the functions added, and only it")
+    freed = 'fn rotate(text: Str, shift_key: Int) -> Str {\n  let plan = "a {text}"\n  let tool = plan\n  drop_first(tool)\n}\nfn drop_first(plan: Str) -> Str = slice(plan, 2, len(plan))\n'
+    check(trama.judge_running(freed, cipher, 1, True, "hebra-lib")["built"] and not trama.judge_running(freed, cipher, 1, True, "lean-nat")["built"],
+          "`hebra-lib` lets `plan` and `tool` be names")
+    half = lambda e: trama.judge_running(f"fn rotate(text: Str, shift_key: Int) -> Str {{\n  let n = 3\n  {e}\n  text\n}}\n", cipher, 1, True, "hebra-long")["built"]  # noqa: E731
+    check([half(e) for e in ("let h = shift_key // 2", "let h = shift_key // n", "let h = (shift_key // 2) + 1", "let h = shift_key // 2 + 1", "let h = 1 // count",
+                             "let h = 1 // 2 of them", "let h = \"a // 2\"")] == [False] * 4 + [True] * 3, "`hebra-long` refuses `x // 2`, and no comment")
+    late = ("type Item(name: Str, state: Str)\ntype Other(state: Str)\nfn rotate(text: Str, shift_key: Int) -> Str {\n  var items = []\n  var m = [:]\n  for c in chars(text) {\n"
+            "    for i in range(0, len(items)) {\n      if items[i].state == \"new\" { items[i] = items[i] with (state: \"old\") }\n    }\n"
+            "    items += [Item(name: c, state: \"new\")]\n    m[c] = len(items)\n  }\n  m = remove(m, \"zz\")\n"
+            "  if len(keys(m)) == len(values(m)) { join(map(items, i => i.name), \"\") } else { \"\" }\n}\n")
+    same = {"id": "x", "function": cipher["function"], "compare": {}, "vectors": [], "examples": [{"description": "", "input": {"text": "abc", "shift_key": 0}, "expected": "abc"}]}
+    done = trama.judge_running(late, same, 1, True, "hebra-long")
+    check(done["built"] and done["cases"][0]["verdict"] == "ok" and not trama.judge_running(late, same, 1, True, "hebra-lib")["built"],
+          "`hebra-long` reads a field before the text says of what, joins lists and removes keys")
     check(got == [True, False], "with `lean-nat`, `pow` takes either and `Nat` and `Int` stay apart")
     pig = task("pig-latin")
     habit = ("fn joined(xs: [Str]) -> Str {\n  var out = \"\"\n  for x in xs {\n    match find(x, \"!\") {\n      Some(i) => return out + \"(\" // stop\n"

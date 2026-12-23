@@ -1,0 +1,2796 @@
+{
+ "alphametics/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "added 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "added 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "added 3"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "armstrong-numbers/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "bob/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 22"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 23"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 24"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "camicia/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 22"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 23"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 24"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 25"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 26"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "isogram/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "pig-latin/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "added 1"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "save-the-cow/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "state-of-tic-tac-toe/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 22"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 23"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 24"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 25"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 26"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "sublist/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "sum-of-multiples/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [
+   "T2013 3:1: `sum` is a name of the prelude"
+  ],
+  "verdict": "solved"
+ },
+ "yacht/trama@hebra-lib/1": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 22"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 23"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 24"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 25"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 26"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 27"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "alphametics/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "added 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "added 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "added 3"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "armstrong-numbers/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "bob/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 22"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 23"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 24"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "camicia/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 22"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 23"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 24"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 25"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 26"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "isogram/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "pig-latin/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "added 1"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "save-the-cow/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "state-of-tic-tac-toe/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 22"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 23"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 24"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 25"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 26"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "sublist/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ },
+ "sum-of-multiples/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [
+   "T2013 1:1: `sum` is a name of the prelude"
+  ],
+  "verdict": "solved"
+ },
+ "yacht/trama@hebra-lib/2": {
+  "cases": [
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "example 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 1"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 2"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 3"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 4"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 5"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 6"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 7"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 8"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 9"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 10"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 11"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 12"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 13"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 14"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 15"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 16"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 17"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 18"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 19"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 20"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 21"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 22"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 23"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 24"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 25"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 26"
+   },
+   {
+    "verdict": "ok",
+    "slow": false,
+    "why": null,
+    "case": "vector 27"
+   }
+  ],
+  "laws": {},
+  "problem": null,
+  "law_problems": [],
+  "notes": [],
+  "verdict": "solved"
+ }
+}

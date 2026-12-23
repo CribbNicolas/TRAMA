@@ -24,7 +24,7 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 
 | | Rule | Where |
 |---|---|---|
-| Now | Coarse tests with one frontier model, always against the same tasks in Python and Rust; only differences above a quarter are acted on; the expectation is written before each run | docs/eval, "How measuring starts" |
+| Now | Coarse tests with the latest frontier model (and, in T-028, two smaller ones: the creator), always against the same tasks in Python and Rust; only differences above a quarter are acted on; the expectation is written before each run | docs/eval, "How measuring starts" |
 | From stage 2 | The strict plan: a real application in TRAMA, Python and Rust; the decision rule and its thresholds are proposals until then | docs/eval |
 | Stop | Three months without a favourable measurement on some pillar, or two reviews of the foundations each followed by a failed gate. Stopping means reviewing the foundations | TRAMA-00, "Decisions" |
 
@@ -44,7 +44,8 @@ It is judged against **three pillars** set by the creator ([TRAMA-00](spec/TRAMA
 1. Run the checks below. All pass today.
 2. Read [docs/before-implementation.md](docs/before-implementation.md): what was settled with the creator and what an implementation plan still needs.
 3. Take the next task that is ready from [docs/tasks](docs/tasks/README.md): the work of stages 0.5 and 1, one file per task, each written to be read cold. The list there is the implementation plan as far as it has been written with the creator.
-4. The tool surface ([ADR-0020](spec/adr/0020-a-code-first-tool-surface.md)) and its study wait: the creator wants the language to show fewer tokens or more quality first ([T-027](docs/tasks/T-027-the-cost-of-writing.md)). The ceiling of what reading less can save is measured: [annex K](docs/research/annexes/K-The-ceiling-of-reading-less.md).
+4. The stage under way is errors and iterations ([T-028](docs/tasks/T-028-errors-and-iterations.md)); the cost of writing is taken up again after it.
+5. The tool surface ([ADR-0020](spec/adr/0020-a-code-first-tool-surface.md)) and its study wait: the creator wants the language to show fewer tokens or more quality first ([T-027](docs/tasks/T-027-the-cost-of-writing.md)). The ceiling of what reading less can save is measured: [annex K](docs/research/annexes/K-The-ceiling-of-reading-less.md).
 
 ## Rules
 

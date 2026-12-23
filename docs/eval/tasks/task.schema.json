@@ -14,7 +14,7 @@
       "required": ["repository", "commit", "path", "statement", "licence", "copyright"],
       "properties": {
         "repository": {"type": "string", "format": "uri"},
-        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "commit": {"type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"},
         "path": {"type": "string"},
         "statement": {"enum": ["instructions.md", "description.md"]},
         "licence": {"type": "string"},
