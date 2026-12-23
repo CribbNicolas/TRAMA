@@ -75,6 +75,15 @@ def cargo(work: Path, packages: list, network: bool) -> dict:
     return {"seconds": round(time.monotonic() - started), "tests": tests, "errors": errors[:12], "tail": said[-6000:]}
 
 
+def whole(patch: str) -> str:
+    """The patch with the empty line of context at its end, which the published table strips from some."""
+    patch = patch if patch.endswith("\n") else patch + "\n"
+    head = list(re.finditer(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@.*\n", patch, re.M))[-1]
+    lines = patch[head.end():].split("\n")[:-1]
+    old, new = (int(head[n] or 1) - sum(line[:1] in (" ", sign) for line in lines) for n, sign in ((1, "-"), (2, "+")))
+    return patch + " \n" if old == new == 1 else patch
+
+
 def replay(root: Path, task: str):
     out, work = root / f"{task}.replay.json", root / "work" / task
     rows = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
@@ -109,7 +118,7 @@ def replay(root: Path, task: str):
         sh("git", "clean", "-qfd", cwd=src)
         how = "whole"
         if patch:
-            patch = patch if patch.endswith("\n") else patch + "\n"
+            patch = whole(patch)
             if sh("git", "apply", "--whitespace=nowarn", "-", cwd=src, text=patch, check=False).returncode:
                 # a file the project does not keep, or one that is itself a test file taken from the project's change
                 done = sh("git", "apply", "--whitespace=nowarn", "--reject", "-", cwd=src, text=patch, check=False)
