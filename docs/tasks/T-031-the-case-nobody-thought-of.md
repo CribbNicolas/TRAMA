@@ -41,7 +41,7 @@ Caught: B1 90%, A 40%, B2 45%; 55% in all, in six tasks of ten. Contradicted: 8%
 
 ## Result
 
-MEASURED with `tools/studies/rust/cases.py show`: ten tasks, 148 cases, 112,302 output tokens. T-030's last task, turso-7117, was still running and is not in it.
+MEASURED with `tools/studies/rust/cases.py show`: ten tasks, 148 cases, 112,302 output tokens. The other eight tasks of T-030 have no failure in A, B1 or B2.
 
 | Class | Caught |
 |---|---|
@@ -54,5 +54,5 @@ MEASURED with `tools/studies/rust/cases.py show`: ten tasks, 148 cases, 112,302 
 - **Read by hand, two catches are generous.** In lisette-627 the case names another built-in type than the one that failed, and in lisette-657 a lambda in place of a `match`; the judges held that the same defect fails both. Without them (21.25 failures) the share is 55%, in 8 tasks of 10: the rule still holds.
 - **What the list misses is what breaks out of sight**: messages stored under the old key (ironclaw-3694), modules the issue does not speak of (perry-3982), output that other tests pin (vize-1508).
 - **No clear sign that the fix was known**: hardly any word that is only in the fix appears in a list.
-- **It says nothing of the failures in C**, 42% of all in T-030.
+- **It says nothing of the failures in C**, 41% of all in T-030.
 - **Naming is not mending.** The list was made by a call that only had to make the list. Whether an agent that has it finishes more of these tasks, and for how many tokens, is the next thing to measure, against the same agent without it.

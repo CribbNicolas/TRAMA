@@ -360,6 +360,6 @@ From [T-027](../tasks/T-027-the-cost-of-writing.md), tagged `T-027`.
 | Idea | From | Status |
 |---|---|---|
 | A framework or helper for agents over Rust, with what TRAMA found | The creator | candidate; [annex N](../research/annexes/N-Helping-agents-write-Rust.md) |
-| **Behaviour and not text**: ordinary Rust; after a change, a report of which functions now behave otherwise, with an example of each, in the same answer as the compiler and the tests | annex N §6 | candidate; its first test is annex N §7 |
-| The request written as a few examples and laws, each marked as asked for or assumed, before the code | annex N §6 | candidate |
+| **Behaviour and not text**: ordinary Rust; after a change, a report of which functions now behave otherwise, with an example of each, in the same answer as the compiler and the tests | annex N §6 | candidate; [T-030](../tasks/T-030-what-a-report-would-show.md) meets its rule weakly: the report needs somebody to supply the cases |
+| The request written as a few examples and laws, each marked as asked for or assumed, before the code | annex N §6 | candidate, and the stronger half: such a list holds 75% of the failures ([T-031](../tasks/T-031-the-case-nobody-thought-of.md)); whether agents mend more with it is not measured |
 | A tool for reading by parts over existing languages | T-029 | set back: others measured little or no saving (annex N §4) |

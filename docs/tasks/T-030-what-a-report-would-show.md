@@ -47,17 +47,17 @@ A third of failures that a report *could* show is a ceiling: somebody still has 
 - **Eighteen tasks from a few projects**, most of them compilers, linters and formatters: programs that are mostly pure, which favours the idea.
 - **The readers are a model too**, of the same family as some of the agents.
 
-## Result, with one task still running
+## Result
 
-MEASURED with `tools/studies/rust/classes.py show`: 17 of 18 tasks, 64 of 68 runs. Turso-7117 is missing; it stands for 7 failures, and with all of them in B2 the share below would be 51%.
+MEASURED with `tools/studies/rust/classes.py show`: 18 tasks, 68 runs drawn, which stand for the 232 failures; the readers agree on 64; 43,346 output tokens in the readings that count.
 
 | Class | Weight | Tasks |
 |---|---|---|
-| A | 12% | 4 |
-| B1 | 14% | 3 |
+| A | 11% | 4 |
+| B1 | 13% | 3 |
 | B2 | 21% | 7 |
-| C | 42% | 6 |
-| D | 12% | 3 |
+| C | 41% | 6 |
+| D | 14% | 4 |
 
 **The rule is met**: A and B1 are 54% of the failures that are not C or D, in ten tasks. How firm that is:
 
@@ -65,3 +65,5 @@ MEASURED with `tools/studies/rust/classes.py show`: 17 of 18 tasks, 64 of 68 run
 - **Much of A is not seen by running what is there.** In A, 10.5 failures break a test that the project already had, which `cargo test` shows today. In 14.5 the test that breaks came with the project's own change: a report shows it only if it is given that input, such as a message stored under the old key.
 - **Part of B1 was known.** In vize-774 (11 failures) the agents listed the missing cases as known failures instead of mending them. No report tells them anything new.
 - **B2 is spread over the most tasks** (7 of 10): nobody thought of the case.
+
+What follows: a report by itself adds little until somebody supplies the cases. [T-031](T-031-the-case-nobody-thought-of.md) asks whether a model can.

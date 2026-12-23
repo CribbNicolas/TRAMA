@@ -66,6 +66,8 @@ From TRAMA stay the laws, the visible effects, the same result from the same inp
 
 Take the unresolved runs of section 3, find which hidden tests fail and why, and class each failure: (a) something that worked broke; (b) part of the request missing or wrong, visible in an example of behaviour; (c) the tests ask for what the issue does not say; (d) other. Proposed rule, to be agreed before: go on if (a) and (b) that a report would have shown are at least a third of the failures that are not (c).
 
+Done: [T-030](../../tasks/T-030-what-a-report-would-show.md), and after it [T-031](../../tasks/T-031-the-case-nobody-thought-of.md).
+
 ## Not verified
 
 GitHub's own account of its port; the token claims of [2603.27277](https://arxiv.org/pdf/2603.27277), not read; whether the repositories of section 5 work.
