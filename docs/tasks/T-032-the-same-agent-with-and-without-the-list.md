@@ -1,0 +1,51 @@
+# T-032: The same agent, with and without the list of cases
+
+| | |
+|---|---|
+| Stage | 0.5 |
+| Depends on | [T-031](T-031-the-case-nobody-thought-of.md) |
+| Needs the creator | the rule below, and an allowance of 400,000 output tokens in place of 150,000 for this run |
+| Size | the runner and its checks, then two to three hours of the machine |
+
+## Why
+
+T-031 finds that a list of cases made before the code holds most of what agents miss. Naming is not mending. This is the first measurement of whether the way of working changes the result.
+
+## What is done
+
+Five tasks of T-030 where strong agents seldom finish, so that there is room to improve: perry-3982, gleam-5798, lisette-657, ironclaw-3694, vize-774. Each is played once in each arm by Opus 5.6 at high effort, from the code before the change, in a container with no network. The agent finds its own way: it is not told which files matter, and it does not get T-031's lists.
+
+- **Plain**: the issue, and the order to finish it and check the work.
+- **Cases**: the same, and three steps. Before any code, write at most 15 cases, each an input and its result, of what is asked and of what has to stay, marked asked for or assumed. Turn each into a test. Finish only when each one passes; a case may be dropped only with a reason, and never as a known failure.
+
+Both arms are scored as in T-030: the tests of the project's own change, with those that pass without network and fail without the change, and no test broken. The order of the arms alternates. Every run is recorded.
+
+## The rule, proposed, to be agreed before any call
+
+The way of working goes on to be built if the arm with cases:
+
+1. finishes at least two tasks more than the plain arm, of the five; and
+2. writes at most 1.5 times its output tokens over the five.
+
+Output tokens for each task finished are reported beside it, and so are the tests that still fail. If neither arm finishes a task, or both finish the same number, the rule is not met.
+
+## What it costs
+
+MEASURED on the public runs (`tools/studies/rust/loop.mjs`), Claude Code, median of five runs a task:
+
+| Task | Finished | Output tokens | Minutes |
+|---|---|---|---|
+| perry-3982 | 1 of 5 | 39,683 | 21.6 |
+| gleam-5798 | 3 of 5 | 34,935 | 12.6 |
+| lisette-657 | 0 of 5 | 17,110 | 8.1 |
+| ironclaw-3694 | 0 of 5 | 42,294 | 14.1 |
+| vize-774 | 0 of 5 | 49,416 | 16.6 |
+
+That is 183,438 for one arm and about 367,000 for two if the list costs nothing; the arm with cases is likely to cost more. The runner stops at 400,000, and what is not played is said so.
+
+## Risks
+
+- **Five pairs show only a large effect.** A smaller one would be missed, and one lucky pair weighs a fifth.
+- **The tasks were chosen because agents fail them**, and T-031's lists held cases of all five: other tasks have less to gain.
+- **Some tests may ask for what the issue does not say**; that hurts both arms alike.
+- **The fix may be known** to the model; that too helps both.
