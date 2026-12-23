@@ -40,7 +40,7 @@ from render import py_header  # noqa: E402
 from tasklib import parse_type, records_of  # noqa: E402
 
 RUNS = run.ROOT / "docs" / "eval" / "runs"
-CEILING = {"make": 60_000, "play": 70_000}   # output tokens of one run, below the protocol's
+CEILING = {"make": 90_000, "play": 65_000}   # output tokens of one run, below the protocol's; a run stops at nine tenths
 ARMS = {"python": ("hard-opus-one", "python"), "hebra": ("long-opus", "trama@hebra-long")}
 EDITS = """Write each edit so:
 
@@ -193,8 +193,9 @@ class Making:
         """(change, function, program, changed inputs, carried inputs) of a usable answer, or None."""
         old, why = self.task["function"], ""
         prompt = AUTHOR.format(statement=self.task["prose"], function=json.dumps(old), program=self.program, types=hard.TYPES, edits=EDITS)
+        written = [r["text"] for r in run.load_jsonl(self.log) if r.get("role") == "author"]   # of a sitting that was cut
         for attempt in (1, 2):
-            text = self.ask("author", prompt + (f"\n\nAn earlier answer to this could not be used: {why}" if why else ""))
+            text = written.pop(0) if written else self.ask("author", prompt + (f"\n\nAn earlier answer to this could not be used: {why}" if why else ""))
             try:
                 blocks = re.findall(r"^```(change|json|edits|python)[^\n]*\n(.*?)\n```", text, re.S | re.M)
                 if [k for k, _ in blocks] != ["change", "json", "edits", "python"]:
