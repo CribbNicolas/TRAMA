@@ -32,6 +32,10 @@ Judged on 40 changed inputs that the model does not see, and on 20 inputs of tod
 - **The main total leaves out the reading of Hebra's reference**, since a model that knew the language would not need it. That too favours Hebra. The total with it is shown beside.
 - **Reading by parts is not measured.** A program of 200 lines is read whole. A saving there would come from the tool that serves the parts, and the same tool can be made for Python.
 
+## Result
+
+**The rule is not met** ([results](../eval/runs/change-opus/RESULT.md)). Over 14 pairs Hebra costs 1.31 times Python in total (1.24 to 1.38), more in each pair, and both languages have 14 programs of 14 right at the first attempt, with nothing of today broken. By the rule the language is not polished further, and the idea underneath goes to review by the creator.
+
 ## Done when
 
 The two runs are played and judged, the rule is applied as written, and the creator has the result.
