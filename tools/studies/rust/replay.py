@@ -22,7 +22,7 @@ import sys
 import time
 from pathlib import Path
 
-IMAGE = "rust:1-bookworm"
+IMAGE = "trama-replay:1"   # the Dockerfile beside this file
 TEST = re.compile(r"(^|/)tests?(/|\.rs$)|_tests?\.rs$|\.snap$|^testing/|^test-parity/")
 LINE = re.compile(r"^test (.+?) \.\.\. (ok|FAILED|ignored)", re.M)
 LIMIT = 2400   # seconds for one build and its tests
@@ -71,6 +71,7 @@ def cargo(work: Path, packages: list, network: bool) -> dict:
         for test, result in LINE.findall(part):
             tests[f"{at}::{test}"] = result
     errors = re.findall(r"^error(?:\[E\d+\])?: .*(?:\n\s+-->.*)?", said, re.M)
+    errors = [e for e in errors if not re.match(r"error: (test failed|\d+ targets? failed)", e)]
     return {"seconds": round(time.monotonic() - started), "tests": tests, "errors": errors[:12], "tail": said[-6000:]}
 
 
