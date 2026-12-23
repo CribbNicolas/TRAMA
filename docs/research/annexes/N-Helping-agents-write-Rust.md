@@ -31,7 +31,7 @@ MEASURED, `node tools/studies/rust/loop.mjs DIR`, over the subset `multilingual_
 | Lever | Effect | Source, VERIFIED |
 |---|---|---|
 | Lookup through a language server | +6% tokens with Opus 4.8, +118% with Sonnet 4.6, -26% with Haiku 4.5; same success | [2608.13568](https://arxiv.org/html/2608.13568v1), small |
-| Retrieval that knows the structure | Cost from -10% to +28% | [2609.30725](https://arxiv.org/pdf/2609.30725), ICLR 2027 |
+| Retrieval that knows the structure | Cost up or down with the setting, up to +28% | [2609.30725](https://arxiv.org/pdf/2609.30725), ICLR 2027 |
 | Structural index | Cost even; resolved 50.4% against 41.9% with Opus 4.7 | [2606.22417](https://arxiv.org/html/2606.22417), part read through a summary |
 | Seven principles in the prompt: reuse what was read, one script, no test run twice | Up to -41%, sure in five of eight settings; -14% in Claude Code | 2609.30725 |
 | Harness rules: stable cache, digest of test output, an edit sent with its check | -51% with Opus 5.5 on twelve turns | [2612.11850](https://arxiv.org/pdf/2612.11850), the product's authors |
